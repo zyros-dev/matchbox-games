@@ -104,3 +104,8 @@
 ## [2026-12-26] update | Tidy up, layer 1: levels and saves
 - Fixed levels are `levels.json`, checked by small parsers in `src/engine/read.ts`. Saves are described with the same parsers in each game's `rules.ts`. 14 `save.ts` files are gone.
 - Seven games turned one string or tuple per level into named fields. Made levels are the same, written another way, so hashes of made levels taken before this differ for them.
+
+## [2026-12-26] update | Tidy up, layer 2 trial
+- Dungeon and Ant colony have one set of rules and one search each. `src/engine/search.ts` explores a puzzle's positions, `src/engine/odds.ts` rates it.
+- Bookshelf was tried and put back: its rules written once made levels about 5 to 10% slower to make.
+- Ant colony's tunnel search breaks ties one way for making levels and another for hints, so that both stay as they were.
