@@ -18,9 +18,7 @@ import {
   canDig,
   fed,
   fill,
-  finish,
   fresh,
-  hint,
   isDug,
   isWon,
   posted,
@@ -32,6 +30,7 @@ import {
   KEPT,
   readState,
 } from './rules.ts';
+import { finish, hint } from './solver.ts';
 import { blocked, burst, reached } from './react.ts';
 import { crunch, tumble } from './sounds.ts';
 import './ants.css';

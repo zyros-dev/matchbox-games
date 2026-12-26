@@ -121,86 +121,6 @@ export function step(L: Level, par: Par, pen: number, c: number): Step {
   return { kind: 'dug', par: next, pen: c };
 }
 
-export interface Plan {
-  readonly cost: number;
-  readonly cells: readonly boolean[];
-}
-
-export function finish(L: Level, dug: readonly boolean[]): Plan | null {
-  const have = L.soldier >= 0 && dug[L.soldier] === true;
-  const plans: (Plan | null)[] = [];
-  if (!have) plans.push(finishWith(L, dug, false));
-  if (L.soldier >= 0) plans.push(finishWith(L, dug, true));
-  return plans.filter((p) => p !== null).sort((a, b) => a.cost - b.cost)[0] ?? null;
-}
-
-function finishWith(L: Level, dug: readonly boolean[], soldiers: boolean): Plan | null {
-  const need = L.foods.filter((i) => !dug[i]);
-  if (soldiers && !dug[L.soldier]) need.push(L.soldier);
-  const goals = [...need, ...L.honey.filter((i) => !dug[i])];
-  const k = goals.length;
-  const n = L.n;
-  const full = 1 << k;
-  const must = (1 << need.length) - 1;
-  const INF = 9999;
-  const price = L.cost.map((c, i) => (dug[i] ? 0 : c));
-  const best = new Int16Array(full * n).fill(INF);
-  const from = new Int32Array(full * n).fill(-1);
-  const get = (i: number): number => best[i] ?? INF;
-  for (let m = 1; m < full; m++) {
-    const o = m * n;
-    const queue: number[] = [];
-    if (!(m & (m - 1))) {
-      const g = at(goals, Math.log2(m));
-      if (!canDig(L, g, soldiers)) continue;
-      best[o + g] = at(price, g);
-      queue.push(g);
-    } else
-      for (let v = 0; v < n; v++) {
-        for (let s = (m - 1) & m; s > (m ^ s); s = (s - 1) & m) {
-          const c = get(s * n + v) + get((m ^ s) * n + v) - at(price, v);
-          if (c < get(o + v)) {
-            best[o + v] = c;
-            from[o + v] = n + s;
-          }
-        }
-        if (get(o + v) < INF) queue.push(v);
-      }
-    for (let q = 0; q < queue.length; q++) {
-      const v = at(queue, q);
-      for (const u of at(L.nb, v))
-        if (canDig(L, u, soldiers) && get(o + v) + at(price, u) < get(o + u)) {
-          best[o + u] = get(o + v) + at(price, u);
-          from[o + u] = v;
-          queue.push(u);
-        }
-    }
-  }
-  let pick = -1;
-  let cost = INF;
-  for (let m = 0; m < full; m++)
-    if ((m & must) === must) {
-      let c = m ? get(m * n + L.nest) : 0;
-      for (let b = need.length; b < k; b++) if ((m >> b) & 1) c -= GIFT;
-      if (c < cost) {
-        cost = c;
-        pick = m;
-      }
-    }
-  if (cost > INF / 2) return null;
-  const cells = [...dug];
-  const stack: [number, number][] = pick ? [[pick, L.nest]] : [];
-  for (let next = stack.pop(); next; next = stack.pop()) {
-    const [m, v] = next;
-    cells[v] = true;
-    const f = from[m * n + v] ?? -1;
-    if (f >= n) stack.push([f - n, v], [m ^ (f - n), v]);
-    else if (f >= 0) stack.push([m, f]);
-  }
-  if (soldiers && !dug[L.soldier] && !route(L, dug, cells, L.soldier)) return null;
-  return { cost, cells };
-}
-
 export function route(L: Level, dug: readonly boolean[], cells: readonly boolean[], goal?: number): number[] | null {
   const soldiers = L.soldier >= 0 && dug[L.soldier] === true;
   const prev = Array.from({ length: L.n }, () => -1);
@@ -229,38 +149,6 @@ export function route(L: Level, dug: readonly boolean[], cells: readonly boolean
       }
   }
   return null;
-}
-
-export type Hint =
-  { readonly kind: 'dig'; readonly path: readonly number[] } | { readonly kind: 'fill'; readonly square: number };
-
-export function hint(L: Level, par: Par): Hint | null {
-  const left = (p: Par): number => allowed(L, p) - used(L, p);
-  const dug = par.map((p) => p >= 0);
-  const room = left(par);
-  const plan = finish(L, dug);
-  if (plan && plan.cost <= room) {
-    const path = route(L, dug, plan.cells);
-    return path ? { kind: 'dig', path } : null;
-  }
-  const price = (i: number): number => beyond(par, i).reduce((s, v) => s + at(L.cost, v), 0);
-  const cuts = par
-    .map((_, i) => i)
-    .filter((i) => isDug(par, i) && i !== L.nest)
-    .map((i) => [i, price(i)] as const)
-    .sort((a, b) => a[1] - b[1]);
-  let choice: { square: number; short: number } | null = null;
-  for (const [i] of cuts) {
-    const after = fill(L, par, i).par;
-    const f = finish(
-      L,
-      after.map((p) => p >= 0),
-    );
-    const short = f ? f.cost - left(after) : 99;
-    if (!choice || short < choice.short) choice = { square: i, short };
-    if (short <= 0) break;
-  }
-  return choice ? { kind: 'fill', square: choice.square } : null;
 }
 
 export interface State {

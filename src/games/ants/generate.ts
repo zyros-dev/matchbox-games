@@ -2,9 +2,10 @@ import { heat } from '../../levels/difficulty.ts';
 import { Procedural, type Ask, type Rated, type Recipe } from '../../levels/generator.ts';
 import { rng } from '../../lib/rng.ts';
 import { at } from '../../lib/util.ts';
-import { effort, greedy, solve, type Best } from './fast.ts';
+import { effort, greedy } from './player.ts';
 import { LEVELS, type Stored } from './levels.ts';
-import { canDig, finish, fresh, isWon, posted, readLevel, route, step, type Level } from './rules.ts';
+import { canDig, fresh, isWon, posted, readLevel, route, step, type Level } from './rules.ts';
+import { finish, solve, type Plan as Way } from './solver.ts';
 
 const FIRST = LEVELS.length;
 
@@ -82,7 +83,7 @@ function lay(plan: Plan, seed: number): string[] | null {
   return Array.from({ length: rows }, (_, r) => kind.slice(r * cols, (r + 1) * cols).join(''));
 }
 
-function matters(L: Level, best: Best, plan: Plan): boolean {
+function matters(L: Level, best: Way, plan: Plan): boolean {
   if (plan.honey > 0 && !L.honey.some((i) => best.cells[i])) return false;
   if (plan.clay > 0) {
     const soft = solve({ ...L, cost: L.cost.map((c) => Math.min(c, 1)) });

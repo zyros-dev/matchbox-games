@@ -1,108 +1,10 @@
 import { rng, type Rng } from '../../lib/rng.ts';
 import { at } from '../../lib/util.ts';
-import { GIFT, route, type Level } from './rules.ts';
+import { GIFT, type Level } from './rules.ts';
 
 const g = (list: ArrayLike<number>, i: number): number => list[i] ?? 0;
 
 const INF = 30000;
-
-export interface Best {
-  readonly cost: number;
-  readonly cells: readonly boolean[];
-}
-
-function tree(L: Level, soldiers: boolean): Best | null {
-  const { n } = L;
-  const open = L.kind.map((k, i) => k !== '#' && (soldiers || !L.guard[i]));
-  const need = soldiers ? [...L.foods, L.soldier] : L.foods;
-  if (need.some((goal) => !open[goal])) return null;
-  const goals = [...need, ...L.honey.filter((i) => open[i])];
-  const full = 1 << goals.length;
-  const must = (1 << need.length) - 1;
-  const price = Int16Array.from(L.cost);
-  const best = new Int16Array(full * n).fill(INF);
-  const from = new Int32Array(full * n).fill(-1);
-  const buckets: number[][] = Array.from({ length: 160 }, () => []);
-  for (let m = 1; m < full; m++) {
-    const o = m * n;
-    let high = 0;
-    const push = (v: number, cost: number): void => {
-      buckets[cost]?.push(v);
-      if (cost > high) high = cost;
-    };
-    if ((m & (m - 1)) === 0) {
-      const goal = at(goals, 31 - Math.clz32(m));
-      best[o + goal] = g(price, goal);
-      push(goal, g(price, goal));
-    } else {
-      const top = m & -m;
-      for (let s = (m - 1) & m; s > 0; s = (s - 1) & m) {
-        if ((s & top) === 0) continue;
-        const a = s * n;
-        const b = (m ^ s) * n;
-        for (let v = 0; v < n; v++) {
-          const c = (best[a + v] ?? 0) + (best[b + v] ?? 0) - (price[v] ?? 0);
-          if (c < (best[o + v] ?? 0)) {
-            best[o + v] = c;
-            from[o + v] = n + s;
-          }
-        }
-      }
-      for (let v = 0; v < n; v++) if (g(best, o + v) < buckets.length) push(v, g(best, o + v));
-    }
-    for (let cost = 0; cost <= high; cost++) {
-      const list = at(buckets, cost);
-      for (const v of list) {
-        if (best[o + v] !== cost) continue;
-        for (const u of at(L.nb, v)) {
-          const c = cost + (price[u] ?? 0);
-          if (open[u] && c < (best[o + u] ?? 0)) {
-            best[o + u] = c;
-            from[o + u] = v;
-            push(u, c);
-          }
-        }
-      }
-      list.length = 0;
-    }
-  }
-  let pick = -1;
-  let low = INF;
-  for (let m = 0; m < full; m++) {
-    if ((m & must) !== must) continue;
-    let c = g(best, m * n + L.nest);
-    for (let b = need.length; b < goals.length; b++) if ((m >> b) & 1) c -= GIFT;
-    if (c < low) {
-      low = c;
-      pick = m;
-    }
-  }
-  if (pick < 0 || low > INF / 2) return null;
-  return { cost: low, cells: cellsOf(L, from, pick) };
-}
-
-function cellsOf(L: Level, from: Int32Array, pick: number): boolean[] {
-  const { n } = L;
-  const cells = L.kind.map((_, i) => i === L.nest);
-  const stack: (readonly [number, number])[] = [[pick, L.nest]];
-  for (let next = stack.pop(); next; next = stack.pop()) {
-    const [m, v] = next;
-    cells[v] = true;
-    const f = g(from, m * n + v);
-    if (f >= n) stack.push([f - n, v], [m ^ (f - n), v]);
-    else if (f >= 0) stack.push([m, f]);
-  }
-  return cells;
-}
-
-export function solve(L: Level): Best | null {
-  const plain = tree(L, false);
-  if (L.soldier < 0) return plain;
-  const posted = tree(L, true);
-  if (!posted || (plain && plain.cost <= posted.cost)) return null;
-  const dug = L.kind.map((_, i) => i === L.nest);
-  return route(L, dug, posted.cells, L.soldier) ? posted : null;
-}
 
 class Heap {
   private readonly items: number[] = [];

@@ -1,14 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { effort, solve } from '../src/games/ants/fast.ts';
+import { effort } from '../src/games/ants/player.ts';
+import { finish, hint, solve } from '../src/games/ants/solver.ts';
 import { generator, SCALE } from '../src/games/ants/generate.ts';
 import { LEVELS } from '../src/games/ants/levels.ts';
 import {
   allowed,
   fill,
-  finish,
   fresh,
-  hint,
   isWon,
   parse,
   posted,
