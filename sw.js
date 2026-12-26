@@ -19,7 +19,7 @@ const FILES = {
   "assets/island.css": "fc7a847b8b10",
   "assets/island.js": "099398dc5d5a",
   "assets/knots.css": "af0902a6a0e2",
-  "assets/knots.js": "796ba5017a04",
+  "assets/knots.js": "e183e156e65b",
   "assets/lettergarden.css": "fbcfe7205e17",
   "assets/lettergarden.js": "c80439f052dd",
   "assets/lightbeam.css": "26c04b1f6f6c",
