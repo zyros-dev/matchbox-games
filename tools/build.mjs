@@ -20,8 +20,6 @@ const offline = [
   'assets/liquid.js',
   'manifest.webmanifest',
   'icon-192.png',
-  'kit.js',
-  'kit.css',
   ...games.flatMap((g) => [`assets/${g}.css`, `assets/${g}.js`]),
   ...readdirSync('games').map((f) => `games/${f}`),
 ];

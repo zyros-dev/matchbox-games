@@ -147,6 +147,17 @@ export function read(v: unknown, level: number): State | null {
 - Rebuild the stage in `start`. After a move, change what changed, so pieces can travel.
 - `lessons`: the basics from level 1, then one for each new rule at the level that brings it, with a small drawing. A player sees each card once.
 
+## Lessons from moving 15 games
+- Class names of the shared parts are taken: `card`, `tick`, `lesson`, `word`, `shelf`, `row`, `btn`, `main`, `levels`. Put a game's styles under its own class.
+- Cancel pending timers in `start`, or the last level's animation lands on the next one.
+- A move with several beats goes through a queue. A new tap runs the rest at once. Dropping it can lose a win.
+- Put animations on an inner element or an inner `<g>`, apart from the one that places the piece.
+- A drawing covered by a `piece()` never gets the touch itself. Work out what was hit from the coordinates.
+- Dragging: carry the piece a little above its landing cells, or the finger and the piece hide them. Keep the bottom row reachable.
+- Test drags with real touch events (CDP `Input.dispatchTouchEvent`).
+- Canvas games can use `feel` through unseen `piece()` buttons.
+- `check.js` measures buttons only. For a board that is dragged on, look at the cell size on 320x418 yourself.
+
 ## Rules for a move from the old version
 - Levels, order and rules stay exactly the same. Players are half way through them. The save key, `state` format and `rng` stay the same too: see [[saves]].
 - Ideas for better levels or deeper rules go in the report, not in the code.

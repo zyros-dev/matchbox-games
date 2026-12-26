@@ -1,11 +1,10 @@
 # Wiki Index
 
 > Content catalog. Read this first to find the pages a task needs.
-> Last updated: 2026-12-26 | Total pages: 14
+> Last updated: 2026-12-26 | Total pages: 13
 
 ## Entities
-- [[kit]]: the frame shared by 15 games, and its lessons
-- [[liquid-sort]]: the first game, and the first in TypeScript and the Ember look
+- [[liquid-sort]]: the first game, its special rules and how its levels are picked
 - [[matchbox]]: the collection, what is in it, what was cut and why
 
 ## Concepts

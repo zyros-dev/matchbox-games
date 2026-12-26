@@ -107,7 +107,7 @@ function page(rules: Rules): string {
   return `
   <main>
     <header>
-      ${button({ id: 'home', label: 'All games', icon: 'home', look: 'ghost' })}
+      ${button({ id: 'home', label: 'All games', icon: 'home', look: 'bare' })}
       ${matchProgress('match')}
       <h1 id="lvl"></h1>
       <div id="sub"></div>

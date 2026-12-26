@@ -10,7 +10,7 @@ sources: [raw/transcripts/owner-feedback-2026-12-26.md]
 # Liquid sort
 
 
-The first game, and always first in the menu. Endless levels made from a seed and checked by a solver. It has its own interface and does not use [[kit]].
+The first game, and always first in the menu. Endless levels made from a seed and checked by a solver. It has its own page and save format, and does not use the shared frame.
 
 The first game in TypeScript ([[tech-stack]]) and in the Ember look ([[art-direction]]). The owner judges it before the rest follow.
 

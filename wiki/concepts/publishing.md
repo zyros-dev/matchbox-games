@@ -21,4 +21,4 @@ Players see the saved copy first. A release appears by itself a few seconds late
 - Do not edit a script while it runs.
 - Working checks do not prove a game is fun: [[good-puzzles]].
 - GitHub Pages already compresses files, but lets browsers trust them for only 10 minutes. The old service worker asked the network first, so every visit waited. Now `src/sw.js` opens from the phone and fetches releases in the background. It checks a hash of every file, because the server can send old files just after a release.
-- `npm run build` writes `sw.js`. Run it after changing any file the site serves, the old games and `kit.js` included, or players keep the old copy. `npm run check` catches this.
+- `npm run build` writes `sw.js`. Run it after changing any file the site serves, or players keep the old copy. `npm run check` catches this.

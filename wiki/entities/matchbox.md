@@ -27,6 +27,27 @@ Saves for cut games stay on players' phones, so a game can come back. The reason
 ## Next
 Raise quality first, then discuss new games. Ideas already raised: nonogram, queens, Sokoban, color paths, no-guess Minesweeper, Slitherlink, bridges.
 
+## Ideas for deeper rules (from the agents, not approved)
+Each has to change how the player thinks, with two special rules on a level at most.
+
+| Game | Ideas |
+|---|---|
+| Ant colony | Roots a tunnel can't turn in. Two nests whose tunnels may not touch |
+| Bookshelf | A tag that fixes the book at one end. Two shelves with the same height pattern |
+| Dungeon | Oil tiles that catch fire. A candle monster that gives a turn of light if hit last |
+| Island builder | Hold one tile back. A bonus for closing a space with one kind |
+| Knots | A post no rope may cross. A rope that must end on top |
+| Letter garden | A thorn petal that must start or end a word. A petal that wilts after a few words |
+| Light beam | A crystal that needs light from two sides. A shutter that opens while its crystal is lit |
+| Night train | A passenger who swaps cabins. A sleeper who is only right in the dark |
+| Number merge | A cracked marble that must be used soon. A tag that wants a color |
+| Parking jam | Taxis that leave in order. Cars that only roll forward |
+| Seating plan | Two guests who swap at dessert. A host who copies a neighbor's wish |
+| Suitcase | A passport that must touch the edge. A fragile thing that needs soft neighbors |
+| Terrarium | Frosted glass that halves light. A mirror that turns it |
+| Train yard | A bridge each carriage raises or lowers. A turntable to wait on |
+| Word ladder | A letter that locks once it is right. A word the ladder must pass through |
+
 ## Ideas for other apps (owner, 26 December 2026, not started)
 The aim is something to open instead of doom scrolling, without ads. Matchbox stays the calm one. The owner is thinking about:
 - an idle game: ten seconds of tapping, then back hours later, with growth that feels exponential and resets

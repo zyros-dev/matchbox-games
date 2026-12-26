@@ -47,3 +47,8 @@
 ## [2026-12-26] update | Playbook for future apps, new icon
 - The owner wants the lessons to serve other apps too. Created mobile-app-playbook. Updated index, matchbox, building-a-game
 - The home screen card now sends people to Safari or Chrome when needed. The icon is drawn from src/icon.svg by tools/icons.js
+
+## [2026-12-26] update | All 15 games moved to TypeScript and Ember
+- One Sonnet agent for each game, each in its own worktree, with the guides and an art brief. Same levels, rules and saves
+- Added lessons to building-a-game and rule ideas to matchbox. Archived kit
+- The owner's verdict on the looks is still to come

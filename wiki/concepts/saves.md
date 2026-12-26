@@ -4,7 +4,7 @@ created: 2026-12-26
 updated: 2026-12-26
 type: concept
 tags: [saves, decision]
-sources: [kit.js, games/liquid.html]
+sources: [src/components/frame.ts, src/games/liquid/save.ts]
 ---
 
 # Saved progress
@@ -14,7 +14,7 @@ Progress lives only in the browser's localStorage. The owner is fine with that.
 
 | Key | Used by |
 |---|---|
-| `arcade-<id>` | games on [[kit]]: `{level, max, won[], state, snd, seen}` |
+| `arcade-<id>` | every other game, through `src/components/frame.ts`: `{level, max, won[], state, snd, seen}` |
 | `liquid-sort` | [[liquid-sort]] |
 | `matchbox-last` | last game opened |
 | `matchbox-install` | set once the home screen card has been shown |

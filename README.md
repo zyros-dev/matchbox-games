@@ -1,6 +1,6 @@
 # Matchbox puzzles
 
-Calm single-player puzzle games for phones, with one menu. There are no timers and no reflex tests. Levels start easy and get harder slowly. The menu and Liquid sort are written in TypeScript with PixiJS. The other games are single HTML files and will move over.
+Calm single-player puzzle games for phones, with one menu. There are no timers and no reflex tests. Levels start easy and get harder slowly. Everything is written in TypeScript. Liquid sort draws with PixiJS, the other games with SVG, HTML and canvas.
 
 Run it with any static server from this folder:
 
@@ -14,7 +14,7 @@ then open http://localhost:8000. Progress is saved in the browser.
 - `src/feel/`: shared reactions: movement, sound, sparks and touch. Every button and piece uses them.
 - `src/games/<id>/`: one folder per game. `src/pages/menu/`: the menu. `catalog.ts` there lists the games.
 - `src/theme.ts`: every color and time. `src/lib/`: small tools. `src/pixi/`: drawing helpers for Liquid sort.
-- `games/<id>.html`: the page of each game. Games that have not moved to `src/` yet are complete in this file and use `kit.js` and `kit.css`.
+- `games/<id>.html`: the small page that loads each game.
 - `assets/`, `sw.js`: built by `npm run build`, and committed because the site is served from this branch.
 - `tools/check.js`: wins every level of a game and checks screens and old saves: `node tools/check.js knots`. Needs Playwright.
 - `wiki/`: guides and decisions. Start with `building-a-game`, `style-guide` and `juice-guide` in `wiki/concepts/`.

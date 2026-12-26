@@ -7,9 +7,9 @@ module.exports = [
   { ignores: ['node_modules/', 'assets/', 'sw.js', '.claude/'] },
   js.configs.recommended,
   {
-    files: ['**/*.html', 'kit.js'],
+    files: ['**/*.html'],
     plugins: { html },
-    languageOptions: { sourceType: 'script', globals: { ...globals.browser, Kit: 'readonly' } },
+    languageOptions: { sourceType: 'script', globals: globals.browser },
   },
   { files: ['src/sw.js'], languageOptions: { sourceType: 'script', globals: globals.serviceworker } },
   {

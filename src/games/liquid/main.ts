@@ -41,7 +41,7 @@ document.documentElement.classList.toggle('inside', inside);
 document.body.innerHTML = `
   <main>
     <header>
-      ${button({ id: 'home', label: 'All games', icon: 'home', look: 'ghost' })}
+      ${button({ id: 'home', label: 'All games', icon: 'home', look: 'bare' })}
       ${matchProgress('match')}
       <h1 id="lvl"></h1>
       <div id="recipes"></div>

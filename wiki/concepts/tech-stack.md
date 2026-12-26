@@ -9,7 +9,7 @@ sources: [raw/transcripts/owner-feedback-2026-12-26.md, raw/transcripts/owner-fe
 
 # Tech stack
 
-TypeScript everywhere. [[liquid-sort]] draws with PixiJS (2D WebGL). The other games use SVG and HTML in the shared frame, because PixiJS adds about 100 KB to each download. They move from [[kit]] on 26 December 2026.
+TypeScript everywhere. [[liquid-sort]] draws with PixiJS (2D WebGL). The other games use SVG and HTML in the shared frame, because PixiJS adds about 100 KB to each download. They moved on 26 December 2026.
 
 ## Rules
 - TypeScript `strict`, plus `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`, `noPropertyAccessFromIndexSignature`, `noFallthroughCasesInSwitch`, `noImplicitReturns`, `noUnusedLocals`, `noUnusedParameters`, `verbatimModuleSyntax`.
