@@ -43,7 +43,7 @@ export const GROUPS: readonly { readonly title: string; readonly games: readonly
     games: [
       { id: 'wordladder', name: 'Word ladder', sleeve: AMBER, levels: 52 },
       { id: 'lettergarden', name: 'Letter garden', sleeve: TEAL, levels: 60 },
-      { id: 'numbermerge', name: 'Number merge', sleeve: VIOLET, levels: 60 },
+      { id: 'numbermerge', name: 'Number merge', sleeve: VIOLET, levels: 2000 },
     ],
   },
   {

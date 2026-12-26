@@ -2,8 +2,12 @@
  * Levels: marbles, stamps (+ - * /), wanted numbers, difficulty. Each was made by playing forward from the marbles, so it
  * can always be solved. Difficulty is log2(1/p), where p is the exact chance that random legal play lights every tag:
  * 1 is a coin toss, 10 is one in a thousand. It climbs evenly inside each group and dips a little when a new stamp
- * arrives. The order is part of players' saves: do not change it.
+ * arrives. The order is part of players' saves: do not change it. The levels after these are in endless.ts.
  */
+import { ENDLESS } from '../../lib/endless.ts';
+import { at } from '../../lib/util.ts';
+import { MADE } from './endless.ts';
+
 export const LEVELS: readonly (readonly [marbles: string, stamps: string, wanted: string, difficulty: number])[] = [
   ['4 2', '+', '6', 0.0],
   ['1 6 4', '+', '6 5', 1.6],
@@ -66,3 +70,21 @@ export const LEVELS: readonly (readonly [marbles: string, stamps: string, wanted
   ['6 14 11 8 15 19 16', '++-*/', '19 88', 12.2],
   ['20 15 8 8 2 10 4', '+-**/', '32 42', 12.4],
 ];
+
+const FIRST = LEVELS.length;
+const MORE = MADE.split('\n');
+
+export const COUNT = Math.min(ENDLESS, FIRST + MORE.length);
+
+const numbers = (list: readonly string[]): string => list.map((v) => parseInt(v, 36)).join(' ');
+
+/** Marbles, stamps and wanted numbers of any level. A generated one is stored whole, as made by the tool. */
+export function levelOf(n: number): readonly [marbles: string, stamps: string, wanted: string] {
+  if (n <= FIRST) {
+    const [marbles, stamps, wanted] = at(LEVELS, n - 1);
+    return [marbles, stamps, wanted];
+  }
+  const [head = '', ...wanted] = at(MORE, n - FIRST - 1).split('.');
+  const stamps = /^[+*/-]*/.exec(head)?.[0] ?? '';
+  return [numbers(Array.from(head.slice(stamps.length))), stamps, numbers(wanted)];
+}

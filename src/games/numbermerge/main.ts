@@ -14,7 +14,7 @@ import { flip, MEET, pull } from './effects.ts';
 import { LESSONS, NAME, TIP, topic } from './words.ts';
 import { glass, marbleArt, marbleColor, signArt } from './art.ts';
 import { arrange, places, weight, type Layout, type Spot } from './layout.ts';
-import { LEVELS } from './levels.ts';
+import { COUNT } from './levels.ts';
 import { furnish, put } from './scene.ts';
 import {
   calc,
@@ -365,7 +365,7 @@ function numbermerge(frame: () => Frame): Game {
   return {
     id: 'numbermerge',
     title: 'Number merge',
-    levels: LEVELS.length,
+    levels: COUNT,
     lessons: LESSONS,
     tools: [
       { id: 'undo', label: 'Undo', icon: 'undo', act: undo },
@@ -394,7 +394,7 @@ function numbermerge(frame: () => Frame): Game {
         listening = true;
       }
       // The line under the title changes the stage height, so set it before measuring.
-      frame().sub(topic(n));
+      frame().sub(topic(n, slots));
       place();
       show();
       arrive(all('.marble'));

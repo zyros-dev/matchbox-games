@@ -1,6 +1,5 @@
 /** What a stamp does, what is allowed and what wins. Pure functions, no page. */
-import { at } from '../../lib/util.ts';
-import { LEVELS } from './levels.ts';
+import { levelOf } from './levels.ts';
 
 export const OPS = ['+', '-', '*', '/'] as const;
 export type Op = (typeof OPS)[number];
@@ -32,7 +31,7 @@ export interface Level extends Position {
 }
 
 export function level(n: number): Level {
-  const [marbles, stamps, wanted] = at(LEVELS, n - 1);
+  const [marbles, stamps, wanted] = levelOf(n);
   return {
     marbles: marbles.split(' ').map((v, id) => ({ id, v: Number(v), e: v, p: null })),
     ops: Array.from(stamps).filter(isOp),
