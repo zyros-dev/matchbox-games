@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Matchbox puzzles</title>
-<meta name="claude:search" content="A collection of 22 calm single-player puzzle games in one place, with a main menu. Pick a game from sorting and logic, words and numbers, cozy, or strategy, and play levels that slowly get harder. The menu is drawn as a tray of old matchbox labels that show progress. Also a mini game arcade or brain teaser collection.">
+<meta name="claude:search" content="A collection of 16 calm single-player puzzle games in one place, with a main menu. Pick a game from sorting and logic, words and numbers, cozy, or strategy, and play levels that slowly get harder. The menu is drawn as a tray of old matchbox labels that show progress. Also a mini game arcade or brain teaser collection.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-title" content="Matchbox"><meta name="theme-color" content="#f3a08f">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
@@ -41,7 +41,7 @@ section>div:first-child{display:flex;justify-content:space-between;align-items:b
 body.in{overflow:hidden}body.in main{visibility:hidden}
 @media(prefers-reduced-motion:reduce){.box{transition:none}}
 </style></head><body>
-<main><h1>Matchbox puzzles</h1><p id="sum">22 puzzle games. Every one starts easy.</p><a id="cont" href="#liquid"></a><div id="groups"></div></main>
+<main><h1>Matchbox puzzles</h1><p id="sum">16 puzzle games. Every one starts easy.</p><a id="cont" href="#liquid"></a><div id="groups"></div></main>
 <iframe id="play" title="Game" hidden></iframe>
 <script>
 {
@@ -55,33 +55,27 @@ const GROUPS=[
 ['parking','Parking jam',T,P,r(10,14,34,18,M,6)+r(20,17,10,12,K,2)+r(54,12,18,44,V,6)+r(57,22,12,10,K,2)+r(12,60,46,18,P,6)+r(36,63,10,12,K,2)+l('M66 69h20M79 62l7 7-7 7',P,4)],
 ['knots','Knots',V,P,l('M12 70C40 70 78 58 70 34S34 14 32 38s28 38 56 32',K,13)+l('M12 70C40 70 78 58 70 34S34 14 32 38s28 38 56 32',M,8)+l('M56 63l14 6',V,3)],
 ['trainyard','Train yard',R,K,l('M8 80h84',K,4)+r(16,36,48,28,V,4)+r(60,20,24,44,B,4)+r(65,26,14,14,P,2)+r(22,18,11,18,K)+c(28,68,9,K)+c(50,68,9,K)+c(73,68,9,K)+c(28,68,3,P)+c(50,68,3,P)+c(73,68,3,P)],
-['lightbeam','Light beam',K,P,l('M4 66L46 24L70 64',M,5)+l('M34 12l26 20',P,6)+p('M70 48l14 12-6 22H62l-6-22z',T)+p('M70 48l14 12-14 4z',R)],
+['lightbeam','Light beam',K,P,l('M4 66L46 24L70 64',M,5)+l('M34 12l26 20',P,6)+p('M70 48l14 12-6 22H62l-6-22z',T)+p('M70 48l14 12-14 4z',R)]]],
+['Clues and placing',[
 ['suitcase','Suitcase',M,K,l('M38 26V14h24v12',K,6)+r(12,26,76,50,V,8)+r(24,26,8,50,K)+r(68,26,8,50,K)+r(40,40,20,14,P,2)+c(50,47,4,T)],
-['seating','Seating plan',T,P,c(50,45,22,P)+[0,60,120,180,240,300].map(a=>c(50+34*Math.cos(a*Math.PI/180),45+34*Math.sin(a*Math.PI/180),8,a%120?M:V)).join('')+r(42,44,16,10,R)+r(45,36,10,8,V)+r(49,30,2,6,K)]]],
+['terrarium','Terrarium',M,K,p('M26 26h48q16 14 14 32-2 22-20 22H32q-18 0-20-22-2-18 14-32z',P)+p('M14 62q36-12 72 0-3 18-18 18H32q-15 0-18-18z',V)+l('M50 62V38M36 60q-2-12-10-14M64 60q2-10 8-12',G,5)+c(50,36,8,G)+r(24,16,52,10,K,3)],
+['seating','Seating plan',T,P,c(50,45,22,P)+[0,60,120,180,240,300].map(a=>c(50+34*Math.cos(a*Math.PI/180),45+34*Math.sin(a*Math.PI/180),8,a%120?M:V)).join('')+r(42,44,16,10,R)+r(45,36,10,8,V)+r(49,30,2,6,K)],
+['nighttrain','Night train',K,P,c(76,20,10,P)+c(71,17,9,K)+p('M0 80V40h84q14 2 16 26v14z',V)+[8,30,52].map(x=>r(x,48,16,14,M,2)).join('')+p('M76 48h8q6 4 7 14H76z',M)+r(0,70,100,4,P)]]],
 ['Words and numbers',[
 ['wordladder','Word ladder',G,P,l('M34 6L26 86M66 6l8 80M33 22h34M31 40h38M29 58h42M27 76h46',M,6)+c(50,30,0,P)+t(50,56,'A',P,34)],
 ['lettergarden','Letter garden',R,K,l('M50 46v40M50 74q14-2 18-14',G,5)+[0,72,144,216,288].map(a=>c(50+19*Math.sin(a*Math.PI/180),34-19*Math.cos(a*Math.PI/180),13,V)).join('')+c(50,34,13,M)+t(50,42,'B',K,22)],
-['numbermerge','Number merge',B,P,r(10,34,32,32,M,6)+t(26,59,'4',K)+r(58,34,32,32,R,6)+t(74,59,'7',K)+l('M50 44v12M44 50h12',P,4)+p('M36 16q14-10 28 0l-4 8q-10-6-20 0z',P)],
-['oddoneout','Odd one out',M,K,[[24,28],[50,28],[76,28],[24,62],[76,62]].map(([x,y])=>c(x,y,11,T)).join('')+r(39,51,22,22,V,2,'45 50 62')],
-['emojiphrases','Emoji phrases',V,P,r(12,16,76,56,P,3)+r(68,22,14,17,T)+c(34,42,14,M)+c(29,39,2,K)+c(39,39,2,K)+l('M28 46q6 6 12 0',K,3)+l('M58 52h22M58 61h16',K,3)]]],
-['Cozy',[
-['aquarium','Tiny aquarium',T,P,p('M10 20h80v56H10z',B)+l('M10 14v62h80V14',P,4)+p('M28 46q16-18 34 0l12-10v20l-12-10q-18 18-34 0z',M)+c(37,44,2.5,K)+l('M22 74q-6-10 0-18M80 74q6-8 0-16',R,4)+c(24,34,3,P)+c(30,27,2,P)],
-['teashop','Tea shop',R,K,p('M20 40h48v14a22 22 0 01-22 22h-4a22 22 0 01-22-22z',V)+l('M68 46q16-2 14 9t-18 9',V,6)+r(12,77,66,5,K,2)+l('M34 32q-6-8 0-16M50 32q-6-8 0-16',P,4)],
-['terrarium','Terrarium',M,K,p('M26 26h48q16 14 14 32-2 22-20 22H32q-18 0-20-22-2-18 14-32z',P)+p('M14 62q36-12 72 0-3 18-18 18H32q-15 0-18-18z',V)+l('M50 62V38M36 60q-2-12-10-14M64 60q2-10 8-12',G,5)+c(50,36,8,G)+r(24,16,52,10,K,3)],
-['nighttrain','Night train',K,P,c(76,20,10,P)+c(71,17,9,K)+p('M0 80V40h84q14 2 16 26v14z',V)+[8,30,52].map(x=>r(x,48,16,14,M,2)).join('')+p('M76 48h8q6 4 7 14H76z',M)+r(0,70,100,4,P)],
-['repair','Repair bench',B,P,c(42,46,28,M)+c(42,46,21,P)+l('M42 32v14l10 7',K,4)+r(72,14,10,30,V,4)+r(75,44,4,32,P)+c(34,12,6,M)+c(52,12,6,M)]]],
+['numbermerge','Number merge',B,P,r(10,34,32,32,M,6)+t(26,59,'4',K)+r(58,34,32,32,R,6)+t(74,59,'7',K)+l('M50 44v12M44 50h12',P,4)+p('M36 16q14-10 28 0l-4 8q-10-6-20 0z',P)]]],
 ['Strategy',[
 ['dungeon','One-room dungeon',V,P,p('M22 80V42a28 28 0 0156 0v38z',K)+p('M50 24l6 8v28H44V32z',P)+r(34,58,32,6,M,2)+r(47,64,6,14,M)],
 ['island','Island builder',T,P,p('M6 62q44-18 88 0-10 18-44 18T6 62z',M)+p('M20 56l14-26 14 26z',G)+p('M38 58l12-22 12 22z',G)+r(62,42,16,16,P)+p('M58 43l12-13 12 13z',V)+l('M8 84q10-5 20 0t20 0 20 0 24 0',P,3)],
-['ants','Ant colony',G,P,[c(30,54,12,K),c(50,48,9,K),c(68,42,10,K)].join('')+l('M44 54l-6 18M51 56l1 18M57 53l9 17M46 42l-8-14M54 40l2-14M74 34l4-12M76 37l10-8',K,3)+c(72,40,2,P)+p('M80 58l12 6-6 12-12-6z',M)],
-['golf','Pocket golf',R,K,p('M0 66q50-20 100 0v24H0z',T)+l('M62 66V14',K,4)+p('M62 14l26 10-26 10z',V)+r(52,64,20,6,K,3)+c(28,68,7,P)]]],
+['ants','Ant colony',G,P,[c(30,54,12,K),c(50,48,9,K),c(68,42,10,K)].join('')+l('M44 54l-6 18M51 56l1 18M57 53l9 17M46 42l-8-14M54 40l2-14M74 34l4-12M76 37l10-8',K,3)+c(72,40,2,P)+p('M80 58l12 6-6 12-12-6z',M)]]]
 ];
 const $=i=>document.getElementById(i), ALL=GROUPS.flatMap(g=>g[1]), mem={};
 const art=g=>`<span class="art"><svg viewBox="0 0 100 90" aria-hidden="true">${g[4]}</svg></span>`;
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
 const saved=id=>read(id==='liquid'?'liquid-sort':'arcade-'+id)||mem[id]?.save||null;
 // How many levels each finished game has (0 = endless). A game missing here shows as not ready.
-const LEVELS=/*LEVELS*/{liquid:0,numbermerge:60,bookshelf:48,wordladder:52,knots:48,lettergarden:60,parking:60,terrarium:48,nighttrain:40,trainyard:48,emojiphrases:71,oddoneout:30,repair:40,ants:48,lightbeam:48,suitcase:48,island:48,seating:42,teashop:48,dungeon:48}/*END*/;
+const LEVELS=/*LEVELS*/{liquid:0,numbermerge:60,bookshelf:48,wordladder:52,knots:48,lettergarden:60,parking:60,terrarium:48,nighttrain:40,trainyard:48,ants:48,lightbeam:48,suitcase:48,island:48,seating:42,dungeon:48}/*END*/;
 function progress(id){const s=saved(id);if(!s)return null;
   if(id==='liquid')return{level:s.level,won:s.max-1,of:0};
   return{level:s.level|0,won:Array.isArray(s.won)?s.won.length:0,of:LEVELS[id]||mem[id]?.levels||0}}

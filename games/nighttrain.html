@@ -583,13 +583,12 @@ function hint(){
   if(again&&reading){reading=false;fitWords()}
   const wrong=Object.keys(A).find(k=>A[k]!==sol[k]);
   if(L.wrong&&!lieShown){
-    if(again){lieShown=true;marks=[];hinted='';save();Kit.say(`${CAST[L.say[slip][0]].name} is mistaken. The red line is false.`)}
+    if(again){lieShown=true;marks=[];hinted='';save();Kit.say(`${CAST[L.say[slip][0]].name} is mistaken. The red line is false.`);draw();paintWords(true);return}
     else{ // words that clash with each other: the false one is among them
       const all=ways(L), full=allTrue(L); let best=full;
       for(let s=1;s<=full;s++)if(s>>slip&1&&bits(s)<bits(best)&&!all.some(w=>(w.m&s)===s))best=s;
       marks=listed(best);showMarks();return Kit.say('The marked words can\'t all be true.');
     }
-    return draw();
   }
   if(wrong){
     if(again){const k=wrong;change(()=>{delete A[k];last=null});return Kit.say(`${cap(the(k))} went back on the trolley.`)}
