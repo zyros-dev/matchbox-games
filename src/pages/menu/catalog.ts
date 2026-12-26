@@ -15,14 +15,11 @@ const BLUE = '#3355c9';
 const VIOLET = '#7a3bc8';
 const GREEN = '#4f9a28';
 
-/** Shown large at the top until another game has been played. */
-export const LIQUID: Entry = { id: 'liquid', name: 'Liquid sort', sleeve: RED, levels: 0 };
-
 export const GROUPS: readonly { readonly title: string; readonly games: readonly Entry[] }[] = [
   {
     title: 'Sorting and logic',
     games: [
-      LIQUID,
+      { id: 'liquid', name: 'Liquid sort', sleeve: RED, levels: 0 },
       { id: 'bookshelf', name: 'Bookshelf', sleeve: TEAL, levels: 48 },
       { id: 'parking', name: 'Parking jam', sleeve: AMBER, levels: 60 },
       { id: 'knots', name: 'Knots', sleeve: BLUE, levels: 2000 },
