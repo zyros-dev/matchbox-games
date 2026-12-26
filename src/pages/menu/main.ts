@@ -7,7 +7,7 @@ import { setQuiet, sound } from '../../feel/sound.ts';
 import { buzz } from '../../feel/haptics.ts';
 import { byId, calmMotion, isRecord, readJson, writeText } from '../../lib/util.ts';
 import { ART } from './art.ts';
-import { ALL, GROUPS, LIQUID, type Entry } from './catalog.ts';
+import { ALL, GROUPS, type Entry } from './catalog.ts';
 import { favorites, toggleFavorite } from './favorites.ts';
 import { installLink, offerAfterWin, showInstall } from './install.ts';
 import './menu.css';
@@ -65,13 +65,6 @@ function box(game: Entry, last: string | null, starred: boolean): string {
   return `<div class="cell"><a class="box${last === game.id ? ' last' : ''}" href="#${game.id}">${drawing(game)}<span class="name">${game.name}</span><span class="note">${noteOf(game)}</span></a>${mark}</div>`;
 }
 
-/** The game to go on with. */
-function hero(game: Entry): string {
-  const p = progress(game.id);
-  const word = p && (p.won > 0 || p.level > 1) ? 'Continue' : 'Play';
-  return `<a class="box hero" href="#${game.id}">${drawing(game)}<span><span class="name">${game.name}</span><span class="note">Level ${p?.level ?? 1}</span><span class="btn main">${word}</span></span></a><div class="shelf"></div>`;
-}
-
 const main = byId('menu', HTMLElement);
 const frame = byId('play', HTMLIFrameElement);
 
@@ -97,7 +90,7 @@ function draw(): void {
     games.length ? `<section><h2>${title}</h2>${trios(games)}</section>` : '';
   main.innerHTML = `<h1>Matchbox</h1><p id="sum">${
     total ? `${total} ${total === 1 ? 'level' : 'levels'} solved` : `${ALL.length} puzzle games`
-  }</p>${hero(ALL.find((g) => g.id === last) ?? LIQUID)}${section(
+  }</p>${section(
     'Favorites',
     stars.flatMap((id) => ALL.filter((g) => g.id === id)),
   )}${GROUPS.map((g) =>
@@ -178,7 +171,7 @@ function route(): void {
   draw();
   if (!was) return;
   scrollTo(0, scrolled);
-  main.querySelector<HTMLElement>(`.cell .box[href="#${was}"]`)?.focus({ preventScroll: true });
+  main.querySelector<HTMLElement>(`.box[href="#${was}"]`)?.focus({ preventScroll: true });
   offerAfterWin(totalWon());
 }
 

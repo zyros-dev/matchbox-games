@@ -15,7 +15,8 @@ main {
   overflow-x: clip;
   max-width: 460px;
   margin: 0 auto;
-  padding: calc(env(safe-area-inset-top) + 26px) max(18px, env(safe-area-inset-right))
+  /* iPhones blur a strip below the status bar. The title starts under it. */
+  padding: calc(env(safe-area-inset-top) + 38px) max(18px, env(safe-area-inset-right))
     calc(env(safe-area-inset-bottom) + 40px) max(18px, env(safe-area-inset-left));
 }
 a {
@@ -49,40 +50,6 @@ h2 {
   font-size: 14px;
 }
 
-/* The first game stands on its own shelf */
-.hero {
-  position: relative;
-  display: grid;
-  grid-template-columns: 154px 1fr;
-  gap: 48px;
-  align-items: center;
-  margin-top: 24px;
-}
-.hero .matchbox {
-  margin-bottom: -1px;
-  transform-origin: 50% 100%;
-}
-.hero .drawer {
-  transform: translateX(22%);
-}
-.hero.open .drawer {
-  transform: translateX(32%);
-}
-.hero .name {
-  font-size: 25px;
-}
-.hero .note {
-  font-size: 17px;
-}
-.hero .btn {
-  height: 54px;
-  margin-top: 14px;
-  padding: 0;
-}
-.hero.pressed .btn {
-  transform: translateY(5px) scale(0.97);
-  box-shadow: 0 0 0 var(--edge);
-}
 .trio {
   position: relative;
   display: grid;
@@ -154,8 +121,7 @@ h2 {
   right: 0;
   z-index: -1;
 }
-.trio .matchbox,
-.hero .matchbox {
+.trio .matchbox {
   transition: transform 0.35s cubic-bezier(0.3, 2, 0.5, 1);
 }
 .trio .matchbox {
@@ -191,13 +157,6 @@ body.in main {
   visibility: hidden;
 }
 @media (max-width: 345px) {
-  .hero {
-    grid-template-columns: 112px 1fr;
-    gap: 34px;
-  }
-  .hero .name {
-    font-size: 20px;
-  }
   .trio .name {
     font-size: 13px;
   }
