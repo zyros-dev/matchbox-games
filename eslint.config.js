@@ -4,14 +4,14 @@ const globals = require('globals');
 const ts = require('typescript-eslint');
 
 module.exports = [
-  { ignores: ['node_modules/', 'assets/', '.claude/'] },
+  { ignores: ['node_modules/', 'assets/', 'sw.js', '.claude/'] },
   js.configs.recommended,
   {
     files: ['**/*.html', 'kit.js'],
     plugins: { html },
     languageOptions: { sourceType: 'script', globals: { ...globals.browser, Kit: 'readonly' } },
   },
-  { files: ['sw.js'], languageOptions: { sourceType: 'script', globals: globals.serviceworker } },
+  { files: ['src/sw.js'], languageOptions: { sourceType: 'script', globals: globals.serviceworker } },
   {
     files: ['tools/**/*.js', 'eslint.config.js'],
     languageOptions: { sourceType: 'commonjs', globals: { ...globals.node, ...globals.browser, Kit: 'readonly' } },

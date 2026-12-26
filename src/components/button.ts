@@ -1,4 +1,5 @@
 import { icon, type Icon } from './icons.ts';
+import { hapticSwitch } from './touch.ts';
 
 interface ButtonOptions {
   readonly id: string;
@@ -12,11 +13,11 @@ interface ButtonOptions {
 /** A raised button that sinks when pressed. */
 export function button({ id, label, icon: name, look = 'plain' }: ButtonOptions): string {
   const words = name ? ` aria-label="${label}"` : '';
-  return `<button id="${id}" type="button" class="btn ${look}${name ? ' square' : ''}"${words}>${name ? icon(name) : label}</button>`;
+  return `<button id="${id}" type="button" class="btn ${look}${name ? ' square' : ''}"${words}>${name ? icon(name) : label}${hapticSwitch()}</button>`;
 }
 
 export function toggle(id: string, label: string): string {
-  return `<button id="${id}" type="button" class="row" role="switch" aria-checked="false"><span>${label}</span><i class="switch"></i></button>`;
+  return `<button id="${id}" type="button" class="row" role="switch" aria-checked="false"><span>${label}</span><i class="switch"></i>${hapticSwitch()}</button>`;
 }
 
 export function setToggle(element: HTMLElement, on: boolean): void {

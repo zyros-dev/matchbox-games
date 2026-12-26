@@ -35,3 +35,4 @@ Read [[art-direction]], [[game-feel-rules]] and [[good-puzzles]] before touching
 - Update the save before the animation starts. Animations only show what has already happened, so quick tapping and closing the app can't break a level.
 - Stop the ticker when nothing moves, to save battery.
 - PixiJS adds about 570 KB before compression. Share one bundle once a third game uses it.
+- `tools/build.mjs` leaves out the PixiJS parts no game uses, which cut Liquid sort from 169 to 128 KB. Code splitting made it larger.

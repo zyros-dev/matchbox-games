@@ -23,3 +23,6 @@
 ## [2026-12-26] update | Ember chosen, menu and Liquid sort rebuilt
 - The owner picked design sheet A. Added raw/assets/ember-design-sheet.png. Rewrote art-direction
 - Menu and Liquid sort moved to TypeScript. Updated tech-stack, liquid-sort, index
+
+## [2026-12-26] update | Loading speed and touch
+- The owner found pages slow on 5G and felt no touch feedback. Updated publishing, game-feel-rules, tech-stack

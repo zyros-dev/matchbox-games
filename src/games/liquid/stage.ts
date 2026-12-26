@@ -64,7 +64,7 @@ export class Stage {
       antialias: true,
       autoDensity: true,
       resolution: Math.min(window.devicePixelRatio, 3),
-      preference: ['webgl', 'canvas'],
+      preference: 'webgl',
     });
     return new Stage(app, area);
   }

@@ -2,6 +2,7 @@
 import { button, setToggle, toggle } from '../../components/button.ts';
 import { buzz, setQuiet, sound } from '../../components/feedback.ts';
 import { matchProgress, setMatch } from '../../components/match-progress.ts';
+import { animatePresses, hapticSwitch } from '../../components/touch.ts';
 import { LIQUIDS, time } from '../../theme.ts';
 import { at, byId, calmMotion, readJson, writeText } from '../../util.ts';
 import { amount, isDone, isStuck, isWon, pour, run, solve, uncover, type Move } from './rules.ts';
@@ -144,7 +145,9 @@ class Game {
   layout(): void {
     const { boxes, shelves } = this.stage.layout();
     if (this.tubes.length !== boxes.length) {
-      ui.tubes.innerHTML = boxes.map((_, i) => `<button type="button" class="tube" data-i="${i}"></button>`).join('');
+      ui.tubes.innerHTML = boxes
+        .map((_, i) => `<button type="button" class="tube" data-i="${i}">${hapticSwitch()}</button>`)
+        .join('');
       this.tubes = [...ui.tubes.querySelectorAll('button')];
     }
     boxes.forEach((box, i) => {
@@ -378,6 +381,7 @@ function on(id: string, act: () => void): void {
 }
 
 async function start(): Promise<void> {
+  animatePresses('.btn');
   await Promise.race([
     Promise.all([document.fonts.load('900 20px Nunito'), document.fonts.load('800 20px Nunito')]),
     new Promise((resolve) => setTimeout(resolve, 2500)),
@@ -394,7 +398,8 @@ async function start(): Promise<void> {
     if (e.button === 0) tapped(e);
   });
   ui.tubes.addEventListener('click', (e) => {
-    if (e.detail === 0) tapped(e);
+    // The unseen switch sends its own click after the touch.
+    if (e.detail === 0 && !(e.target instanceof HTMLInputElement)) tapped(e);
   });
 
   const showOptions = (open: boolean): void => {

@@ -3,3 +3,5 @@ package-lock.json
 .claude/skills/
 wiki/
 assets/
+sw.js
+!src/sw.js

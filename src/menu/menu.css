@@ -79,7 +79,7 @@ h2 {
   margin-top: 14px;
   padding: 0;
 }
-.hero:active .btn {
+.hero.pressed .btn {
   transform: translateY(5px) scale(0.97);
   box-shadow: 0 0 0 var(--edge);
 }
@@ -116,7 +116,7 @@ h2 {
 .trio .matchbox {
   transform-origin: 50% 100%;
 }
-.box:active .matchbox {
+.box.pressed .matchbox {
   transform: scale(1.05, 0.92);
   transition-duration: 0.06s;
 }

@@ -1,5 +1,6 @@
 /** The menu. Games open in a frame over it, by the part of the address after #. */
 import { matchbox } from '../components/matchbox.ts';
+import { animatePresses } from '../components/touch.ts';
 import { buzz, setQuiet, sound } from '../components/feedback.ts';
 import { byId, calmMotion, isRecord, readJson, writeText } from '../util.ts';
 import { ART } from './art.ts';
@@ -81,8 +82,11 @@ function placeShelves(): void {
   }
 }
 
+animatePresses('.box');
+
 let open = '';
 let scrolled = 0;
+let reloadOnReturn = false;
 
 function route(): void {
   const id = location.hash.slice(1);
@@ -99,6 +103,10 @@ function route(): void {
     frame.hidden = false;
     document.body.classList.add('in');
     frame.focus();
+    return;
+  }
+  if (reloadOnReturn) {
+    location.reload();
     return;
   }
   const was = open;
@@ -154,21 +162,17 @@ route();
 // Ask the browser not to clear saved progress when space runs low.
 if ('storage' in navigator) void navigator.storage.persist().catch(() => false);
 
-// Keep a copy for playing offline.
-if ('serviceWorker' in navigator && location.protocol.startsWith('http'))
-  void navigator.serviceWorker
-    .register('sw.js')
-    .then(() => caches.open('matchbox'))
-    .then((cache) =>
-      cache.addAll([
-        './',
-        'kit.js',
-        'kit.css',
-        'manifest.webmanifest',
-        'icon-192.png',
-        ...['menu.css', 'menu.js', 'liquid.css', 'liquid.js'].map((f) => `assets/${f}`),
-        ...[800, 900].map((w) => `assets/nunito-latin-${w}-normal.woff2`),
-        ...ALL.map((g) => `games/${g.id}.html`),
-      ]),
-    )
-    .catch(() => undefined);
+// Keep the whole site on the phone, so later visits open at once and work offline. See src/sw.js.
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  const workers = navigator.serviceWorker;
+  // Wait a moment, so the first game to be opened gets the connection to itself.
+  setTimeout(() => {
+    void workers.register('sw.js', { updateViaCache: 'none' }).catch(() => undefined);
+  }, 1500);
+  // A new release has arrived. Show it now, or when the player comes back from a game.
+  if (workers.controller)
+    workers.addEventListener('controllerchange', () => {
+      if (open) reloadOnReturn = true;
+      else location.reload();
+    });
+}

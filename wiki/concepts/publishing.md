@@ -14,9 +14,11 @@ sources: [.github/workflows/check.yml, sw.js]
 
 Before a push to `main`: `npm run check`; `node tools/check.js <id>` for changed games; open each game from the menu, win a level and return; open saves from the live version (see [[saves]]). Unfinished work goes to a branch.
 
-The service worker asks the network first, so players get updates on the next open.
+Players see the saved copy first. A release appears by itself a few seconds later, or when they return to the menu.
 
 ## Lessons
 - Give each agent its own branch or worktree from the start.
 - Do not edit a script while it runs.
 - Working checks do not prove a game is fun: [[good-puzzles]].
+- GitHub Pages already compresses files, but lets browsers trust them for only 10 minutes. The old service worker asked the network first, so every visit waited. Now `src/sw.js` opens from the phone and fetches releases in the background. It checks a hash of every file, because the server can send old files just after a release.
+- `npm run build` writes `sw.js`. Run it after changing any file the site serves, the old games and `kit.js` included, or players keep the old copy. `npm run check` catches this.
