@@ -18,11 +18,14 @@ const isLevel = (v: unknown): v is number => typeof v === 'number' && Number.isI
 
 export function readSave(v: unknown, levels: number): Save {
   const old = isRecord(v) ? v : {};
-  const level = Math.min(isLevel(old['level']) ? old['level'] : 1, levels);
+  let level = Math.min(isLevel(old['level']) ? old['level'] : 1, levels);
   let max = Math.min(Math.max(isLevel(old['max']) ? old['max'] : 1, level), levels);
   const won = Array.isArray(old['won']) ? old['won'].filter(isLevel) : [];
-  // Whoever finished every level before there were more goes on with the next one.
-  if (won.includes(max) && max < levels) max++;
+  // Whoever finished every level before there were more goes on with the next one, unless they are playing one again.
+  if (won.includes(max) && max < levels) {
+    if (level === max && (old['state'] ?? null) === null) level++;
+    max++;
+  }
   const met = Array.isArray(old['met']) ? old['met'].filter((m) => typeof m === 'string') : [];
   const opts = isRecord(old['opts'])
     ? Object.fromEntries(Object.entries(old['opts']).map(([k, on]) => [k, on === true]))

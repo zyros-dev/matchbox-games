@@ -22,6 +22,10 @@ void test('difficulty stays within bounds and the peaks rise, and easy levels st
 void test('a player who finished the old last level goes on with the next', () => {
   const save = { level: 48, max: 48, won: [47, 48], state: null };
   assert.equal(readSave(save, ENDLESS).max, 49);
+  assert.equal(readSave(save, ENDLESS).level, 49);
+  assert.equal(readSave({ ...save, state: [1] }, ENDLESS).level, 48, 'a level being played again stays open');
+  assert.equal(readSave({ ...save, level: 5 }, ENDLESS).level, 5);
+  assert.equal(readSave(save, 48).level, 48);
   assert.equal(readSave(save, 48).max, 48);
   assert.equal(readSave({ level: 48, max: 48, won: [47] }, ENDLESS).max, 48);
 });
