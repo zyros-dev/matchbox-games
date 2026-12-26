@@ -58,6 +58,19 @@ Each has to change how the player thinks, with two special rules on a level at m
 - Tried and dropped on 26 December 2026: cutting the TypeScript from 30,000 lines to 10,000 with one engine for all games. Shared saves came out even. Shared search and rules for three games saved 4%, and made Bookshelf slower. The games have less in common than it looks. Do not start this again without a new idea.
 - How to check a rewrite: make the same random taps and drags in the old and the new build, and compare the saved state and the words on screen after each.
 
+## New games: rough ideas (owner, 26 December 2026, nothing started)
+The first rule, no quick reflexes, is lifted: fast games are the category that is missing. The app is for a few idle minutes, instead of scrolling.
+- Fast games the owner plays most: Snake, a ball run, a tower game, a bouncing ball.
+- How fast games should be: few mechanics, and the depth comes from getting good. A run, like a roguelike, not levels. New things appear the deeper a run goes. No easy, medium and hard: everyone plays the same game, so that scores can be compared.
+- Puzzles the owner likes: arrows that fly out unless another blocks them (must be large enough to tap without zooming), a ball that rolls to the wall and paints a maze, fruit merge, one line that fills a grid, nonograms, block fill, connecting colors.
+- Take the idea of a game, never its look or its levels.
+- Open: what exactly the ball run, the tower game, the bouncing ball and block fill are. Ask before building.
+
+## App stores (talked about, not decided)
+- Capacitor around the same code, not a rewrite in Swift or Flutter. The website stays.
+- The name must change for a store: Matchbox is a Mattel brand. Save keys and the web address stay.
+- A backup code for progress comes first, since a store app cannot read the progress in the browser.
+
 ## Ideas for other apps (owner, 26 December 2026, not started)
 The aim is something to open instead of doom scrolling, without ads. Matchbox stays the calm one. The owner is thinking about:
 - an idle game: ten seconds of tapping, then back hours later, with growth that feels exponential and resets
