@@ -1,17 +1,12 @@
 // Make the generated Knots levels: node tools/make-knots.mjs [to]
 // For each level it lays out boards from seed 42, solves them, rates them with a simulated player, and keeps the one
-// closest to the wanted difficulty. The same run always gives the same levels. Lines that are already in endless.ts stay
-// as they are, because players have saved positions on them. Ratings go to tools/ratings/knots.txt.
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { cpus } from 'node:os';
-import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
-import { ENDLESS, heat, seedOf } from '../src/lib/endless.ts';
+// closest to the wanted difficulty.
+import { heat, seedOf } from '../src/lib/endless.ts';
 import { FIRST, lay, planOf } from '../src/games/knots/generate.ts';
 import { makeBoard } from '../src/games/knots/rules.ts';
 import { rater, solve } from './knots-fast.mjs';
+import { run } from './make.mjs';
 
-const FILE = new URL('../src/games/knots/endless.ts', import.meta.url);
-const RATINGS = new URL('./ratings/knots.txt', import.meta.url);
 /** Solved boards to compare for each level, and how close to the wanted rating is close enough. */
 const COMPARE = 24;
 const CLOSE = 0.15;
@@ -50,36 +45,7 @@ function choose(level) {
     best = { off, k, moves, rating };
   }
   const packed = best.moves.flat().map((v) => v.toString(36));
-  return { line: `${best.k.toString(36)} ${packed.join('')}`, rating: `${best.rating.toFixed(2)} ${goal.toFixed(2)}` };
+  return { line: `${best.k.toString(36)} ${packed.join('')}`, rating: best.rating, wanted: goal };
 }
 
-if (isMainThread) {
-  const old = existsSync(FILE) ? (await import(FILE)).MADE.split('\n') : [];
-  const ratings = existsSync(RATINGS) ? readFileSync(RATINGS, 'utf8').trim().split('\n') : [];
-  const last = Number(process.argv[2] ?? ENDLESS);
-  const todo = [];
-  for (let n = FIRST + 1; n <= last; n++) if (!old[n - FIRST - 1]) todo.push(n);
-  let left = todo.length;
-  await Promise.all(
-    cpus().map(
-      () =>
-        new Promise((done, fail) => {
-          const w = new Worker(new URL(import.meta.url), { workerData: 1 });
-          const next = () => (todo.length ? w.postMessage(todo.shift()) : done(w.terminate()));
-          w.on('message', ([n, made]) => {
-            old[n - FIRST - 1] = made.line;
-            ratings[n - FIRST - 1] = made.rating;
-            if (--left % 100 === 0) console.log(left, 'left');
-            next();
-          });
-          w.on('error', fail);
-          next();
-        }),
-    ),
-  );
-  writeFileSync(
-    FILE,
-    `/** Made by tools/make-knots.mjs, one line for each level from ${FIRST + 1}: which try, then the shortest solution.\n * Never change a line: it is a level that players know. */\nexport const MADE = \`${old.join('\n')}\`;\n`,
-  );
-  writeFileSync(RATINGS, ratings.join('\n') + '\n'); // measured, wanted
-} else if (workerData) parentPort.on('message', (n) => parentPort.postMessage([n, choose(n)]));
+await run(import.meta.url, { id: 'knots', first: FIRST, about: 'which try, then the shortest solution', choose });

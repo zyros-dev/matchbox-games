@@ -40,3 +40,19 @@ The owner wants about 2000 levels in each game, made by code. New rules keep arr
 - Bars use `share(won, levels)`, a curve: 10 of 2000 shows as 10%, 48 as 29%, 300 as 62%.
 - The menu says "12 solved", not "12 of 2000". The level list shows the levels reached and a few locked ones.
 - A save from before, with every level won, goes on with the next level.
+
+## Doing it for a game
+Copy Knots: `src/games/knots/{generate,endless,levels,save}.ts`, `tools/make-knots.mjs`, `tools/knots-fast.mjs`, `test/knots.test.ts`.
+
+1. **Look at the levels there are.** Print their sizes, special rules and stored difficulty. The new ones use the same rules, pieces and board sizes. No new rules, no larger boards than the hardest level has: they are known to fit every phone.
+2. **Rate.** Write the simulated player first, or use the difficulty the game already measures. Run it on the first levels: it has to climb with them. Scale it (a straight line is enough) so that the easiest of them is near 0 and the last five are near 7. That makes games comparable.
+3. **Generate.** `planOf` and `lay` in `generate.ts`, wanted rating `3 + heat(level, FIRST) * 4`. For puzzles that need a solution to exist, build backwards from a solved board. Reject boards that are trivial, have parts that do nothing, or look the same as another level.
+4. **Check early** that a 7 can be found in reasonable time, on 100 levels spread over the range, before a full run. If not, change the plan: tighter boards, or a special rule on the hard ones.
+5. **Pack.** `endless.ts` holds the try and the solution, or the whole level if that is shorter. Under 40 KB, under 20 KB compressed: the whole site is stored on the phone.
+6. **Connect.** `levelOf(level)` and `COUNT` in `levels.ts`. Use them everywhere `LEVELS` was used, `levels: COUNT` for the frame. A saved position from the first levels must open as before.
+7. **Prove** in the test: every stored solution wins by the real rules, no level twice, at most two special rules, and a checksum over all levels. The test should take a few seconds.
+8. **Look** at levels 60, 500 and 2000 in screenshots at 320x630, and play one with real taps.
+
+Good enough: average distance from the wanted rating under 0.3, nearly all within 0.5. If the top of the range cannot be reached without breaking a rule above, say so in the report with numbers. Do not stretch the scale to hide it.
+
+`node tools/curve.js <game> <out.png>` draws the curve and prints the distances.
