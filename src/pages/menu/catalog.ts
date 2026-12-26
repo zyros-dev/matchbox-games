@@ -32,7 +32,6 @@ interface Shelf {
 }
 
 export const SHELVES: readonly Shelf[] = [
-  { title: 'Quick games', games: [tower, ballrun, bounce, snake, tiles, fruit] },
   {
     title: 'Sorting and logic',
     games: [liquid, bookshelf, parking, knots, trainyard, lightbeam, arrows, mazepaint, blockfill],
@@ -40,6 +39,7 @@ export const SHELVES: readonly Shelf[] = [
   { title: 'Clues and placing', games: [suitcase, terrarium, seating, nonogram, colorconnect] },
   { title: 'Words and numbers', games: [wordladder, lettergarden, numbermerge] },
   { title: 'Strategy', games: [dungeon, island, ants] },
+  { title: 'Quick games', games: [tower, ballrun, bounce, snake, tiles, fruit] },
 ];
 
 export const ALL: readonly Game[] = SHELVES.flatMap((s) => s.games);
