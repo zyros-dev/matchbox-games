@@ -9,6 +9,7 @@ import { EMBERS } from '../../feel/sparks.ts';
 import { isKeyPress } from '../../feel/touch.ts';
 import { at, calmMotion } from '../../lib/util.ts';
 import { color } from '../../theme.ts';
+import { info } from './info.ts';
 import { badge, footOf, type Badge } from './art.ts';
 import { addLid, close } from './ending.ts';
 import { glow } from './glow.ts';
@@ -459,8 +460,7 @@ function suitcase(frame: () => Frame, levels: LevelSource<Level>): Rules {
   };
 
   return {
-    id: 'suitcase',
-    title: 'Suitcase',
+    info,
     levels,
     lessons,
     tools: [

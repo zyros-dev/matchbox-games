@@ -6,6 +6,7 @@ import { sound } from '../../feel/sound.ts';
 import { buzz, hapticSwitch } from '../../feel/haptics.ts';
 import { at, calmMotion } from '../../lib/util.ts';
 import { color } from '../../theme.ts';
+import { info } from './info.ts';
 import { Board } from './board.ts';
 import { listen, type Hand } from './input.ts';
 import { lessons } from './lessons.ts';
@@ -377,8 +378,7 @@ function ants(frame: () => Frame, levels: LevelSource<string>): Rules {
   };
 
   return {
-    id: 'ants',
-    title: 'Ant colony',
+    info,
     levels,
     lessons: lessons,
     tools: [

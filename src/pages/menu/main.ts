@@ -5,8 +5,8 @@ import { animatePresses } from '../../feel/touch.ts';
 import { setQuiet, sound } from '../../feel/sound.ts';
 import { buzz } from '../../feel/haptics.ts';
 import { byId, calmMotion, isRecord, readJson, writeText } from '../../lib/util.ts';
-import { ART } from './art.ts';
-import { ALL, GROUPS, type Entry } from './catalog.ts';
+import type { Game } from '../../components/game.ts';
+import { ALL, SHELVES } from './catalog.ts';
 import { favorites, toggleFavorite } from './favorites.ts';
 import { installLink, offerAfterWin, showInstall } from './install.ts';
 import './menu.css';
@@ -40,53 +40,54 @@ function lastPlayed(): string | null {
   }
 }
 
-const drawing = (game: Entry): string =>
+const drawing = ({ info, icon }: Game): string =>
   matchbox({
-    sleeve: game.sleeve,
-    art: ART[game.id],
-    part: share(progress(game.id)?.won ?? 0, game.levels || FAR),
+    sleeve: info.sleeve,
+    art: icon(),
+    part: share(progress(info.id)?.won ?? 0, FAR),
   });
 
 const STAR =
   '<svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0-8.500L2.600-3.300L8.300-2.500L4.200 1.500L5.100 7.200L0 4.500L-5.100 7.200L-4.200 1.500L-8.300-2.500L-2.600-3.300Z"/></svg>';
 
-function box(game: Entry, last: string | null, starred: boolean): string {
-  const mark = `<button class="star" type="button" data-id="${game.id}" aria-pressed="${starred}" aria-label="${game.name} is a favorite">${STAR}</button>`;
-  return `<div class="cell"><a class="box${last === game.id ? ' last' : ''}" href="#${game.id}">${drawing(game)}<span class="name">${game.name}</span><span class="note">${progress(game.id)?.won ?? 0} solved</span></a>${mark}</div>`;
+function box(game: Game, last: string | null, starred: boolean): string {
+  const { id, name } = game.info;
+  const mark = `<button class="star" type="button" data-id="${id}" aria-pressed="${starred}" aria-label="${name} is a favorite">${STAR}</button>`;
+  return `<div class="cell"><a class="box${last === id ? ' last' : ''}" href="#${id}">${drawing(game)}<span class="name">${name}</span><span class="note">${progress(id)?.won ?? 0} solved</span></a>${mark}</div>`;
 }
 
 const main = byId('menu', HTMLElement);
 const frame = byId('play', HTMLIFrameElement);
 
-const IDS = ALL.map((g) => g.id);
-const totalWon = (): number => ALL.reduce((sum, g) => sum + (progress(g.id)?.won ?? 0), 0);
+const IDS = ALL.map((g) => g.info.id);
+const totalWon = (): number => ALL.reduce((sum, g) => sum + (progress(g.info.id)?.won ?? 0), 0);
 
 function draw(): void {
   const last = lastPlayed();
   const total = totalWon();
   const stars = favorites(IDS);
-  const trios = (games: readonly Entry[]): string => {
+  const trios = (games: readonly Game[]): string => {
     const rows: string[] = [];
     for (let i = 0; i < games.length; i += 3)
       rows.push(
         `<div class="trio">${games
           .slice(i, i + 3)
-          .map((g) => box(g, last, stars.includes(g.id)))
+          .map((g) => box(g, last, stars.includes(g.info.id)))
           .join('')}<div class="shelf"></div></div>`,
       );
     return rows.join('');
   };
-  const section = (title: string, games: readonly Entry[]): string =>
+  const section = (title: string, games: readonly Game[]): string =>
     games.length ? `<section><h2>${title}</h2>${trios(games)}</section>` : '';
   main.innerHTML = `<h1>Matchbox</h1><p id="sum">${
     total ? `${total} ${total === 1 ? 'level' : 'levels'} solved` : `${ALL.length} puzzle games`
   }</p>${section(
     'Favorites',
-    stars.flatMap((id) => ALL.filter((g) => g.id === id)),
-  )}${GROUPS.map((g) =>
+    stars.flatMap((id) => ALL.filter((g) => g.info.id === id)),
+  )}${SHELVES.map((g) =>
     section(
       g.title,
-      g.games.filter((x) => !stars.includes(x.id)),
+      g.games.filter((x) => !stars.includes(x.info.id)),
     ),
   ).join('')}${installLink()}`;
   placeShelves();
@@ -131,14 +132,14 @@ let reloadOnReturn = false;
 
 function route(): void {
   const id = location.hash.slice(1);
-  const game = ALL.find((g) => g.id === id);
+  const game = ALL.find((g) => g.info.id === id);
   if (game) {
     if (open === id) return;
     if (!open) scrolled = scrollY;
     open = id;
     lastHeard = id;
     writeText(LAST, id);
-    frame.title = game.name;
+    frame.title = game.info.name;
     frame.style.background = '';
     frame.src = `games/${id}.html`;
     frame.hidden = false;
@@ -205,7 +206,7 @@ addEventListener('message', (e: MessageEvent<unknown>) => {
   const id = d['id'];
   if (d['arcade'] === 'home') location.hash = '';
   if (typeof id !== 'string') return;
-  if (d['arcade'] === 'progress' && ALL.some((g) => g.id === id)) heard.set(id, d['save']);
+  if (d['arcade'] === 'progress' && ALL.some((g) => g.info.id === id)) heard.set(id, d['save']);
   if (d['arcade'] === 'hello') frame.contentWindow?.postMessage({ arcade: 'load', save: saved(id) }, '*');
 });
 

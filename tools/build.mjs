@@ -20,7 +20,7 @@ const offline = [
   'icon-192.png',
   ...games.flatMap((g) => [`assets/${g}.css`, `assets/${g}.js`]),
   ...workers.map((g) => `assets/${g}-worker.js`),
-  ...readdirSync('games').map((f) => `games/${f}`),
+  ...games.map((g) => `games/${g}.html`),
 ];
 const hashes = Object.fromEntries(
   offline.map((n) => [n, createHash('sha256').update(read(n)).digest('hex').slice(0, 12)]),

@@ -8,6 +8,7 @@ import { sound } from '../../feel/sound.ts';
 import { EMBERS } from '../../feel/sparks.ts';
 import { onTap, tickIfItFits } from '../../feel/touch.ts';
 import { at, calmMotion } from '../../lib/util.ts';
+import { info } from './info.ts';
 import { badge, flag, FOOT, HW, ROW, SIDES, signed, tile, tileIcon } from './art.ts';
 import { LESSONS } from './lessons.ts';
 import { fit, sea, type View } from './sea.ts';
@@ -419,8 +420,7 @@ function island(frame: () => Frame, levels: LevelSource<Level>): Rules {
   };
 
   return {
-    id: 'island',
-    title: 'Island builder',
+    info,
     levels,
     lessons: LESSONS,
     tools: [

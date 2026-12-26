@@ -7,6 +7,7 @@ import { animatePresses, isKeyPress } from '../../feel/touch.ts';
 import { LevelWorker } from '../../levels/background.ts';
 import { EndlessLevels, type LevelSource } from '../../levels/supply.ts';
 import { at } from '../../lib/util.ts';
+import { info } from './info.ts';
 import { ART } from './art.ts';
 import * as draw from './draw.ts';
 import { generator } from './generate.ts';
@@ -331,8 +332,7 @@ function knots(frame: () => Frame, levels: LevelSource<Level>): Rules {
   };
 
   return {
-    id: 'knots',
-    title: 'Knots',
+    info,
     levels,
     lessons: LESSONS,
     tools: [

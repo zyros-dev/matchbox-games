@@ -8,6 +8,7 @@ import { sound } from '../../feel/sound.ts';
 import { EMBERS } from '../../feel/sparks.ts';
 import { rng } from '../../lib/rng.ts';
 import { at, calmMotion } from '../../lib/util.ts';
+import { info } from './info.ts';
 import { barriers, bodies, bodyName, ground, lessonArt, TOTAL, vehicle } from './art.ts';
 import { generator } from './generate.ts';
 import { LEVELS } from './levels.ts';
@@ -354,8 +355,7 @@ function parking(frame: () => Frame, levels: LevelSource<string>): Rules {
   };
 
   return {
-    id: 'parking',
-    title: 'Parking jam',
+    info,
     levels,
     lessons: LESSONS,
     tools: [

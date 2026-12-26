@@ -8,6 +8,7 @@ import { sound, tone } from '../../feel/sound.ts';
 import { buzz } from '../../feel/haptics.ts';
 import { onTap } from '../../feel/touch.ts';
 import { at, calmMotion } from '../../lib/util.ts';
+import { info } from './info.ts';
 import { bar, BEAMS, chainPath, defs, mount, pictures, shell, thing, tray } from './art.ts';
 import { Beam } from './beam.ts';
 import { generator } from './generate.ts';
@@ -292,8 +293,7 @@ function lightbeam(frame: () => Frame, levels: LevelSource<Level>): Rules {
   });
 
   return {
-    id: 'lightbeam',
-    title: 'Light beam',
+    info,
     levels,
     lessons: [
       lesson('basics', 1, 'Light the crystals', 'Tap a mirror to turn it. Send the light into every crystal.'),

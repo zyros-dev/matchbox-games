@@ -6,6 +6,7 @@ import { feel } from '../../feel/feel.ts';
 import { arrive, glideFrom, pop } from '../../feel/motion.ts';
 import { sound, tone } from '../../feel/sound.ts';
 import { at, calmMotion } from '../../lib/util.ts';
+import { info } from './info.ts';
 import { defs, tag, thing } from './art.ts';
 import { celebrate, fly, landed, sway, type Later } from './effects.ts';
 import { generator } from './generate.ts';
@@ -424,8 +425,7 @@ function terrarium(frame: () => Frame, levels: LevelSource<Level>): Rules {
   };
 
   return {
-    id: 'terrarium',
-    title: 'Terrarium',
+    info,
     levels,
     lessons: lessons(),
     tools: [

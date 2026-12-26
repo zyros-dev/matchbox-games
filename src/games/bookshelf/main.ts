@@ -6,6 +6,7 @@ import { arrive, land, pop } from '../../feel/motion.ts';
 import { EMBERS } from '../../feel/sparks.ts';
 import { isKeyPress, onTap } from '../../feel/touch.ts';
 import { at, calmMotion } from '../../lib/util.ts';
+import { info } from './info.ts';
 import { generator } from './generate.ts';
 import { arrangeShelves, PLANK, type Layout, type Spot } from './layout.ts';
 import { lessons } from './lessons.ts';
@@ -329,8 +330,7 @@ function bookshelf(frame: () => Frame, levels: LevelSource<string>): Game {
   };
 
   return {
-    id: 'bookshelf',
-    title: 'Bookshelf',
+    info,
     levels,
     lessons: lessons(),
     tools: [

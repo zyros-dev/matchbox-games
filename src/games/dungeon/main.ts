@@ -6,6 +6,7 @@ import { pop } from '../../feel/motion.ts';
 import { sound } from '../../feel/sound.ts';
 import { EMBERS } from '../../feel/sparks.ts';
 import { at, calmMotion } from '../../lib/util.ts';
+import { info } from './info.ts';
 import { TINT } from './art.ts';
 import { LESSONS } from './lessons.ts';
 import { generator } from './generate.ts';
@@ -313,8 +314,7 @@ function dungeon(frame: () => Frame, levels: LevelSource<Level>): Rules {
   };
 
   return {
-    id: 'dungeon',
-    title: 'One-room dungeon',
+    info,
     levels,
     lessons: LESSONS,
     tools: [

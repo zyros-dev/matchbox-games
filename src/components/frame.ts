@@ -4,6 +4,7 @@ import { at, byId, calmMotion, readJson, writeText } from '../lib/util.ts';
 import { button, setToggle, toggle } from './button.ts';
 import { setQuiet, sound } from '../feel/sound.ts';
 import { buzz } from '../feel/haptics.ts';
+import type { GameInfo } from './game.ts';
 import type { Icon } from './icons.ts';
 import { readSave, type Save } from './save.ts';
 import { matchProgress, setMatch } from './match-progress.ts';
@@ -34,8 +35,7 @@ export interface Option {
 }
 
 export interface Rules {
-  readonly id: string;
-  readonly title: string;
+  readonly info: GameInfo;
   readonly levels: LevelSupply;
   readonly lessons: readonly Lesson[];
   readonly tools: readonly Tool[];
@@ -68,7 +68,7 @@ function page(rules: Rules): string {
   </main>
   <canvas id="sparks" aria-hidden="true"></canvas>
   <div id="options" class="veil" role="dialog" aria-label="Options" hidden><div class="card" tabindex="-1">
-    <h2>${rules.title}</h2>
+    <h2>${rules.info.name}</h2>
     <div class="levels">
       ${button({ id: 'prev', label: 'Previous level', icon: 'back' })}
       <button id="pick" type="button" aria-label="Choose a level"></button>
@@ -122,7 +122,7 @@ export class Frame {
     document.body.innerHTML = page(rules);
     this.stage = byId('stage', HTMLElement);
     this.sparks = new Sparks(byId('sparks', HTMLCanvasElement));
-    this.data = readSave(readJson(`arcade-${rules.id}`), rules.levels.count);
+    this.data = readSave(readJson(`arcade-${rules.info.id}`), rules.levels.count);
     setQuiet(this.data.quiet);
     this.connect();
   }
@@ -235,8 +235,8 @@ export class Frame {
   }
 
   private store(): void {
-    writeText(`arcade-${this.rules.id}`, JSON.stringify(this.data));
-    if (inside) window.parent.postMessage({ arcade: 'progress', id: this.rules.id, save: this.data }, '*');
+    writeText(`arcade-${this.rules.info.id}`, JSON.stringify(this.data));
+    if (inside) window.parent.postMessage({ arcade: 'progress', id: this.rules.info.id, save: this.data }, '*');
   }
 
   private async go(level: number, state: unknown = null): Promise<void> {

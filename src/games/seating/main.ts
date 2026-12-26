@@ -8,6 +8,7 @@ import { rush } from '../../feel/sound.ts';
 import { EMBERS } from '../../feel/sparks.ts';
 import { tickIfItFits } from '../../feel/touch.ts';
 import { at, calmMotion } from '../../lib/util.ts';
+import { info } from './info.ts';
 import { CANDLE, CUSHION, HALO, chair, face, mark } from './art.ts';
 import { generator } from './generate.ts';
 import { lessons } from './lessons.ts';
@@ -348,8 +349,7 @@ function seating(frame: () => Frame, levels: LevelSource<Level>): Rules {
   };
 
   return {
-    id: 'seating',
-    title: 'Seating plan',
+    info,
     levels,
     lessons: lessons(),
     tools: [

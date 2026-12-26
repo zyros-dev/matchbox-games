@@ -10,6 +10,7 @@ import { hapticSwitch } from '../../feel/haptics.ts';
 import { at } from '../../lib/util.ts';
 import { LevelWorker } from '../../levels/background.ts';
 import { EndlessLevels, type LevelSource } from '../../levels/supply.ts';
+import { info } from './info.ts';
 import { dragging } from './drag.ts';
 import { flip, MEET, pull } from './effects.ts';
 import { LESSONS, NAME, TIP, topic } from './words.ts';
@@ -356,8 +357,7 @@ function numbermerge(frame: () => Frame, levels: LevelSource<Level>): Game {
   };
 
   return {
-    id: 'numbermerge',
-    title: 'Number merge',
+    info,
     levels,
     lessons: LESSONS,
     tools: [

@@ -1,55 +1,30 @@
-import type { GameId } from './art.ts';
+import type { Game } from '../../components/game.ts';
+import * as ants from '../../games/ants/info.ts';
+import * as bookshelf from '../../games/bookshelf/info.ts';
+import * as dungeon from '../../games/dungeon/info.ts';
+import * as island from '../../games/island/info.ts';
+import * as knots from '../../games/knots/info.ts';
+import * as lettergarden from '../../games/lettergarden/info.ts';
+import * as lightbeam from '../../games/lightbeam/info.ts';
+import * as liquid from '../../games/liquid/info.ts';
+import * as numbermerge from '../../games/numbermerge/info.ts';
+import * as parking from '../../games/parking/info.ts';
+import * as seating from '../../games/seating/info.ts';
+import * as suitcase from '../../games/suitcase/info.ts';
+import * as terrarium from '../../games/terrarium/info.ts';
+import * as trainyard from '../../games/trainyard/info.ts';
+import * as wordladder from '../../games/wordladder/info.ts';
 
-export interface Entry {
-  readonly id: GameId;
-  readonly name: string;
-  readonly sleeve: string;
-  readonly levels: number;
+interface Shelf {
+  readonly title: string;
+  readonly games: readonly Game[];
 }
 
-const RED = '#c93347';
-const AMBER = '#ee9420';
-const TEAL = '#148f83';
-const BLUE = '#3355c9';
-const VIOLET = '#7a3bc8';
-const GREEN = '#4f9a28';
-
-export const GROUPS: readonly { readonly title: string; readonly games: readonly Entry[] }[] = [
-  {
-    title: 'Sorting and logic',
-    games: [
-      { id: 'liquid', name: 'Liquid sort', sleeve: RED, levels: 0 },
-      { id: 'bookshelf', name: 'Bookshelf', sleeve: TEAL, levels: 0 },
-      { id: 'parking', name: 'Parking jam', sleeve: AMBER, levels: 0 },
-      { id: 'knots', name: 'Knots', sleeve: BLUE, levels: 0 },
-      { id: 'trainyard', name: 'Train yard', sleeve: VIOLET, levels: 0 },
-      { id: 'lightbeam', name: 'Light beam', sleeve: RED, levels: 0 },
-    ],
-  },
-  {
-    title: 'Clues and placing',
-    games: [
-      { id: 'suitcase', name: 'Suitcase', sleeve: BLUE, levels: 0 },
-      { id: 'terrarium', name: 'Terrarium', sleeve: GREEN, levels: 0 },
-      { id: 'seating', name: 'Seating plan', sleeve: RED, levels: 0 },
-    ],
-  },
-  {
-    title: 'Words and numbers',
-    games: [
-      { id: 'wordladder', name: 'Word ladder', sleeve: AMBER, levels: 0 },
-      { id: 'lettergarden', name: 'Letter garden', sleeve: TEAL, levels: 0 },
-      { id: 'numbermerge', name: 'Number merge', sleeve: VIOLET, levels: 0 },
-    ],
-  },
-  {
-    title: 'Strategy',
-    games: [
-      { id: 'dungeon', name: 'One-room dungeon', sleeve: VIOLET, levels: 0 },
-      { id: 'island', name: 'Island builder', sleeve: TEAL, levels: 0 },
-      { id: 'ants', name: 'Ant colony', sleeve: RED, levels: 0 },
-    ],
-  },
+export const SHELVES: readonly Shelf[] = [
+  { title: 'Sorting and logic', games: [liquid, bookshelf, parking, knots, trainyard, lightbeam] },
+  { title: 'Clues and placing', games: [suitcase, terrarium, seating] },
+  { title: 'Words and numbers', games: [wordladder, lettergarden, numbermerge] },
+  { title: 'Strategy', games: [dungeon, island, ants] },
 ];
 
-export const ALL: readonly Entry[] = GROUPS.flatMap((g) => g.games);
+export const ALL: readonly Game[] = SHELVES.flatMap((s) => s.games);

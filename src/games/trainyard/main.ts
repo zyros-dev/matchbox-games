@@ -7,6 +7,7 @@ import { sound } from '../../feel/sound.ts';
 import { EMBERS } from '../../feel/sparks.ts';
 import { onTap } from '../../feel/touch.ts';
 import { at, calmMotion } from '../../lib/util.ts';
+import { info } from './info.ts';
 import { paint } from './art.ts';
 import { board } from './board.ts';
 import { generator } from './generate.ts';
@@ -430,8 +431,7 @@ function trainyard(frame: () => Frame, levels: LevelSource<string>): Rules {
   };
 
   return {
-    id: 'trainyard',
-    title: 'Train yard',
+    info,
     levels,
     lessons: lessons(),
     tools: [

@@ -7,6 +7,7 @@ import { sound } from '../../feel/sound.ts';
 import { buzz } from '../../feel/haptics.ts';
 import { at, calmMotion } from '../../lib/util.ts';
 import { rng } from '../../lib/rng.ts';
+import { info } from './info.ts';
 import * as art from './art.ts';
 import { bedArt, squareAt, squareUnder } from './bed.ts';
 import { flyBee, flyLetters, GAP, LANDS, move, showSwipe, swell } from './flights.ts';
@@ -374,8 +375,7 @@ function letterGarden(frame: () => Frame, levels: LevelSource<Level>): Rules {
   };
 
   return {
-    id: 'lettergarden',
-    title: 'Letter garden',
+    info,
     levels,
     lessons: LESSONS,
     tools: [

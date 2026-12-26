@@ -9,6 +9,7 @@ import { EMBERS } from '../../feel/sparks.ts';
 import { animatePresses, onTap } from '../../feel/touch.ts';
 import { LIQUIDS } from '../../theme.ts';
 import { at, calmMotion } from '../../lib/util.ts';
+import { info } from './info.ts';
 import { climbArt, climber, nest, nestArt } from './art.ts';
 import { generator } from './generate.ts';
 import { LEVELS, type Level } from './levels.ts';
@@ -479,8 +480,7 @@ function wordLadder(frame: () => Frame, levels: LevelSource<Level>): Rules {
   };
 
   return {
-    id: 'wordladder',
-    title: 'Word ladder',
+    info,
     levels,
     lessons: [
       {
