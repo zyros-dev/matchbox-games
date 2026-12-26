@@ -128,6 +128,7 @@ void test('a key plays the lowest tile of its lane and a wrong key ends the run'
   wrong.strike(first.lane, 1);
   while (wrong.bottom(at(wrong.front(), 0)) < 50) wrong.step(1 / 120);
   const lane = at(wrong.front(), 0).lane;
-  assert.equal(wrong.strike((lane + 1) % LANES, 1), null);
+  const empty = [0, 1, 2, 3].find((n) => n !== lane && n !== first.lane) ?? 0;
+  assert.equal(wrong.strike(empty, 1), null);
   assert.equal(wrong.crash?.kind, 'empty');
 });
