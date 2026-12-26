@@ -15,7 +15,7 @@ The first 48 or so levels of a game are fixed. After them the phone makes every 
 - `Recipe` (interface): what a game knows. `attempt(ask)` lays out one level from one seed, rates it, proves that it can be solved, or gives null.
 - `Procedural`: the shared search. Tries seeds for a level until one is close to the wanted rating, and keeps the closest. A `Generator`.
 - `LevelWorker`: runs a generator in a worker. `serve(generator)` is the other side, in the game's `worker.ts`.
-- `EndlessLevels`: fixed levels first, then made ones. `FixedLevels`: for games without a recipe yet. Both are a `LevelSource`, and a game gets one passed in: `knots(frame, levels)`. The frame only knows `LevelSupply`.
+- `EndlessLevels`: fixed levels first, then made ones. It is a `LevelSource`, and a game gets one passed in: `knots(frame, levels)`. The frame only knows `LevelSupply`.
 - The frame prepares the next level while this one is played. When it is not ready the page says "Making the level...". Without a worker the page makes the level itself.
 
 ## Difficulty

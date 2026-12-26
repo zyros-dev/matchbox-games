@@ -12,30 +12,6 @@ export interface LevelSource<L> extends LevelSupply {
   readonly get: (level: number) => L;
 }
 
-export class FixedLevels<L> implements LevelSource<L> {
-  private readonly list: readonly L[];
-
-  constructor(list: readonly L[]) {
-    this.list = list;
-  }
-
-  get count(): number {
-    return this.list.length;
-  }
-
-  ready(): boolean {
-    return true;
-  }
-
-  prepare(): Promise<void> {
-    return Promise.resolve();
-  }
-
-  get(level: number): L {
-    return at(this.list, level - 1);
-  }
-}
-
 const KEEP = 6;
 
 export class EndlessLevels<L> implements LevelSource<L> {
