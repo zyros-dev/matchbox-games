@@ -1,0 +1,51 @@
+export interface Painter {
+  readonly cell: (x: number, y: number, clamp: boolean) => number | null;
+  readonly width: () => number;
+  readonly begin: (i: number) => boolean;
+  readonly over: (i: number) => void;
+  readonly end: () => void;
+}
+
+export function listen(stage: HTMLElement, painter: Painter): () => void {
+  let pointer: number | null = null;
+  let start = 0;
+  let axis: 'row' | 'column' | null = null;
+
+  const along = (i: number): number => {
+    const w = painter.width();
+    const column = i % w;
+    const row = Math.floor(i / w);
+    const dx = Math.abs(column - (start % w));
+    const dy = Math.abs(row - Math.floor(start / w));
+    if (i === start) axis = null;
+    else axis ??= dx >= dy ? 'row' : 'column';
+    if (axis === 'row') return start - (start % w) + column;
+    if (axis === 'column') return row * w + (start % w);
+    return start;
+  };
+
+  stage.addEventListener('pointerdown', (e) => {
+    if (pointer !== null || e.button !== 0) return;
+    const i = painter.cell(e.clientX, e.clientY, false);
+    if (i === null || !painter.begin(i)) return;
+    pointer = e.pointerId;
+    start = i;
+    axis = null;
+    stage.setPointerCapture(e.pointerId);
+  });
+  stage.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== pointer) return;
+    const i = painter.cell(e.clientX, e.clientY, true);
+    if (i !== null) painter.over(along(i));
+  });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const)
+    stage.addEventListener(type, (e) => {
+      if (e.pointerId !== pointer) return;
+      pointer = null;
+      painter.end();
+    });
+
+  return () => {
+    pointer = null;
+  };
+}
