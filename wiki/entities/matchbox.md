@@ -18,6 +18,8 @@ A collection of single-player puzzle games for phones, live at https://zyros-dev
 - Words and numbers: Word ladder, Letter garden, Number merge
 - Strategy: One-room dungeon, Island builder, Ant colony
 
+The menu (owner): a star on each box moves the game to a Favorites shelf at the top. The large box above it goes on with the last game played.
+
 ## Cut on 26 December 2026
 - Repair bench, Odd one out, Emoji phrases: agreed with the owner.
 - Tea shop, Pocket golf, Tiny aquarium: the agent's call. Tea shop was filling gauges, golf was aiming, and the aquarium repeated Terrarium. The last two never went live.

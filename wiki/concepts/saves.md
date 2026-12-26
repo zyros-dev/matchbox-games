@@ -17,6 +17,7 @@ Progress lives only in the browser's localStorage. The owner is fine with that.
 | `arcade-<id>` | every other game, through `src/components/frame.ts`: `{level, max, won[], state, snd, seen}` |
 | `liquid-sort` | [[liquid-sort]] |
 | `matchbox-last` | last game opened |
+| `matchbox-favorites` | ids of starred games, in the order they were starred |
 | `matchbox-install` | set once the home screen card has been shown |
 
 - Never rename keys or change what existing fields mean. Adding an optional field is safe.

@@ -78,3 +78,6 @@
 
 ## [2026-12-26] update | Night train removed
 - The owner found it boring and beyond saving: it was reading, not playing. 15 games are left with [[liquid-sort]]. Added to the test in [[good-puzzles]]
+
+## [2026-12-26] update | Favorites in the menu
+- The owner asked for favorites that move to the top. New key `matchbox-favorites`: [[saves]]

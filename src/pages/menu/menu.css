@@ -95,9 +95,54 @@ h2 {
   position: relative;
   transition: transform 0.35s cubic-bezier(0.3, 2, 0.5, 1);
 }
-.trio .box {
+.cell {
+  position: relative;
   padding: 0 9px;
   text-align: center;
+}
+.cell .box {
+  display: block;
+}
+.cell.moving {
+  z-index: 3;
+}
+/* A favorite. The star sits on the corner of the box; the space around it counts too. */
+.star {
+  position: absolute;
+  right: -5px;
+  top: -14px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  background: none;
+  touch-action: manipulation;
+}
+.star svg {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--night);
+  transition: scale 0.35s cubic-bezier(0.3, 2, 0.5, 1);
+}
+.star path {
+  fill: none;
+  stroke: var(--dim);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.star[aria-pressed='true'] svg {
+  width: 28px;
+  height: 28px;
+}
+.star[aria-pressed='true'] path {
+  fill: var(--glow);
+  stroke: var(--glow);
+}
+.star:active svg {
+  scale: 0.8;
 }
 .trio .name {
   margin-top: 28px;
