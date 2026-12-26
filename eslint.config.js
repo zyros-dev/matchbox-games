@@ -16,7 +16,7 @@ const noComments = {
 };
 
 module.exports = [
-  { ignores: ['node_modules/', 'assets/', 'sw.js', '.claude/'] },
+  { ignores: ['node_modules/', 'assets/', 'sw.js', 'try/', '.claude/'] },
   js.configs.recommended,
   {
     files: ['**/*.{ts,js,mjs}'],

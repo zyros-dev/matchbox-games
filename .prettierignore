@@ -6,3 +6,4 @@ assets/
 sw.js
 !src/sw.js
 src/games/liquid/seeds.ts
+try/
