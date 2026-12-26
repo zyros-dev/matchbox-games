@@ -1,5 +1,6 @@
 import { Frame, type Rules } from '../../components/frame.ts';
-import { FixedLevels } from '../../levels/supply.ts';
+import { LevelWorker } from '../../levels/background.ts';
+import { EndlessLevels, type LevelSource } from '../../levels/supply.ts';
 import { piece } from '../../components/piece.ts';
 import { feel } from '../../feel/feel.ts';
 import { arrive, pop } from '../../feel/motion.ts';
@@ -10,6 +11,7 @@ import { at, calmMotion } from '../../lib/util.ts';
 import { badge, flag, FOOT, HW, ROW, SIDES, signed, tile, tileIcon } from './art.ts';
 import { LESSONS } from './lessons.ts';
 import { fit, sea, type View } from './sea.ts';
+import { generator } from './generate.ts';
 import { LEVELS, type Level } from './levels.ts';
 import { allowed, boardOf, earn, kindsOf, parts, readMap, scoreOf, stuck, TILES } from './rules.ts';
 import type { Island, Kind, Part, Space } from './rules.ts';
@@ -23,8 +25,8 @@ const center = (e: Element): { x: number; y: number } => {
   return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
 };
 
-function island(frame: () => Frame): Rules {
-  let level: Level = at(LEVELS, 0);
+function island(frame: () => Frame, levels: LevelSource<Level>): Rules {
+  let level: Level = levels.get(1);
   let m: Island = readMap(level.map);
   let tiles: Kind[] = [];
   let placed: number[] = [];
@@ -419,7 +421,7 @@ function island(frame: () => Frame): Rules {
   return {
     id: 'island',
     title: 'Island builder',
-    levels: new FixedLevels(LEVELS),
+    levels,
     lessons: LESSONS,
     tools: [
       { id: 'undo', label: 'Undo', icon: 'undo', act: undo },
@@ -434,10 +436,10 @@ function island(frame: () => Frame): Rules {
       },
     ],
     start: (n, state) => {
-      level = at(LEVELS, n - 1);
+      level = levels.get(n);
       m = readMap(level.map);
       tiles = kindsOf(level.tiles);
-      placed = read(state, n)?.placed ?? [];
+      placed = read(state, level)?.placed ?? [];
       plan = level.solution;
       peek = flagged = null;
       turn++;
@@ -483,4 +485,5 @@ function island(frame: () => Frame): Rules {
   };
 }
 
-void Frame.open(island);
+const levels = new EndlessLevels(LEVELS, generator, new LevelWorker<Level>('island'));
+void Frame.open((frame) => island(frame, levels));

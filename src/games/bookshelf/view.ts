@@ -19,7 +19,7 @@ function tag(rule: Rule, s: number, r: number, single: boolean): string {
 }
 
 export function fit(row: HTMLElement): void {
-  const over = (): boolean => row.scrollWidth > row.clientWidth;
+  const over = (): boolean => [row, ...row.children].some((x) => x.scrollWidth > x.clientWidth);
   for (let size = 15; size > 13 && over(); size--) row.style.fontSize = `${size - 1}px`;
   if (!over()) return;
   row.classList.add('tight');

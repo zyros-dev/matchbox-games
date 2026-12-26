@@ -24,7 +24,7 @@ export interface Graph {
   readonly shut: (position: number) => boolean;
   readonly first: Int32Array;
   readonly next: Int32Array;
-  readonly car: Uint8Array;
+  readonly car: Int32Array;
   readonly exit: Int32Array;
   readonly far: Int32Array;
 }
@@ -44,16 +44,16 @@ const MOVES = 40;
 export class Walker {
   private readonly front = new Int32Array(ROOM);
   private readonly rest = new Int32Array(ROOM);
-  private readonly stand = new Uint8Array(ROOM * SPLIT * 2);
+  private readonly stand = new Int32Array(ROOM * SPLIT * 2);
   private readonly low = new Int32Array(ROOM);
   private readonly high = new Int32Array(ROOM);
   private readonly slots = new Int32Array(SLOTS);
   private readonly first = new Int32Array(ROOM + 1);
   private readonly next = new Int32Array(ROOM * MOVES);
-  private readonly car = new Uint8Array(ROOM * MOVES);
+  private readonly car = new Int32Array(ROOM * MOVES);
   private readonly exit = new Int32Array(ROOM);
   private readonly parent = new Int32Array(ROOM);
-  private readonly by = new Uint8Array(ROOM);
+  private readonly by = new Int32Array(ROOM);
   private readonly from = new Int32Array(ROOM + 1);
   private readonly back = new Int32Array(ROOM * MOVES);
   private readonly fill = new Int32Array(ROOM + 1);

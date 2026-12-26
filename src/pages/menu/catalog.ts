@@ -46,7 +46,7 @@ export const GROUPS: readonly { readonly title: string; readonly games: readonly
     title: 'Strategy',
     games: [
       { id: 'dungeon', name: 'One-room dungeon', sleeve: VIOLET, levels: 0 },
-      { id: 'island', name: 'Island builder', sleeve: TEAL, levels: 48 },
+      { id: 'island', name: 'Island builder', sleeve: TEAL, levels: 0 },
       { id: 'ants', name: 'Ant colony', sleeve: RED, levels: 0 },
     ],
   },

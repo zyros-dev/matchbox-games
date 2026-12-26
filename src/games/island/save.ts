@@ -1,14 +1,13 @@
 import { isRecord } from '../../lib/util.ts';
-import { LEVELS } from './levels.ts';
+import type { Level } from './levels.ts';
 import { allowed, boardOf, kindsOf, readMap } from './rules.ts';
 
 export interface State {
   placed: number[];
 }
 
-export function read(v: unknown, level: number): State | null {
-  const data = LEVELS[level - 1];
-  if (!data || !isRecord(v) || !Array.isArray(v['placed'])) return null;
+export function read(v: unknown, data: Level): State | null {
+  if (!isRecord(v) || !Array.isArray(v['placed'])) return null;
   const m = readMap(data.map);
   const tiles = kindsOf(data.tiles);
   const placed: number[] = [];
