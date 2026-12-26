@@ -31,8 +31,8 @@
 .drawer.gone{background:var(--hollow);box-shadow:inset 3px 5px #12292c,0 0 0 2px var(--hollow)}
 .drawer.gone .label,.drawer.gone .knob{visibility:hidden}
 .drawer.named{background:var(--accent)}
-.card{flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:10px;align-items:center;text-align:center;background:var(--label);color:var(--print);border-radius:3px;padding:8px 14px;box-shadow:0 4px 0 #7d1f2b;overflow:auto;animation:card .28s ease-out}
-.card p{margin:0;font-weight:600;font-size:19px;line-height:1.25;max-width:30em;text-wrap:pretty}
+.card{flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:safe center;gap:10px;align-items:center;text-align:center;background:var(--label);color:var(--print);border-radius:3px;padding:8px 14px;box-shadow:0 4px 0 #7d1f2b;overflow:auto;animation:card .28s ease-out}
+.card p{margin:0;font-weight:600;font-size:var(--say,19px);line-height:1.25;max-width:30em;text-wrap:pretty}
 .card button{flex:none;min-height:44px;padding:0 24px;border-radius:5px;background:var(--panel);color:var(--ink);font-weight:700;font-size:18px}
 .card button:focus-visible{outline-color:var(--panel)}
 @keyframes card{from{transform:translateY(14px);opacity:0}}
@@ -44,18 +44,20 @@
 .note{align-self:center;margin:0;font-size:15px;font-weight:600}
 .fly{position:fixed;z-index:40;margin:0;pointer-events:none}
 @container (max-width:340px){.tag{font-size:13px;padding:0 4px}.case{gap:4px;padding-inline:4px}}
-@container (max-height:350px){.room{gap:6px}.sign{min-height:32px;font-size:17px}.case{height:46px;padding-bottom:7px;border-bottom-width:6px}.card{padding:6px 10px;gap:6px}.card p{font-size:16px;line-height:1.2}.drawers{gap:5px;padding:7px 9px 10px}}
+@container (max-width:310px){.drawers{padding-inline:7px}.drawer{padding:5px;gap:4px}.knob{width:11px;height:11px}.label{padding:0 1px}}
+@container (max-height:350px){.room{gap:6px}.sign{min-height:32px;font-size:17px}.case{height:46px;padding-bottom:7px;border-bottom-width:6px}.card{padding:6px 10px;gap:6px}.card p{line-height:1.2}.drawers{gap:5px;padding:7px 9px 10px}.top svg{display:none}}
+@container (max-height:350px) and (max-width:439px){.found .sign{display:none}.found .many{grid-template-columns:repeat(3,1fr)}.found .many .drawer{grid-column:auto;padding:2px}.found .many .knob{display:none}.found .many .label{border-width:1px;padding:0;letter-spacing:-.02em}}
 @container (min-aspect-ratio:5/4) and (min-width:440px){
 .room{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1.35fr) minmax(0,1fr);gap:10px 16px;align-content:stretch}
 .cabinet{grid-column:1;grid-row:1/3;align-self:end}.top,.card{grid-column:2;grid-row:1;margin:0}.case{grid-column:2;grid-row:2;height:auto;min-height:64px;flex-wrap:wrap;row-gap:10px;padding-top:9px}
-.top svg{max-height:240px;max-width:320px}}
+.top svg{display:block;max-height:240px;max-width:320px}}
 </style></head>
 <body><script src="../kit.js"></script><script>{
 /* Each level is a room: three or four cabinets, then a naming question about the pieces taken out of them.
    Cabinet: [difficulty, odd word, 'words that belong', clue for the hint, explanation]
    Difficulty: 1 different subject, 2 neighbouring subject, 3 you must find the exact property, 4 the property is in the spelling or the sound.
    Average difficulty per room climbs from 1 to 4, and rooms go from 4 to 6 labels.
-   names: the right title first, then [wrong title, reason it fails]. */
+   names: the right title first, then [wrong title, reason it fails]. why: an extra line for the win card when the link is a word trick. */
 const ROOMS=[
 {names:['Fruit',['Vegetables','All three are sweet fruit.'],['Things to drink','You eat all three.']],cabs:[
  [1,'Banana','Dog,Cat,Horse','Three of these are alive and have four legs.','Dogs, cats and horses are animals. A banana is a fruit.'],
@@ -96,7 +98,7 @@ const ROOMS=[
  [2,'Zip','Cotton,Wool,Silk,Linen','Four of these could be a whole shirt.','Cotton, wool, silk and linen are fabrics. A zip gets sewn into them.']]},
 {names:['Things with a string',['Musical instruments','Only the harp is played in a band.'],['Things that fly','A harp stays on the floor.']],cabs:[
  [2,'Harp','Trumpet,Flute,Trombone,Clarinet','Think about how you play each one.','You blow into a trumpet, a flute, a trombone and a clarinet. You pluck a harp.'],
- [2,'Kite','Plane,Helicopter,Hang-glider,Hot-air balloon','Where are you while it is in the air?','The others carry people into the sky. You fly a kite from the ground.'],
+ [2,'Kite','Plane,Helicopter,Hang-glider,Airship','Where are you while it is in the air?','The others carry people into the sky. You fly a kite from the ground.'],
  [2,'Bow','Sword,Dagger,Spear,Axe','Which one has no sharp edge?','Swords, daggers, spears and axes have blades. A bow needs an arrow to do any harm.'],
  [2,'Yo-yo','Chess,Dominoes,Bingo,Snap','Can you win it?','Chess, dominoes, bingo and snap are games with a winner. A yo-yo is a toy you play with alone.']]},
 {names:['Things that melt',['Things made of ice','Candles are made of wax.'],['Things you light','Only the candle has a wick.']],cabs:[
@@ -124,7 +126,7 @@ const ROOMS=[
  [3,'Turkey','Peru,Chile,Brazil,Bolivia','Find each one on a globe.','Peru, Chile, Brazil and Bolivia are in South America. Turkey lies between Europe and Asia.'],
  [2,'Swift','Slow,Sluggish,Leisurely,Unhurried','Think about speed.','Slow, sluggish, leisurely and unhurried describe someone taking their time. Swift means fast.'],
  [3,'Swallow','Bite,Chew,Gnaw,Nibble','Which part of you does the work?','You bite, chew, gnaw and nibble with your teeth. You swallow with your throat.']]},
-{names:['Animals hide inside them',['Insects hide inside them','"Howl" has an owl in it.'],['Numbers hide inside them','There is no number in "grape".']],cabs:[
+{why:'There is an ant in giant, an ape in grape, an owl in howl and a rat in pirate.',names:['Animals hide inside them',['Insects hide inside them','"Howl" has an owl in it.'],['Numbers hide inside them','There is no number in "grape".']],cabs:[
  [2,'Giant','Dwarf,Gnome,Imp,Pixie','Compare their shoe sizes.','Dwarfs, gnomes, imps and pixies are small. A giant could lose them all in one pocket.'],
  [3,'Grape','Orange,Lemon,Lime,Grapefruit','Four of these have a thick peel.','Oranges, lemons, limes and grapefruit are citrus fruit. Grapes grow on vines and share only a name with grapefruit.'],
  [3,'Howl','Whisper,Murmur,Mutter,Mumble','Which one would wake the neighbours?','You whisper, murmur, mutter and mumble in a low voice. A howl carries for miles.'],
@@ -154,22 +156,22 @@ const ROOMS=[
  [3,'Deck','Shuffle,Deal,Cut,Bluff','All of these belong to a card game. Which are actions?','You shuffle, deal, cut and bluff during a card game. The deck is the cards themselves.'],
  [3,'Bridge','Tunnel,Cellar,Mine,Well','Up or down?','Tunnels, cellars, mines and wells are dug into the ground. A bridge is built above it.'],
  [3,'Hold','Drop,Release,Let go,Fling','Where does the thing in your hand end up?','After you drop, release, fling or let go of something, your hand is empty. If you hold it, you still have it.']]},
-{names:['Can go before "ball"',['Can go before "man"','There is no word "eyeman".'],['Can go before "flake"','Only "snowflake" is a word.']],cabs:[
+{why:'They make snowball, eyeball, fireball and basketball.',names:['Can go before "ball"',['Can go before "man"','There is no word "eyeman".'],['Can go before "flake"','Only "snowflake" is a word.']],cabs:[
  [3,'Snow','Fog,Mist,Haze,Cloud','Which one lands on the ground?','Fog, mist, haze and cloud hang in the air. Snow falls and settles.'],
  [3,'Eye','Lip,Tongue,Tooth,Gum','Open wide.','Lips, tongue, teeth and gums are parts of the mouth. The eyes are higher up.'],
- [3,'Fire','Tornado,Blizzard,Hurricane,Thunderstorm','Which one would a weather forecast leave out?','Tornadoes, blizzards, hurricanes and thunderstorms are kinds of storm. A fire can start on a sunny day.'],
+ [3,'Fire','Tornado,Blizzard,Hurricane,Cyclone','Which one would a weather forecast leave out?','Tornadoes, blizzards, hurricanes and cyclones are kinds of storm. A fire can start on a sunny day.'],
  [3,'Basket','Bucket,Bowl,Jug,Vase','Try filling each one from a tap.','A bucket, a bowl, a jug and a vase hold water. A basket leaks through every gap.']]},
-{names:['Numbers hide inside them',['Animals hide inside them','There is no animal in "stone".'],['Things you can measure','"Often" cannot be measured.']],cabs:[
+{why:'Stone ends in one, often ends in ten, weight holds eight and network holds two.',names:['Numbers hide inside them',['Animals hide inside them','There is no animal in "stone".'],['Things you can measure','"Often" cannot be measured.']],cabs:[
  [3,'Stone','Feather,Petal,Leaf,Snowflake','Drop each one from a window.','A feather, a petal, a leaf and a snowflake drift down slowly. A stone drops.'],
  [3,'Often','Never,Rarely,Seldom,Infrequently','How many times a year?','Never, rarely, seldom and infrequently mean hardly at all. Often means many times.'],
  [3,'Weight','Height,Length,Width,Depth','Which one needs different equipment?','You can find height, length, width and depth with a tape measure. For weight you need scales.'],
  [3,'Network','Homework,Housework,Paperwork,Fieldwork','Which one could you not put off until tomorrow?','Homework, housework, paperwork and fieldwork are jobs that someone has to do. A network is a set of connections.']]},
-{names:['Sound like letters',['Sound like numbers','None of these sounds like a number.'],['Living things','The sea itself is not alive.']],cabs:[
+{why:'They sound like P, B, I and C.',names:['Sound like letters',['Sound like numbers','None of these sounds like a number.'],['Living things','The sea itself is not alive.']],cabs:[
  [3,'Pea','Potato,Carrot,Onion,Beetroot','Would you need a spade?','You dig potatoes, carrots, onions and beetroot out of the soil. Peas hang in pods.'],
  [3,'Bee','Spider,Scorpion,Tick,Mite','Count their legs.','Spiders, scorpions, ticks and mites are arachnids with eight legs. A bee is an insect and has six.'],
  [3,'Eye','Nose,Mouth,Chin,Forehead','Count them in a mirror.','You have one nose, one mouth, one chin and one forehead. You have two eyes.'],
  [3,'Sea','Pond,Stream,Brook,Reservoir','Imagine taking a sip.','Ponds, streams, brooks and reservoirs hold fresh water. The sea is salty.']]},
-{names:['Can go after "butter"',['Can go after "tea"','"Teanut" is not a word.'],['Can go after "house"','"Housenut" is not a word.']],cabs:[
+{why:'They make butterfly, buttercup, buttermilk and butternut.',names:['Can go after "butter"',['Can go after "tea"','"Teanut" is not a word.'],['Can go after "house"','"Housenut" is not a word.']],cabs:[
  [3,'Fly','Creep,Crawl,Walk,Hop,March','What are you touching as you go?','You creep, crawl, walk, hop and march along the ground. You leave it to fly.'],
  [3,'Cup','Saucer,Plate,Tray,Coaster,Place mat','Which one would not slide under a door?','Saucers, plates, trays, coasters and place mats are flat. A cup is tall and hollow.'],
  [3,'Milk','Flour,Sugar,Salt,Pepper,Cinnamon','Spill each one and see how you clean it up.','Flour, sugar, salt, pepper and cinnamon are dry. Milk is a liquid.'],
@@ -179,22 +181,22 @@ const ROOMS=[
  [3,'Rose','Fell,Sank,Dropped,Tumbled,Plunged','Ignore the flower.','Fell, sank, dropped, tumbled and plunged all mean went down. Rose means went up.'],
  [3,'Salmon','Crab,Lobster,Squid,Oyster,Jellyfish','Which one has a skeleton inside it?','Crabs, lobsters, squid, oysters and jellyfish have no backbone. A salmon has one, as you find out when you eat it.'],
  [4,'Cream','Scarf,Cabin,Vanish,Busy,Strain','Look for traffic inside the words.','There is a car in scarf, a cab in cabin, a van in vanish, a bus in busy and a train in strain. Cream has no vehicle in it.']]},
-{names:['Can go before "light"',['Can go before "stick"','Only "candlestick" is a word.'],['Can go before "time"','There is no word "candletime".']],cabs:[
+{why:'They make moonlight, daylight, floodlight and candlelight.',names:['Can go before "light"',['Can go before "stick"','Only "candlestick" is a word.'],['Can go before "time"','There is no word "candletime".']],cabs:[
  [4,'Moon','Noon,Level,Radar,Kayak','Read each word from right to left.','Noon, level, radar and kayak read the same backwards. Moon turns into "noom".'],
  [4,'Day','Fly,Dry,Myth,Crypt','Look for A, E, I, O and U.','Fly, dry, myth and crypt manage without A, E, I, O or U. Day has an A.'],
  [4,'Flood','Food,Mood,Boot,Spoon','Say them out loud.','Food, mood, boot and spoon share a long "oo" sound. Flood rhymes with mud.'],
  [4,'Candle','Farmer,Machine,Tulip,Pearl','Something you can point to on yourself is inside four of the words.','There is an arm in farmer, a chin in machine, a lip in tulip and an ear in pearl. Candle has no part of the body in it.']]},
-{names:['Make a new word with S in front',['Make a new word without the first letter','"Mile" would become "ile".'],['Also parts of the body','Only the nail is on your body.']],cabs:[
+{why:'They turn into spark, snail, scare and smile.',names:['Make a new word with S in front',['Make a new word without the first letter','"Mile" would become "ile".'],['Also parts of the body','Only the nail is on your body.']],cabs:[
  [4,'Park','Hare,Flour,Pear,Knight,Sail','Close your eyes and have someone read them to you.','Hare, flour, pear, knight and sail sound like hair, flower, pair, night and sale. Park has no twin.'],
  [4,'Nail','Tear,Lead,Wind,Bow,Row','Is there a second way to say it?','Tear, lead, wind, bow and row can each be said two ways, with two meanings. Nail is always said the same way.'],
  [4,'Care','Cage,Bead,Badge,Facade,Cabbage','Could you play the letters on a piano?','The musical notes run from A to G, and five of these words use only those letters. The R in care is not a note.'],
  [4,'Mile','Mix,Dim,Mild,Civil,Vivid','Count the way the Romans did.','Mix, dim, mild, civil and vivid use only I, V, X, L, C, D and M, which are Roman numerals. The E in mile is not one.']]},
-{names:['Make a new word backwards',['Read the same backwards','"Keep" backwards is "peek".'],['Rhyme with a number','Nothing here rhymes with a number.']],cabs:[
+{why:'They turn into peek, pit, moor and trams.',names:['Make a new word backwards',['Read the same backwards','"Keep" backwards is "peek".'],['Rhyme with a number','Nothing here rhymes with a number.']],cabs:[
  [4,'Keep','Knife,Gnome,Wrap,Honest,Psalm','Say each one and listen to how it starts.','The first letter of knife, gnome, wrap, honest and psalm is silent. You can hear the K in keep.'],
  [4,'Tip','Cut,Hit,Shut,Cast,Burst','Say what you did yesterday.','Today you cut, hit, shut, cast or burst it, and yesterday you did too, in the same words. Tip changes to tipped.'],
- [4,'Room','Man,Child,Mouse,Tooth,Ox','Now try more than one of each.','The plurals are men, children, mice, teeth and oxen. Rooms just takes an S.'],
+ [4,'Room','Man,Child,Mouse,Tooth,Ox','Now try more than one of each.','The plurals are men, children, mice, teeth and oxen. Room just takes an S.'],
  [4,'Smart','Steam,Drum,Begin,Whale,Support','Look inside for something to drink.','There is tea in steam, rum in drum, gin in begin, ale in whale and port in support. Smart is dry.']]},
-{names:['Parts of the body hide inside them',['Animals hide inside them','There is no animal in "whip".'],['Drinks hide inside them','There is no drink in "charm".']],cabs:[
+{why:'There is a lip in slipper, an ear in learn, an arm in charm and a hip in whip.',names:['Parts of the body hide inside them',['Animals hide inside them','There is no animal in "whip".'],['Drinks hide inside them','There is no drink in "charm".']],cabs:[
  [4,'Slipper','Coffee,Balloon,Address,Success,Committee','Count the double letters.','Coffee, balloon, address, success and committee each have at least two double letters. Slipper has one.'],
  [4,'Learn','Least,Steal,Slate,Tales,Stale','Shuffle the letters of one word.','Least, steal, slate, tales and stale are made from the same five letters. Learn has an R and an N.'],
  [4,'Charm','Chef,Parachute,Brochure,Moustache,Machine','Listen to the CH.','Chef, parachute, brochure, moustache and machine came from French, and their CH says "sh". Charm has the English "ch".'],
@@ -237,7 +239,7 @@ function draw(){
   Kit.stage.innerHTML=`<div class="room ${s.found?'found':''} ${Kit.over?'done':''}">
     ${s.found&&!naming()?'':`<div class="top"><svg viewBox="0 0 160 112" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><ellipse cx="80" cy="62" rx="78" ry="58" fill="#cc5250"/>${CURIOS[(Kit.level-1)%CURIOS.length]}</svg></div>`}
     <div class="cabinet ${naming()?'names':''}"><div class="sign"><span>${naming()?'What do these '+(n===3?'three':'four')+' share?':'Which does not belong?'}</span><span class="lamps" role="img" aria-label="${s.lamps} of ${LAMPS} lamps lit">${Array.from({length:LAMPS},(_,i)=>`<svg viewBox="0 0 24 26" class="${i<s.lamps?'lit':''}">${LAMP}</svg>`).join('')}</span></div>
-    <div class="drawers ${words.length===5?'five':''}">${words.map((w,i)=>`<button class="drawer ${s.no.includes(w)?'no':''} ${s.found&&w===answer?(naming()?'named':'gone'):''}" data-i="${i}"><span class="label">${Kit.esc(w)}</span><span class="knob"></span></button>`).join('')}</div></div>
+    <div class="drawers ${words.length===5?'five':''} ${words.length>4?'many':''}">${words.map((w,i)=>`<button class="drawer ${s.no.includes(w)?'no':''} ${s.found&&w===answer?(naming()?'named':'gone'):''}" data-i="${i}"><span class="label">${Kit.esc(w)}</span><span class="knob"></span></button>`).join('')}</div></div>
     ${s.found&&!naming()?`<div class="card"><p>${Kit.esc(cab[4])}</p><button data-next>${s.r+1<n?'Next cabinet':'Name the new case'}</button></div>`:''}
     <div class="case">${tags.map(t=>`<span class="tag">${Kit.esc(t)}</span>`).join('')||'<p class="note">Your new case: odd ones go in here</p>'}${tags.length?'<span class="spot"></span>'.repeat(n-tags.length):''}</div></div>`;
   Kit.tool('hint').disabled=s.found||hintsLeft()<1;
@@ -246,11 +248,13 @@ function draw(){
 /* Row height from the room there is, then the largest type that fits every label. */
 function fit(){
   const el=Kit.stage.firstElementChild;if(!el)return;
-  const W=Kit.stage.clientWidth,H=Kit.stage.clientHeight,wide=W>=440&&W/H>=1.25,rows=naming()?3:Math.ceil(words.length/2);
-  const other=wide?70:s.found&&!naming()?(H<350?212:285):(H<350?122:190+Math.max(0,H-420)*.25);
-  const least=s.found&&!naming()&&!wide?28:36;
-  let row=Math.max(s.found&&!naming()&&!wide?28:44,Math.min(wide?104:92,(H-other)/rows));
-  do el.style.setProperty('--row',row+'px');while(el.scrollHeight>el.clientHeight&&(row-=2)>=least);
+  const W=Kit.stage.clientWidth,H=Kit.stage.clientHeight,wide=W>=440&&W/H>=1.25,done=s.found&&!naming(),rows=naming()?3:done&&H<=350&&!wide?2:Math.ceil(words.length/2);
+  const other=wide?70:done?(H<=350?212:285):(H<350?122:190+Math.max(0,H-420)*.25);
+  const least=done&&!wide?34:36;
+  let row=Math.max(done&&!wide?36:44,Math.min(wide?104:92,(H-other)/rows));
+  const card=el.querySelector('.card'),spills=e=>e&&e.scrollHeight>e.clientHeight+1;
+  do el.style.setProperty('--row',row+'px');while((spills(el)||spills(card)&&!wide)&&(row-=2)>=least);
+  if(card)for(let size=19;size>=14;size--){card.style.setProperty('--say',size+'px');if(!spills(card))break}
   const labels=[...el.querySelectorAll('.label')];let fs=Math.min(30,row*.46);
   const over=()=>labels.some(l=>l.scrollWidth>l.clientWidth||l.scrollHeight>l.clientHeight);
   do el.style.setProperty('--fs',fs+'px');while(over()&&(fs-=1)>=13);
@@ -271,7 +275,7 @@ function right(i){
   s.found=true;Kit.say('');
   if(naming()){
     const missed=LAMPS-s.lamps;
-    Kit.win(`${listed(taken())} now have a case of their own: ${answer[0].toLowerCase()+answer.slice(1)}. ${missed?`${s.lamps===1?'One lamp is':'Two lamps are'} still lit.`:'All three lamps are still lit.'}`,'Case complete');
+    Kit.win(`The label on the new case reads: ${answer}. It holds ${listed(taken())}. ${room.why?room.why+' ':''}${missed?`${s.lamps===1?'One lamp is':'Two lamps are'} still lit.`:'All three lamps are still lit.'}`,'Case complete');
     return draw();
   }
   save();draw();Kit.beep(520,.12);Kit.beep(700,.16,.1);
@@ -304,8 +308,9 @@ Kit.init({id:'oddoneout',title:'Odd one out',levels:ROOMS.length,
   how:['Every cabinet has one label that does not belong with the rest. Tap it to move it to the new case at the bottom.','The pieces you move also have something in common. When the cabinets are done, choose the name that fits them all.','A wrong tap puts out one of your three lamps. Hints are free.'],
   tools:[{id:'restart',label:'Restart',on(){Kit.say('');begin();save()}},{id:'hint',label:'Hint',on:hint}],
   start(level,state){begin(state)},
-  resize(){if(room)fit()},
+  resize(){if(room)fit()}, // also called below once the web font has arrived, since it changes the widths
   solve(){while(!Kit.over){pick(words.indexOf(answer));next()}}
 });
+document.fonts?.addEventListener('loadingdone',fit);
 Kit.stage.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('next'in b.dataset)next();else if(b.dataset.i)pick(+b.dataset.i)});
 }</script></body></html>

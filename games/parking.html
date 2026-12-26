@@ -142,7 +142,7 @@ function shortest(L,pos){
     queue=next;
   }
   if(goal===null)return null;
-  const path=[];for(let f;f=from.get(goal);goal=f[0])path.unshift([f[1],f[2]]);
+  const path=[];for(let f;(f=from.get(goal));goal=f[0])path.unshift([f[1],f[2]]);
   return path;
 }
 

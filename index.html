@@ -81,7 +81,7 @@ const art=g=>`<span class="art"><svg viewBox="0 0 100 90" aria-hidden="true">${g
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
 const saved=id=>read(id==='liquid'?'liquid-sort':'arcade-'+id)||mem[id]?.save||null;
 // How many levels each finished game has (0 = endless). A game missing here shows as not ready.
-const LEVELS=/*LEVELS*/{liquid:0,numbermerge:60}/*END*/;
+const LEVELS=/*LEVELS*/{liquid:0,numbermerge:60,bookshelf:48,wordladder:52,knots:48,lettergarden:60,parking:60,terrarium:48,nighttrain:40,trainyard:48,emojiphrases:71}/*END*/;
 function progress(id){const s=saved(id);if(!s)return null;
   if(id==='liquid')return{level:s.level,won:s.max-1,of:0};
   return{level:s.level|0,won:Array.isArray(s.won)?s.won.length:0,of:LEVELS[id]||mem[id]?.levels||0}}

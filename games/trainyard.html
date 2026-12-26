@@ -131,7 +131,7 @@ function measure(){
   const q=Math.min(u*.84,(C-u*.55-8)/n),top=(A-u*2.35-s*D)/2,mid=C/2;
   const lane=a=>mid+(a-(lo+hi)/2)*x,qa=top+u*.38,node=top+u*1.65,row=r=>node+r*s;
   const len=(n-1)*q,ce=lane(Y.start),turnR=u*.32;
-  let c0=Math.min(mid-len/2+turnR/2,ce-u*.75);c0=Math.max(c0,turnR+u*.12+4);if(c0+len+q/2>C-3)c0=Math.max(turnR+7,C-3-q/2-len);
+  let c0=Math.min(mid-len/2+turnR/2,ce-u*.75);c0=Math.max(c0,turnR+u*.22+6);if(c0+len+q/2>C-3)c0=Math.max(turnR+7,C-3-q/2-len);
   const p=wide?(c,a)=>[f1(a),f1(c)]:(c,a)=>[f1(c),f1(a)],P=(c,a)=>p(c,a).join(' '),back=qa+turnR*2,bend=Math.min(u*.45,node-back);
   // front carriage swings round the end of the siding and comes back to the entrance
   const lead=`M${P(c0,qa)}C${P(c0-turnR*1.35,qa)} ${P(c0-turnR*1.35,back)} ${P(c0,back)}`+(ce-bend>c0?`L${P(ce-bend,back)}Q${P(ce,back)} ${P(ce,back+bend)}L${P(ce,node)}`:`Q${P(ce,back)} ${P(ce,node)}`);
@@ -231,7 +231,8 @@ function frame(){
 function arrive(i,route){
   const a=route.lanes.at(-1),h=svg.querySelector(`.house[data-a="${a}"]`);run.got[a]=(run.got[a]||0)+1;h.classList.add('hop');setTimeout(()=>h.classList.remove('hop'),180);Kit.beep(480+i*45,.14);
   if(i===run.want.length-1){const d=run.done;run.t+=1;run.frozen=run.t;run.home=true;show();
-    Kit.win(Y.train.length===1?'The carriage reached its station.':runs===1?`All ${Y.train.length} carriages arrived on the first run.`:`All ${Y.train.length} carriages arrived on run ${runs}.`);d()}}
+    const n=Y.train.length;
+    Kit.win(n===1?'The carriage reached its station.':`${n===2?'Both':`All ${n}`} carriages arrived on ${runs===1?'the first run':`run ${runs}`}.`);d()}}
 function fail(i,route){
   const me=run,color=me.want[i];me.frozen=me.t;svg.querySelector(`.car[data-i="${order[i]}"] .body`).classList.add('shake');Kit.beep(190,.25);
   Kit.say(`Carriage ${i+1} went to the ${PAINT[route.end][2]} station.`);

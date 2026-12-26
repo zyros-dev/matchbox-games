@@ -27,7 +27,7 @@ const Kit=window.Kit={
       S.level=Math.min(S.level,G.levels);$('t-sound').setAttribute('aria-pressed',S.snd);
       try{go(S.level,S.state)}catch(e){console.warn('saved game dropped',e);go(S.level)}
       if(!S.seen){S.seen=true;store();help()}
-      new ResizeObserver(()=>G.resize?.()).observe($('stage'));window.kitReady=true};
+      new ResizeObserver(()=>{if($('stage').clientWidth>50&&$('stage').clientHeight>50)G.resize?.()}).observe($('stage'));window.kitReady=true};
     let d=null;try{d=JSON.parse(localStorage.getItem(key()))}catch{}
     if(d||parent===window)return boot(d);
     let done=false;const fin=x=>{if(!done){done=true;boot(x)}};

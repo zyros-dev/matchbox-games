@@ -15,9 +15,9 @@ body{font-weight:600;background:linear-gradient(90deg,#d8323a 0 9%,var(--bg) 9% 
 
 .window,.slot,.bank{position:absolute}
 .window{overflow:hidden}
-.card{position:absolute;left:4px;right:4px;top:4px;bottom:0;border-radius:6px 6px 0 0;padding:8px 8px 0;
+.card{position:absolute;left:4px;right:4px;top:4px;bottom:0;border-radius:6px 6px 0 0;padding:8px 6px 0;
   background:repeating-linear-gradient(115deg,#c8242d 0 12px,var(--paper) 12px 20px,#1f3a8a 20px 32px,var(--paper) 32px 40px)}
-.paper{height:100%;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;color:var(--pen)}
+.paper{height:100%;padding-bottom:7px;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;color:var(--pen)}
 .card.sent{transform:translateY(105%);transition:transform .45s .45s cubic-bezier(.6,0,.9,.5)}
 .slot{border-radius:8px;background:#3a070b;box-shadow:0 3px 0 #e4626a,inset 0 3px 0 #1c0305}
 
@@ -27,7 +27,7 @@ body{font-weight:600;background:linear-gradient(90deg,#d8323a 0 9%,var(--bg) 9% 
   -webkit-mask:linear-gradient(#000 0 0) no-repeat 50%/calc(100% - 2*var(--r)) calc(100% - 2*var(--r)),radial-gradient(farthest-side,#000 96%,#0000) 0 0/calc(2*var(--r)) calc(2*var(--r)) round;
   mask:linear-gradient(#000 0 0) no-repeat 50%/calc(100% - 2*var(--r)) calc(100% - 2*var(--r)),radial-gradient(farthest-side,#000 96%,#0000) 0 0/calc(2*var(--r)) calc(2*var(--r)) round}
 .stamp i{height:100%;display:grid;place-items:center;font-style:normal;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
-.stamp svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#c8242d;stroke-width:9;stroke-linecap:round}
+.stamp svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#c8242d;stroke-width:5.5;stroke-linecap:round}
 .postmark{position:absolute;overflow:visible;pointer-events:none;animation:thump .28s cubic-bezier(.3,0,.4,1.4) both}
 .postmark *{fill:none;stroke:#14213f;stroke-width:3.5}
 .postmark text{fill:#14213f;stroke:#dcecf5;stroke-width:5;paint-order:stroke;font:700 21px var(--font);text-anchor:middle}
@@ -108,7 +108,7 @@ const LEVELS=[
  ["🐺 🐑 👕","a WOLF in SHEEP'S CLOTHING","Someone dangerous who seems harmless."],
  ["😴 🐕 🤥","let SLEEPING DOGS LIE","Leave an old quarrel alone."],
  ["🎹 🔁 💯","PRACTICE makes PERFECT","Do it often enough and you will get it right."],
- ["🏛️ 👷 x1️⃣ ☀️","ROME wasn't BUILT in ONE DAY","Big jobs take a long time."],
+ ["🏛️ 👷 x📅","ROME wasn't BUILT in ONE DAY","Big jobs take a long time."],
  ["✨ x🥇","ALL that GLITTERS is not GOLD","Something that looks valuable may be worthless."],
  ["🖊️ 💪 🗡️","the PEN is MIGHTIER than the SWORD","Writing can do more than force."],
  ["🥤 💥 🐪","the STRAW that BROKE the CAMEL'S BACK","The last small problem that made it all too much."],
@@ -167,27 +167,27 @@ function moveOn(){
 function takeLetter(t){
   if(finished||placed.includes(t)) return;
   const i=nextCell();
-  if(i<0) return Kit.say('That word is full. Tap a letter in it to take it back.');
+  if(i<0) return Kit.say('This word is full. Tap a letter to take it back.');
   snapshot();placed[i]=t;Kit.beep(430+i%8*25,.07);afterMove(cells[i].word);
 }
 function tapWord(w,i){
   if(finished||isDone(w)) return;
   const n=words.indexOf(w);
-  if(placed[i]>=0&&!hinted.has(i)){snapshot();placed[i]=-1;Kit.beep(300,.06);Kit.say('')}
+  if(placed[i]>=0&&!hinted.has(i)){snapshot();placed[i]=-1;Kit.beep(300,.06);quiet()}
   now=n;save();paint();
 }
 function afterMove(w){
   let news=null;
-  if(isDone(w)){news=w;Kit.beep(660,.14);Kit.say('');moveOn()}
-  else if(isFull(w)){Kit.beep(200,.18);Kit.say('That word is not right yet. Tap a letter to take it back.')}
-  else if(Kit.level>1) Kit.say('');
+  if(isDone(w)){news=w;Kit.beep(660,.14);quiet();moveOn()}
+  else if(isFull(w)){Kit.beep(200,.18);Kit.say('Not right yet. Tap a letter to take it back.')}
+  else if(Kit.level>1) quiet();
   save();paint(news,isFull(w)&&!isDone(w)?w:null);
   if(toWrite().every(isDone)) finish();
 }
 function undo(){
   if(finished) return;
   if(!history.length) return Kit.say('There is nothing to undo.');
-  [placed,now]=history.pop();Kit.say('');save();paint();
+  [placed,now]=history.pop();quiet();save();paint();
 }
 function restart(){
   if(finished) return;
@@ -206,6 +206,8 @@ function giveLetter(){
   if(!finished) Kit.say(ch+' is now in place.');
 }
 function showClue(){if(!finished){clueShown=true;Kit.say(LEVELS[Kit.level-1][2]);save()}}
+// Clears the last message, but keeps the clue on screen once it has been asked for.
+const quiet=()=>Kit.say(clueShown?LEVELS[Kit.level-1][2]:'');
 const save=()=>Kit.save({placed,now,hinted:[...hinted],hints,clueShown});
 
 /* ---------- posting the card ---------- */
@@ -256,13 +258,13 @@ function paint(news,bad){
       c.classList.toggle('next',i===next);c.classList.toggle('hinted',hinted.has(i)&&!done);
       c.classList.toggle('new',w===news);c.style.animationDelay=k*35+'ms'})});
   el.bank.querySelectorAll('.tile').forEach((b,i)=>{const u=placed.includes(i);b.classList.toggle('used',u);b.setAttribute('aria-disabled',u)});
-  const left=cells.filter((_,i)=>!right(i)).length;
-  Kit.stat(left===1?'1 letter to go':left+' letters to go');
+  const left=placed.filter(t=>t<0).length;
+  Kit.stat(left?left+(left===1?' letter left':' letters left'):toWrite().every(isDone)?'Posted':'Check the card');
   Kit.tool('undo').disabled=!history.length;
 }
 
 /* ---------- fitting ---------- */
-const SMALL=.52, GAP=.42;   // width of a printed letter and of a space, in cells
+const SMALL=.46, GAP=.5;   // width of a printed letter and of a space, in cells
 const widthOf=w=>w.size?w.size+(w.text.includes("'")?.35:0):Math.max(.6,w.text.length*SMALL);
 function breakLines(c,room){
   const lines=[];let used=Infinity;
@@ -274,18 +276,18 @@ function breakLines(c,room){
 }
 // Biggest letters and stamps that share the card: letters may not make the stamps smaller than 1.7 cells.
 function fitCard(W,H){
-  const count=el.stamps.querySelectorAll('.stamp').length, widest=(W-8-(count-1)*6)/count;
+  const count=el.stamps.querySelectorAll('.stamp').length, widest=(W-4-(count-1)*6)/count;
   for(let c=48;c>=16;c--){
-    const lines=breakLines(c,W-6); if(!lines) continue;
-    const row=Math.max(28,Math.round(c*1.16)), gap=c>30?6:3, stamp=Math.min(widest,150,H-14-lines.length*(row+gap));
-    if(stamp>=Math.min(widest,Math.max(42,c*1.9))||c===16) return {c,row,gap,lines,stamp:Math.max(24,stamp),used:stamp+lines.length*(row+gap)};
+    const lines=breakLines(c,W-(W<290?3:14)); if(!lines) continue;
+    const row=Math.max(28,Math.round(c*1.16)), gap=c>30?6:3, stamp=Math.min(widest,150,H-(H<200?5:20)-lines.length*(row+gap));
+    if(stamp>=Math.min(widest,Math.max(42,c*(c>26?2.5:1.9)))||c===16) return {c,row,gap,lines,stamp:Math.max(24,stamp),used:stamp+lines.length*(row+gap)};
   }
 }
 // Biggest tiles that fit the bank in as few rows as possible.
 function fitBank(W,H){
   let best=null;
   for(let rows=1;rows<=6;rows++){
-    const per=Math.ceil(tiles.length/rows), gap=6, w=Math.min(50,(W-(per-1)*gap)/per), h=Math.min(54,(H-(rows-1)*gap-4)/rows,w*1.25);
+    const per=Math.ceil(tiles.length/rows), gap=H<120?5:6, w=Math.min(50,(W-(per-1)*gap)/per), h=Math.max(28,Math.min(54,(H-(rows-1)*gap-4)/rows,w*1.25)); if(rows*(h+gap)-gap>H+14) continue;
     const size=Math.min(w,h*.95); if(!best||size>best.size+1.5) best={size,w,h,per,rows,gap,high:rows*h+(rows-1)*gap+4};
   }
   return best;
@@ -293,9 +295,9 @@ function fitBank(W,H){
 const put=(e,x,y,w,h)=>Object.assign(e.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
 function fit(){
   const W=Kit.stage.clientWidth, H=Kit.stage.clientHeight; if(!W||!el.card) return;
-  const wide=W>H*1.5, SLOT=14, cw=wide?Math.floor(W*.56):Math.min(W,620), bw=wide?W-cw-16:Math.min(W,620);
-  const bank=fitBank(bw-4,wide?H-8:H*(H<330?.37:.36));
-  const room=(wide?H:H-bank.high-8)-SLOT-6, f=fitCard(cw-28,room-14);
+  const wide=W>H*1.5, SLOT=H<330&&!wide?10:14, cw=wide?Math.floor(W*.56):Math.min(W,620), bw=wide?W-cw-16:Math.min(W,620);
+  const bank=fitBank(bw-4,wide?H-8:H*(H<330?.35:.36));
+  const room=(wide?H:H-bank.high)-SLOT-6, f=fitCard(cw-32,room-15);
   const ch=Math.min(room,Math.max(f.used+70,room*.55)), spare=wide?H-ch-SLOT-6:H-ch-SLOT-14-bank.high;
   const x=wide?0:(W-cw)/2, y=wide?spare/2:Math.min(spare*.4,60);
   put(el.window,x+6,y,cw-12,ch);put(el.slot,x,y+ch-3,cw,SLOT);
