@@ -31,6 +31,13 @@ The first 48 or so levels of a game are fixed. After them the phone makes every 
 - Change the mix of rules every ten levels. At most two special rules on one level (owner). No new rules, and no larger boards than the hardest fixed level.
 - Speed on this machine: half under 0.05 s, nine of ten under 0.6 s, worst under 2.5 s. Look quickly first, rate fully only what can win, solve last.
 
+## Lessons from the games
+- Measure each mix of rules on hard levels by itself. In Suitcase the hinge and the wet things make a case easier, so hard levels use other pairs.
+- When nothing comes near, change a nearly good board a little instead of starting over: that made One-room dungeon fast enough.
+- In a hot loop a shared `list[i] ?? 0` helper used on several kinds of array is slow. Reading in place halved the time in Ant colony.
+- Words: `plain.ts` in Word ladder and `words.ts` in Letter garden hold hand-filtered lists. Grim words may be typed but are never asked for. Notices for word lists are in `THIRD-PARTY-NOTICES.txt`.
+- `check.js` and level times mean little on a busy machine: two at a time at most.
+
 ## Doing it for a game
 1. `generate.ts`: a class with the `Recipe`, and `export const generator = new Procedural(new MyRecipe())`.
 2. `worker.ts`: `serve(generator)`. The build finds it by its name.

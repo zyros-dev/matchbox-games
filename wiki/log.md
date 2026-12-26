@@ -90,3 +90,6 @@
 
 ## [2026-12-26] update | No comments in the code
 - Owner: comments and doc comments fill the context for no reason. All 1326 removed (94,000 characters), and the lint check refuses new ones. What only comments knew is in [[code-notes]].
+
+## [2026-12-26] update | Endless levels in more games
+- Train yard, Seating plan, Light beam, Word ladder, Suitcase, Letter garden, One-room dungeon and Ant colony make their later levels on the phone. Lessons in [[generated-levels]].

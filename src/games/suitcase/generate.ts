@@ -21,17 +21,25 @@ const MIXES = [
   'hinge wet',
 ] as const;
 
-const WET_UNTIL = 0.8;
+const HARD = 0.65;
+const HARDER: ReadonlyMap<string, string> = new Map([
+  ['hinge wet', 'hinge pockets'],
+  ['wet', 'upright'],
+  ['upright wet', 'pockets upright'],
+  ['wet upright', 'upright'],
+  ['wet pockets', 'pockets'],
+]);
 
 export function planOf(level: number): Plan {
   const hot = heat(level, FIRST);
-  const mix: string = at(MIXES, Math.floor((level - FIRST - 1) / 10) % MIXES.length);
+  const planned: string = at(MIXES, Math.floor((level - FIRST - 1) / 10) % MIXES.length);
+  const mix = hot > HARD ? (HARDER.get(planned) ?? planned) : planned;
   return {
     tier: hot < 0.15 ? 0 : hot < 0.4 ? 1 : hot < 0.65 ? 2 : hot < 0.85 ? 3 : 4,
     pockets: mix.includes('pockets'),
     hinge: mix.includes('hinge'),
     upright: mix.includes('upright'),
-    wet: mix.includes('wet') && hot < WET_UNTIL,
+    wet: mix.includes('wet'),
   };
 }
 
