@@ -1,5 +1,6 @@
 import { Frame, type Lesson, type Rules } from '../../components/frame.ts';
-import { FixedLevels } from '../../levels/supply.ts';
+import { LevelWorker } from '../../levels/background.ts';
+import { EndlessLevels, type LevelSource } from '../../levels/supply.ts';
 import { piece } from '../../components/piece.ts';
 import { feel } from '../../feel/feel.ts';
 import { arrive, shake } from '../../feel/motion.ts';
@@ -8,6 +9,7 @@ import { EMBERS } from '../../feel/sparks.ts';
 import { rng } from '../../lib/rng.ts';
 import { at, calmMotion } from '../../lib/util.ts';
 import { barriers, bodies, bodyName, ground, lessonArt, TOTAL, vehicle } from './art.ts';
+import { generator } from './generate.ts';
 import { LEVELS } from './levels.ts';
 import {
   carAt,
@@ -68,8 +70,8 @@ const LESSONS: readonly Lesson[] = [
   },
 ];
 
-function parking(frame: () => Frame): Rules {
-  let L: Level = parse(at(LEVELS, 0));
+function parking(frame: () => Frame, levels: LevelSource<string>): Rules {
+  let L: Level = parse(levels.get(1));
   let now: Position = fresh(L);
   let names: string[] = [];
   let sel = -1;
@@ -354,7 +356,7 @@ function parking(frame: () => Frame): Rules {
   return {
     id: 'parking',
     title: 'Parking jam',
-    levels: new FixedLevels(LEVELS),
+    levels,
     lessons: LESSONS,
     tools: [
       {
@@ -414,8 +416,8 @@ function parking(frame: () => Frame): Rules {
     start: (level, saved) => {
       stop();
       praised.clear();
-      L = parse(at(LEVELS, level - 1));
-      const kept = read(saved, level);
+      L = parse(levels.get(level));
+      const kept = read(saved, L);
       now = kept && !isWon(L, kept.pos) ? kept : fresh(L);
       const begin = fresh(L).pos;
       blocked = L.cars.map((_, i) => inTheWay(L, begin, i));
@@ -466,4 +468,5 @@ function parking(frame: () => Frame): Rules {
   };
 }
 
-void Frame.open(parking);
+const levels = new EndlessLevels(LEVELS, generator, new LevelWorker<string>('parking'));
+void Frame.open((frame) => parking(frame, levels));

@@ -20,7 +20,7 @@ export const GROUPS: readonly { readonly title: string; readonly games: readonly
     games: [
       { id: 'liquid', name: 'Liquid sort', sleeve: RED, levels: 0 },
       { id: 'bookshelf', name: 'Bookshelf', sleeve: TEAL, levels: 0 },
-      { id: 'parking', name: 'Parking jam', sleeve: AMBER, levels: 60 },
+      { id: 'parking', name: 'Parking jam', sleeve: AMBER, levels: 0 },
       { id: 'knots', name: 'Knots', sleeve: BLUE, levels: 0 },
       { id: 'trainyard', name: 'Train yard', sleeve: VIOLET, levels: 0 },
       { id: 'lightbeam', name: 'Light beam', sleeve: RED, levels: 0 },
