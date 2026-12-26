@@ -1,6 +1,7 @@
-// node tools/check.js <id> [outdir]: fits every screen, every level can be won, old saves carry on. Exit 1 on failure.
+// node tools/check.js <id> [outdir]: fits every screen, every level can be won, old saves carry on, every piece answers a touch. Exit 1 on failure.
 const { chromium } = require('playwright'),
-  { open, finish, oldStates } = require('./play.js');
+  { open, finish, oldStates } = require('./play.js'),
+  { touches } = require('./touch.js');
 const SIZES = [
   [320, 418],
   [375, 560],
@@ -53,6 +54,7 @@ const win = async ([level, state]) => {
   let levels = 0,
     carried = 0;
   const jobs = [
+    async () => bad.push(...(await touches(id, browser))),
     async () => {
       for (const [w, h] of SIZES) {
         const g = await open(id, { w, h, browser }),
@@ -99,7 +101,7 @@ const win = async ([level, state]) => {
     id,
     bad.length
       ? 'FAIL\n  ' + bad.slice(0, 25).join('\n  ')
-      : `OK: ${levels} levels won, ${carried} old saves carried on, fits every screen`,
+      : `OK: ${levels} levels won, ${carried} old saves carried on, fits every screen, all touches answered`,
   );
   process.exit(bad.length ? 1 : 0);
 })();

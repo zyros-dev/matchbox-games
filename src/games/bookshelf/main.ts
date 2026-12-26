@@ -3,7 +3,7 @@ import { Frame, type Rules as Game } from '../../components/frame.ts';
 import { feel } from '../../feel/feel.ts';
 import { arrive, land, pop } from '../../feel/motion.ts';
 import { EMBERS } from '../../feel/sparks.ts';
-import { onTap } from '../../feel/touch.ts';
+import { isKeyPress, onTap } from '../../feel/touch.ts';
 import { at, calmMotion } from '../../lib/util.ts';
 import { arrangeShelves, PLANK, type Layout, type Spot } from './layout.ts';
 import { lessons } from './lessons.ts';
@@ -295,7 +295,7 @@ function bookshelf(frame: () => Frame): Game {
     // Keyboards and screen readers.
     stage.addEventListener('click', (e) => {
       const book = e.target instanceof Element ? e.target.closest<HTMLElement>('.bk') : null;
-      if (book && e.detail === 0) tap(order.indexOf(Number(book.dataset['b'])));
+      if (book && isKeyPress(e)) tap(order.indexOf(Number(book.dataset['b'])));
     });
   };
 

@@ -16,7 +16,6 @@ export function hits(box: Layout, letters: readonly string[]): string {
       look: 'hit',
       data: { i },
       style: `left:${box.cx + x}px;top:${box.cy + y}px;width:${size}px;height:${size}px`,
-      tick: false,
     });
   });
   const hub = box.S * 0.276;

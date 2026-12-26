@@ -4,7 +4,7 @@ import { feel } from '../../feel/feel.ts';
 import { arrive, pop } from '../../feel/motion.ts';
 import { sound } from '../../feel/sound.ts';
 import { EMBERS } from '../../feel/sparks.ts';
-import { onTap } from '../../feel/touch.ts';
+import { onTap, tickIfItFits } from '../../feel/touch.ts';
 import { at, calmMotion } from '../../lib/util.ts';
 import { badge, flag, FOOT, HW, ROW, SIDES, signed, tile, tileIcon } from './art.ts';
 import { LESSONS } from './lessons.ts';
@@ -118,10 +118,10 @@ function island(frame: () => Frame): Rules {
           label: `Coming up: ${TILES[t].name}`,
           data: { k, t },
           art: tileIcon(t),
-          tick: false,
         }),
       )
       .join('');
+    tickIfItFits(find('.queue', HTMLElement));
     frame().tool('undo').disabled = !placed.length;
   };
 

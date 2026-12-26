@@ -13,11 +13,6 @@
     line-height: 18px;
   }
 }
-#stage {
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-}
 #stage .scene {
   position: absolute;
   inset: 0;
@@ -111,9 +106,6 @@
 .seat.empty .tag {
   display: none;
 }
-.seat:not(.empty) .tick {
-  display: none;
-}
 .seat.empty .chair {
   opacity: 0.82;
 }
@@ -171,6 +163,7 @@
   mask-image: linear-gradient(transparent, #000 20px, #000 calc(100% - 26px), transparent);
 }
 #stage .place {
+  position: relative;
   display: grid;
   grid-template-columns: 44px 1fr;
   align-items: center;
@@ -183,6 +176,11 @@
   color: var(--glow-ink);
   text-align: left;
   touch-action: none;
+}
+/* When the cards scroll, only the portrait has the switch. The rest of the card scrolls. */
+#stage .long .tick {
+  display: block;
+  width: 47px;
 }
 #stage .place.pan {
   touch-action: pan-y;

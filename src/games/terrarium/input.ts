@@ -1,4 +1,5 @@
 /** Taps and drags on the stage. A short touch without movement is a tap. */
+import { isKeyPress } from '../../feel/touch.ts';
 import { thing } from './art.ts';
 import type { From } from './rules.ts';
 
@@ -90,7 +91,7 @@ export function listen(stage: HTMLElement, hands: Hands): Input {
   stage.addEventListener('pointercancel', up);
   // Keyboards and screen readers arrive as clicks without a pointer.
   stage.addEventListener('click', (e) => {
-    if (e.detail || hands.over() || e.target instanceof HTMLInputElement) return;
+    if (!isKeyPress(e) || hands.over()) return;
     const target = pieceAt(e);
     if (target) hands.tap(target, 0);
   });

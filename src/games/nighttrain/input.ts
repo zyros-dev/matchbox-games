@@ -1,6 +1,6 @@
 /** Fingers: taps, drags from the trolley or a window, and taps on the slip. It knows nothing about the night. */
 import { feel } from '../../feel/feel.ts';
-import { onTap } from '../../feel/touch.ts';
+import { isKeyPress, onTap } from '../../feel/touch.ts';
 import type { Key } from './night.ts';
 import { picture } from './view.ts';
 
@@ -56,7 +56,12 @@ export function listen(area: HTMLElement, game: Game): Input {
   };
 
   onTap(area, '.bell', game.ring);
+  // The unseen switch also clicks after a swipe, which must not cross a line out.
+  let start = { x: 0, y: 0 };
+  let swiped = false;
   area.addEventListener('pointerdown', (e) => {
+    start = { x: e.clientX, y: e.clientY };
+    swiped = false;
     if (e.button || game.busy() || drag || !(e.target instanceof Element)) return;
     const el = e.target.closest<HTMLElement>('.tok, .slot, .bell, .cart');
     if (!el || el.classList.contains('bell')) return;
@@ -65,6 +70,7 @@ export function listen(area: HTMLElement, game: Game): Input {
     area.setPointerCapture(e.pointerId);
   });
   area.addEventListener('pointermove', (e) => {
+    if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 12) swiped = true;
     if (e.pointerId !== drag?.id || drag.k === null) return;
     if (!drag.ghost) {
       if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) <= 9) return;
@@ -103,12 +109,13 @@ export function listen(area: HTMLElement, game: Game): Input {
     if (!(e.target instanceof Element)) return;
     const line = e.target.closest<HTMLElement>('.line');
     if (line) {
+      if (swiped && !isKeyPress(e)) return;
       game.cross(Number(line.dataset['i']));
       return;
     }
     const el = e.target.closest<HTMLElement>('.tok, .slot');
     // Keyboard presses arrive as clicks without a count.
-    if (el && e.detail === 0) game.tap(el, under(el, -1, -1));
+    if (el && isKeyPress(e)) game.tap(el, under(el, -1, -1));
   });
   return { cancel };
 }

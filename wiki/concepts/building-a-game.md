@@ -143,7 +143,7 @@ export function read(v: unknown, level: number): State | null {
 - `start` begins with an empty sub line. Call `frame().sub()` before you measure the stage, because the line changes its height.
 - `frame()` works from the first `start` on. Do not call it while the game object is being made.
 - A tapped piece is `piece()` with `onTap`. For a drawing with many parts, lay `piece()` buttons without art over one SVG.
-- A dragged piece is `piece({ tick: false, look: 'dragged' })` with your own pointer events and pointer capture. A short touch without movement must work as a tap.
+- A dragged piece is `piece({ look: 'dragged' })` with your own pointer events and pointer capture. A short touch without movement must work as a tap.
 - Rebuild the stage in `start`. After a move, change what changed, so pieces can travel.
 - `lessons`: the basics from level 1, then one for each new rule at the level that brings it, with a small drawing. A player sees each card once.
 
@@ -156,6 +156,8 @@ export function read(v: unknown, level: number): State | null {
 - Dragging: carry the piece a little above its landing cells, or the finger and the piece hide them. Keep the bottom row reachable.
 - Test drags with real touch events (CDP `Input.dispatchTouchEvent`).
 - Canvas games can use `feel` through unseen `piece()` buttons.
+- Replacing the `innerHTML` of a piece also removes its switch. Add `hapticSwitch()` again. `tools/check.js` reports a silent piece.
+- Text selection, the long-press menu and the tick are handled in the shared frame and `src/feel/touch.ts`. Never write code for one kind of phone in a game.
 - `check.js` measures buttons only. For a board that is dragged on, look at the cell size on 320x418 yourself.
 
 ## Rules for a move from the old version

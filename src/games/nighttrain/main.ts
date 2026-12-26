@@ -4,6 +4,7 @@ import { feel } from '../../feel/feel.ts';
 import { glideFrom, pop } from '../../feel/motion.ts';
 import { buzz, rush, sound, tone } from '../../feel/sound.ts';
 import { EMBERS } from '../../feel/sparks.ts';
+import { tickIfItFits } from '../../feel/touch.ts';
 import { at, calmMotion } from '../../lib/util.ts';
 import { NAMES } from './cast.ts';
 import { nightOf, NIGHTS } from './levels.ts';
@@ -79,6 +80,7 @@ function nighttrain(frame: () => Frame): Rules {
       const m = words.querySelector<HTMLElement>('.mark, .lie');
       if (m) words.scrollTop = m.offsetTop - words.clientHeight * 0.2;
     }
+    tickIfItFits(words);
     find('.slip').classList.toggle('below', words.scrollTop + words.clientHeight < words.scrollHeight - 4);
   };
 

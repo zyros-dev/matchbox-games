@@ -232,6 +232,7 @@
 .line {
   display: grid;
   grid-template-columns: 30px minmax(0, 1fr);
+  position: relative;
   gap: 7px;
   align-items: center;
   width: 100%;

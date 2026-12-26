@@ -6,7 +6,7 @@ import { feel } from '../../feel/feel.ts';
 import { arrive, pop, shake } from '../../feel/motion.ts';
 import { sound } from '../../feel/sound.ts';
 import { EMBERS } from '../../feel/sparks.ts';
-import { onTap } from '../../feel/touch.ts';
+import { hapticSwitch, onTap } from '../../feel/touch.ts';
 import { at } from '../../lib/util.ts';
 import { dragging } from './drag.ts';
 import { flip, MEET, pull } from './effects.ts';
@@ -83,7 +83,6 @@ function numbermerge(frame: () => Frame): Game {
             look: 'marble dragged',
             label: `Marble ${m.v}`,
             data: { id: m.id },
-            tick: false,
           }),
         );
         e = node(m.id);
@@ -91,7 +90,7 @@ function numbermerge(frame: () => Frame): Game {
       if (!e) continue;
       if (e.dataset['v'] !== String(m.v)) {
         e.dataset['v'] = String(m.v);
-        e.innerHTML = marbleArt(m.id, m.v) + '<span class="badge"></span>';
+        e.innerHTML = marbleArt(m.id, m.v) + '<span class="badge"></span>' + hapticSwitch();
         e.setAttribute('aria-label', `Marble ${m.v}`);
       }
       const s = seat(m);

@@ -4,7 +4,7 @@ import { piece } from '../../components/piece.ts';
 import { feel } from '../../feel/feel.ts';
 import { tone } from '../../feel/sound.ts';
 import { EMBERS } from '../../feel/sparks.ts';
-import { animatePresses } from '../../feel/touch.ts';
+import { animatePresses, isKeyPress } from '../../feel/touch.ts';
 import { at } from '../../lib/util.ts';
 import { ART } from './art.ts';
 import * as draw from './draw.ts';
@@ -332,7 +332,7 @@ function knots(frame: () => Frame): Rules {
     stage.addEventListener('lostpointercapture', drop);
     stage.addEventListener('click', (e) => {
       // keyboards and screen readers; touches were answered on pointerdown
-      if (e.detail !== 0 || e.target instanceof HTMLInputElement || !(e.target instanceof Element)) return;
+      if (!isKeyPress(e) || !(e.target instanceof Element)) return;
       const c = e.target.closest<HTMLElement>('.hole')?.dataset['c'];
       if (c !== undefined) tapHole(Number(c));
     });

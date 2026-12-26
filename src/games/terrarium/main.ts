@@ -185,7 +185,6 @@ function terrarium(frame: () => Frame): Rules {
             label: '',
             data: { k },
             art: thing(k, false) + '<b></b>',
-            tick: false,
             style: `left:${x}px;top:${y}px;width:${geo.slot}px;height:${geo.slot}px`,
           });
         })

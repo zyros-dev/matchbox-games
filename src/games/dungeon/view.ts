@@ -1,4 +1,5 @@
 /** The stage: the room with a button over every tile, the items you carry, and their size on this screen. */
+import { isKeyPress } from '../../feel/touch.ts';
 import { piece } from '../../components/piece.ts';
 import { at } from '../../lib/util.ts';
 import { ITEM_ART } from './art.ts';
@@ -16,8 +17,6 @@ export function board(room: Room, level: number): string {
       look: 'tile',
       label: 'Tile',
       data: { i },
-      // A swipe starts on a tile, and the unseen switch would hold on to the finger.
-      tick: false,
       style: `left:${percent(EDGE.side + (i % room.w) * 100, vw)};top:${percent(EDGE.top + Math.floor(i / room.w) * 100, vh)};width:${percent(100, vw)};height:${percent(100, vh)}`,
     }),
   ).join('');
@@ -85,7 +84,7 @@ export function listen(
     const k = hit.dataset['k'] as Item | undefined;
     // The unseen switch takes the touch, and its click comes through here.
     if (k) hold(k);
-    else if (e.detail === 0) tap(Number(hit.dataset['i']));
+    else if (isKeyPress(e)) tap(Number(hit.dataset['i']));
   });
   addEventListener('keydown', (e) => {
     const d = ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'].indexOf(e.key);

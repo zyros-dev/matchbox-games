@@ -60,7 +60,6 @@ export function scene(level: Level, order: Order, geo: Layout): string {
         data: { b: id },
         art: bookArt(b, w, room, tall),
         style: `width:${w}px;height:${room}px;left:${spot.x}px;top:${spot.y}px`,
-        tick: false,
       });
     })
     .join('');

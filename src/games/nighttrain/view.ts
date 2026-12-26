@@ -1,4 +1,5 @@
 /** Sizes and markup for the carriage, the trolley and the slip. Strings only; main.ts puts them in the page. */
+import { hapticSwitch } from '../../feel/touch.ts';
 import { piece } from '../../components/piece.ts';
 import { color } from '../../theme.ts';
 import { at, mix } from '../../lib/util.ts';
@@ -91,7 +92,6 @@ export function carriage(night: Night, a: Held, z: Sizes, held: Key | null): str
       look: `slot${held ? ' open' : ''}${front ? ' front' : ''}`,
       label: `${where}: ${has.map((k) => (isPerson(k) ? NAMES[k] : ITEM_ART[k][0])).join(', ') || 'empty'}`,
       data: { s },
-      tick: false,
       style: `left:${x0 + s * sw}px;width:${sw}px;--item:${item}px;--pane:${pane}px`,
       art: `<span class="sign" style="font-size:${small}px">${post}</span><span class="pane${who ? '' : ' dim'}">${face}</span>${things ? `<span class="sill">${sill}</span>` : ''}<span class="name" style="font-size:${small}px">${who ?? ''}</span>`,
     });
@@ -181,7 +181,6 @@ export function trolley(night: Night, a: Held, z: Sizes, held: Key | null, bellR
               look: `dragged tok${out ? ' out' : ''}${k === held && !out ? ' held' : ''}`,
               label: `${isPerson(k) ? NAMES[k] : ITEM_ART[k][0]}${out ? ', handed out' : ''}`,
               data: { k },
-              tick: false,
               style: `width:${z.cell}px`,
               art: `<span class="art">${picture(k)}</span><i class="shelf"></i>${z.labels ? `<span class="tag">${shortName(k)}</span>` : ''}`,
             });
@@ -197,7 +196,7 @@ export function slipLines(night: Night): string {
   return `<p>${night.intro}</p>${night.say
     .map(([w, words], i) => {
       const who = speaker(w);
-      return `<button type="button" class="line" data-i="${i}" aria-pressed="false">${bust(who, true)}<span class="words"><b>${NAMES[who]}:</b> ${words}</span></button>`;
+      return `<button type="button" class="line" data-i="${i}" aria-pressed="false">${bust(who, true)}<span class="words"><b>${NAMES[who]}:</b> ${words}</span>${hapticSwitch()}</button>`;
     })
     .join('')}`;
 }

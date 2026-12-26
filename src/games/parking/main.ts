@@ -442,7 +442,6 @@ function parking(frame: () => Frame): Rules {
         const back = c.gate ? c.gate.low : random() < 0.5;
         const turn = c.hor ? (back ? 180 : 0) : back ? 270 : 90;
         return piece({
-          tick: false,
           look: 'dragged car',
           label: at(names, i),
           data: { i },

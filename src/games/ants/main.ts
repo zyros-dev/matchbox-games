@@ -2,6 +2,7 @@
 import { Frame, type Rules } from '../../components/frame.ts';
 import { arrive, pop, shake } from '../../feel/motion.ts';
 import { buzz, sound } from '../../feel/sound.ts';
+import { hapticSwitch } from '../../feel/touch.ts';
 import { at, calmMotion } from '../../lib/util.ts';
 import { color } from '../../theme.ts';
 import { Board } from './board.ts';
@@ -383,6 +384,7 @@ function ants(frame: () => Frame): Rules {
 
   const draw = (): void => {
     board = new Board(frame().stage, L, level);
+    frame().stage.insertAdjacentHTML('beforeend', hapticSwitch()); // one for the whole board
     show();
   };
 

@@ -1,5 +1,6 @@
 /** Taps and drags on chairs and place cards. */
 import { feel } from '../../feel/feel.ts';
+import { isKeyPress } from '../../feel/touch.ts';
 
 export interface Hands {
   readonly over: () => boolean;
@@ -128,7 +129,7 @@ export function listen(stage: HTMLElement, hands: Hands): Input {
   // Keyboards and screen readers. The unseen switch sends its own click after a touch.
   stage.addEventListener('click', (e) => {
     const el = pieceAt(e);
-    if (el && e.detail === 0 && !(e.target instanceof HTMLInputElement) && !hands.over()) tap(el);
+    if (el && isKeyPress(e) && !hands.over()) tap(el);
   });
 
   return {

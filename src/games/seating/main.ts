@@ -5,6 +5,7 @@ import { feel } from '../../feel/feel.ts';
 import { arrive, pop, shake } from '../../feel/motion.ts';
 import { rush } from '../../feel/sound.ts';
 import { EMBERS } from '../../feel/sparks.ts';
+import { tickIfItFits } from '../../feel/touch.ts';
 import { at, calmMotion } from '../../lib/util.ts';
 import { CANDLE, CUSHION, HALO, chair, face, mark } from './art.ts';
 import { lessons } from './lessons.ts';
@@ -99,6 +100,7 @@ function seating(frame: () => Frame): Rules {
     frame().stage.classList.toggle('picking', sel >= 0 && sel >= L.fix);
     drawSeats(named);
     drawCards(L, chairs, cards, sel, named);
+    fades();
     frame().say(message());
     frame().sub(`${happy()} of ${L.g.length} happy`);
     frame().tool('undo').disabled = !hist.length;
@@ -108,6 +110,7 @@ function seating(frame: () => Frame): Rules {
   /** Scroll the list so this guest's card can be read. */
   const reveal = (g: number): void => {
     const list = q(frame().stage, '.list');
+    tickIfItFits(list);
     const b = at(cards, g);
     const top = b.offsetTop;
     const to =
@@ -384,7 +387,7 @@ function seating(frame: () => Frame): Rules {
             art: `<span class="chair">${chair(s % L.c === 0 ? CUSHION.cake : s % L.c === L.c - 1 ? CUSHION.punch : CUSHION.plain, s < L.c)}</span><span class="face"></span><span class="tag"></span>`,
           }),
         ).join('') +
-        `<div class="list scroll">${L.g.map((_, g) => piece({ look: 'place', label: name(g), data: { g }, tick: false })).join('')}</div>`;
+        `<div class="list scroll">${L.g.map((_, g) => piece({ look: 'place', label: name(g), data: { g } })).join('')}</div>`;
       seats = [...stage.querySelectorAll<HTMLElement>('.seat')];
       cards = [...stage.querySelectorAll<HTMLElement>('.place')];
       candles = [...stage.querySelectorAll<HTMLElement>('.candle')];

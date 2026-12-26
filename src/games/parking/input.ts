@@ -1,6 +1,7 @@
 /** Dragging, tapping and keys. A dragged vehicle stays exactly under the finger, along its own lane. */
 import type { Frame } from '../../components/frame.ts';
 import { feel } from '../../feel/feel.ts';
+import { isKeyPress } from '../../feel/touch.ts';
 import { at } from '../../lib/util.ts';
 import { carAt, exits, range, SIZE, type Level } from './rules.ts';
 
@@ -146,13 +147,14 @@ export function controls(board: Board): Controls {
     stage.addEventListener(
       'touchstart',
       (e) => {
-        e.preventDefault();
+        // a car's switch needs its touch, and stops the flick by itself
+        if (!(e.target instanceof HTMLInputElement)) e.preventDefault();
       },
       { passive: false },
     );
     stage.addEventListener('click', (e) => {
       const i = button(e);
-      if (i !== null && e.detail === 0) board.tap(i, [-1, -1]);
+      if (i !== null && isKeyPress(e)) board.tap(i, [-1, -1]);
     });
     stage.addEventListener('keydown', (e) => {
       const i = button(e);

@@ -55,3 +55,8 @@
 
 ## [2026-12-26] update | First verdict on the 15 games
 - The owner saw screenshots of all 15 and is happy with the look, no big issues at a glance. Playing them on a phone comes next
+
+## [2026-12-26] fix | The iPhone tick in every game
+- The owner felt no tick in Knots and wants one on nearly every tap. Causes: dragged pieces had none because of a guess in our guide, the Knots switches were smaller than the area that counts as a tap, and some pieces were redrawn before the finger lifted
+- Read Safari's source and rewrote the rules in [[juice-guide]]. Tested with a model of that code, waiting for the owner's phone
+- Also learned: an open app does not look for a new version until the menu is loaded again

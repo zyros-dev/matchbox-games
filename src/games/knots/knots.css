@@ -1,8 +1,5 @@
 #stage {
   touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
 }
 #stage canvas {
   position: absolute;
@@ -16,6 +13,12 @@
   position: absolute;
   border-radius: 50%;
   translate: -50% -50%;
+}
+/* Taps count well outside a hole, so its switch is larger too. */
+#stage .hole .tick {
+  inset: -40%;
+  width: 180%;
+  height: 180%;
 }
 #sub {
   font-variant-numeric: tabular-nums;

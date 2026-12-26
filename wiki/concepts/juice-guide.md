@@ -45,7 +45,13 @@ The reaction grows with the event. If everything celebrates, nothing does.
 
 ## Touch on phones
 - iPhone sites can't vibrate. A hidden switch over a control gives one small tick as the finger lifts. The owner felt it and wants it everywhere. `button()` and `piece()` include it.
-- Not on things that are dragged or scrolled (`tick: false`), because the switch may hold on to the finger. This is a guess, not tested.
+- One property, on by default: `button()` and `piece()` answer every touch, with the switch on iPhone and a short vibration on Android. The differences live only in `src/feel/touch.ts`. A game decides nothing, and `tools/check.js` fails if a piece is silent. The owner asked for this.
+- Dragged pieces have it too, and should tick once at the drop. An earlier rule said to leave it out there. That was a guess, and wrong. How it works, from Safari's source (`CheckboxSwitch.cpp`):
+  - The touch must start on the switch. Make the switch as large as the area that counts as a tap, and let nothing drawn on top take the touch (`pointer-events: none`).
+  - The tick comes when the finger lifts, wherever it is by then, if the switch is still in the page. `touch.ts` keeps a switch whose piece was redrawn.
+  - The switch then sends a click with `detail` 0, like a keyboard. Use `isKeyPress(e)` or one touch counts twice.
+  - A switch blocks scrolling. In a list that can scroll, call `tickIfItFits(list)`. If tapping there matters, leave a small switch on part of each row, like the portraits in Seating plan.
+  - A tick started by code (`label.click()`) no longer works in new versions of iOS.
 - Safari skips `:active` on quick taps. `.btn` uses a class for its pressed look instead.
 
 ## Sound

@@ -1,5 +1,6 @@
 /** A marble can be tapped or dragged onto another. A short touch without movement is a tap. */
 import { sound } from '../../feel/sound.ts';
+import { isKeyPress } from '../../feel/touch.ts';
 import { calmMotion } from '../../lib/util.ts';
 
 interface Hooks {
@@ -105,6 +106,6 @@ export function dragging(stage: HTMLElement, hooks: Hooks): void {
   // Keyboards only: touches are handled above.
   stage.addEventListener('click', (e) => {
     const target = marbleAt(e);
-    if (target && e.detail === 0) hooks.tap(Number(target.dataset['id']));
+    if (target && isKeyPress(e)) hooks.tap(Number(target.dataset['id']));
   });
 }

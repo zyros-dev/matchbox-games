@@ -1,4 +1,5 @@
 /** The place cards: who the guest is and what they ask for, with a tick or a cross. */
+import { hapticSwitch } from '../../feel/touch.ts';
 import { at } from '../../lib/util.ts';
 import { face, mark } from './art.ts';
 import { RULE, mood, rulesOf, status, words, type Level, type Status } from './rules.ts';
@@ -46,7 +47,7 @@ export function drawCards(
     }
     fill(
       b,
-      `<span class="who"><span class="face">${face(name, m)}</span><b>${name}</b></span><span class="lines">${rules.join('')}</span>`,
+      `<span class="who"><span class="face">${face(name, m)}</span><b>${name}</b></span><span class="lines">${rules.join('')}</span>${hapticSwitch()}`,
     );
     const asks = all.map((r) => words(l, RULE[r.k], r)).join(', ') || 'Happy anywhere';
     b.setAttribute('aria-label', `${name}${seated ? '' : ', standing'}. ${asks}`);

@@ -5,6 +5,7 @@ import { feel } from '../../feel/feel.ts';
 import { arrive, pop } from '../../feel/motion.ts';
 import { sound, tone } from '../../feel/sound.ts';
 import { EMBERS } from '../../feel/sparks.ts';
+import { isKeyPress } from '../../feel/touch.ts';
 import { at, calmMotion } from '../../lib/util.ts';
 import { color } from '../../theme.ts';
 import { badge, footOf, type Badge } from './art.ts';
@@ -463,7 +464,7 @@ function suitcase(frame: () => Frame): Rules {
     // keyboards and screen readers turn the focused thing
     b.addEventListener('click', (e) => {
       const t = e.target instanceof Element ? e.target.closest<HTMLElement>('.sc-thing') : null;
-      if (e.detail !== 0 || !t || frame().over || closing) return;
+      if (!isKeyPress(e) || !t || frame().over || closing) return;
       turn(Number(t.dataset['i']));
     });
   };
@@ -501,7 +502,6 @@ function suitcase(frame: () => Frame): Rules {
           const rule = b === 'up' ? ', stays upright' : b === 'wet' ? ', wet' : b === 'dry' ? ', must stay dry' : '';
           return piece({
             look: 'dragged sc-thing',
-            tick: false,
             label: `${thing(thingId).name}${rule}`,
             data: { i },
             style: `--foot:${footOf(thingId)}`,

@@ -133,8 +133,17 @@ button {
   cursor: pointer;
   touch-action: manipulation;
 }
-.btn:disabled .tick {
+.btn:disabled .tick,
+.long .tick {
   display: none;
+}
+/* The switch of a piece that was redrawn under the finger */
+.tick.kept {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
 }
 
 /* Settings row with a switch */

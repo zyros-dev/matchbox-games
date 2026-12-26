@@ -23,9 +23,6 @@
 .spot .tick {
   border-radius: 24%;
 }
-.spot.movable .tick {
-  display: none;
-}
 .spot::before,
 .slot::before {
   content: '';
@@ -38,6 +35,7 @@
   content: '';
   position: absolute;
   inset: 39%;
+  pointer-events: none;
   border-radius: 50%;
   background: rgb(255 230 214 / 0.55);
 }
