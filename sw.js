@@ -13,7 +13,7 @@ const FILES = {
   "assets/ants.css": "ac967cc0f2c8",
   "assets/ants.js": "4ba25ebf0dc2",
   "assets/bookshelf.css": "45591b608c6d",
-  "assets/bookshelf.js": "3f49c0223e1f",
+  "assets/bookshelf.js": "0e983a7a1d49",
   "assets/dungeon.css": "8e7f0087ed51",
   "assets/dungeon.js": "40e3dd60d951",
   "assets/island.css": "fc7a847b8b10",
