@@ -1,10 +1,11 @@
+import { triesToWin } from '../../engine/odds.ts';
 import { heat } from '../../levels/difficulty.ts';
 import { Procedural, type Ask, type Rated, type Recipe } from '../../levels/generator.ts';
 import { rng, type Rng } from '../../lib/rng.ts';
 import { at } from '../../lib/util.ts';
-import { moveName, rate, search } from './fast.ts';
 import { LEVELS, type Level } from './levels.ts';
-import { cleared, makeRoom, play, type Room } from './rules.ts';
+import { cleared, makeRoom, moveName, play, type Room } from './rules.ts';
+import { search } from './solver.ts';
 
 const FIRST = LEVELS.length;
 const WIDTH = 5;
@@ -122,7 +123,7 @@ export const scale = (raw: number): number => ((raw - 3) * 7) / 9.7;
 export function judge(map: readonly string[], items: string, goal: number): Pick | null {
   const found = search(makeRoom(map, items), MOST_TURNS);
   if (!found || found.best < FEWEST_BEST || found.best > MOST_BEST) return null;
-  const ratings = rate(found, MOST_TURNS);
+  const ratings = triesToWin(found.graph, MOST_TURNS);
   let pick: Pick | null = null;
   for (let turns = Math.max(4, found.best); turns <= Math.min(MOST_TURNS, found.best + SPARE); turns++) {
     const raw = ratings[turns];

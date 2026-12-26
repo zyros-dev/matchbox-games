@@ -2,12 +2,29 @@ import type { Level } from './levels.ts';
 import { listOf, record, text } from '../../engine/read.ts';
 import { replayed } from '../../engine/stored.ts';
 import { at } from '../../lib/util.ts';
+import { SCROLL, Turn, WAIT } from './position.ts';
 
 export type Kind = 'r' | 'a' | 'b' | 't' | 's' | 'w';
 export type Item = 'k' | 'n' | 'h' | 's';
 export type Move = string;
 
 export const ITEMS: readonly Item[] = ['k', 'n', 'h', 's'];
+const USED = 'knh';
+
+export const moveName = (a: number): Move =>
+  a < WAIT ? `g${a}` : a === WAIT ? 'w' : a < SCROLL ? `${USED.charAt((a - 5) >> 2)}${(a - 5) & 3}` : `s${a - SCROLL}`;
+
+function moveNumber(a: Move): number {
+  const kind = a.charAt(0);
+  const d = Number(a[1]);
+  if (kind === 'w') return WAIT;
+  if (!(Number.isInteger(d) && d >= 0 && d < 4)) return -1;
+  if (kind === 'g') return d;
+  if (kind === 's') return SCROLL + d;
+  const item = USED.indexOf(kind);
+  return item < 0 ? -1 : 5 + item * 4 + d;
+}
+
 const HEALTH: Readonly<Record<Kind, number>> = { r: 1, a: 1, b: 1, t: 2, s: 1, w: 1 };
 
 export interface Pos {
@@ -83,211 +100,53 @@ export function makeRoom(rows: readonly string[], items = ''): Room {
   };
 }
 
+const boards = new WeakMap<Room, Turn>();
+
+function turnAt(room: Room, s: Pos): Turn {
+  let turn = boards.get(room);
+  if (!turn) boards.set(room, (turn = new Turn(room)));
+  turn.load(s);
+  return turn;
+}
+
 export const health = (k: Kind): number => HEALTH[k];
 
 export const bodyAt = (s: Pos, i: number): number => s.p.findIndex((p, m) => p === i && at(s.hp, m) > 0);
 
 export const cleared = (s: Pos): boolean => !s.down && s.hp.every((x) => !x);
 
-const next = (room: Room, i: number, d: number): number => at(at(room.side, i), d);
-
-const open = (room: Room, j: number): boolean => j >= 0 && !at(room.wall, j);
-
-function distances(room: Room, h: number, flies: boolean): number[] {
-  const d = Array.from({ length: room.n }, () => 99);
-  const q = [h];
-  d[h] = 0;
-  if (flies)
-    for (const j of at(room.side, h))
-      if (open(room, j)) {
-        d[j] = 1;
-        q.push(j);
-      }
-  for (let k = 0; k < q.length; k++) {
-    const from = at(q, k);
-    for (const j of at(flies ? room.corner : room.side, from))
-      if (open(room, j) && d[j] === 99 && (flies || !at(room.pit, j))) {
-        d[j] = at(d, from) + 1;
-        q.push(j);
-      }
-  }
-  return d;
-}
-
-function strike(room: Room, s: Pos, k: Kind, i: number): number[] | null {
-  if (k === 'w') return [s.h, ...at(room.corner, s.h).filter((j) => open(room, j))];
-  if (k === 'b') return at(room.corner, i).includes(s.h) ? [s.h] : null;
-  for (let d = 0; d < 4; d++) {
-    if (k === 'a') {
-      const line: number[] = [];
-      let see = false;
-      for (let j = next(room, i, d); open(room, j); j = next(room, j, d)) {
-        line.push(j);
-        if (j === s.h) see = true;
-      }
-      if (see) return line;
-    } else if (next(room, i, d) === s.h) {
-      if (k !== 't') return [s.h];
-      return [s.h, next(room, s.h, (d + 1) % 4), next(room, s.h, (d + 3) % 4)].filter((j) => open(room, j));
-    }
-  }
-  return null;
-}
-
 export function plans(room: Room, s: Pos): Plan[] {
-  const taken = new Set<number>();
-  const found: (number[] | undefined)[] = [];
-  const col = (i: number): number => i % room.w;
-  const row = (i: number): number => Math.floor(i / room.w);
-  return room.kinds.map((k, m): Plan => {
-    if (at(s.hp, m) === 0) return null;
-    const i = at(s.p, m);
-    const hit = strike(room, s, k, i);
-    if (hit) return { hit };
-    const flies = k === 'b';
-    const dist = (found[flies ? 1 : 0] ??= distances(room, s.h, flies));
-    let to = -1;
-    let best = -1;
-    for (const j of at(flies ? room.corner : room.side, i)) {
-      if (
-        !open(room, j) ||
-        (at(room.pit, j) && !flies) ||
-        at(dist, j) >= at(dist, i) ||
-        taken.has(j) ||
-        j === s.h ||
-        bodyAt(s, j) >= 0
-      )
-        continue;
-      const straight = flies
-        ? -Math.abs(col(j) - col(s.h)) - Math.abs(row(j) - row(s.h)) + 99
-        : col(j) === col(i)
-          ? Math.abs(row(i) - row(s.h)) + 0.5
-          : Math.abs(col(i) - col(s.h));
-      if (straight > best) {
-        best = straight;
-        to = j;
-      }
-    }
-    if (to < 0) return null;
-    taken.add(to);
-    return { to };
-  });
+  const turn = turnAt(room, s);
+  turn.plan();
+  return turn.meant();
 }
-
-export function firstInLine(room: Room, s: Pos, from: number, d: number): number {
-  for (let j = next(room, from, d); open(room, j); j = next(room, j, d)) {
-    const m = bodyAt(s, j);
-    if (m >= 0) return m;
-  }
-  return -1;
-}
-
-const count = (s: Pos, item: string): number => s.t[ITEMS.indexOf(item as Item)] ?? 0;
 
 export function legal(room: Room, s: Pos, a: Move): boolean {
-  if (s.down) return false;
-  const kind = a[0] ?? '';
-  const d = Number(a[1]);
-  if (kind === 'w') return true;
-  if (kind === 's') return count(s, 's') > 0 && (s.hp[d] ?? 0) > 0 && !at(room.pit, at(s.p, d));
-  if (!(d >= 0 && d < 4)) return false;
-  const j = next(room, s.h, d);
-  if (kind === 'g') {
-    if (!open(room, j)) return false;
-    const m = bodyAt(s, j);
-    return m >= 0 ? room.kinds[m] !== 's' : !at(room.pit, j);
-  }
-  if (!count(s, kind)) return false;
-  if (kind === 'k') return j >= 0 && bodyAt(s, j) >= 0;
-  const m = firstInLine(room, s, s.h, d);
-  if (kind === 'n') return m >= 0 && room.kinds[m] !== 's';
-  if (kind === 'h') return m >= 0 && s.p[m] !== j;
-  return false;
+  const code = moveNumber(a);
+  return !s.down && code >= 0 && turnAt(room, s).legal(code);
 }
 
 export function movesOf(room: Room, s: Pos): Move[] {
-  const four = (k: string): Move[] => [0, 1, 2, 3].map((d) => `${k}${d}`);
-  return [...four('g'), 'w', ...four('k'), ...four('n'), ...four('h'), ...room.kinds.map((_, i) => `s${i}`)].filter(
-    (a) => legal(room, s, a),
-  );
+  return Array.from({ length: SCROLL + room.kinds.length }, (_, a) => moveName(a)).filter((a) => legal(room, s, a));
 }
 
 export function target(room: Room, s: Pos, a: Move): number {
   const d = Number(a[1]);
-  if (a.startsWith('n') || a.startsWith('h')) return s.p[firstInLine(room, s, s.h, d)] ?? -1;
+  if (a.startsWith('n') || a.startsWith('h')) return s.p[turnAt(room, s).inLine(d)] ?? -1;
   if (a.startsWith('s')) return s.p[d] ?? -1;
   if (a === 'w') return s.h;
-  return next(room, s.h, d);
+  return at(at(room.side, s.h), d);
 }
 
-const copy = (s: Pos): Pos => ({ h: s.h, p: [...s.p], hp: [...s.hp], t: [...s.t], down: s.down });
-
 export function play(room: Room, s: Pos, a: Move, film?: Pos[]): Pos {
-  const plan = plans(room, s);
-  const n = copy(s);
-  n.down = false;
-  const kind = a[0] ?? '';
-  const d = Number(a[1]);
-  const shot = (): void => {
-    film?.push(copy(n));
-  };
-  const hurtOne = (m: number): void => {
-    n.hp[m] = at(n.hp, m) - 1;
-    plan[m] = null;
-  };
-  const flies = (m: number): boolean => room.kinds[m] === 'b';
-  const moveTo = (m: number, to: number): void => {
-    n.p[m] = to;
-    if (at(room.pit, to) && !flies(m)) n.hp[m] = 0;
-  };
-  if (kind === 'g') {
-    const j = next(room, s.h, d);
-    const m = bodyAt(n, j);
-    if (m >= 0) hurtOne(m);
-    else n.h = j;
-  } else if (kind !== 'w') {
-    const item = ITEMS.indexOf(kind as Item);
-    n.t[item] = at(n.t, item) - 1;
-    if (kind === 'k') {
-      const j = next(room, s.h, d);
-      const m = bodyAt(n, j);
-      const to = next(room, j, d);
-      plan[m] = null;
-      if (open(room, to) && bodyAt(n, to) < 0) moveTo(m, to);
-    } else if (kind === 'n') hurtOne(firstInLine(room, n, n.h, d));
-    else if (kind === 'h') {
-      const j = next(room, s.h, d);
-      const m = firstInLine(room, n, n.h, d);
-      plan[m] = null;
-      while (at(n.hp, m) && n.p[m] !== j) moveTo(m, next(room, at(n.p, m), (d + 2) % 4));
-    } else {
-      plan[d] = null;
-      n.h = at(n.p, d);
-      n.p[d] = s.h;
-    }
-  }
-  shot();
-  const hurt = new Set<number | 'you'>();
-  plan.forEach((q, m) => {
-    if (!q || !('hit' in q) || at(n.hp, m) === 0) return;
-    for (const i of q.hit) {
-      const b = i === n.h ? 'you' : bodyAt(n, i);
-      if (b !== -1) {
-        hurt.add(b);
-        if (room.kinds[m] === 'a') break;
-      }
-    }
-  });
-  for (const b of hurt)
-    if (b === 'you') n.down = true;
-    else n.hp[b] = at(n.hp, b) - 1;
-  shot();
-  if (!n.down)
-    plan.forEach((q, m) => {
-      if (q && 'to' in q && at(n.hp, m) > 0 && q.to !== n.h && bodyAt(n, q.to) < 0) n.p[m] = q.to;
+  const turn = turnAt(room, s);
+  turn.plan();
+  const shot =
+    film &&
+    ((down: boolean): void => {
+      film.push(turn.pos(down));
     });
-  shot();
-  return n;
+  return turn.pos(!turn.act(moveNumber(a), shot));
 }
 
 export interface State {

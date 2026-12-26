@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { LIMIT, moveName, rate, search } from '../src/games/dungeon/fast.ts';
+import { triesToWin } from '../src/engine/odds.ts';
 import { generator, scale } from '../src/games/dungeon/generate.ts';
 import { LEVELS, type Level } from '../src/games/dungeon/levels.ts';
-import { cleared, makeRoom, play, begin, readState } from '../src/games/dungeon/rules.ts';
-import { nextMove, solveRoom } from '../src/games/dungeon/solver.ts';
+import { cleared, makeRoom, moveName, play, begin, readState } from '../src/games/dungeon/rules.ts';
+import { LIMIT, nextMove, search, solveRoom } from '../src/games/dungeon/solver.ts';
 import { at } from '../src/lib/util.ts';
 
 function solution(level: Level, name: string): string[] {
@@ -79,7 +79,7 @@ void test('the same number always gives the same level', () => {
 function ratingOf({ map, items, turns, best }: Level): number {
   const found = search(makeRoom(map, items), turns, LIMIT * 2);
   assert.equal(found?.best, best, map.join());
-  return scale(rate(found, turns)[turns] ?? Number.NaN);
+  return scale(triesToWin(found.graph, turns)[turns] ?? Number.NaN);
 }
 
 void test('the quick search agrees with the hints, and the rating climbs with the first levels', () => {

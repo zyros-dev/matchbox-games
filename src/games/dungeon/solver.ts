@@ -1,67 +1,54 @@
-import { at } from '../../lib/util.ts';
-import { cleared, movesOf, play, type Move, type Pos, type Room } from './rules.ts';
+import { Graph } from '../../engine/search.ts';
+import { Turn } from './position.ts';
+import { moveName, type Move, type Pos, type Room } from './rules.ts';
+
+export const LIMIT = 4000;
+const ROOMY = LIMIT * 2;
+const WIDEST = 90_000;
+const MOVES = 21;
+
+let shared: Graph | undefined;
+
+export interface Found {
+  readonly best: number;
+  readonly solution: readonly number[];
+  readonly graph: Graph;
+}
+
+export function search(room: Room, depth: number, states = LIMIT, untilSolved = false): Found | null {
+  shared ??= new Graph(ROOMY, MOVES);
+  const turn = new Turn(room);
+  turn.load(room.start);
+  const fits = shared.explore(turn, turn.low, turn.high, { depth, states, untilSolved });
+  if (!fits || shared.goal < 0) return null;
+  const solution = shared.path(shared.goal);
+  return { best: solution.length, solution, graph: shared };
+}
 
 export interface Solved {
-  readonly id: ReadonlyMap<string, number>;
-  readonly all: readonly Pos[];
-  readonly next: readonly (readonly (readonly [Move, number])[])[];
-  readonly turns: Int32Array;
+  readonly find: (s: Pos) => number;
+  readonly graph: Graph;
+  readonly steps: Int32Array;
 }
 
-export const keyOf = (s: Pos): string =>
-  String.fromCharCode(s.h + 1, ...s.p.map((x, m) => (at(s.hp, m) ? x * 3 + at(s.hp, m) : 0)), ...s.t);
-
-export function solveRoom(room: Room, s: Pos, left: number, limit = 9e4): Solved | null {
-  const id = new Map([[keyOf(s), 0]]);
-  const all = [s];
-  const depth = [0];
-  const next: [Move, number][][] = [];
-  const back: number[][] = [[]];
-  for (let i = 0; i < all.length; i++) {
-    if (all.length > limit) return null;
-    const out: [Move, number][] = [];
-    next[i] = out;
-    const here = at(all, i);
-    if (at(depth, i) >= left || cleared(here)) continue;
-    for (const a of movesOf(room, here)) {
-      const n = play(room, here, a);
-      if (n.down) continue;
-      const k = keyOf(n);
-      let x = id.get(k);
-      if (x === undefined) {
-        x = all.length;
-        id.set(k, x);
-        all.push(n);
-        depth.push(at(depth, i) + 1);
-        back.push([]);
-      }
-      out.push([a, x]);
-      at(back, x).push(i);
-    }
-  }
-  const turns = new Int32Array(all.length).fill(-1);
-  const q: number[] = [];
-  all.forEach((n, i) => {
-    if (cleared(n)) {
-      turns[i] = 0;
-      q.push(i);
-    }
-  });
-  for (let k = 0; k < q.length; k++) {
-    const to = at(q, k);
-    for (const i of at(back, to))
-      if ((turns[i] ?? 0) < 0) {
-        turns[i] = (turns[to] ?? 0) + 1;
-        q.push(i);
-      }
-  }
-  return { id, all, next, turns };
+export function solveRoom(room: Room, s: Pos, depth: number): Solved | null {
+  const graph = new Graph(WIDEST, MOVES);
+  const turn = new Turn(room);
+  const find = (from: Pos): number => {
+    turn.load(from);
+    return graph.find(turn.low, turn.high);
+  };
+  turn.load(s);
+  if (!graph.explore(turn, turn.low, turn.high, { depth, states: WIDEST })) return null;
+  return { find, graph, steps: graph.stepsToSolved() };
 }
 
-export function nextMove(solved: Solved, s: Pos, left: number): Move | null {
-  const i = solved.id.get(keyOf(s));
-  if (i === undefined || s.down) return null;
-  const t = solved.turns[i] ?? -1;
-  if (t < 1 || t > left) return null;
-  return solved.next[i]?.find(([, j]) => solved.turns[j] === t - 1)?.[0] ?? null;
+export function nextMove({ find, graph, steps }: Solved, s: Pos, left: number): Move | null {
+  const i = find(s);
+  if (i < 0 || s.down) return null;
+  const away = steps[i] ?? -1;
+  if (away < 1 || away > left) return null;
+  for (let e = graph.first[i] ?? 0; e < (graph.first[i + 1] ?? 0); e++)
+    if (steps[graph.to[e] ?? 0] === away - 1) return moveName(graph.move[e] ?? 0);
+  return null;
 }
