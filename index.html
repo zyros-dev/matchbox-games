@@ -107,6 +107,8 @@ addEventListener('message',e=>{const f=$('play'),d=e.data;if(e.source!==f.conten
 // match the strips around the notch and home bar to the open game
 $('play').onload=e=>{try{e.target.style.background=e.target.contentWindow.getComputedStyle(e.target.contentDocument.body).backgroundColor}catch{}};
 route();
+// ask the browser not to clear saved progress when space runs low
+try{navigator.storage?.persist?.().catch(()=>{})}catch{}
 // offline copy, only on its own site
 if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').then(()=>caches.open('matchbox')).then(c=>c.addAll(['./','kit.js','kit.css','manifest.webmanifest','icon-192.png',...Object.keys(LEVELS).map(i=>`games/${i}.html`)])).catch(()=>{});
 }
