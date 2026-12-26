@@ -1,0 +1,317 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Ant colony</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6dc6b">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Asap:wght@500;600;700&family=Londrina+Solid:wght@400;900&display=swap">
+<link rel="stylesheet" href="../kit.css">
+<style>
+/* The whole screen is one slice through a garden bed: lemon sky behind the level name, grass at the top of the
+   board, soil below it and dark subsoil under the buttons. Anything hollow or tappable is the color of dry sand. */
+:root{color-scheme:light;--bg:#6a4431;--panel:#f2cd92;--ink:#2b1610;--accent:#b3154f;--accent-ink:#fff;--font:Asap,"Trebuchet MS",ui-sans-serif,system-ui,sans-serif;--cut:"Londrina Solid",Asap,Impact,sans-serif}
+#land{position:fixed;inset:0;pointer-events:none}
+#land>*{position:absolute;left:0;right:0}
+#sky{top:0;background:#f6dc6b}
+#deep{bottom:0;background:#38201a}
+#grass{height:22px;background:repeat-x left bottom/88px 22px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 88 22'%3E%3Cpath d='M0 22V9L5 14 8 3 13 13 19 7 23 14 30 1 34 13 41 6 45 14 52 8 56 13 61 2 67 14 72 7 77 13 83 5 88 9V22Z' fill='%235f8d2d'/%3E%3Cpath d='M0 22V17L9 13 16 18 27 14 37 18 48 14 58 18 70 14 80 18 88 17V22Z' fill='%23406a1f'/%3E%3C/svg%3E")}
+#k-top .kb{background:none}
+#k-lvl b,.k-veil h2,.k-go{font-family:var(--cut);font-weight:900;letter-spacing:.01em}
+#k-lvl b{font-size:25px}
+#k-lvl span{font-size:16px;font-weight:700}
+#k-tools .kb{border-radius:22px 22px 18px 18px;font-weight:600;box-shadow:inset 3px 4px 0 #cf9c58}
+#k-tools .kb:active{box-shadow:inset 3px 7px 0 #cf9c58}
+#k-tools .kb[aria-pressed=true]{background:#f6dc6b;color:var(--ink)}
+#k-msg{font-weight:600}
+.k-veil{border-radius:34px 28px 38px 26px;background:#f2cd92f7;box-shadow:inset 5px 7px 0 #cf9c58}
+.k-veil h2{font-size:38px}
+.k-go{border-radius:18px;font-size:22px;font-weight:400}
+#k-grid button{border-radius:50%;aspect-ratio:1;font-weight:600;justify-self:center;width:50px;background:#d9a764}
+#k-grid button.won{background:var(--accent);color:#fff}
+#stage svg{position:absolute;inset:0;display:block;touch-action:none;cursor:pointer}
+#stage text{font-family:var(--font);font-weight:700;text-anchor:middle}
+.scout{transition:transform .12s linear}
+.rivals{transition:opacity .45s}
+.rivals.gone{opacity:0}
+.pop{animation:pop .28s ease-out}
+@keyframes pop{0%{scale:.6}60%{scale:1.14}100%{scale:1}}
+.no{animation:no .3s linear}
+@keyframes no{25%{translate:-3px 0}75%{translate:3px 0}}
+.fade{animation:fade 1.6s ease-in forwards}
+@keyframes fade{to{opacity:0}}
+.guide{stroke-dasharray:2 13;animation:guide .9s linear infinite}
+@keyframes guide{to{stroke-dashoffset:-15}}
+@media(max-height:480px) and (min-width:560px){#k-top{background:#f6dc6b;border-radius:16px;align-self:center;padding:8px 4px}#k-tools .kb{border-radius:16px}}
+</style></head>
+<body><div id="land"><div id="sky"></div><div id="deep"></div><div id="grass"></div></div>
+<script src="../kit.js"></script><script>{
+// ---- levels: digs allowed, then rows. N nest, o food, # stone, ~ clay (2 digs), r red ant, + honeydew, s soldier ants, . soil
+// Made offline and proved with finish() below: from level 7 on, the digs allowed are the fewest that can possibly work.
+// The ramp was measured by letting a careless player join the goals in random order, each by some shortest way, thousands
+// of times. Counted as halvings of that player's win rate it climbs from 0.3 at level 4 to 5 at level 27 and 9.6 at level 48.
+const LEVELS=[
+'5 ...../.N.../...../...o./.....',
+'7 ...../...N./...../o..../..o..',
+'8 ...../.No#./.##../...../.o...',
+'6 ..#../#..../..N../...../o..o#',
+'9 .o.../...../..#../o#N../.....',
+'7 ....#/o.#N#/..o../.o.../...../...#.',
+'10 .o.../r..../...#./.o#N./...../..o..',
+'8 #..o./....r/#N.../...o./.#.../..#o.',
+'9 o.r../.o..o/....#/...../...N#/....#',
+'7 ...../.#.../.o.N#/..o../...../o.o..',
+'14 ....o/...../o..r./....o/o..../#.N.#',
+'15 .N.o../.~...#/.~~~~o/....~./....../....o./.o...#',
+'11 N.o.../...#../...o../....../#..#o~/...~~~/...~o.',
+'13 ....o./.....o/...~#./N..~o./...~~~/#..o##/......',
+'11 #..~~~/o...~~/.....o/o.N..#/....~o/.#..../.#..#.',
+'16 ....o./.o#o#./~#..../~~.r../o.o.../...#../#..N..',
+'19 ....../o#...#/.....o/r....#/.....o/o#N#../....o#',
+'10 .+...o/...o#./.#..../.o..o./..#.../....../...N#.',
+'10 .o#.../...+../.....#/....../o...../.o..#./#.#N.o',
+'10 .+...o/#o#.../..#.o#/..o.../#N...o/.....#/......',
+'13 #...../.o...o/....../#..+../N~#.o./.~...o/~~#o..',
+'18 .....o/.N...#/r.o.../.o#.../..#..o/....o./o..#..',
+'13 .+..+#/..#.#N/...~../o.#~../..o~../....../o.o.#.',
+'16 o..r../..#.o./..o+#./....../#...../o.#..N/..o...',
+'12 ....../....r./.....#/..o..N/o.#.../....s./.ro##o',
+'15 .....o/#o..r./...o.#/....#N/#...../o..s../.....#',
+'14 .s#or./...#../...#o./o....r/.#.o../....../#..N..',
+'8 .+.o.#/#.o.o./....../~...#./~..~~~/...~.o/.##N.+',
+'12 ..+..+/o..#.o/..##N./...#../..r.../#o...s/o..r..',
+'22 #.N.../....#./..r..o/.o..~./#.o.~#/o#~.~~/.o~~o~',
+'14 r...o#/..N#../..#.r./.....o/.o#.../+...../o...o.',
+'9 .#.#.s/.....+/#.o.o./....#o/.N..../..#.r./r....o',
+'17 ..r.../o..o../~~#.o#/~s..../#....#/o#..../r....N',
+'27 ..o#.o./.o.o.#./....r.~/..##..~/.....#~/.o...N~/...o.~~/.o.~~o#',
+'11 ...o../##..s+/+.#..o/o#o.../..#..o/.r.N#./.....r',
+'17 #....../.o...../#...#.o/o.r..../...+o../......./..o..../o..N#.#',
+'23 .o..o./.#.r../.N#..o/~..~../~~~.o./#.~o../o~~.o#',
+'13 ..o...#/......o/~.....+/~.....#/....o../#.+o.../#.~..o./N~~~..#',
+'17 ......N/#o...o#/...o.../o..#..r/.#...o./r....../.o...o./.+.....',
+'21 .r..##o/....#../#..o#o~/~o...~~/~~#...~/o~.r.../..o..N./.o.....',
+'15 ......./...#.o#/.r...../o...o../......o/...s.#./...+..#/.N....o',
+'12 o..s.../.N...../..#..../r....#./.#.o.../......#/.+.r.o./+o..#.o',
+'14 +##N..o/......./#...o../.#...../....o~./.....~./o....~o/+......',
+'15 ....s../....#o./...#N#./......o/......./.+.#.o./.o....r/...r..o',
+'22 o.....#/~..r..o/~....../~##o.../o..#.N./..r..../#....../..#.o.s',
+'17 .#..or./...N#../......./....~../s..o~#./#.o.~.o/#....o./.o.....',
+'11 #.r.+../.o.+o.o/r..#.#./.s...../#....o./o...N../.....o./......#',
+'17 .#..#N./##.s.../+....../o...o../..r..../.o.o.../...#.#./o.....o',
+];
+const INTRO={1:'Drag from the nest to the food.',2:'A tunnel can branch from any square.',3:'Ants dig around stone.',
+  7:'Red ants guard the striped squares.',12:'A square of clay takes 2 digs.',18:'Honeydew gives you 3 more digs.',25:'Reach the soldiers to clear the red ants.'};
+// ---- rules
+const GIFT=3; // digs earned by reaching a honeydew drop
+function parse(n){
+  const[digs,rows]=LEVELS[n-1].split(' '),grid=rows.split('/'),R=grid.length,C=grid[0].length,kind=[...grid.join('')],all=kind.map((_,i)=>i);
+  const nb=all.map(i=>{const r=i/C|0,c=i%C,a=[];if(r)a.push(i-C);if(c<C-1)a.push(i+1);if(r<R-1)a.push(i+C);if(c)a.push(i-1);return a});
+  const at=k=>all.filter(i=>kind[i]===k),rivals=at('r'),guard=kind.map(()=>false);
+  rivals.forEach(i=>[i,...nb[i]].forEach(j=>guard[j]=true));
+  return{R,C,n:kind.length,kind,nb,digs:+digs,nest:at('N')[0],foods:at('o'),honey:at('+'),soldier:at('s')[0]??-1,rivals,guard,cost:kind.map(k=>k==='N'?0:k==='~'?2:1)}}
+// A square can be dug unless it is stone, or guarded while the soldier ants are not joined up.
+const canDig=(L,i,posted)=>L.kind[i]!=='#'&&(posted||!L.guard[i]);
+
+// Cheapest way to finish from the squares already dug (a Steiner tree, by Dreyfus and Wagner's method).
+// Returns {cost, cells}, where cost counts new digs less any honeydew gained, or null.
+function finish(L,dug){
+  const plans=[],have=L.soldier>=0&&dug[L.soldier];
+  if(!have)plans.push(finishWith(L,dug,false));
+  if(L.soldier>=0)plans.push(finishWith(L,dug,true));
+  return plans.filter(Boolean).sort((a,b)=>a.cost-b.cost)[0]||null}
+function finishWith(L,dug,posted){
+  const need=L.foods.filter(i=>!dug[i]);if(posted&&!dug[L.soldier])need.push(L.soldier);
+  const goals=[...need,...L.honey.filter(i=>!dug[i])],k=goals.length,n=L.n,full=1<<k,must=(1<<need.length)-1,INF=9999;
+  const price=L.cost.map((c,i)=>dug[i]?0:c),best=new Int16Array(full*n).fill(INF),from=new Int32Array(full*n).fill(-1); // from: a cell, or n + the submask joined here
+  for(let m=1;m<full;m++){const o=m*n,queue=[];
+    if(!(m&(m-1))){const g=goals[Math.log2(m)];if(!canDig(L,g,posted))continue;best[o+g]=price[g];queue.push(g)}
+    else for(let v=0;v<n;v++){for(let s=(m-1)&m;s>(m^s);s=(s-1)&m){const c=best[s*n+v]+best[(m^s)*n+v]-price[v];if(c<best[o+v]){best[o+v]=c;from[o+v]=n+s}}if(best[o+v]<INF)queue.push(v)}
+    for(let q=0;q<queue.length;q++){const v=queue[q];for(const u of L.nb[v])if(canDig(L,u,posted)&&best[o+v]+price[u]<best[o+u]){best[o+u]=best[o+v]+price[u];from[o+u]=v;queue.push(u)}}}
+  let pick=-1,cost=INF;
+  for(let m=0;m<full;m++)if((m&must)===must){let c=m?best[m*n+L.nest]:0;for(let b=need.length;b<k;b++)if(m>>b&1)c-=GIFT;if(c<cost){cost=c;pick=m}}
+  if(cost>INF/2)return null;
+  const cells=dug.slice(),stack=pick?[[pick,L.nest]]:[];
+  while(stack.length){const[m,v]=stack.pop();cells[v]=true;const f=from[m*n+v];if(f>=n)stack.push([f-n,v],[m^(f-n),v]);else if(f>=0)stack.push([m,f])}
+  // The way to the soldier ants must not itself run past the red ants.
+  if(posted&&!dug[L.soldier]&&!route(L,dug,cells,L.soldier))return null;
+  return{cost,cells}}
+// Path from the dug squares to one goal, staying on the wanted cells. No goal given: the soldiers first, then the nearest.
+function route(L,dug,cells,goal){
+  const posted=L.soldier>=0&&dug[L.soldier],prev=Array(L.n).fill(-1),queue=[];
+  if(goal===undefined&&L.soldier>=0&&cells[L.soldier]&&!posted)goal=L.soldier;
+  for(let i=0;i<L.n;i++)if(dug[i]){queue.push(i);prev[i]=i}
+  for(let q=0;q<queue.length;q++){const v=queue[q];
+    if(!dug[v]&&(goal===undefined?'o+s'.includes(L.kind[v]):v===goal)){const p=[v];while(!dug[p[0]])p.unshift(prev[p[0]]);return p}
+    for(const u of L.nb[v])if(prev[u]<0&&cells[u]&&canDig(L,u,posted)){prev[u]=v;queue.push(u)}}
+  return null}
+
+// ---- the game in progress. par[i] is the square that i was dug from, -1 for solid soil; the nest is its own parent.
+let L,par,past,pen,stroke=null,marching=0,refused='';
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const dugMap=()=>par.map(p=>p>=0);
+const posted=()=>L.soldier>=0&&par[L.soldier]>=0;
+const used=()=>par.reduce((s,p,i)=>p>=0?s+L.cost[i]:s,0);
+const allowed=()=>L.digs+GIFT*L.honey.filter(i=>par[i]>=0).length;
+const beyond=i=>{const out=[i];for(const v of out)par.forEach((p,u)=>{if(p===v&&u!==v)out.push(u)});return out};
+const count=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+const keep=()=>Kit.save({par,past:past.slice(-40)});
+
+function fill(i){ // fills in square i and all that was dug from it
+  if(i===L.nest)return;
+  beyond(i).forEach(v=>par[v]=-1);
+  if(!posted()){const lost=par.findIndex((p,v)=>p>=0&&L.guard[v]);if(lost>=0){fill(lost);Kit.say('The red ants came back.')}}
+  if(par[pen]<0)pen=L.nest}
+function step(c){ // moves the digging ant to a square next to it
+  if(c===par[pen]&&!par.some((p,i)=>p===pen&&i!==pen)){const old=pen;fill(old);pen=c;changed();return true}
+  if(par[c]>=0){pen=c;scout();return true}
+  if(!canDig(L,c,posted())){if(L.guard[c])refuse('The red ants guard that square.',c);else refuse('',c);return false}
+  par[c]=pen;pen=c;Kit.beep(L.kind[c]==='~'?180:240+Math.random()*30,.05);
+  const k=L.kind[c];
+  if(k==='o'){Kit.beep(560,.16);Kit.say('')}
+  if(k==='+'){Kit.beep(700,.2);Kit.say(`Honeydew: ${GIFT} more digs.`)}
+  if(k==='s'){Kit.beep(330,.2);Kit.say('The soldiers chased the red ants off.')}
+  changed(k!=='.'&&k!=='~'?c:-1);return true}
+function refuse(text,c){if(refused===text+c)return;refused=text+c;if(text)Kit.say(text);
+  const e=svg.querySelector(`[data-i="${c}"]`)||(L.guard[c]&&svg.querySelector('.rivals'));if(e){e.classList.remove('no');e.getBoundingClientRect();e.classList.add('no')}}
+function begin(c){ // a finger lands on square c
+  stroke={was:JSON.stringify(par),at:pen,moved:false,down:c};refused='';Kit.say('');
+  if(par[c]>=0){pen=c;scout();return}
+  const near=L.nb[c].filter(i=>par[i]>=0);
+  if(!near.length){Kit.say(L.kind[c]==='#'?'Ants can\'t dig through stone.':'Start from the nest or a tunnel.');stroke=null;return}
+  pen=near.includes(pen)?pen:near.find(i=>!par.includes(i))??near[0];stroke.moved=true;step(c)}
+function moveTo(c){
+  if(!stroke||c===pen)return;
+  if(c!==stroke.down)stroke.moved=true;
+  if(L.nb[pen].includes(c)){step(c);return}
+  const corner=L.nb[pen].filter(i=>L.nb[i].includes(c));
+  if(corner.length===2&&(par[c]>=0||canDig(L,c,posted()))){const via=corner.find(i=>par[i]>=0&&i!==par[pen])??corner.find(i=>par[i]<0&&canDig(L,i,posted()))??corner.find(i=>par[i]>=0);if(via!==undefined&&step(via)&&stroke)step(c)}
+  else if(par[c]>=0){pen=c;scout()}}
+function end(tap){
+  if(!stroke)return;
+  if(tap&&!stroke.moved){const c=stroke.down;if(c===L.nest)Kit.say('Drag from the nest to dig a tunnel.');else{const up=par[c];fill(c);if(par[up]>=0)pen=up;Kit.beep(150,.1);changed()}}
+  close()}
+function close(){const s=stroke;stroke=null;if(s&&s.was!==JSON.stringify(par)){past.push(JSON.parse(s.was));keep()}tools();over()}
+function over(){if(!marching&&L.foods.every(i=>par[i]>=0)&&used()>allowed())Kit.say(`All food reached, but ${count(used()-allowed(),'dig')} too many.`)}
+function changed(pop=-1){paint(pop);if(L.foods.every(i=>par[i]>=0)&&used()<=allowed()){close();march()}}
+function tools(){Kit.tool('undo').disabled=!past.length;Kit.tool('restart').disabled=par.every((p,i)=>p<0||i===L.nest)}
+const fresh=()=>par.map((_,i)=>i===L.nest?i:-1);
+function undo(){if(!past.length)return;halt();par=past.pop();pen=L.nest;Kit.say('');paint();tools();keep()}
+function restart(){halt();if(par.every((p,i)=>p<0||i===L.nest))return;past.push(par);par=fresh();pen=L.nest;Kit.say('');paint();tools();keep()}
+
+// Hint: if these tunnels can still be finished within the limit, dig the next one. Otherwise fill in the smallest part that spoils it.
+function hint(){
+  if(marching)return;stroke=null;
+  const left=()=>allowed()-used(),plan=finish(L,dugMap());
+  if(plan&&plan.cost<=left()){const p=route(L,dugMap(),plan.cells);if(p){begin(p[0]);stroke.moved=true;p.slice(1).forEach(c=>stroke&&step(c));if(stroke)close();if(!marching){Kit.say('The ants dug a tunnel that fits.');glow(p.slice(1),'#fff3c4')}}return}
+  const saved=par.slice(),price=i=>beyond(i).reduce((s,v)=>s+L.cost[v],0);
+  const cuts=saved.map((p,i)=>i).filter(i=>saved[i]>=0&&i!==L.nest).map(i=>[i,price(i)]).sort((a,b)=>a[1]-b[1]);
+  let choice=null;
+  for(const[i,c]of cuts){par=saved.slice();fill(i);const f=finish(L,dugMap()),short=f?f.cost-left():99;if(!choice||short<choice.short)choice={i,short};if(short<=0)break}
+  par=saved.slice();stroke={was:JSON.stringify(par)};const gone=dugMap();if(choice)fill(choice.i);
+  const lost=gone.map((d,i)=>d&&par[i]<0?i:-1).filter(i=>i>=0);
+  paint();close();glow(lost,'#b3154f');Kit.say('That tunnel wastes digs, so it was filled in.')}
+
+// ---- layout and drawing. Items are drawn in a box from -50 to 50 with the light at the top left.
+let svg,S,flip,X0,Y0,strip;
+const NS='http://www.w3.org/2000/svg';
+const xy=i=>{const r=i/L.C|0,c=i%L.C;return[X0+((flip?r:c)+.5)*S,Y0+((flip?c:r)+.5)*S].map(v=>Math.round(v*10)/10)};
+const put=(i,art,extra='')=>{const[x,y]=xy(i);return`<g transform="translate(${x} ${y}) scale(${S/100})"><g data-i="${i}" ${extra}>${art}</g></g>`};
+const antArt=(body,jaw=1)=>`<g fill="none" stroke="${body}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4-4L10-18 20-24M0-4L-4-20-10-27M-6-4L-18-16-28-18M4 4L10 18 20 24M0 4L-4 20-10 27M-6 4L-18 16-28 18"/><path d="M22-4L30-13 38-13M22 4L30 13 38 13" stroke-width="3"/>${jaw>1?'<path d="M28-7Q42-9 41-1M28 7Q42 9 41 1" stroke-width="5"/>':''}</g><g fill="${body}"><ellipse cx="-19" rx="16" ry="11"/><ellipse cx="1" rx="9" ry="6.500"/><circle cx="19" r="${jaw>1?12:9}"/></g><ellipse cx="-22" cy="-4" rx="8" ry="3.500" fill="#fff" opacity=".28"/>`;
+const FOOD=[
+  '<path d="M0 28C-20 18-26-4-15-13-7-18 7-18 15-13 26-4 20 18 0 28Z" fill="#d81e52"/><path d="M0 28C20 18 26-4 15-13 12 8 8 18 0 28Z" fill="#a30f3d"/><path d="M-17-13L-8-19-4-29 2-20 14-22 10-13 0-8Z" fill="#7cb032"/><path d="M-9-1v3M1 3v3M9-3v3M-4 12v3M6 13v3" stroke="#ffd98a" stroke-width="3.500" stroke-linecap="round"/>',
+  '<path d="M-25 6L-20-14-6-22 10-19 24-8 23 12 8 23-12 20Z" fill="#f4b95a"/><path d="M-12 20L-4 9 14 4 24-8 23 12 8 23Z" fill="#cf8630"/><path d="M-13-6h4M0-12h4M8-3h4M-10 7h4M4 12h3" stroke="#a5621c" stroke-width="5" stroke-linecap="round"/>',
+  '<path d="M20-24C26 0 12 24-16 24-22 2-8-22 20-24Z" fill="#fbf3dc"/><path d="M20-24C26 0 12 24-16 24 6 12 14-6 20-24Z" fill="#cfc2a0"/><path d="M12-18C-4-8-12 6-13 19M17-14C8 0 0 12-9 20" fill="none" stroke="#3d2a22" stroke-width="5" stroke-linecap="round"/>',
+  '<path d="M-8-2H9L12 22Q0 30-11 22Z" fill="#fbf3dc"/><path d="M3-2H9L12 22Q8 26 3 26Z" fill="#cfc2a0"/><path d="M-28 1Q-26-26 0-26 26-26 28 1 0 9-28 1Z" fill="#ef7d1a"/><path d="M28 1Q26-20 8-25 16-10 10 5 20 4 28 1Z" fill="#bd570a"/><circle cx="-13" cy="-10" r="5" fill="#fbf3dc"/><circle cx="4" cy="-15" r="4" fill="#fbf3dc"/>',
+  '<circle r="23" fill="#4d6bc6"/><path d="M12-20A23 23 0 01-14 18 26 26 0 0012-20Z" fill="#324a96"/><path d="M-7-13l4 5 5-5 1 7 6 1-5 5 3 5-7-1-4 5-3-6-6-1 4-5-3-6Z" fill="#23346e"/>',
+  '<path d="M-26 20C-28-12-4-28 27-25 28 6 10 27-26 20Z" fill="#8cc63a"/><path d="M27-25C28 6 10 27-26 20Z" fill="#5d9422"/><path d="M-28 26L16-14M-11 9V-9M1-1V-15M-6 6H10" fill="none" stroke="#3c6a12" stroke-width="4" stroke-linecap="round"/>'];
+const STONE=['M-42 12L-34-24-8-38 24-34 42-8 36 26 8 38-28 34Z','M-40-8L-22-34 14-38 38-20 42 14 20 36-20 36-38 20Z','M-43 4L-30-30 0-36 32-28 42 4 30 32-4 38-32 30Z'];
+const DROP='M0-34C14-14 26-2 26 12A26 26 0 01-26 12C-26-2-14-14 0-34Z';
+
+function layout(){
+  const W=Kit.stage.clientWidth,H=Kit.stage.clientHeight;strip=H<330?36:44;
+  const fit=f=>Math.min((W-6)/(f?L.R:L.C),(H-strip-4)/(f?L.C:L.R));flip=fit(true)>fit(false)*1.12;S=Math.min(84,fit(flip));
+  const cols=flip?L.R:L.C,rows=flip?L.C:L.R;X0=(W-cols*S)/2;Y0=strip+(H-strip-rows*S)/2;
+  Kit.stage.innerHTML='';svg=document.createElementNS(NS,'svg');svg.setAttribute('width',W);svg.setAttribute('height',H);svg.setAttribute('role','img');svg.setAttribute('aria-label','Garden soil with a nest and buried food');Kit.stage.append(svg);
+  const box=Kit.stage.getBoundingClientRect(),ground=box.top+strip,put=(id,s)=>Object.assign(document.getElementById(id).style,s);
+  put('sky',{height:ground-4+'px'});put('grass',{top:ground-20+'px'});put('deep',{height:Math.max(0,innerHeight-box.bottom-2)+'px'});
+  // soil: two shades in a checker so squares can be counted, grit, clay, stones
+  const rnd=Kit.rng(Kit.level+500);let ground2='',things='';
+  for(let i=0;i<L.n;i++){const[x,y]=xy(i),r=i/L.C|0,c=i%L.C,k=L.kind[i];
+    ground2+=`<rect x="${x-S/2}" y="${y-S/2}" width="${S+.5}" height="${S+.5}" fill="${(r+c)%2?'#855741':'#7a4e39'}"/>`;
+    if(k==='~')ground2+=`<g transform="translate(${x} ${y}) scale(${S/100})"><path d="M-46-40Q-20-50 8-45 40-48 46-28 50 0 46 30 42 48 12 45-24 49-42 42-50 20-46-6Z" fill="#8fa6ab"/><path d="M-46 14Q-22 4 0 14T46 12Q50 44 12 45-24 49-42 42Z" fill="#70898f"/><path d="M-34-26Q-24-32-14-26T6-26M8 30Q18 24 28 30" fill="none" stroke="#b9cbce" stroke-width="5" stroke-linecap="round"/></g>`;
+    else for(let j=0;j<4;j++)ground2+=`<circle cx="${(x+(rnd()-.5)*S*.86).toFixed(1)}" cy="${(y+(rnd()-.5)*S*.86).toFixed(1)}" r="${(S*(.012+rnd()*.022)).toFixed(1)}" fill="${rnd()<.5?'#5b3626':'#a87657'}"/>`;
+    if(k==='#'){const p=STONE[rnd.int(3)];things+=`<g transform="translate(${x} ${y}) scale(${S/100})"><g data-i="${i}"><path d="${p}" fill="#4a2c20" transform="translate(4 6)"/><path d="${p}" fill="#9a8f8b"/><path d="${p}" fill="#c9c0b8" transform="translate(-4 -6) scale(.8)"/><path d="M-20-20L-4-26" stroke="#ece6dc" stroke-width="6" stroke-linecap="round"/></g></g>`}}
+  const hatch=L.guard.map((g,i)=>{if(!g)return'';const[x,y]=xy(i);return`<rect x="${x-S/2}" y="${y-S/2}" width="${S}" height="${S}" fill="url(#hatch)"/>`}).join('');
+  const edge=L.guard.map((g,i)=>{if(!g)return'';const[x,y]=xy(i),h=S/2;return[[0,-h],[h,0],[0,h],[-h,0]].map(([dx,dy])=>{const cx=x+dx*2,cy=y+dy*2;const j=L.nb[i].find(j=>{const[a,b]=xy(j);return Math.abs(a-cx)<2&&Math.abs(b-cy)<2});return j!==undefined&&L.guard[j]?'':dy?`M${x-h} ${y+dy}h${S}`:`M${x+dx} ${y-h}v${S}`}).join('')}).join('');
+  svg.innerHTML=`<defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="#4a1a14" opacity=".55"/><rect width="3" height="9" fill="#f2553a"/></pattern></defs><g class="pips"></g>${ground2}${things}<g class="tunnels"></g><g class="rivals">${hatch}<path d="${edge}" fill="none" stroke="#ff7a5c" stroke-width="2.500" stroke-linecap="round"/>${L.rivals.map((i,j)=>`<g transform="translate(${xy(i)}) scale(${S/100})"><circle r="39" fill="#3a130e"/><g transform="rotate(${[-35,-145,20][j%3]}) scale(1.050)">${antArt('#ff5b3c')}</g></g>`).join('')}</g><g class="items"></g><g class="fx" pointer-events="none"></g><g class="scout" pointer-events="none">${antArt('#1f0f0b')}</g>`;
+  paint()}
+const q=s=>svg.querySelector(s);
+let facing=0;
+function scout(){const[x,y]=xy(pen);if(par[pen]!==pen&&par[pen]>=0){const[a,b]=xy(par[pen]);facing=Math.atan2(y-b,x-a)*180/Math.PI}
+  const s=S/100*.62,off=pen===L.nest?[S*.02,S*.21]:'o+s'.includes(L.kind[pen])?[-S*.22,-S*.2]:[0,0];q('.scout').style.transform=`translate(${x+off[0]}px,${y+off[1]}px) rotate(${pen===L.nest?0:facing}deg) scale(${pen===L.nest?s*.75:s})`}
+function paint(pop=-1){
+  // tunnels: a dark rim, the shaded wall at the top left, then the lit floor
+  const line=par.map((p,i)=>p>=0&&p!==i?`M${xy(p)}L${xy(i)}`:'').join(''),w=S*.5,rooms=[L.nest,...L.foods,...L.honey,L.soldier].filter(i=>i>=0&&par[i]>=0);
+  const layer=(color,grow,dx,dy)=>`<g transform="translate(${dx} ${dy})"><path d="${line}" fill="none" stroke="${color}" stroke-width="${w+grow}" stroke-linecap="round" stroke-linejoin="round"/>${rooms.map(i=>{const[x,y]=xy(i);return`<circle cx="${x}" cy="${y}" r="${S*.42+grow/2}" fill="${color}"/>`}).join('')}</g>`;
+  q('.tunnels').innerHTML=layer('#38201a',S*.09,0,0)+layer('#c88f4b',0,0,0)+layer('#f2cd92',-S*.07,S*.022,S*.035);
+  const pocket='<circle r="41" fill="#38201a"/>';let items=put(L.nest,`<g transform="translate(-2 -9) scale(.95)"><g fill="#2b1610" stroke="#2b1610" stroke-width="4" stroke-linecap="round"><path d="M6-2L12-16M-2-2L-6-16M6 2L12 14M-2 2L-6 14" fill="none"/><ellipse cx="-14" rx="21" ry="13"/><circle cx="20" r="9"/><ellipse cx="6" rx="8" ry="6"/></g><path d="M14-9L15-19 20-13 25-19 27-9Z" fill="#f6c51f" stroke="#a86f00" stroke-width="2"/><ellipse cx="-18" cy="-5" rx="11" ry="4" fill="#fff" opacity=".25"/></g>`);
+  const rnd=Kit.rng(Kit.level+90),order=rnd.shuffle([0,1,2,3,4,5]);
+  L.foods.forEach((i,j)=>{const got=par[i]>=0;items+=put(i,(got?'':pocket)+FOOD[order[j%6]]+(got?'<circle cx="27" cy="27" r="14" fill="#406a1f"/><path d="M20 27l5 6 9-11" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>':''),i===pop?'class="pop"':'')});
+  L.honey.forEach(i=>{const got=par[i]>=0;items+=put(i,`${got?'':pocket}<path d="${DROP}" fill="#ffb71f" ${got?'opacity=".45"':''}/><path d="M-15 12Q-15 0-7-9" fill="none" stroke="#fff3c4" stroke-width="5" stroke-linecap="round"/><text y="25" font-size="${Math.max(32,1300/S)}" fill="#2b1610">+${GIFT}</text>`,i===pop?'class="pop"':'')});
+  if(L.soldier>=0)items+=put(L.soldier,`${posted()?'':pocket+'<circle r="37" fill="#9cc24a"/>'}<g transform="rotate(-30) scale(.98)">${antArt('#22303a',2)}</g>`,L.soldier===pop?'class="pop"':'');
+  q('.items').innerHTML=items+L.kind.map((k,i)=>{if(k!=='~'||par[i]>=0)return'';return put(i,`<text y="17" font-size="${Math.max(46,1400/S)}" fill="#1c2b30">2</text>`)}).join('');
+  q('.rivals').classList.toggle('gone',posted());
+  // the digs that remain, as grains of soil above the grass
+  const u=used(),all=allowed(),n=Math.max(u,all),W=Kit.stage.clientWidth,d=Math.min(17,(W-10)/n);let pips='';const y=strip<40?7:11;
+  for(let i=0;i<n;i++){const x=W/2+(i-(n-1)/2)*d,bad=i>=all,gone=i<u,r=d*.36;pips+=bad?`<path d="M${x-r} ${y-r}l${2*r} ${2*r}m0 ${-2*r}l${-2*r} ${2*r}" stroke="#c22a12" stroke-width="3" stroke-linecap="round"/>`:`<circle cx="${x}" cy="${y}" r="${r}" fill="${gone?'none':i>=L.digs?'#d98200':'#6a3d28'}" stroke="${i>=L.digs?'#d98200':'#6a3d28'}" stroke-width="1.500" ${gone?'opacity=".5"':''}/>`}
+  q('.pips').innerHTML=pips;
+  Kit.stat(u>all?count(u-all,'dig')+' too many':u===all?'No digs left':count(all-u,'dig')+' left');
+  if(Kit.level===1&&u===0){const p=route(L,dugMap(),finish(L,dugMap()).cells);q('.fx').innerHTML=`<path class="guide" d="M${p.map(xy).join('L')}" fill="none" stroke="#fff3c4" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`}
+  else if(q('.guide'))q('.fx').innerHTML='';
+  scout()}
+function glow(cells,color){q('.fx').innerHTML=cells.map(i=>{const[x,y]=xy(i);return`<circle class="fade" cx="${x}" cy="${y}" r="${S*.36}" fill="none" stroke="${color}" stroke-width="4"/>`}).join('')}
+
+// ---- the walk home: ants go out along the tunnels and each brings a crumb back. A tap skips it.
+function halt(){if(marching){cancelAnimationFrame(marching);marching=0;if(svg){q('.fx').innerHTML='';q('.scout').style.opacity=1}}}
+function done(){halt();const spare=allowed()-used();const n=L.foods.length,all=n===1?'The food is':n===2?'Both foods are':`All ${n} foods are`;
+  Kit.win(`${all} in the nest, ${spare?'with '+count(spare,'dig')+' to spare':'using every dig you had'}.`,'Well dug!')}
+function march(){
+  halt();Kit.say('');stroke=null;Kit.tool('undo').disabled=true;
+  if(calm){done();return}
+  const fx=q('.fx'),TIME=2300,walkers=[];q('.scout').style.opacity=0;
+  L.foods.forEach((f,j)=>{const p=[f];while(p[0]!==L.nest)p.unshift(par[p[0]]);for(let k=0;k<3;k++)walkers.push({p,wait:k*190+j*50})});
+  fx.innerHTML=walkers.map(()=>`<g>${antArt('#1f0f0b')}<g class="load" opacity="0"><path d="M26-10L38-14 47-3 42 10 28 10Z" fill="#f4b95a"/><path d="M28 10L38 2 47-3 42 10Z" fill="#cf8630"/></g></g>`).join('');
+  const els=[...fx.children];let t0=0;
+  const frame=t=>{t0||=t;if(t-t0>=TIME){done();return}
+    walkers.forEach((w,j)=>{const span=TIME-560,k=Math.max(0,Math.min(1,(t-t0-w.wait)/span)),back=k>.5,len=w.p.length-1,s=(back?2-2*k:2*k)*len,a=Math.min(len-1,s|0),[x1,y1]=xy(w.p[a]),[x2,y2]=xy(w.p[a+1]),f=s-a;
+      const turn=Math.atan2(y2-y1,x2-x1)*180/Math.PI+(back?180:0)+Math.sin(t/45+j)*7,side=(back?1:-1)*S*.08,nx=-(y2-y1)/S*side,ny=(x2-x1)/S*side;
+      els[j].setAttribute('transform',`translate(${x1+(x2-x1)*f+nx} ${y1+(y2-y1)*f+ny}) rotate(${turn}) scale(${S/100*.5})`);els[j].lastChild.setAttribute('opacity',back?1:0);els[j].setAttribute('opacity',k===0||k===1?0:1)});
+    marching=requestAnimationFrame(frame)};
+  marching=requestAnimationFrame(frame)}
+
+// ---- touch. A drag is followed square by square; the outer edge of a square is ignored so that a wobble does not dig.
+let last=null;
+const cellAt=(x,y,edge)=>{let c=(x-X0)/S,r=(y-Y0)/S;if(flip)[c,r]=[r,c];const a=Math.floor(c),b=Math.floor(r);if(a<0||b<0||a>=L.C||b>=L.R||Math.abs(c-a-.5)>.5-edge||Math.abs(r-b-.5)>.5-edge)return-1;return b*L.C+a};
+const point=e=>{const b=Kit.stage.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+let finger=null;
+function listen(){const el=Kit.stage;
+  el.addEventListener('pointerdown',e=>{if(e.target.closest('.k-veil')||Kit.over||finger!==null)return;e.preventDefault();if(marching){done();return}
+    const[x,y]=point(e),c=cellAt(x,y,0);if(c<0)return;finger=e.pointerId;try{el.setPointerCapture(finger)}catch{}last=[x,y];begin(c)});
+  el.addEventListener('pointermove',e=>{if(e.pointerId!==finger||!stroke)return;const[x,y]=point(e),n=Math.ceil(Math.hypot(x-last[0],y-last[1])/(S*.2))||1;
+    for(let k=1;k<=n&&stroke;k++){const c=cellAt(last[0]+(x-last[0])*k/n,last[1]+(y-last[1])*k/n,.12);if(c>=0)moveTo(c)}last=[x,y]});
+  const up=tap=>e=>{if(e.pointerId!==finger)return;finger=null;end(tap)};
+  el.addEventListener('pointerup',up(true));el.addEventListener('pointercancel',up(false))}
+
+Kit.init({id:'ants',title:'Ant colony',levels:LEVELS.length,
+  how:['Drag from the nest to dig tunnels, and join every food to the nest within the number of digs shown. A tunnel can branch anywhere.',
+    'Tap a tunnel to fill it in from that square to its end. You get those digs back.',
+    'Clay takes 2 digs. Honeydew gives you 3 extra. Red ants block the striped squares until you reach the soldier ants.'],
+  tools:[{id:'undo',label:'Undo',on:undo},{id:'restart',label:'Restart',on:restart},{id:'hint',label:'Hint',on:hint}],
+  start(level,state){
+    halt();stroke=null;finger=null;L=parse(level);pen=L.nest;
+    const ok=state&&Array.isArray(state.par)&&state.par.length===L.n;
+    par=ok?state.par.slice():Array(L.n).fill(-1);if(!ok)par[L.nest]=L.nest;past=ok&&state.past||[];
+    layout();tools();if(INTRO[level]&&!past.length)Kit.say(INTRO[level]);
+    if(ok&&L.foods.every(i=>par[i]>=0)&&used()<=allowed())march()},
+  resize(){if(!L)return;const walking=marching;halt();layout();if(walking&&!Kit.over)march()},
+  solve(){if(!marching){restart();let safe=30;while(!marching&&!Kit.over&&safe--)hint()}if(marching)done()}
+});
+listen();
+}</script></body></html>

@@ -28,6 +28,7 @@ body{font-weight:600;font-size:17px}
 .flash .danger{fill:#ff5a3c}
 .marks.new{animation:show .2s}
 .fx>*{animation:fly .22s linear forwards}
+.fx .rope{animation:show .15s reverse forwards}
 .fx .ring{animation:ring .5s ease-out forwards;transform-box:fill-box;transform-origin:center}
 .target{animation:pulse 1s infinite alternate}
 .flame{animation:flick .9s infinite alternate ease-in-out;transform-box:fill-box;transform-origin:50% 100%}
@@ -45,9 +46,8 @@ body{font-weight:600;font-size:17px}
 .shelf button[aria-pressed=true] b{color:inherit}
 .shelf button:disabled{opacity:.45}
 .shelf.side{flex-direction:column}
-.shelf.side button{width:64px;height:66px;flex-direction:column;gap:0;padding:4px 2px;text-align:center;justify-content:center}
-.shelf.side button svg{width:32px;height:32px}
-.shelf.side button b{display:inline}
+.shelf.side button{width:64px;height:74px;flex-direction:column;gap:0;padding:4px 2px;text-align:center;justify-content:center}
+.shelf.side button svg{width:32px;height:32px;margin:0 auto}
 .card{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:#20260fcc;touch-action:manipulation}
 .card button{display:grid;grid-template-columns:112px minmax(0,166px);text-align:left;background:#f3d596;color:#33210c;border-radius:4px 4px 18px 18px;overflow:hidden;box-shadow:0 6px 0 #14180a;animation:show .25s}
 .card i{background:#c98528;display:grid;place-items:center}
@@ -84,10 +84,10 @@ const KIND={
 const TOOL={
   k:{name:'Boot',rule:'Kick a monster beside you back one tile. It loses its turn, and pits swallow it.'},
   n:{name:'Knife',rule:'Throw it in a straight line. It hits the first monster in the way.'},
-  b:{name:'Bell',rule:'Ring it and every monster loses its turn.'},
+  h:{name:'Hook',rule:'Drag the first monster in a straight line up beside you. It loses its turn, and falls into any pit on the way.'},
   s:{name:'Scroll',rule:'Trade places with any monster. That monster loses its turn.'}
 };
-const TOOLS='knbs';
+const TOOLS='knhs';
 const DIRS=[[0,-1],[1,0],[0,1],[-1,0]],DIAG=[[1,-1],[1,1],[-1,1],[-1,-1]];
 // map: rows split by '/'. . floor, # pillar, o pit, @ you, or a monster letter. tools: 'k1n2'
 const makeRoom=(map,tools='')=>{
@@ -133,7 +133,7 @@ const plans=(room,s)=>{
   });
 };
 const firstInLine=(room,s,from,d)=>{for(let j=room.side[from][d];j>=0&&!room.wall[j];j=room.side[j][d]){const m=bodyAt(s,j);if(m>=0)return m}return-1};
-// Moves: g0-g3 step or strike (up right down left), w wait, k0-k3 kick, n0-n3 knife, b bell, s0.. swap with monster
+// Moves: g0-g3 step or strike (up right down left), w wait, k0-k3 kick, n0-n3 knife, h0-h3 hook, s0.. swap with monster
 const legal=(room,s,a)=>{
   if(s.down)return false;
   const d=+a[1],j=room.side[s.h][d];
@@ -142,10 +142,11 @@ const legal=(room,s,a)=>{
   if(!s.t[TOOLS.indexOf(a[0])])return false;
   if(a[0]==='k')return j>=0&&bodyAt(s,j)>=0;
   if(a[0]==='n'){const m=firstInLine(room,s,s.h,d);return m>=0&&room.kinds[m]!=='s'}
+  if(a[0]==='h'){const m=firstInLine(room,s,s.h,d);return m>=0&&s.p[m]!==j}
   if(a[0]==='s')return s.hp[d]>0&&!room.pit[s.p[d]];
-  return true;
+  return false;
 };
-const movesOf=(room,s)=>['g0','g1','g2','g3','w','k0','k1','k2','k3','n0','n1','n2','n3','b',...room.kinds.map((_,i)=>'s'+i)].filter(a=>legal(room,s,a));
+const movesOf=(room,s)=>['g0','g1','g2','g3','w','k0','k1','k2','k3','n0','n1','n2','n3','h0','h1','h2','h3',...room.kinds.map((_,i)=>'s'+i)].filter(a=>legal(room,s,a));
 // Plays one move. `film`, if given, collects the three moments of the turn for the animation.
 const play=(room,s,a,film)=>{
   const plan=plans(room,s),n={h:s.h,p:s.p.slice(),hp:s.hp.slice(),t:s.t.slice(),down:false},d=+a[1],j=room.side[s.h][d];
@@ -158,7 +159,7 @@ const play=(room,s,a,film)=>{
       if(to>=0&&!room.wall[to]&&bodyAt(n,to)<0){n.p[m]=to;if(room.pit[to]&&room.kinds[m]!=='b')n.hp[m]=0}
     }
     if(a[0]==='n'){const m=firstInLine(room,n,n.h,d);n.hp[m]--;plan[m]=null}
-    if(a[0]==='b')plan.fill(null);
+    if(a[0]==='h'){const m=firstInLine(room,n,n.h,d);plan[m]=null;while(n.hp[m]&&n.p[m]!==j){n.p[m]=room.side[n.p[m]][(d+2)%4];if(room.pit[n.p[m]]&&room.kinds[m]!=='b')n.hp[m]=0}}
     if(a[0]==='s'){plan[d]=null;n.h=n.p[d];n.p[d]=s.h}
   }
   shot();
@@ -197,7 +198,7 @@ const solveRoom=(room,s,left,limit=9e4)=>{
 // ---- end rules -----------------------------------------------------------
 // Levels: map, tools, turns the torch burns, fewest turns that clear the room.
 // Found by random search. Difficulty is -log2 of the chance that a player who never takes a hit but otherwise
-// moves at random clears the room in time. It climbs from 1.1 to 5.6.
+// moves at random clears the room in time. It climbs from 1.1 to 10.6.
 const LEVELS=[
   ['...../..@../...../..r../.....','',7,2],
   ['...../.@.../..#../...../...r.','',7,3],
@@ -217,11 +218,11 @@ const LEVELS=[
   ['.r.../.b.o./#..../.@.../...../.....','',6,3],
   ['....b/....#/...o./b..../...../...@.','',7,5],
   ['...../..#.s/..#.o/...../a..@./b....','',9,7],
-  ['.@bo./...#./....s/bo.../...../.....','k1',6,4],
+  ['.o.#./.r.../...../...../..a.s/@.o..','k1',8,6],
   ['..#../b..b./...../...../@.#.o/.....','n1',4,3],
   ['...a./...../...@#/....r/....b/...o#','n1',5,4],
   ['.#o../...../...s./..@.a/..#../.b...','n1',5,4],
-  ['...sa/.#o../...../so.../...../...@.','k1n1',7,6],
+  ['...@./.o.#a/...../o..../s..../.....','k1n1',7,6],
   ['..#t./..@../r..../...../..o../.....','',5,4],
   ['#..../....@/o..a./r..../....#/..t..','',7,6],
   ['t.a../..t../o..../.@#.#/...../.....','',9,8],
@@ -231,15 +232,30 @@ const LEVELS=[
   ['.r..#/s..@./a..#./....o/...../.....','b1',7,6],
   ['s...@/...../...../...o./..t../#.o#b','k1b1',8,7],
   ['.o.w./...../...../@..../....#/r#...','',6,5],
-  ['...../.@.s./...../...../o...#/...w#','',6,5]
+  ['...../.@.s./...../...../o...#/...w#','',6,5],
+  ['.@.../....o/w..#r/...../#...s/.....','',9,8],
+  ['w..../.t.../#o.../...../.b.@./.#...','n1',8,7],
+  ['...../.sa#./...../o..@./...../.#...','s1',4,3],
+  ['..w../.o.r./..#.#/...../.s.../...@.','s1',6,5],
+  ['o..s@/a..../.#.../#..../...../..s..','s1',8,7],
+  ['..@.o/.s.../#.o../b..../..#../....t','s1',7,6],
+  ['...../.#..w/o..@./..a../..o.#/....s','k1',6,5],
+  ['...o./...t./..o.w/#@.#./....s/...t.','n1',7,6],
+  ['..o../@.o.s/.a#../b..../#..../...#.','k1s1',6,5],
+  ['....w/s#o../#..../..o../....s/..@..','k1b1',8,7],
+  ['....o/.#a@s/...o./....#/...../rt..#','s1',7,7],
+  ['o.s@w/...#./#.b../...../....o/s....','n1s1',5,5],
+  ['.ta.s/.@.../#b.o./....o/...../#..#.','k1s1',5,5],
+  ['s..@s/...#./...o./wt..o/...o./##...','k1s1',6,6]
 ];
-const INTRO={6:'a',9:'s',12:'k',16:'b',20:'n',24:'t',28:'bell',32:'w',36:'scroll'};
+const INTRO={6:'a',9:'s',12:'k',16:'b',20:'n',24:'t',28:'h',32:'w',36:'scroll'};
 const LESSON={
   1:'Tap a tile beside you to walk. Tap the rat when it is beside you to strike it.',
   2:'Red tiles are hit right after your move. Pale arrows show where monsters will walk.',
   3:'Press Wait to stay put for a turn and let them come to you.',
   4:'You can strike once a turn, so meet the rats one at a time.',
-  5:'Stepping off a red tile makes the bite miss.'
+  5:'Stepping off a red tile makes the bite miss.',
+  7:'A monster cannot walk onto a tile where somebody is standing.'
 };
 
 // ---- drawing ---------------------------------------------------------------
@@ -282,7 +298,7 @@ const ART={
 const TOOLART={
   k:'<path d="M10 4h17v18l9 5q3 2 2 8H10z" fill="#5b3717"/><path d="M10 4h9v31h-9z" fill="#8a5a2c"/><path d="M8 34h31v4H8z" fill="#2a1c0c"/><path d="M9 4h19v6H9z" fill="#f3d596"/>',
   n:'<path d="M35 3L18 20l5 5q12-9 12-22z" fill="#f4f8f3"/><path d="M35 3L20.500 22.500 23 25q12-9 12-22z" fill="#9fb0b3"/><path d="M14 18l9 9-3 3-9-9z" fill="#ffc94a"/><path d="M15 25L6 34l-2-2 9-9z" fill="#4a2c12" stroke="#4a2c12" stroke-width="4"/>',
-  b:'<path d="M17 3h6v7h-6z" fill="#4a2c12"/><path d="M8 31q4-3 4-12 0-10 8-10t8 10q0 9 4 12z" fill="#e59a1b"/><path d="M8 31q4-3 4-12 0-10 8-10-3 4-3 22z" fill="#ffd56b"/><path d="M6 30h28v4H6z" fill="#b8730f"/><circle cx="20" cy="36" r="3.500" fill="#4a2c12"/>',
+  h:'<path d="M31 3c6 8-4 9-8 11" fill="none" stroke="#b8730f" stroke-width="4.500" stroke-linecap="round"/><path d="M22 10V25q0 9-8 9T6 25l-3 2 4-9 7 6-3 1q0 5 3.500 5T18 25V10z" fill="#7d9095"/><path d="M22 10V25q0 9-8 9 5-2 5-9V10z" fill="#4d5d63"/><circle cx="20" cy="9" r="4.500" fill="none" stroke="#4d5d63" stroke-width="3"/>',
   s:'<path d="M9 7h23v26H9z" fill="#fff1c9"/><path d="M6 4h28v6H6zM6 31h28v6H6z" fill="#c98e3c"/><path d="M13 17h12m-4-4l4 4-4 4M28 25H16m4-4l-4 4 4 4" fill="none" stroke="#164a78" stroke-width="2.500"/>'
 };
 const GLYPH={ // small white sign on a marked tile, so the attack is readable without color
@@ -328,7 +344,7 @@ const WAY=['up','right','down','left'];
 const layout=()=>{
   if(!svg)return;
   const W=Kit.stage.clientWidth,H=Kit.stage.clientHeight,vw=room.w*100+52,vh=room.h*100+122,tools=!!shelf;
-  const below=Math.min(W/vw,(H-(tools?68:0))/vh),beside=Math.min((W-(tools?72:0))/vw,H/vh),side=tools&&beside>below;
+  const below=Math.min(W/vw,(H-(tools?68:0))/vh),beside=Math.min((W-(tools?72:0))/vw,H/vh),side=tools&&beside>below*1.12;
   const k=Math.min(side?beside:below,1.15),w=vw*k,h=vh*k,all=w+(side?72:0),x=(W-all)/2,y=Math.max(0,(H-h-(tools&&!side?68:0))/2);
   svg.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
   if(shelf){shelf.className='shelf '+(side?'side':'');shelf.style.cssText=side?`left:${x+w+8}px;width:64px;top:${y}px;height:${h}px`:`left:0;width:${W}px;top:${y+h+8}px;height:52px`}
@@ -362,7 +378,7 @@ const marks=(s,plan)=>{
   layers.over.innerHTML=[...signs].map(([i,ks])=>{const[x,y]=at(room,i);return[...new Set(ks.map(k=>'atw'.includes(k)?k:'r'))].map((k,n)=>`<g transform="translate(${x+72-n*27} ${y+72})"><circle cx="11" cy="11" r="14" fill="#8f0c18" stroke="#ffd9b8" stroke-width="2.500"/><g transform="translate(2 2) scale(.76)" fill="#fff6df">${glyphOf(k)}</g></g>`).join('')}).join('');
 };
 const targets=(s,a)=>{ // the tile a player taps for move a
-  const d=+a[1];return a[0]==='n'?s.p[firstInLine(room,s,s.h,d)]:a[0]==='s'?s.p[d]:a[0]==='w'||a[0]==='b'?s.h:room.side[s.h][d]};
+  const d=+a[1];return a[0]==='n'||a[0]==='h'?s.p[firstInLine(room,s,s.h,d)]:a[0]==='s'?s.p[d]:a[0]==='w'?s.h:room.side[s.h][d]};
 const choices=()=>{
   const s=now(),list=left>0&&!cleared(s)?movesOf(room,s).filter(a=>held?a[0]===held:a[0]==='g'):[];
   let h='',dots='';
@@ -406,15 +422,16 @@ const act=a=>{
   const won=cleared(n);Kit.save({m:moves});Kit.say('');
   layers.pick.innerHTML=layers.dots.innerHTML='';status();
   // your move
-  const stopped=plan.map((q,m)=>a==='b'||(a[0]!=='w'&&m===struck));
+  const stopped=plan.map((q,m)=>a[0]!=='w'&&m===struck);
   const active=plan.map((q,m)=>stopped[m]||!film[0].hp[m]?null:q);
   if(a[0]==='g'&&struck>=0)lunge(el('hero'),s.h,aim,34);
   if(a[0]==='k')lunge(el('hero'),s.h,aim,34);
   if(a[0]==='n'){lunge(el('hero'),s.h,aim,14);shoot(s.h,aim,KNIFE)}
-  if(a[0]==='b'||a[0]==='s'){const[x,y]=at(room,s.h);layers.fx.innerHTML=`<circle class="ring" cx="${x+50}" cy="${y+50}" r="${a==='b'?420:90}" fill="none" stroke="#fff3cf" stroke-width="16"/>`}
+  if(a[0]==='h'){const[x,y]=at(room,s.h),[u,v]=at(room,aim);lunge(el('hero'),s.h,aim,14);layers.fx.innerHTML=`<path class="rope" d="M${x+50} ${y+55}L${u+50} ${v+55}" stroke="#4a2c12" stroke-width="8" stroke-dasharray="14 4"/>`}
+  if(a[0]==='s'){const[x,y]=at(room,s.h);layers.fx.innerHTML=`<circle class="ring" cx="${x+50}" cy="${y+50}" r="90" fill="none" stroke="#fff3cf" stroke-width="16"/>`}
   pose(film[0]);stopped.forEach((x,m)=>{if(x&&film[0].hp[m])el('m'+m).classList.add('dazed')});
   if(struck>=0&&film[0].hp[struck]&&film[0].hp[struck]<s.hp[struck])restartClass(el('m'+struck),'hurt');
-  Kit.beep(struck>=0?330:a==='b'?880:240,a==='b'?.5:.07);
+  Kit.beep(struck>=0?330:240,.07);
   marks(film[0],active);
   // their strikes
   const strikes=active.some(q=>q?.hit);
@@ -436,11 +453,10 @@ const act=a=>{
 const hold=k=>{
   if(Kit.over)return;settle();tip=null;
   if(lost())return act('w');
-  if(k==='b')return act('b');
   held=held===k?null:k;choices();status();
   if(!held)return Kit.say('');
   const any=movesOf(room,now()).some(a=>a[0]===k);
-  Kit.say(any?{k:'Tap a monster beside you to kick it back.',n:'Tap the monster you want to hit.',s:'Tap the monster you want to trade places with.'}[k]:{k:'No monster is beside you to kick.',n:'No monster is in a straight line from you.',s:'You cannot trade places with a monster over a pit.'}[k]);
+  Kit.say(any?{k:'Tap a monster beside you to kick it back.',n:'Tap the monster you want to hit.',h:'Tap the monster you want to pull in.',s:'Tap the monster you want to trade places with.'}[k]:{k:'No monster is beside you to kick.',n:'The knife cannot hurt any monster from here.',h:'No monster is in line and more than a step away.',s:'You cannot trade places with a monster over a pit.'}[k]);
   if(!any){held=null;choices();status()}
 };
 const tapTile=i=>{
@@ -466,12 +482,12 @@ const hint=()=>{
   const a=lost()?null:nextMove(now(),left);
   if(!a){let k=1;while(k<moves.length&&!nextMove(past[past.length-1-k],left+k))k++;choices();status();Kit.tool('undo').classList.add('call');
     return Kit.say(k===1?'The room cannot be cleared from here. Undo 1 turn.':`The room cannot be cleared from here. Undo ${k} turns.`)}
-  const s=now(),d=+a[1],m=bodyAt(s,targets(s,a));tip=a;if('kns'.includes(a[0]))held=a[0];
+  const s=now(),d=+a[1],m=bodyAt(s,targets(s,a));tip=a;if('knhs'.includes(a[0]))held=a[0];
   choices();status();
-  Kit.say(a==='w'?'Press Wait this turn.':a==='b'?'Ring the bell this turn.':a[0]==='g'?(m>=0?`Strike ${nameOf(m)}.`:`Step ${WAY[d]}.`):a[0]==='k'?`Kick ${nameOf(m)} ${WAY[d]}.`:a[0]==='n'?`Throw the knife at ${nameOf(m)}.`:`Trade places with ${nameOf(m)}.`);
+  Kit.say(a==='w'?'Press Wait this turn.':a[0]==='g'?(m>=0?`Strike ${nameOf(m)}.`:`Step ${WAY[d]}.`):a[0]==='k'?`Kick ${nameOf(m)} ${WAY[d]}.`:a[0]==='n'?`Throw the knife at ${nameOf(m)}.`:a[0]==='h'?`Hook ${nameOf(m)}.`:`Trade places with ${nameOf(m)}.`);
 };
 const card=(k)=>{
-  const tool=TOOL[k[0]]&&(k.length>1||'kn'.includes(k)),d=tool?TOOL[k[0]]:KIND[k],c=document.createElement('div');c.className='card';
+  const tool=TOOL[k[0]]&&(k.length>1||'knh'.includes(k)),d=tool?TOOL[k[0]]:KIND[k],c=document.createElement('div');c.className='card';
   c.innerHTML=`<button aria-label="${Kit.esc(d.name)}. ${Kit.esc(d.rule)} Start the fight"><i><svg viewBox="${tool?'-6 -6 52 52':'-4 -8 108 108'}">${tool?TOOLART[k[0]]:ART[k]}</svg></i><div><h3>${Kit.esc(d.name)}</h3><p>${Kit.esc(d.rule)}</p><u>Start the fight</u></div></button>`;
   c.onclick=()=>c.remove();Kit.stage.append(c);
 };
@@ -481,7 +497,7 @@ const start=(level,saved)=>{
   room=makeRoom(map,tools);burn=left=turns;par=best;past=[room.start];moves=[];
   for(const a of saved?.m||[])if(legal(room,now(),a)&&left>0&&!cleared(now())){past.push(play(room,now(),a));moves.push(a);left--}
   const W=room.w*100,H=room.h*100;
-  Kit.stage.innerHTML=`<svg class="room" viewBox="-26 -98 ${W+52} ${H+122}" role="img" aria-label="A ${room.w} by ${room.h} room with you and ${room.kinds.length} monsters"><defs><radialGradient id="gloom" gradientUnits="userSpaceOnUse" cx="${W/2}" cy="0" r="${H*1.1}"><stop offset="0" stop-color="#3a1d05" stop-opacity=".1"/><stop offset="1" stop-color="#241303"/></radialGradient>${[-130,130].map((x,i)=>`<radialGradient id="lit${i+1}" gradientUnits="userSpaceOnUse" cx="${W/2+x}" cy="-40" r="330"><stop offset="0" stop-color="#ffae2b" stop-opacity=".75"/><stop offset="1" stop-color="#ffae2b" stop-opacity="0"/></radialGradient>`).join('')}</defs>${drawRoom(room,level)}${drawWall(room)}<g class="dots"></g><g class="marks"></g><g class="pick"></g>${drawPillars(room)}${room.kinds.map((k,m)=>sprite(k,'foe','m'+m).replace('<g class="stars"',k==='t'?'<g class="hp" fill="#fff6df" stroke="#20260f" stroke-width="3"><circle cx="24" cy="6" r="6"/><circle cx="40" cy="3" r="6"/></g><g class="stars"':'<g class="stars"')).join('')}${sprite('hero','hero','hero')}<g class="over"></g><g class="fx"></g></svg>`;
+  Kit.stage.innerHTML=`<svg class="room" viewBox="-26 -98 ${W+52} ${H+122}" role="img" aria-label="A ${room.w} by ${room.h} room with you and ${room.kinds.length} monsters"><defs><radialGradient id="gloom" gradientUnits="userSpaceOnUse" cx="${W/2}" cy="0" r="${H*1.1}"><stop offset="0" stop-color="#3a1d05" stop-opacity=".1"/><stop offset="1" stop-color="#241303"/></radialGradient>${[-130,130].map((x,i)=>`<radialGradient id="lit${i+1}" gradientUnits="userSpaceOnUse" cx="${W/2+x}" cy="-40" r="330"><stop offset="0" stop-color="#ffae2b" stop-opacity=".75"/><stop offset="1" stop-color="#ffae2b" stop-opacity="0"/></radialGradient>`).join('')}</defs>${drawRoom(room,level)}${drawWall(room)}<g class="dots"></g><g class="marks"></g><g class="pick"></g>${drawPillars(room)}${room.kinds.map((k,m)=>sprite(k,'foe','m'+m).replace('<g class="stars"',k==='t'?'<g class="hp" transform="translate(30 6) scale(1.25)" fill="#fff6df" stroke="#20260f" stroke-width="5"><path d="M12 4q-10-8-5-13 5-3 5 2 0-5 5-2 5 5-5 13zM28 4q-10-8-5-13 5-3 5 2 0-5 5-2 5 5-5 13z" paint-order="stroke"/></g><g class="stars"':'<g class="stars"')).join('')}${sprite('hero','hero','hero')}<g class="over"></g><g class="fx"></g></svg>`;
   svg=Kit.stage.firstChild;layers={};for(const k of['dots','marks','pick','over','fx'])layers[k]=svg.querySelector('.'+k);
   shelf=null;
   if(tools){shelf=document.createElement('div');Kit.stage.append(shelf);
@@ -494,12 +510,12 @@ const start=(level,saved)=>{
   svg.onpointercancel=()=>from=null;
   svg.onpointerup=e=>{if(!from)return;const dx=e.clientX-from[0],dy=e.clientY-from[1];from=null;
     if(Math.hypot(dx,dy)<26){const i=tile(e);if(i>=0)tapTile(i);return}
-    const d=Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):dy>0?2:0,a=(held==='k'||held==='n'?held:'g')+d;
+    const d=Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):dy>0?2:0,a=('knh'.includes(held)&&held?held:'g')+d;
     if(lost()||legal(room,now(),a))act(a);else Kit.say('You cannot go that way.')};
   layout();settle();
   if(!moves.length){if(LESSON[level])Kit.say(LESSON[level]);if(INTRO[level])card(INTRO[level])}
 };
-addEventListener('keydown',e=>{const d=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'].indexOf(e.key);if(d<0||!room||document.querySelector('.k-veil:not([hidden])'))return;e.preventDefault();const a=(held==='k'||held==='n'?held:'g')+d;if(legal(room,now(),a)||lost())act(a)});
+addEventListener('keydown',e=>{const d=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'].indexOf(e.key);if(d<0||!room||document.querySelector('.k-veil:not([hidden])'))return;e.preventDefault();const a=('knh'.includes(held)&&held?held:'g')+d;if(legal(room,now(),a)||lost())act(a)});
 
 Kit.init({id:'dungeon',title:'One-room dungeon',levels:LEVELS.length,
   how:['Defeat every monster before the torch burns out. Tap a tile beside you to step there, or a monster beside you to strike it. Swiping works too.',
@@ -513,7 +529,7 @@ Kit.init({id:'dungeon',title:'One-room dungeon',levels:LEVELS.length,
     while(!cleared(now())){
       let a=lost()?null:nextMove(now(),left);
       if(!a){if(!moves.length)throw Error('no way to win');undo();continue}
-      if(a==='w'||a[0]==='b')act(a);else{if(a[0]!=='g')hold(a[0]);tapTile(targets(now(),a))}
+      if(a==='w')act(a);else{if(a[0]!=='g')hold(a[0]);tapTile(targets(now(),a))}
       await new Promise(r=>setTimeout(r,5));
     }
   }

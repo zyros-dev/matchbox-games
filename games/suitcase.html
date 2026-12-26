@@ -132,7 +132,9 @@ const stroke=(d,c,w,x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-widt
 const rect=(x,y,w,h,r,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`;
 const circ=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
 const path=(d,c)=>`<path d="${d}" fill="${c}"/>`;
-const scarf=(a,b,c)=>{const d='M272 50H150V150H28';return stroke(d,b,74)+stroke(d,a,74,'stroke-dasharray="30 22" stroke-dashoffset="12"')+stroke('M272 50H150V150H28','#ffffff',8,'opacity=".18" transform="translate(-22 -24)"')+stroke('M273 18h16M273 34h16M273 50h16M273 66h16M273 82h16M27 118h-16M27 134h-16M27 150h-16M27 166h-16M27 182h-16',c,6)};
+const scarf=(a,b,c)=>stroke('M272 50H150M150 150H28',b,74)+stroke('M272 50H150M150 150H28',a,74,'stroke-dasharray="22 14" stroke-dashoffset="8"')
+  +rect(113,13,74,174,16,a)+stroke('M113 44H187M113 80H187M113 116H187M113 152H187',b,14)+rect(113,13,12,174,6,'#ffffff33')+rect(176,13,11,174,6,'#00000026')
+  +stroke('M273 18h16M273 34h16M273 50h16M273 66h16M273 82h16M27 118h-16M27 134h-16M27 150h-16M27 166h-16M27 182h-16',c,6);
 const DRAW={
   watch:()=>stroke('M50 21V12','#97661a',10)+circ(50,55,36,C.gold)+circ(50,55,28,C.ivory)+stroke('M50 37V55L63 63',C.navy,6,'stroke-linecap="round"')+stroke('M22 42a31 31 0 0118-18','#ffe39a',5,'stroke-linecap="round"'),
   passport:()=>rect(13,13,74,174,9,'#8a2036')+rect(13,13,13,174,6,'#651327')+circ(56,82,22,'none')+stroke('M56 58a24 24 0 100 48a24 24 0 100-48M32 82h48M56 58c-15 14-15 34 0 48M56 58c15 14 15 34 0 48','#f1c45a',5)+rect(38,34,37,8,3,'#f1c45a')+rect(38,130,37,7,3,'#f1c45a')+rect(44,147,25,7,3,'#f1c45a'),

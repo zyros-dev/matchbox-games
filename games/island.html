@@ -125,6 +125,13 @@ const LEVELS=[
 [".oooo/oo^o./.oooo/.o^o./..o..","FFQHMVVFHPP",27,28,"45ae0981c72",0.005],
 [".ooo/ooo./.^o./oo.o/.ooo","HQLVHFPQLPG",29,30,"d8a9b243c10",0.0029],
 ["..o^o/oooo./ooooo/^oo..","PFQMHGFVQVM",25,26,"960234a57be",0.0032],
+["..oo/o^oo/oooo/oooo/.oo.","QHHMQFFVGVPP",21,22,"016d249578be",0.0029],
+["..../o^oo/oooo/oo^o/oooo","GGQVHFLLFQVV",34,35,"9d6ef4b35280",0.0026],
+["oooo/oo^o/ooo./ooo./.o..","FFLMPHFVPLHQ",35,36,"bcde438917a2",0.0013],
+[".ooo/oooo/oooo/oo^./.o^o","FLQMVVQKKVLG",43,44,"42c580g91367",0.0019],
+["..o./oooo/oooo/ooo./^oo.","MLPKPVQFGVKQ",39,40,"1072a498eb3d",0.0013],
+["..../^o^o/oooo/oooo/oooo","KMLHHFQGVLKF",35,36,"4638d917ac5e",0.001],
+[".o.../oo.o./.oooo/oooo^/.oooo","VFHKVFPGGPGVF",31,32,"3b67gf40192ae",0.00072],
 ];
 
 /* ---------- drawing: light from the upper left, right sides in shade ---------- */
@@ -140,16 +147,16 @@ const ART={
   '':()=>'<path d="M-24-12l3-6 2 6M22 14l3-6 2 6M-20 17l2-5 3 5M19-14l2-5 3 5" fill="none" stroke="#a8ab63" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/>',
   G:()=>olive(-14,-8,1)+olive(14,-12,.95)+olive(-19,17,1.05)+olive(18,14,1.1)+olive(0,27,1),
   F:()=>'<path d="M-38-14L8-36M-39 0L25-29M-39 13L38-22M-29 23L39-8M-17 29L39 5M-5 35L38 17" stroke="#cf8f22" stroke-width="3.500" stroke-linecap="round"/>'+[[-12,4],[14,-4],[8,22]].map(([x,y])=>`<g transform="translate(${x} ${y})">${shade(5,1,9,3)}<path d="M-7 1q4-6 3-10l-5-7h18l-5 7q-1 4 3 10z" fill="#fbe08a"/><path d="M1 1q0-6 0-10h3q-1 4 3 10z" fill="#d99a2b"/><path d="M-5-9h9" stroke="#b36a1c" stroke-width="2.500"/></g>`).join(''),
-  V:()=>house(-26,-4,17,17,10,0)+house(4,-9,15,15,9,0)+`<path d="M4-24a7.500 8 0 0115 0z" fill="#1f5fc4" transform="translate(2 -4)"/><path d="M13.500-36v-6M11-39.500h5" stroke="#14305e" stroke-width="1.800"/>`+house(-15,24,18,18,11,1)+house(15,19,13,12,8,1)+'<path d="M-24 23q-3-8 3-10 7 1 6 10z" fill="#cf2468"/>',
+  V:()=>house(-26,-4,17,17,10,0)+house(4,-9,15,15,9,0)+`<path d="M4-24a7.500 8 0 0115 0z" fill="#5b97ee" transform="translate(2 -4)"/><path d="M13.500-36v-6M11-39.500h5" stroke="#14305e" stroke-width="1.800"/>`+house(-15,24,18,18,11,1)+house(15,19,13,12,8,1)+'<path d="M-24 23q-3-8 3-10 7 1 6 10z" fill="#cf2468"/>',
   M:()=>`${shade(12,22,20,6)}<path d="M-14 20L-11-18H11L14 20Q0 27-14 20z" fill="#fff"/><path d="M4 24L4-18H11L14 20Q10 23 4 24z" fill="#a9c0dc"/><path d="M-15-17Q0-23 15-17L0-39z" fill="#b8803d"/><path d="M4-20Q10-19 15-17L0-39z" fill="#875628"/><path d="M-4 23v-10a4 4 0 018 0v10z" fill="#1f5fc4"/><g transform="translate(-2 -17)"><g class="sails">${[0,60,120,180,240,300].map(a=>`<g transform="rotate(${a})"><path d="M0 0V-25" stroke="#5b3a26" stroke-width="2"/><path d="M1-24L10-19L1-7z" fill="${a%120?'#fbf3dc':'#f2dfae'}" stroke="#5b3a26" stroke-width=".8"/></g>`).join('')}</g><circle r="3" fill="#5b3a26"/></g>`,
   H:()=>`<path d="M-43-19L0-39 43-19V-9L0-20-43 0z" fill="#d9cfae"/><path d="M-43 0L0-20 43-9v6L0-13-43 7z" fill="#9aa9b8"/><path d="M20-14L31-9 14 24 3 19z" fill="#c08a4c"/><path d="M3 19l11 5v6l-11-5zM14 24l17-33v6L14 30z" fill="#7d5228"/>${house(-22,-14,15,12,8,1)}<path d="M-34 14q5 4 10 0M-6 32q5 3 9 0" stroke="#d8f3f4" stroke-width="2.500" fill="none" stroke-linecap="round"/><path d="M-14 12V-12" stroke="#5b3a26" stroke-width="2.200"/><path d="M-13-11L3 8H-13z" fill="#fff"/><path d="M-32 9L2 11Q-1 22-10 23H-20Q-29 20-32 9z" fill="#cf2468"/><path d="M-32 9L2 11 1 15-31 13z" fill="#fff"/>`,
   Q:()=>`${poly('-34,-8 0,-26 34,-8 0,10','#8f97a8')}${poly('-34,-8 0,-26 0,-14 -23,-2','#e9eef4')}${poly('0,-26 34,-8 23,-2 0,-14','#b4bccb')}${poly('-23,-2 0,-14 23,-2 0,10','#d5dae4')}${[[-20,20,1],[9,27,1.05],[14,12,.85]].map(([x,y,s])=>`<g transform="translate(${x} ${y}) scale(${s})">${shade(8,1,14,4)}${poly('-10,-4 1,2 1,-9 -10,-15','#fff')}${poly('1,2 13,-4 13,-15 1,-9','#a4b0c6')}${poly('-10,-15 2,-21 13,-15 1,-9','#e6ecf3')}</g>`).join('')}<path d="M-24 0L-12-40L4-8M-12-40L16-30" fill="none" stroke="#6b4a35" stroke-width="3.500" stroke-linejoin="round"/><path d="M15-30V-17" stroke="#14305e" stroke-width="1.600"/>${poly('9,-17 21,-17 21,-9 9,-9','#fff')}`,
   P:()=>`<path d="M-36-15L-1-32 35-15" fill="none" stroke="#7d5228" stroke-width="2.500"/><path d="M-36-21L-1-38 35-21" fill="none" stroke="#a87440" stroke-width="2.500"/><path d="M-36-10v-15M-18-19v-15M-1-28v-15M17-19v-15M35-10v-15" stroke="#7d5228" stroke-width="3.500" stroke-linecap="round"/><path d="M-30 12l2-5 3 5M24-3l2-5 3 5M22 21l2-5 3 5" fill="none" stroke="#5f8230" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/>${goat(-12,0)}${goat(12,14,-1)}${goat(-10,28)}`,
-  L:()=>`${shade(14,20,20,6)}<path d="M-28 18l6-13 12-5 20 1 12 8 5 10-13 8h-30z" fill="#8c8b95"/><path d="M-28 18l6-13 12-5 6 14-6 13z" fill="#d3d2cf"/><path d="M-9 14L-6-32H8L11 14Q1 19-9 14z" fill="#fff"/><path d="M-8-3L-7-15H8.500L9.500-3Q1 1-8-3zM-9 14L-8.500 5Q1 10 10.500 5L11 14Q1 19-9 14z" fill="#cf2468"/><path d="M4 17L4-32H8L11 14Q8 16 4 17z" fill="#14305e" opacity=".22"/><path d="M-10-32H12" stroke="#14305e" stroke-width="3.500" stroke-linecap="round"/><rect x="-5" y="-43" width="12" height="10" fill="#ffd95a"/><path d="M-7-43L1-52 9-43z" fill="#1f5fc4"/>`,
-  K:()=>[[-19,-6,'#cf2468'],[17,-9,'#1f5fc4'],[-1,23,'#cf2468']].map(([x,y,c])=>`<g transform="translate(${x} ${y})">${shade(5,2,19,5)}<path d="M-14 0v-16M14 0v-16" stroke="#6b4a35" stroke-width="2.500"/><rect x="-13" y="-7" width="26" height="8" fill="#a87440"/><circle cx="-8" cy="-8" r="3.500" fill="#f08a24"/><circle cx="-1" cy="-8" r="3.500" fill="#f08a24"/><circle cx="7" cy="-8" r="3.500" fill="#7f9444"/><path d="M-12-25H12L17-14H-17z" fill="#fff"/><path d="M-12-25h5L-10-14h-7zM-2-25h5L4-14h-7zM8-25h4L17-14h-6z" fill="${c}"/></g>`).join(''),
+  L:()=>`${shade(14,20,20,6)}<path d="M-28 18l6-13 12-5 20 1 12 8 5 10-13 8h-30z" fill="#8c8b95"/><path d="M-28 18l6-13 12-5 6 14-6 13z" fill="#d3d2cf"/><path d="M-9 14L-6-32H8L11 14Q1 19-9 14z" fill="#fff"/><path d="M-8-3L-7-15H8.500L9.500-3Q1 1-8-3zM-9 14L-8.500 5Q1 10 10.500 5L11 14Q1 19-9 14z" fill="#cf2468"/><path d="M4 17L4-32H8L11 14Q8 16 4 17z" fill="#14305e" opacity=".22"/><path d="M-10-32H12" stroke="#14305e" stroke-width="3.500" stroke-linecap="round"/><rect x="-5" y="-43" width="12" height="10" fill="#ffd95a"/><path d="M-8-43L1-53 10-43z" fill="#cf2468"/>`,
+  K:()=>[[-19,-6,'#cf2468'],[17,-9,'#f08a24'],[-1,23,'#cf2468']].map(([x,y,c])=>`<g transform="translate(${x} ${y})">${shade(5,2,19,5)}<path d="M-14 0v-16M14 0v-16" stroke="#6b4a35" stroke-width="2.500"/><rect x="-13" y="-7" width="26" height="8" fill="#a87440"/><circle cx="-8" cy="-8" r="3.500" fill="#f08a24"/><circle cx="-1" cy="-8" r="3.500" fill="#f08a24"/><circle cx="7" cy="-8" r="3.500" fill="#7f9444"/><path d="M-12-25H12L17-14H-17z" fill="#fff"/><path d="M-12-25h5L-10-14h-7zM-2-25h5L4-14h-7zM8-25h4L17-14h-6z" fill="${c}"/></g>`).join(''),
   '^':()=>`${shade(12,20,30,9)}<path d="M-34 17L-20-14-12-9 0-46 10-24 17-28 34 14 14 26-16 27z" fill="#8a8794"/><path d="M-34 17L-20-14-12-9 0-46-3-14-10 27h-6z" fill="#cfcdd2"/><path d="M0-46l10 22-7 4-5 7-2-6-6 2z" fill="#fff"/><path d="M17-28L34 14 14 26 12-3z" fill="#6c697b"/>`
 };
-const tileSVG=t=>`${poly(`${-HW},${HH/2} 0,${HH} 0,${HH+CLIFF} ${-HW},${HH/2+CLIFF}`,'#fbfdfb')}${poly(`0,${HH} ${HW},${HH/2} ${HW},${HH/2+CLIFF} 0,${HH+CLIFF}`,'#a3bad2')}${poly(hexPts(),GROUND[t],'stroke="#14305e" stroke-opacity=".16" stroke-width="2" stroke-linejoin="round"')}${ART[t]()}`;
+const tileSVG=t=>`${poly(`${-HW},${HH/2} 0,${HH} 0,${HH+CLIFF} ${-HW},${HH/2+CLIFF}`,'#e2eaec')}${poly(`0,${HH} ${HW},${HH/2} ${HW},${HH/2+CLIFF} 0,${HH+CLIFF}`,'#a3bad2')}${poly(hexPts(),GROUND[t],'stroke="#14305e" stroke-opacity=".16" stroke-width="2" stroke-linejoin="round"')}${ART[t]()}`;
 const icon=t=>`<svg viewBox="-46 -54 92 111" aria-hidden="true">${tileSVG(t)}</svg>`;
 const signed=n=>n>0?'+'+n:String(n);
 const count=(n,word)=>n+' '+word+(n===1?'':'s');
@@ -170,7 +177,7 @@ const draw=(fresh=-1,pops=[])=>{
   const each=f=>M.cells.map((p,i)=>`<g transform="translate(${pts[i].join(' ')})">${f(p,i)}</g>`).join('');
   const r=Kit.rng(Kit.level+500);let waves='';
   for(let k=0;k<26;k++){                                   // small wave marks on open water only
-    const x=(r()*W-view.x)/s,y=(r()*H-view.y)/s;
+    const x=(8+r()*(W-40)-view.x)/s,y=(8+r()*(H-16)-view.y)/s;
     if(pts.every(p=>Math.hypot(p[0]-x,(p[1]+8-y)*1.1)>96))waves+=`<path d="M${x|0} ${y|0}q6-6 12 0q6 6 12 0" />`;
   }
   const canPlace=peek===null||peek===now;
@@ -202,7 +209,7 @@ const tray=()=>{
   Kit.tool('undo').disabled=Kit.tool('restart').disabled=!placed.length;
 };
 let peekAt=null;
-const refresh=(...a)=>{draw(...a);tray()};
+const refresh=(...a)=>{asked++;draw(...a);tray()};
 
 // The one move of the game. Taps and solve() both come here.
 const place=i=>{
@@ -243,13 +250,20 @@ const reach=list=>{                                      // a way from these pla
   return null;
 };
 const known=()=>[...LEVELS[Kit.level-1][4]].map(c=>parseInt(c,36));
-const hint=()=>{
+let asked=0;                                             // changes with every move, so a slow answer never lands on a newer board
+const breath=()=>new Promise(r=>setTimeout(r,25));
+const hint=async()=>{
+  if(placed.length===tiles.length&&!Kit.over)return Kit.say(`Undo a few tiles first, then ask again.`);
   if(peek)look(null);
-  const p=placed.length<tiles.length&&reach(placed);
+  const me=++asked;Kit.say('Looking for a good space...');await breath();
+  const p=me===asked&&reach(placed);if(me!==asked)return;
   if(p){plan=p;flag=p[placed.length];draw();return Kit.say(`The flag marks a good space for the ${TILES[tiles[placed.length]].name.toLowerCase()}.`)}
-  let lo=0,hi=placed.length;plan=known();                // longest start of this game that still leads to the target
-  while(hi-lo>1){const mid=lo+hi>>1,q=reach(placed.slice(0,mid));if(q){lo=mid;plan=q}else hi=mid}
-  Kit.say(`I found no way to ${target} from here. Undo ${count(placed.length-lo,'tile')}.`);
+  let lo=0,hi=placed.length,way=known();                 // longest start of this game that still leads to the target
+  while(hi-lo>1){
+    await breath();if(me!==asked)return;
+    const mid=lo+hi>>1,q=reach(placed.slice(0,mid));if(q){lo=mid;way=q}else hi=mid;
+  }
+  plan=way;Kit.say(`I found no way to ${target} from here. Undo ${count(placed.length-lo,'tile')}.`);
 };
 const NEWS={2:'Villages earn from fields, so give them a good spot.',6:'New tile: the mill.',10:'New tile: the harbor.',15:'New tile: the quarry.',20:'New tile: the pasture.',26:'New tile: the lighthouse.',33:'New tile: the market.'};
 
@@ -261,7 +275,7 @@ Kit.init({id:'island',title:'Island builder',levels:LEVELS.length,
          {id:'hint',label:'Hint',on:hint}],
   start(n,state){
     let map;[map,tiles,target,best]=LEVELS[n-1];
-    M=readMap(map);placed=[];plan=known();peek=flag=peekAt=null;
+    M=readMap(map);asked++;placed=[];plan=known();peek=flag=peekAt=null;
     for(const i of state?.placed||[])if(placed.length<tiles.length&&allowed(M,board(),i,tiles[placed.length]))placed.push(i);
     Kit.stage.innerHTML='<div id="map"></div><div id="tray"></div>';
     const m=Kit.stage.querySelector('#map');m.addEventListener('pointerup',tap);

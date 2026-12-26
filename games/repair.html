@@ -102,7 +102,7 @@ function plan(M,out=0,fixed=0,lat=0,info){
 }
 // ---- End of rules
 // Forty puzzles in order of difficulty, found by a search with the rules above and measured
-// by plan(): the shortest repair grows from 2 moves to 40. The tray is always the smallest that works.
+// by plan(): the shortest repair grows from 2 moves to 40. The tray is the smallest that works (level 1 has a spare place).
 const LEVELS=[
 {w:3,h:3,k:2,p:[[1,1,2,1,"r"],[0,2,3,1,"u"],[0,0,1,2,"r"]],f:[0],l:[],o:[]},
 {w:3,h:3,k:2,p:[[0,1,2,2,"l"],[0,0,3,1,"r"],[2,2,1,1,"l"],[2,1,1,1,"r"]],f:[2],l:[],o:[]},
@@ -427,7 +427,7 @@ function done(){ // after every change: redraw, save, and close the case when al
   const closed=S.slots.every(p=>p<0)&&whole();
   if(closed&&S.lat)Kit.say('Slide the latch back to its ring.');
   if(closed&&!S.lat){
-    const mine=run,shut=()=>{if(mine!==run)return;show();Kit.say('Tap both screws to close it up.');
+    const mine=run,shut=()=>{if(mine!==run||S.phase!==2)return;show();Kit.say('Tap both screws to close it up.');
       if(!calm.matches){const[x,y]=geo.obj;el('thing').animate([{transform:`translate(${x}px,${y-60}px) scale(1.06)`,opacity:0},{transform:`translate(${x}px,${y}px)`,opacity:1}],{duration:260,easing:'ease-out'})}};
     S.phase=1;show();S.phase=2;S.turned=[0,0];
     calm.matches?shut():setTimeout(shut,420);
@@ -504,8 +504,8 @@ function pointer(e){
 
 Kit.init({id:'repair',title:'Repair bench',levels:LEVELS.length,how:[
   'Take out the cracked part, mend it on the tray, then put every part back.',
-  'A part slides out the way its arrow points and returns by the same path, so that path must be empty.',
-  'If the tray fills up, put a part back while a deeper one is still out.'],
+  'Parts slide out and back in along their arrow. That path must be empty.',
+  'When the tray is full, put a part back while a deeper one is out.'],
   tools:[{id:'undo',label:'Undo',on:undo},{id:'restart',label:'Restart',on:restart},{id:'hint',label:'Hint',on:hint}],
   start,resize:layout,
   async solve(){

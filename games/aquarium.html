@@ -1,0 +1,531 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Tiny aquarium</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@500;600&display=swap">
+<link rel="stylesheet" href="../kit.css">
+<style>
+/* A 1970s living room at night: loud wallpaper, teak cabinet, lit turquoise tank, dyed gravel, fish still in their shop bags. Light falls from the hood. */
+:root{--bg:#d8452e;--wall:#d8452e;--motif:#e65c39;--panel:#3a1230;--ink:#fff1d6;--accent:#f5b82e;--accent-ink:#3a1230;--font:DynaPuff,ui-rounded,system-ui,sans-serif;--teak:#8a4b2a;--teak-lit:#b06a3c;--teak-dark:#5c2c1c}
+body{background:radial-gradient(circle at 50% 50%,var(--motif) 0 15px,var(--wall) 15.500px 25px,var(--motif) 25.500px 35px,transparent 35.500px) 0 0/88px 88px,radial-gradient(circle at 50% 50%,var(--motif) 0 15px,var(--wall) 15.500px 25px,var(--motif) 25.500px 35px,transparent 35.500px) 44px 44px/88px 88px,var(--wall)}
+#stage{touch-action:none}
+#stage>div{position:absolute}
+.cabinet{background:linear-gradient(var(--teak-lit) 7px,var(--teak-dark) 7px 10px,var(--teak) 10px);border-radius:8px}
+.cabinet.foot{border-radius:8px 8px 0 0}
+.tank{border-radius:10px 10px 6px 6px;background:#241026;box-shadow:0 0 0 14px #fff3a01f,0 0 0 30px #fff3a014}
+.tank>div,.inside>div{position:absolute}
+.hood{background:linear-gradient(#5a2450 45%,#3a1230 45%);border-radius:9px 9px 3px 3px;z-index:3}
+.hood i{position:absolute;left:12%;right:12%;bottom:0;height:4px;border-radius:3px 3px 0 0;background:#fff7b8}
+.inside{overflow:hidden;border-radius:0 0 4px 4px}
+.inside>svg,.bed svg{display:block}
+.bed{pointer-events:none;z-index:2}
+.shine{inset:0;pointer-events:none;border-left:3px solid #ffffff66;z-index:3}
+.piece{position:absolute;transition:left .32s cubic-bezier(.4,1.2,.5,1),top .32s cubic-bezier(.4,1.2,.5,1)}
+.piece>svg:not(.want){position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fish>svg:not(.want){animation:bob 3.400s var(--d) ease-in-out infinite alternate}
+.flip>svg:not(.want){scale:-1 1}
+.k-l>svg{margin-top:-14%}
+.k-l{animation:bob 4s var(--d) ease-in-out infinite alternate}
+.tail{transform-box:fill-box;transform-origin:100% 50%;animation:wag .7s var(--d) ease-in-out infinite alternate}
+.sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 3.200s var(--d) ease-in-out infinite alternate}
+.fresh{animation:plop .34s cubic-bezier(.3,1.5,.5,1)}
+.sad .smile,.piece:not(.sad) .frown,.bag~.in .frown,.sheet .frown,.ghost .frown,.aim .frown{display:none}
+.want{position:absolute;top:0;left:0;width:max(18px,calc(var(--cell)*.4));aspect-ratio:1;padding:2px;background:#fffdf0;border-radius:50%;box-shadow:0 2px 0 #0b5f68;display:none;z-index:2}
+.flip .want{left:auto;right:0}
+.sad .want{display:block}
+.piece.on::before{content:"";position:absolute;inset:1px;border-radius:22%;border:3px solid #ffe14d;background:#ffe14d40}
+.lifted{opacity:.25}
+.dot{position:absolute}
+.dot::after{content:"";position:absolute;inset:36%;border-radius:50%;background:#fdffd0;border:2px solid #0b6f78}
+.aim{position:absolute;border:3px dashed #ffe14d;border-radius:14px;background:#0b6f7899;animation:pulse .7s ease-in-out infinite alternate}
+.aim svg{width:100%;height:100%;opacity:.6;overflow:visible}
+.stream{position:absolute;left:12%;right:12%;bottom:90%;height:var(--rise);background:#ffffff1f;border-radius:8px}
+.stream i{position:absolute;bottom:0;left:38%;width:18%;aspect-ratio:1;border-radius:50%;border:2px solid #e6fffa;background:#ffffff40;transform:translateY(calc(var(--rise)*-.15));animation:rise 2.600s linear infinite}
+.stream i:nth-child(2){left:58%;width:13%;transform:translateY(calc(var(--rise)*-.4));animation-delay:-.7s}
+.stream i:nth-child(3){left:24%;width:15%;transform:translateY(calc(var(--rise)*-.6));animation-delay:-1.300s}
+.stream i:nth-child(4){left:50%;transform:translateY(calc(var(--rise)*-.8));animation-delay:-2s}
+.party .fish>svg:not(.want){animation:loop .6s ease-in-out}
+.shelf{display:grid;align-content:center;justify-content:center;padding-top:8px}
+.side~.shelf{padding-top:10px}
+.shelf button{position:relative;touch-action:none;border-radius:12px}
+.shelf .bag{position:absolute;left:0;top:0;width:100%;height:calc(100% - 17px)}
+.shelf .in{position:absolute;left:16%;top:32%;width:68%;height:calc(62% - 17px);overflow:visible;pointer-events:none}
+.shelf .sign{position:absolute;left:50%;bottom:0;translate:-50% 0;width:min(100%,40px);height:23px;padding:2px;background:#fff1d6;border-radius:5px;box-shadow:0 2px 0 var(--teak-dark)}
+.shelf b{position:absolute;right:-1px;top:12%;min-width:21px;height:21px;border-radius:11px;background:var(--panel);font-size:14px;line-height:21px;font-weight:600}
+.shelf b:empty{display:none}
+.shelf .on{translate:0 -5px;background:#ffe14d;box-shadow:0 0 0 3px #ffe14d}
+.shelf .none .in{opacity:0}
+.shelf .none .bag,.shelf .none .sign{opacity:.4}
+.shelf .home{box-shadow:0 0 0 3px #ffe14d}
+.shelf .home .bag{opacity:.85}
+.ghost{left:0;top:0;z-index:9;pointer-events:none}
+.ghost svg{width:100%;height:100%;overflow:visible}
+.sheet{inset:0;z-index:20;border-radius:14px}
+.card{display:grid;place-items:center;background:#3a1230b8}
+.card button{max-width:310px;width:94%;background:#fff1d6;color:#3a1230;border-radius:10px 10px 26px 26px;padding:14px 16px;text-align:left;font-size:15px;line-height:1.35;border-top:9px solid var(--accent);animation:plop .3s}
+.new{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:center;margin-bottom:10px}
+.new>svg{width:84px;height:84px;padding:12px;background:#22b8b0;border-radius:18px;overflow:visible}
+.new b{display:block;font-size:19px;line-height:1.15;font-weight:600;margin-bottom:3px}
+.card u{display:block;text-align:center;font-size:17px;text-underline-offset:3px}
+.book{background:#0f8389;overflow:auto;touch-action:pan-y;padding:0 10px 10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:8px;align-content:start}
+.book header{position:sticky;top:0;z-index:3;grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;background:#0f8389;padding:6px 2px}
+.book h2{margin:0;font-size:19px;font-weight:600}
+.shut{min-height:44px;padding:0 16px;border-radius:13px;background:var(--panel)}
+.book article{display:grid;grid-template-columns:64px minmax(0,1fr) 28px;gap:10px;align-items:center;background:#22b8b0;color:#1f0a22;border-radius:6px 22px 22px 6px;padding:8px 12px 8px 8px;font-size:14px;line-height:1.3}
+.book article>svg:first-child{width:60px;height:56px;padding:4px;overflow:visible}
+.book p{margin:0}
+.book p b{display:block;font-size:16px;font-weight:600}
+.book p b::first-letter{text-transform:uppercase}
+.book .sign{width:28px;height:28px;padding:3px;background:#fff1d6;border-radius:50%}
+.book .later{grid-template-columns:64px minmax(0,1fr);background:#0b6f78;color:var(--ink)}
+.later svg{filter:brightness(0);opacity:.45}
+.sheet .tail,.sheet .sway,.shelf .tail,.shelf .sway{animation:none}
+@keyframes bob{from{transform:translate(-2.500%,2%)}to{transform:translate(2.500%,-3%)}}
+@keyframes wag{from{transform:scaleX(1.05)}to{transform:scaleX(.7)}}
+@keyframes sway{from{transform:skewX(-3deg)}to{transform:skewX(4deg)}}
+@keyframes plop{from{transform:translateY(-22%) scale(.6)}}
+@keyframes pulse{to{border-color:#fff;background:#0b6f7855}}
+@keyframes rise{from{transform:translateY(0) scale(.5)}85%{opacity:1}to{transform:translateY(calc(var(--rise)*-1));opacity:0}}
+@keyframes loop{50%{transform:translateY(-14%) rotate(-12deg)}}
+@media(max-width:350px){#k-msg{font-size:13px;padding:2px 4px}}
+@media(max-width:310px){#k-msg{min-height:44px}}
+</style></head>
+<body><script src="../kit.js"></script><script>{
+// ---- rules -------------------------------------------------------------
+// Every kind: size in spaces, what it is, where it can be put at all (stands / floats) and its wish.
+const KINDS={
+  f:{name:'fern',w:1,h:1,type:'plant',stands:true},
+  w:{name:'tall weed',w:1,h:2,type:'plant',stands:true},
+  l:{name:'lily',w:1,h:1,type:'plant',floats:true},
+  g:{name:'goby',w:1,h:1,type:'fish',wish:'plant'},
+  t:{name:'tetra',w:1,h:1,type:'fish',wish:'shoal'},
+  h:{name:'hatchetfish',w:1,h:1,type:'fish',wish:'top'},
+  c:{name:'catfish',w:2,h:1,type:'fish',wish:'floor'},
+  o:{name:'oscar',w:2,h:1,type:'fish',wish:'nofish'},
+  s:{name:'shrimp',w:1,h:1,type:'shell',wish:'oscar'},
+  n:{name:'snail',w:1,h:1,type:'shell',wish:'glass'},
+  p:{name:'puffer',w:1,h:1,type:'fish',wish:'alone'},
+  z:{name:'bubbler',w:1,h:1,type:'thing',stands:true},
+  d:{name:'danio',w:1,h:1,type:'fish',wish:'bubbles'},
+  b:{name:'fighter',w:1,h:1,type:'fish',wish:'rival'},
+  k:{name:'loach',w:1,h:1,type:'fish',wish:'roof'},
+  a:{name:'angelfish',w:1,h:2,type:'fish',wish:'plants'},
+  m:{name:'moonfish',w:2,h:2,type:'fish',wish:'plant'}
+};
+// A tank is {W,H,grid}. grid holds null, ROCK or the piece {k,x,y} covering that space.
+const ROCK={k:'#'};
+const at=(T,x,y)=>x<0||y<0||x>=T.W||y>=T.H?undefined:T.grid[y*T.W+x];
+const cover=(T,p,v)=>{const K=KINDS[p.k];for(let y=0;y<K.h;y++)for(let x=0;x<K.w;x++)T.grid[(p.y+y)*T.W+p.x+x]=v};
+const makeTank=(W,H,rocks,pieces=[])=>{
+  const T={W,H,grid:Array(W*H).fill(null)};
+  rocks.forEach(i=>T.grid[i]=ROCK);
+  pieces.forEach(p=>cover(T,p,p));
+  return T;
+};
+// Everything touching a piece along an edge: spaces off the tank are left out, null is open water.
+const beside=(T,p)=>{
+  const K=KINDS[p.k],r=[];
+  for(let x=0;x<K.w;x++)r.push(at(T,p.x+x,p.y-1),at(T,p.x+x,p.y+K.h));
+  for(let y=0;y<K.h;y++)r.push(at(T,p.x-1,p.y+y),at(T,p.x+K.w,p.y+y));
+  return r.filter(c=>c!==undefined);
+};
+const onFloor=(T,p)=>{const K=KINDS[p.k];for(let x=0;x<K.w;x++){const c=at(T,p.x+x,p.y+K.h);if(c!==undefined&&c!==ROCK)return false}return true};
+// Can the piece be put there at all? (own=true: it is in the tank already and only the rest matters)
+const fits=(T,p)=>{
+  const K=KINDS[p.k];
+  for(let y=0;y<K.h;y++)for(let x=0;x<K.w;x++)if(at(T,p.x+x,p.y+y)!==null)return false;
+  return(!K.stands||onFloor(T,p))&&(!K.floats||p.y===0);
+};
+// 1 = wish met, 0 = still possible with the pieces left over, -1 = impossible. left = {kind:count}
+const mood=(T,p,left={})=>{
+  const near=(want,test)=>{
+    const b=beside(T,p),have=new Set(b.filter(c=>c&&test(c.k))).size;
+    if(have>=want)return 1;
+    const more=Object.keys(left).reduce((s,k)=>s+(test(k)?left[k]:0),0);
+    return have+Math.min(more,b.filter(c=>c===null).length)>=want?0:-1;
+  };
+  const isPlant=k=>KINDS[k]?.type==='plant';
+  switch(KINDS[p.k].wish){
+    case'plant':return near(1,isPlant);
+    case'plants':return near(2,isPlant);
+    case'shoal':return near(1,k=>k==='t');
+    case'oscar':return near(1,k=>k==='o');
+    case'top':return p.y===0?1:-1;
+    case'floor':return onFloor(T,p)?1:-1;
+    case'glass':return p.x===0||p.x===T.W-1?1:-1;
+    case'nofish':return beside(T,p).some(c=>c&&KINDS[c.k]?.type==='fish')?-1:1;
+    case'alone':return beside(T,p).some(c=>c)?-1:1;
+    case'rival':return T.grid.some((c,i)=>c&&c!==p&&c.k==='b'&&(i%T.W===p.x||(i/T.W|0)===p.y))?-1:1;
+    case'bubbles':for(let y=p.y+1;y<T.H;y++)if(at(T,p.x,y)?.k==='z')return 1;return left.z?0:-1;
+    case'roof':{const c=at(T,p.x,p.y-1);return c?1:c===null&&Object.values(left).some(n=>n)?0:-1}
+  }
+  return 1;
+};
+// Finds up to max full arrangements that keep the pieces already in the tank.
+const solveTank=(W,H,rocks,placed,shelf,max=1,budget=60000)=>{
+  const T=makeTank(W,H,rocks,placed),now=[...placed],left={},out=[];let nodes=0;
+  shelf.forEach(k=>left[k]=(left[k]||0)+1);
+  const size=k=>KINDS[k].w*KINDS[k].h;
+  const fine=()=>now.every(p=>mood(T,p,left)>=0);
+  const spots={};
+  for(const k in left){spots[k]=[];for(let i=0;i<W*H;i++){const p={k,x:i%W,y:i/W|0};if(fits(T,p)&&!(['top','floor','glass'].includes(KINDS[k].wish)&&mood(T,p)<0))spots[k].push(p)}}
+  const order=[...shelf].sort((a,b)=>size(b)-size(a)||spots[a].length-spots[b].length||(a<b?-1:a>b?1:0));
+  const step=(i,from)=>{
+    if(++nodes>budget||out.length>=max)return;
+    if(i===order.length){out.push(now.map(p=>({...p})));return}
+    const k=order[i];
+    for(let j=from;j<spots[k].length;j++){
+      const p=spots[k][j];
+      if(!fits(T,p))continue;
+      cover(T,p,p);now.push(p);left[k]--;
+      if(fine())step(i+1,order[i+1]===k?j+1:0);
+      left[k]++;now.pop();cover(T,p,null);
+    }
+  };
+  if(fine())step(0,0);
+  return{out,nodes,done:nodes<=budget};
+};
+// ---- end rules ---------------------------------------------------------
+
+// ---- drawings ----------------------------------------------------------
+// One space is 40x40. Fish face right, light falls from the hood above, so backs are pale and bellies are dark.
+const eye=(x,y,r=3.4)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x+r*.25}" cy="${y}" r="${r*.62}" fill="#1c0d24"/><circle cx="${x+r*.45}" cy="${y-r*.3}" r="${r*.22}" fill="#fff"/>`;
+const mouth=(x,y,s=1,c='#1c0d24')=>`<g transform="translate(${x} ${y}) scale(${s})" fill="none" stroke="${c}" stroke-width="1.7" stroke-linecap="round"><path class="smile" d="M-3 -1Q0 2.600 3 -1.200"/><path class="frown" d="M-3 1.400Q0 -1.600 3 1"/></g>`;
+const P=(d,c,x='')=>`<path d="${d}" fill="${c}" ${x}/>`;
+const line=(d,c,w=2)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const tail=s=>`<g class="tail">${s}</g>`;
+const SHADE='#3a0a3a30',LIT='#ffffff70';
+const ART={
+  f:()=>`<g class="sway">${P('M20 39Q4 34 5 20Q13 22 18 34Q10 18 14 8Q21 14 20 31Q21 12 28 7Q31 18 22 34Q28 22 36 20Q36 34 20 39Z','#1d7a3c')}${P('M20 38Q9 32 7 22Q15 25 20 38ZM20 32Q16 20 15 11Q21 18 20 32ZM22 33Q31 24 34 22Q34 31 22 37Z','#a9d62f')}${P('M21 30Q22 15 27 9Q29 18 21 30Z','#6cb52f')}</g>`,
+  w:()=>`<g class="sway">${line('M13 78Q5 62 13 46T11 14','#17683a',7)}${line('M27 78Q35 60 27 42T31 20','#17683a',7)}${line('M20 78Q26 58 19 40T21 5','#8fc92f',8)}${line('M19 74Q24 58 17.500 40T20 9','#d3ec5a',2.4)}${P('M13 56Q3 54 3 46Q12 46 13 56ZM27 62Q38 60 38 51Q28 52 27 62ZM19 34Q8 32 7 23Q18 24 19 34ZM21 25Q33 23 33 14Q22 15 21 25Z','#8fc92f')}</g>`,
+  l:()=>`${line('M15 12Q11 22 14 34M21 12Q24 24 20 37M27 12Q30 20 27 29','#2b7d3d',2.4)}${P('M2 9Q20 2 38 9Q36 16 20 16Q4 16 2 9Z','#1d7a3c')}${P('M2 9Q20 2 38 9Q20 13 2 9Z','#a9d62f')}${P('M20 9Q9 7 11 -1Q15 0 17 3Q17 -4 21 -6Q25 -3 24 3Q27 -1 31 -1Q32 7 20 9Z','#ff5f9a')}${P('M20 9Q15 3 21 -3Q27 3 20 9Z','#ffc3d8')}`,
+  g:()=>`${tail(P('M11 23Q2 14 3 24Q3 33 11 26Z','#e8743b'))}${P('M14 13Q19 4 27 10L27 16Z','#e8743b')}${P('M8 24Q12 10 26 11Q37 12 37 22Q36 32 24 32Q13 32 8 24Z','#ffbf8f')}${P('M9 26Q20 31 36 25Q34 32 24 32Q14 32 9 26Z',SHADE)}<g fill="#e8743b"><circle cx="15" cy="20" r="2"/><circle cx="20" cy="15.500" r="1.800"/><circle cx="19" cy="24" r="1.600"/></g><circle cx="26" cy="24.500" r="2.600" fill="#ff7d86"/>${P('M17 27Q14 35 22 34Q23 30 21 27Z','#e8743b')}${eye(27,17,4.400)}${eye(35,17.500,3.200)}${mouth(32,26,.9)}`,
+  t:()=>`${tail(P('M10 21L2 12Q5 21 2 30Z','#ec2f43'))}${P('M17 14Q19 6 26 8L25 15Z','#ec2f43')}${P('M7 21Q17 10 30 13Q38 16 38 21Q36 28 26 29Q15 30 7 21Z','#f5f8ff')}${P('M7 21L24 21Q26 25 24 29Q14 29 7 21Z','#ec2f43')}${P('M8 20Q18 12 31 16L31 20Q18 17 9 22Z','#2340cf')}${P('M12 17Q20 12 29 14L27 15Q19 14 12 17Z',LIT)}${eye(32,19,3.300)}${mouth(34.500,24.500,.7)}`,
+  h:()=>`${tail(P('M9 15L1 7Q4 15 1 23Z','#8a4fd0'))}${P('M8 12Q22 9 37 13Q38 18 34 22Q28 37 19 36Q10 31 9 18Z','#efe6ff')}${P('M10 23Q21 29 33 24Q27 37 19 36Q12 32 10 23Z','#b692ec')}${P('M8 12Q22 8 37 13L36 15.500Q22 13 9 16Z','#5d2ea6')}${P('M20 19Q12 23 7 32Q18 32 24 23Z','#8a4fd0')}${eye(31,18.500,3.600)}${mouth(33,24.500,.65)}`,
+  c:()=>`${tail(P('M12 25L1 13Q5 24 1 35Q8 34 13 28Z','#5b3020'))}${P('M30 13Q32 1 43 4L46 14Z','#5b3020')}${P('M9 27Q18 11 44 11Q70 12 74 26Q74 34 62 35L26 35Q15 34 9 27Z','#94552f')}${P('M10 28Q40 33 74 27Q73 35 62 35L26 35Q15 34 10 28Z','#ffdfae')}${P('M26 16Q42 11 58 14Q42 15 28 19Z',LIT)}<g fill="#5b3020"><circle cx="24" cy="23" r="2.600"/><circle cx="33" cy="19" r="2.200"/><circle cx="41" cy="24" r="2.800"/><circle cx="49" cy="18" r="2"/></g>${P('M42 30Q35 38 47 38Q52 34 50 30Z','#5b3020')}${eye(62,20,4)}${mouth(68,28.500,1)}${line('M71 30Q77 32 78 38M66 32Q68 37 64 39M72 27Q78 25 79 20','#5b3020',1.600)}`,
+  o:()=>`${tail(P('M15 20L2 6Q6 20 2 35L16 25Z','#ff8420'))}${P('M22 10Q34 -3 58 4L62 11Z','#ff8420')}${P('M26 31Q36 42 56 37L54 30Z','#ff8420')}${P('M10 21Q22 3 48 4Q74 6 76 20Q74 35 48 37Q23 37 10 21Z','#33203d')}${P('M22 13Q30 8 36 13Q32 21 25 20ZM40 7Q51 5 52 13Q45 17 40 12ZM29 25Q38 19 43 27Q39 34 31 31ZM50 21Q57 19 56 28Q51 34 47 30Z','#ff8420')}${P('M58 5Q75 8 76 20Q74 33 60 36Q66 21 58 5Z','#ff8420')}${P('M20 28Q46 36 75 24Q71 35 48 37Q29 37 20 28Z',SHADE)}${P('M30 8Q46 3 62 8Q46 6 31 10Z',LIT)}${eye(64,16,4.600)}${mouth(71,25,1.200)}`,
+  s:()=>`${line('M29 15Q36 6 39 4M30 16Q37 11 40 13','#fff1d6',1.400)}${line('M27 27L30 34M22 29L23 36M17 29L15 35','#fff1d6',1.800)}${tail(P('M8 26L1 34L9 36L13 30Z','#fff1d6'))}${P('M34 18Q34 28 22 30Q9 31 6 25Q12 8 26 10Q34 12 34 18Z','#e6273e')}${line('M25 10.500Q29 20 24 29M17 13Q22 21 17 29.500M11 18.500Q14 23 11 28.500','#fff1d6',3)}${eye(30,16.500,3)}${mouth(31,23,.6,'#fff1d6')}`,
+  n:()=>`${P('M4 37Q3 32 12 31L28 30Q28 20 34 20Q39 22 37 31Q36 37 28 37Z','#ffdfae')}${line('M33 21L30 13M36 21L38 14','#ffdfae',2.200)}<circle cx="30" cy="12.500" r="2.400" fill="#1c0d24"/><circle cx="38" cy="13.500" r="2.400" fill="#1c0d24"/><circle cx="16" cy="20" r="13" fill="#ffc21f"/>${P('M4 25Q16 32 28 24Q25 33 16 33Q7 33 4 25Z',SHADE)}${line('M17 20Q14 17 12 21Q12 27 19 26Q25 22 21 14Q14 9 8 15','#b4531b',2.800)}${mouth(33.500,30,.7)}`,
+  p:()=>`${tail(P('M7 21L0 14Q2 21 0 29Z','#d99a00'))}${line('M10 11L6 7M17 6L15 1M26 6L28 1M33 11L37 7M10 32L6 36M18 36L17 40M27 36L29 40M34 31L38 35','#d99a00',2.200)}<circle cx="22" cy="21" r="16" fill="#ffe23a"/>${P('M6.500 24Q22 31 37.500 24Q34 37 22 37Q9 37 6.500 24Z','#fffbe6')}<g fill="#6d7d12"><circle cx="14" cy="14" r="2.300"/><circle cx="21" cy="10" r="2"/><circle cx="12" cy="20" r="1.700"/><circle cx="19" cy="17" r="1.600"/></g>${P('M13 21Q6 21 8 27Q12 28 15 25Z','#d99a00')}${eye(24,18,4.300)}${eye(34,18,3.400)}${mouth(30,26,1)}`,
+  z:()=>`${P('M4 39Q4 33 10 33L30 33Q36 33 36 39Z','#8c4a12')}${P('M7 33Q3 7 20 7Q37 7 33 33Z','#e79a22')}${P('M22 33Q31 21 22 7Q37 9 33 33Z','#b86d15')}<rect x="15" y="2" width="10" height="6" rx="2" fill="#8c4a12"/><circle cx="19" cy="20" r="9" fill="#8c4a12"/><circle cx="19" cy="20" r="6.500" fill="#0c4a55"/>${line('M15.500 18Q17 15.500 19.500 15.500','#bff8ef',1.800)}<g fill="#ffe9a8"><circle cx="9.500" cy="29.500" r="1.300"/><circle cx="19" cy="30.500" r="1.300"/><circle cx="29.500" cy="29.500" r="1.300"/></g>`,
+  d:()=>`${tail(P('M9 21L1 13Q4 21 1 30Z','#ffd23c'))}${P('M15 15Q18 8 24 10L24 15Z','#ffd23c')}${P('M7 21Q17 11 30 13Q38 16 38 21Q35 28 25 29Q14 29 7 21Z','#ffd23c')}${line('M10 19Q19 13.500 27 15.500M10 22.500Q18 20.500 26 20.500M14 25.500Q20 25.500 26 25.500','#1f2f8f',2.400)}${P('M18 28Q19 34 25 33L25 28Z','#ffd23c')}${eye(32,19,3.300)}${mouth(34,24.500,.7)}`,
+  b:()=>`${tail(P('M15 19Q3 2 1 13Q4 17 0 21Q4 25 1 30Q6 40 16 25Z','#8e0f3d')+line('M13 20Q6 14 3 13M13 22L3 22M13 24Q7 30 4 32','#ff6b7c',1.300))}${P('M15 16Q14 1 27 3Q32 7 30 15Z','#8e0f3d')}${P('M16 25Q15 40 27 39Q32 33 30 25Z','#8e0f3d')}${line('M20 14Q19 8 22 6M25 14Q25 9 27 7M20 28Q19 34 22 36M25 28Q26 33 27 35','#ff6b7c',1.300)}${P('M11 21Q19 11 30 13Q38 16 38 21Q35 28 27 28Q17 29 11 21Z','#e81e44')}${P('M17 16Q24 12 32 15Q24 15 18 18Z',LIT)}${line('M27 13L33 15.500','#1c0d24',2)}${eye(32,19,3.300)}${mouth(34,24.500,.75)}`,
+  k:()=>`${tail(P('M8 23L1 16Q3 23 1 31Z','#d4311b'))}${P('M15 17Q19 8 26 13L26 18Z','#d4311b')}${P('M6 24Q12 14 27 14Q38 15 39 23Q37 31 26 31Q12 32 6 24Z','#ff9a2a')}${P('M12 18Q16 23 13 29.500L18 31Q21 23 17 15.500ZM23 14L28 14Q31 22 27 31L22 31Q26 23 23 14Z','#2d1a35')}${P('M9 26Q22 31 38 26Q35 31 26 31Q14 32 9 26Z',SHADE)}${eye(33,20,3.200)}${mouth(35,26,.7)}${line('M37 28Q40 31 38 34M34 30Q35 34 32 35','#d4311b',1.300)}`,
+  a:()=>`${tail(P('M9 40L1 30Q4 40 1 51Z','#f7b718'))}${P('M12 32Q8 14 16 2Q19 16 31 28Z','#f7b718')}${P('M12 48Q8 66 16 78Q19 64 31 52Z','#f7b718')}${P('M6 40Q12 22 25 21Q38 30 39 40Q37 51 25 59Q12 58 6 40Z','#fffdf0')}${P('M12 31Q16 40 12 49L16 54Q21 40 16 26ZM22 21.500Q29 40 22 58.500L27 58Q34 40 27 22Z','#2d1a35')}${P('M8 46Q22 55 37 46Q33 54 25 59Q12 57 8 46Z',SHADE)}${eye(32.500,37,3.700)}${mouth(35,44.500,.8)}`,
+  m:()=>`${tail(P('M13 40L1 25Q6 40 1 56L14 46Z','#a3123f'))}${P('M18 20Q34 -4 62 8L64 18Z','#a3123f')}${P('M18 60Q34 84 62 72L64 62Z','#a3123f')}<ellipse cx="43" cy="40" rx="33" ry="32" fill="#ff5a4e"/>${line('M17 33Q26 27 32 32T48 26T58 16M14 42Q24 37 32 42T50 37M17 52Q26 47 34 52T52 50M27 63Q36 57 44 62T58 62M26 22Q34 17 42 19','#ffe0a0',3.400)}${P('M12 48Q42 66 75 46Q69 72 43 72Q17 71 12 48Z',SHADE)}${P('M50 39Q41 44 43 55Q54 54 56 46Z','#a3123f')}${eye(63,33,5.600)}${mouth(69,46,1.500)}`
+};
+const ROCKART=(under,i)=>under?P('M0 41L0 8Q3 -1 13 1Q22 -2 30 1Q40 1 40 10L40 41Z','#6b4c78')+P('M0 10Q3 -1 13 1Q22 -2 30 1Q40 1 40 10Q28 14 20 10Q9 14 0 10Z','#a583ae')+line(i%2?'M12 20L18 27L15 35':'M27 18L22 26L27 34','#4d3459',2):
+  P('M1 41Q-1 12 10 5Q20 -2 31 5Q41 12 39 41Z','#6b4c78')+P('M2 23Q3 9 11 5Q20 -1 30 5Q37 9 38 20Q28 15 21 18Q10 14 2 23Z','#a583ae')+line(i%2?'M14 25L19 31L17 38':'M27 24L23 31L27 38','#4d3459',2);
+// Wish signs, 20x20
+const fishSign=(c,x=0,y=0,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})">${P('M4 10L0 5V15ZM3 10Q9 2 17 8Q19 10 17 12Q9 18 3 10Z',c)}<circle cx="14" cy="9" r="1.300" fill="#fff"/></g>`;
+const leafSign=(x=0,s=1)=>`<g transform="translate(${x} 0) scale(${s} 1)">${P('M10 18Q1 13 4 3Q15 4 14 13Q13 17 10 18Z','#1d7a3c')}${line('M6 6Q10 11 10 19','#b6e04a',1.500)}</g>`;
+const NO=line('M3 17L17 3','#d8202f',2.600);
+const SIGN={
+  plant:leafSign(1),
+  plants:leafSign(-2.500,.85)+leafSign(8,.85),
+  shoal:fishSign('#2340cf',0,-2.500,.72)+fishSign('#ec2f43',5.500,6.500,.72),
+  top:line('M2 4Q4.500 1.500 7 4T12 4T18 4','#0b7f8c',2.400)+line('M10 18V9M6 12.500L10 8.500L14 12.500','#3a1230',2.400),
+  floor:line('M10 2V11M6 7.500L10 11.500L14 7.500','#3a1230',2.400)+'<g fill="#d6336c"><circle cx="3" cy="17" r="2.300"/><circle cx="8" cy="17" r="2.300"/><circle cx="13" cy="17" r="2.300"/><circle cx="18" cy="17" r="2.300"/></g>',
+  nofish:fishSign('#3a1230',1,0,.95)+NO,
+  oscar:fishSign('#ff8420',0,0,1)+P('M7 6.500L10 5.500V14.500L7 13ZM12 6L13 6V14L11.500 14Z','#33203d'),
+  alone:'<circle cx="10" cy="10" r="3.400" fill="#e0a800"/>'+line('M10 .8V4M10 16V19.200M.8 10H4M16 10H19.200','#3a1230',2.200)+'<circle cx="10" cy="10" r="8.200" fill="none" stroke="#3a1230" stroke-width="1.600" stroke-dasharray="2.600 2.550"/>',
+  bubbles:'<g fill="#bff8ef" stroke="#0b7f8c" stroke-width="1.700"><circle cx="8" cy="15" r="3.600"/><circle cx="13.500" cy="8.500" r="2.900"/><circle cx="7.500" cy="4" r="2.100"/></g>',
+  rival:fishSign('#e81e44',3.500,3.700,.63)+line('M10 1V3.500M10 16.500V19M1 10H2.500M17.500 10H19','#3a1230',2)+NO,
+  roof:P('M1 3H19V7.500H1Z','#6b4c78')+fishSign('#ff7a1a',2.500,7,.75),
+  glass:line('M2.500 1.500V18.500M17.500 1.500V18.500','#0b7f8c',2.600)+line('M12 10H6.500M9 7L6 10L9 13','#3a1230',2.200)
+};
+// ---- end drawings ------------------------------------------------------
+
+// ---- level data --------------------------------------------------------
+// Width, height, rocks as "xy", one full arrangement as "kind x y", difficulty.
+// Difficulty is the median number of moves a tinkering player needs (moves unhappy pieces at random, keeps what helps).
+const LEVELS=[
+  [3,2,'','f01 g00',4],
+  [3,3,'','t00 t10 f02',4],
+  [4,4,'33 32','g02 f03 h00 w12 c21',14],
+  [5,4,'43','o10 s21 t00 t01 f03 l30 g31',40],
+  [5,5,'04 03 14','m20 l10 z24 d22 a33 w44 p02 k41 b00',300]
+
+].map(([W,H,r,s])=>({W,H,rocks:r?r.split(' ').map(c=>+c[1]*W+ +c[0]):[],sol:s.split(' ').map(c=>({k:c[0],x:+c[1],y:+c[2]}))}));
+// The level where each kind first turns up
+const DEBUT={};
+LEVELS.forEach((L,i)=>L.sol.forEach(p=>DEBUT[p.k]??=i+1));
+const A=k=>(/^[aeiou]/.test(KINDS[k].name)?'an ':'a ')+KINDS[k].name;
+const SAY={
+  f:['The fern stands on gravel or rock.'],
+  w:['Tall weed stands on gravel or rock.','It takes up two spaces and counts as one plant.'],
+  l:['The lily floats in the top row.','It counts as a plant for anyone beside it.'],
+  g:['The goby wants a plant beside it.','Above, below, left and right all count. Corners do not.'],
+  t:['A tetra wants a tetra beside it.','One friend is enough.'],
+  h:['The hatchetfish wants the top row.','It hunts flies at the surface.'],
+  c:['The catfish wants to lie on the bottom.','Gravel and rock are both fine, under its whole body.'],
+  o:['The oscar wants no fish beside it.','Plants, shrimps and snails may sit next to it.'],
+  s:['The shrimp wants an oscar beside it.','It eats the crumbs an oscar drops. A shrimp is no fish.'],
+  n:['The snail wants the side glass.','That is the far left or far right column. A snail is no fish.'],
+  p:['The puffer wants nothing beside it.','Plants and rocks count as something. Gravel and glass are fine.'],
+  z:['The bubbler stands on gravel or rock.','Its bubbles rise through the whole column, past anything in the way.'],
+  d:['The danio wants a bubbler below it.','Anywhere lower down in the same column will do.'],
+  b:['Two fighters must not share a line.','Keep them in different rows and different columns.'],
+  k:['The loach wants something above it.','A rock, a plant or another fish makes a good roof.'],
+  a:['The angelfish wants 2 plants beside it.','They can be on any side of its tall body.'],
+  m:['The moonfish wants a plant beside it.','It takes up four spaces.']
+};
+// Each stretch of ten levels has its own wallpaper and gravel
+const ROOMS=[['#d8452e','#e65c39','#ff5f8f','#ffc3d8'],['#c98a1b','#dc9f2c','#f4f0ff','#c9b8e8'],['#c23a66','#d44f79','#ffb21f','#ffe08a'],['#6d8427','#7f9833','#ff6a3d','#ffc09a'],['#8d3f7d','#a0508f','#ffd23c','#fff0b0']];
+
+// ---- game --------------------------------------------------------------
+let L,pieces,hist,sel,goal,ids,cell=40,box,drag=null,sheet=null;
+const els=new Map(),$=s=>Kit.stage.querySelector(s);
+const kinds=()=>[...new Set(L.sol.map(p=>p.k))];
+const leftOf=k=>L.sol.filter(p=>p.k===k).length-pieces.filter(p=>p.k===k).length;
+const shelf=()=>kinds().flatMap(k=>Array(leftOf(k)).fill(k));
+const tank=skip=>makeTank(L.W,L.H,L.rocks,pieces.filter(p=>p.id!==skip));
+const copy=()=>pieces.map(p=>({...p}));
+const pack=ps=>ps.map(p=>[p.id,p.k,p.x,p.y]),unpack=a=>a.map(([id,k,x,y])=>({id,k,x,y}));
+const save=()=>Kit.save({p:pack(pieces),h:hist.slice(-40).map(pack)});
+const pieceSel=()=>sel?.id&&pieces.find(p=>p.id===sel.id);
+const spots=(k,skip)=>{const T=tank(skip),r=[];for(let i=0;i<L.W*L.H;i++){const p={k,x:i%L.W,y:i/L.W|0};if(fits(T,p))r.push(p)}return r};
+const covers=(p,x,y)=>x>=p.x&&y>=p.y&&x<p.x+KINDS[p.k].w&&y<p.y+KINDS[p.k].h;
+const whyNot=k=>Kit.say(KINDS[k].floats?'The lily floats in the top row.':KINDS[k].stands?'No room to stand there.':'There is no room there.');
+
+const change=next=>{hist.push(copy());pieces=next;goal=null;save()};
+// Puts a piece from the shelf (id empty) or from the tank at a legal place
+const put=(k,id,x,y)=>{
+  const before=content();
+  if(id)change(pieces.map(p=>p.id===id?{...p,x,y}:p));
+  else change([...pieces,{id:id=++ids,k,x,y}]);
+  sel=!Kit.over&&leftOf(k)>0&&sel?.k===k&&!sel.id?{k}:null;
+  render();
+  const n=content();Kit.beep(n>before?660:n<before?300:440,.12);
+  after();
+};
+const takeOut=id=>{change(pieces.filter(p=>p.id!==id));sel=null;render();Kit.beep(330);after()};
+const content=()=>{const T=tank();return pieces.filter(p=>KINDS[p.k].wish&&mood(T,p)===1).length};
+const wishers=()=>L.sol.filter(p=>KINDS[p.k].wish).length;
+const after=()=>{
+  if(sel)return tell();
+  const n=content(),all=wishers();
+  if(pieces.length<L.sol.length)return Kit.say('');
+  if(n<all)return Kit.say(all-n===1?'All in, but one still has a wish.':`All in, but ${all-n} still have a wish.`);
+  $('.tank').classList.add('party');
+  const next=Object.keys(DEBUT).filter(k=>DEBUT[k]===Kit.level+1);
+  Kit.win(`You settled ${pieces.length} pieces in ${hist.length} moves.`+(next.length?` ${next.map(A).join(' and ').replace(/^./,c=>c.toUpperCase())} arrive${next.length>1?'':'s'} in level ${Kit.level+1}.`:''),'Tank settled');
+};
+const tell=()=>{const k=sel?.k||pieceSel()?.k;Kit.say(k?SAY[k][0]:'')};
+const choose=s=>{sel=s;goal=null;tell();render()};
+
+// ---- drawing the stage --------------------------------------------------
+const pic=(k,cls='')=>{const K=KINDS[k];return`<svg class="${cls}" viewBox="0 0 ${K.w*40} ${K.h*40}" aria-hidden="true">${ART[k]()}</svg>`};
+const sign=(k,cls='sign')=>KINDS[k].wish?`<svg class="${cls}" viewBox="0 0 20 20" aria-hidden="true">${SIGN[KINDS[k].wish]}</svg>`:'';
+const BAG='<svg class="bag" viewBox="0 0 48 56" preserveAspectRatio="none" aria-hidden="true"><path d="M19 9Q11 3 14 0Q24 4 34 0Q37 3 29 9Z" fill="#e2fbf4"/><path d="M20 9H28Q31 14 40 18Q47 24 46 42Q45 55 24 55Q3 55 2 42Q1 24 8 18Q17 14 20 9Z" fill="#c4f3ea"/><path d="M4 26Q14 23 24 26T44 26Q47 34 46 42Q45 55 24 55Q3 55 2 42Q1 34 4 26Z" fill="#35c4bb"/><path d="M19 8H29V11.500H19Z" fill="#f5b82e"/><path d="M8 24Q5 32 7 43" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" opacity=".8"/></svg>';
+const layout=()=>{
+  const W=Kit.stage.clientWidth,H=Kit.stage.clientHeight,n=kinds().length,wide=W>H*1.25;
+  let bw,bh,cols,sw,sh;
+  if(wide){cols=n>4||H<230?2:1;const rows=Math.ceil(n/cols);bh=Math.min(104,(H-12)/rows-6)|0;bw=Math.min(76,Math.max(44,bh*.8))|0;sw=cols*(bw+6)+10;sh=rows*(bh+6)+6}
+  else{cols=n;bw=Math.min(72,(W-10)/n-4)|0;bh=Math.min(100,Math.max(H<340?54:66,Math.min(H*.18,bw*1.45)))|0;sw=n*(bw+4)+8;sh=bh+14}
+  const aw=wide?W-sw-16:W,ah=wide?H-4:H-sh,trim=H<340?.44:.82;
+  cell=Math.floor(Math.min((aw-14)/L.W,(ah-(H<340?16:12))/(L.H+trim),104));
+  const hood=Math.max(9,cell*(trim-.58))|0,air=cell*(trim>.5?.28:.22)|0,bed=cell*(trim>.5?.3:.2)|0,tw=cell*L.W+10,th=hood+air+cell*L.H+bed+6;
+  const group=wide?tw+16+sw:0,tx=wide?(W-group)/2:(W-tw)/2,ty=wide?(H-th)/2:Math.max(0,(ah-th)*.55);
+  box={tx,ty,tw,th,hood,air,bed,x:tx+5,y:ty+hood+air,bw,bh,cols,
+    sx:wide?tx+tw+16:0,sy:wide?(H-sh)/2:ty+th,sw:wide?sw:W,sh:wide?sh:H-ty-th,wide};
+};
+const place=(el,x,y,w,h)=>{el.style.left=x+'px';el.style.top=y+'px';if(w!=null){el.style.width=w+'px';el.style.height=h+'px'}};
+const scenery=()=>{
+  const{tw,th,hood,air,bed}=box,c=cell,w=tw-10,ih=air+c*L.H+bed,R=Kit.rng(L.W*31+L.H),room=ROOMS[(Kit.level-1)/10|0]||ROOMS[0];
+  let s=`<rect width="${w}" height="${ih}" fill="#e9f7c8"/><path d="M0 ${air-2}Q${w/8} ${air-7} ${w/4} ${air-2}T${w/2} ${air-2}T${w*.75} ${air-2}T${w} ${air-2}V${ih}H0Z" fill="#22b8b0"/><rect y="${air+c*L.H*.52}" width="${w}" height="${ih}" fill="#17a5a4"/><rect y="${air+c*(L.H-.8)}" width="${w}" height="${c*2}" fill="#0f9196"/>`;
+  for(let i=0;i<L.W*L.H;i++)if((i%L.W+(i/L.W|0))%2)s+=`<rect x="${i%L.W*c+1}" y="${air+(i/L.W|0)*c+1}" width="${c-2}" height="${c-2}" rx="${c*.2}" fill="#fff" opacity=".13"/>`;
+  s+=`<g fill="#fdffd0" opacity=".13"><path d="M${w*.14} 0H${w*.3}L${w*.24} ${ih}H${-w*.06}Z"/><path d="M${w*.52} 0H${w*.62}L${w*.7} ${ih}H${w*.46}Z"/></g>`;
+  L.rocks.forEach(i=>{const x=i%L.W,y=i/L.W|0;s+=`<g transform="translate(${x*c} ${air+y*c}) scale(${c/40})">${ROCKART(L.rocks.includes(i-L.W),i)}</g>`});
+  let g=`<rect y="4" width="${w}" height="${bed+4}" fill="${room[2]}"/>`;
+  const r=Math.max(3.500,c*.09);
+  for(let y=0;y<4;y++)for(let x=-r;x<w+r;x+=r*1.9)g+=`<circle cx="${(x+R()*r).toFixed(1)}" cy="${(r+y*r*1.500+R()*2).toFixed(1)}" r="${(r*(.8+R()*.35)).toFixed(1)}" fill="${R()<.33?room[3]:R()<.25?'#3a123055':room[2]}"/>`;
+  return{back:`<svg width="${w}" height="${ih}">${s}</svg>`,bed:`<svg width="${w}" height="${bed+4}">${g}</svg>`,room};
+};
+const build=()=>{
+  layout();els.clear();Kit.stage.style.setProperty('--cell',cell+'px');
+  const{tx,ty,tw,th,hood,air,bed,bw,bh}=box,s=scenery(),st=document.body.style;
+  st.setProperty('--wall',s.room[0]);st.setProperty('--motif',s.room[1]);
+  Kit.stage.innerHTML=`<div class="cabinet ${box.wide?'side':''}"></div><div class="tank"><div class="hood"><i></i></div><div class="inside">${s.back}<div class="cells"></div><div class="fishes"></div><div class="bed">${s.bed}</div><div class="shine"></div></div></div><div class="shelf"></div>`;
+  place($('.cabinet'),box.sx,box.sy,box.sw,box.sh);
+  if(box.wide){const f=document.createElement('div');f.className='cabinet foot';$('.tank').before(f);place(f,tx-8,ty+th-2,tw+16,Math.max(0,Kit.stage.clientHeight-ty-th+2))}
+  place($('.tank'),tx,ty,tw,th);place($('.hood'),-4,0,tw+8,hood);place($('.inside'),5,hood,tw-10,th-hood-6);
+  place($('.cells'),0,air,cell*L.W,cell*L.H);place($('.fishes'),0,air,cell*L.W,cell*L.H);place($('.bed'),0,air+cell*L.H-4,tw-10,bed+4);
+  const sh=$('.shelf');place(sh,box.sx,box.sy,box.sw,box.sh);
+  sh.style.gridTemplateColumns=`repeat(${box.cols},${bw}px)`;sh.style.gridAutoRows=bh+'px';sh.style.gap=box.wide?'6px':'4px';
+  sh.innerHTML=kinds().map(k=>`<button data-k="${k}">${BAG}${pic(k,'in')}<b></b>${sign(k)||'<svg class="sign" viewBox="0 0 20 20">'+(KINDS[k].floats?SIGN.top:SIGN.floor)+'</svg>'}</button>`).join('');
+  render();
+};
+const render=()=>{
+  const T=tank(),live=new Set(),field=$('.fishes');
+  for(const p of pieces){
+    live.add(p.id);const K=KINDS[p.k];let e=els.get(p.id);
+    if(!e){
+      e=document.createElement('div');e.className='piece fresh '+K.type+' k-'+p.k;e.setAttribute('role','img');
+      if(K.type!=='thing'&&p.id%3===1)e.classList.add('flip');
+      e.style.setProperty('--d',-(p.id*37%30)/10+'s');
+      e.innerHTML=(p.k==='z'?'<div class="stream"><i></i><i></i><i></i><i></i></div>':'')+pic(p.k)+sign(p.k,'want');
+      field.append(e);els.set(p.id,e);
+    }
+    place(e,p.x*cell,p.y*cell,K.w*cell,K.h*cell);
+    e.style.zIndex=K.type==='plant'?1:2;
+    if(p.k==='z')e.style.setProperty('--rise',(p.y+.2)*cell+'px');
+    const ok=mood(T,p)===1;
+    e.classList.toggle('sad',!ok);e.classList.toggle('on',sel?.id===p.id);e.classList.toggle('lifted',!!drag?.moved&&drag.id===p.id);
+    e.setAttribute('aria-label',KINDS[p.k].name+(ok?', happy':', unhappy'));
+  }
+  for(const[id,e]of els)if(!live.has(id)){e.remove();els.delete(id)}
+  // where the chosen piece may go
+  const k=sel&&(sel.k||pieceSel()?.k),open=new Set();
+  if(k)(goal?[goal]:spots(k,sel.id)).forEach(p=>{for(let y=0;y<KINDS[k].h;y++)for(let x=0;x<KINDS[k].w;x++)open.add((p.y+y)*L.W+p.x+x)});
+  let h=[...open].filter(i=>goal||!pieces.some(p=>p.id===sel.id&&covers(p,i%L.W,i/L.W|0))).map(i=>`<i class="dot" style="left:${i%L.W*cell}px;top:${(i/L.W|0)*cell}px;width:${cell}px;height:${cell}px"></i>`).join('');
+  const aim=drag?.aim||goal;
+  if(aim)h+=`<div class="aim" style="left:${aim.x*cell}px;top:${aim.y*cell}px;width:${KINDS[aim.k].w*cell}px;height:${KINDS[aim.k].h*cell}px">${pic(aim.k)}</div>`;
+  $('.cells').innerHTML=h;
+  const mine=pieceSel();
+  Kit.stage.querySelectorAll('.shelf button').forEach(b=>{
+    const k=b.dataset.k,n=leftOf(k);
+    b.classList.toggle('none',!n);b.classList.toggle('on',sel?.k===k);b.classList.toggle('home',mine?.k===k);
+    b.querySelector('b').textContent=n>1?n:'';
+    b.setAttribute('aria-label',`${KINDS[k].name}, ${n} left`);
+  });
+  Kit.tool('undo').disabled=!hist.length;Kit.tool('restart').disabled=!pieces.length;
+  Kit.stat(`${content()} of ${wishers()} happy`);
+};
+
+// ---- touch ---------------------------------------------------------------
+const spotAt=e=>{const r=Kit.stage.getBoundingClientRect();return{x:(e.clientX-r.left-box.x)/cell,y:(e.clientY-r.top-box.y)/cell}};
+const inTank=c=>c.x>-.4&&c.y>-1&&c.x<L.W+.4&&c.y<L.H+.7;
+// The legal place closest to a point. Plants drop to the bottom and lilies rise, so only the column matters for them.
+const nearest=(k,id,c,reach)=>{
+  const K=KINDS[k];let best=null,d=reach;
+  for(const p of spots(k,id)){const v=Math.hypot(p.x+K.w/2-c.x,K.stands||K.floats?0:p.y+K.h/2-c.y);if(v<d){d=v;best=p}}
+  return best;
+};
+const tapTank=c=>{
+  const x=Math.floor(c.x),y=Math.min(L.H-1,Math.max(0,Math.floor(c.y))),hit=pieces.find(p=>covers(p,x,y)),k=sel&&(sel.k||pieceSel()?.k);
+  if(k&&goal&&covers(goal,x,y))return put(k,sel.id,goal.x,goal.y);
+  if(hit&&hit.id!==sel?.id)return choose({id:hit.id});
+  if(!k)return Kit.say(shelf().length?'Tap a bag first, then a space.':'Tap a piece to move it.');
+  const K=KINDS[k],col=K.stands||K.floats,all=spots(k,sel.id).filter(p=>col?x===p.x:covers(p,x,y));
+  if(hit&&K.w*K.h===1)return choose(null);
+  all.sort((a,b)=>Math.hypot(a.x+K.w/2-c.x,a.y+K.h/2-c.y)-Math.hypot(b.x+K.w/2-c.x,b.y+K.h/2-c.y));
+  const now=pieceSel(),p=all.find(p=>!now||p.x!==now.x||p.y!==now.y);
+  if(p)return put(k,sel.id,p.x,p.y);
+  if(hit)return choose(null);
+  whyNot(k);
+};
+const down=e=>{
+  if(Kit.over||drag||e.button)return;
+  if(sheet){if(sheet.classList.contains('card'))closeSheet();return}
+  const bag=e.target.closest('.shelf button'),c=spotAt(e);
+  if(!bag&&!inTank(c)){if(sel)choose(null);return}
+  const hit=!bag&&pieces.find(p=>covers(p,Math.floor(c.x),Math.floor(c.y)));
+  drag={x0:e.clientX,y0:e.clientY,pid:e.pointerId,bag,touch:e.pointerType==='touch',k:bag?bag.dataset.k:hit?.k,id:hit?.id,moved:false};
+  if(bag&&!leftOf(drag.k))drag.k=null;
+  try{Kit.stage.setPointerCapture(e.pointerId)}catch{}
+};
+const move=e=>{
+  if(!drag||e.pointerId!==drag.pid||!drag.k)return;
+  if(!drag.moved){
+    if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<9)return;
+    drag.moved=true;goal=null;sel=drag.id?{id:drag.id}:{k:drag.k};tell();
+    const K=KINDS[drag.k],g=drag.ghost=document.createElement('div');g.className='ghost';g.innerHTML=pic(drag.k);
+    g.style.width=K.w*cell+'px';g.style.height=K.h*cell+'px';Kit.stage.append(g);
+  }
+  const r=Kit.stage.getBoundingClientRect(),K=KINDS[drag.k],lift=drag.touch?cell*.55:0,x=e.clientX-r.left,y=e.clientY-r.top-lift;
+  drag.ghost.style.transform=`translate(${x-K.w*cell/2}px,${y-K.h*cell/2}px)`;
+  drag.c={x:(x-box.x)/cell,y:(y-box.y)/cell};
+  drag.aim=inTank(drag.c)?nearest(drag.k,drag.id,drag.c,1.1):null;
+  render();
+};
+const up=e=>{
+  if(!drag||e.pointerId!==drag.pid)return;
+  const d=drag;drag=null;d.ghost?.remove();
+  if(e.type==='pointercancel'){sel=null;render();return}
+  if(d.moved){
+    const own=d.id&&pieces.find(p=>p.id===d.id);
+    if(d.aim&&!(own&&own.x===d.aim.x&&own.y===d.aim.y))return put(d.k,d.id,d.aim.x,d.aim.y);
+    if(d.id&&!inTank(d.c))return takeOut(d.id);
+    sel=null;render();if(!d.aim&&inTank(d.c))whyNot(d.k);else Kit.say('');
+    return;
+  }
+  if(d.bag){
+    const k=d.bag.dataset.k,mine=pieceSel();
+    if(mine?.k===k)return takeOut(mine.id);
+    if(!leftOf(k)){choose(null);return Kit.say(SAY[k][0])}
+    return choose(sel?.k===k?null:{k});
+  }
+  tapTank(spotAt(e));
+};
+
+// ---- hint ----------------------------------------------------------------
+// Keeps what is in the tank if it can still work out. Otherwise finds the piece that has to move.
+const hint=()=>{
+  const end=performance.now()+450,go=(keep,off)=>performance.now()<end?solveTank(L.W,L.H,L.rocks,keep,off,1,12000).out[0]:null,off=shelf(),T=tank();
+  const added=(sol,keep)=>sol.filter(q=>!keep.some(p=>p.k===q.k&&p.x===q.x&&p.y===q.y));
+  const show=(s,g,text)=>{sel=s;goal=g;render();Kit.say(text);Kit.beep(560)};
+  let sol=go(pieces,off);
+  if(sol){
+    const todo=added(sol,pieces),q=todo.find(q=>KINDS[q.k].wish&&mood(makeTank(L.W,L.H,L.rocks,[...pieces,q]),q)===1)||todo[0];
+    return show({k:q.k},q,`Put the ${KINDS[q.k].name} in the marked space.`);
+  }
+  const order=[...pieces].sort((a,b)=>mood(T,a)-mood(T,b));
+  for(const p of order){
+    const keep=pieces.filter(q=>q!==p);sol=go(keep,[...off,p.k]);
+    if(sol){const q=added(sol,keep).find(q=>q.k===p.k&&fits(tank(p.id),q));if(q)return show({id:p.id},q,`Move this ${KINDS[p.k].name} to the marked space.`)}
+  }
+  let out=null;
+  for(let i=0;i<order.length&&!out;i++)for(let j=i+1;j<order.length&&!out;j++){
+    const a=order[i],b=order[j];if(go(pieces.filter(q=>q!==a&&q!==b),[...off,a.k,b.k]))out=a;
+  }
+  out??=order.find(p=>!L.sol.some(q=>q.k===p.k&&q.x===p.x&&q.y===p.y));
+  show({id:out.id},null,`Take this ${KINDS[out.k].name} out. Tap its bag.`);
+};
+
+// ---- new arrivals and the fish book -----------------------------------------
+const closeSheet=()=>{sheet?.remove();sheet=null};
+const openSheet=(cls,html)=>{closeSheet();sheet=document.createElement('div');sheet.className='sheet '+cls;sheet.innerHTML=html;Kit.stage.append(sheet)};
+const reached=()=>{let m=Kit.level;try{m=Math.max(m,JSON.parse(localStorage.getItem('arcade-aquarium')).max)}catch{}return m};
+const arrivals=n=>{
+  const ks=Object.keys(DEBUT).filter(k=>DEBUT[k]===n);if(!ks.length||n===1)return;
+  openSheet('card',`<button>${ks.map(k=>`<span class="new">${pic(k)}<span><b>New: ${KINDS[k].name}</b>${SAY[k].join(' ')}</span></span>`).join('')}<u>Start</u></button>`);
+};
+const book=()=>{
+  if(sheet?.classList.contains('book'))return closeSheet();
+  const m=reached(),ks=Object.keys(DEBUT).sort((a,b)=>DEBUT[a]-DEBUT[b]),met=ks.filter(k=>DEBUT[k]<=m).length;
+  openSheet('book scroll',`<header><h2>${met} of ${ks.length} collected</h2><button class="shut">Close</button></header>${ks.map(k=>DEBUT[k]<=m?`<article>${pic(k)}<p><b>${KINDS[k].name}</b>${SAY[k].join(' ')}</p>${sign(k)}</article>`:`<article class="later">${pic(k)}<p>Arrives in level ${DEBUT[k]}</p></article>`).join('')}`);
+  sheet.querySelector('.shut').onclick=closeSheet;
+};
+
+Kit.init({id:'aquarium',title:'Tiny aquarium',levels:LEVELS.length,
+  how:['Move every fish and plant from its bag into the tank. Tap a bag and then a space, or drag.',
+    'The sign under each bag is its wish. A fish with a wish still open shows the same sign in the water. "Beside" means above, below, left or right.',
+    'Drag a piece back out of the tank to put it in its bag again.'],
+  tools:[
+    {id:'undo',label:'Undo',on(){if(hist.length){closeSheet();pieces=hist.pop();sel=goal=null;save();render();Kit.say('')}}},
+    {id:'restart',label:'Restart',on(){if(pieces.length){closeSheet();change([]);sel=null;render();Kit.say('')}}},
+    {id:'hint',label:'Hint',on(){closeSheet();hint()}},
+    {id:'book',label:'Fish',icon:'<path d="M8 12Q13 5 21 11.500Q13 19 8 12L3 7.500V16.500ZM16.500 10.500v.01"/>',on:book}],
+  start(level,state){
+    L=LEVELS[level-1];drag=null;sel=goal=null;sheet=null;
+    const ok=state&&Array.isArray(state.p)&&state.p.every(p=>KINDS[p[1]]);
+    pieces=ok?unpack(state.p):[];hist=ok?(state.h||[]).map(unpack):[];
+    ids=Math.max(0,...pieces.map(p=>p.id),...hist.flat().map(p=>p.id));
+    build();
+    if(!ok)arrivals(level);
+    if(level===1&&!pieces.length)Kit.say('Tap a bag, then a space in the tank.');
+  },
+  resize(){
+    if(!L||(box&&box.W===Kit.stage.clientWidth&&box.H===Kit.stage.clientHeight))return;
+    drag=null;const keep=sheet;build();box.W=Kit.stage.clientWidth;box.H=Kit.stage.clientHeight;if(keep)Kit.stage.append(keep);
+    els.forEach(e=>e.classList.remove('fresh'));
+  },
+  async solve(){
+    closeSheet();pieces=[];hist=[];sel=null;
+    for(const p of L.sol)put(p.k,0,p.x,p.y);
+  }
+});
+Kit.stage.addEventListener('pointerdown',down);
+Kit.stage.addEventListener('pointermove',move);
+Kit.stage.addEventListener('pointerup',up);
+Kit.stage.addEventListener('pointercancel',up);
+}</script></body></html>
