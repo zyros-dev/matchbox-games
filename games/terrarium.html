@@ -430,7 +430,7 @@ const hint=()=>{
   move(from,to);if(Kit.over)return;
   sel=null;paint();spots[to].classList.add('flash');
   const name=nameOf(k).toLowerCase();
-  Kit.say(r.out.length?`The ${name} works here.`:r.done?`That was stuck. The ${name} works here.`:`Try the ${name} here.`);
+  Kit.say(r.out.length?`The ${name} works here.`:r.done?`That was a dead end. The ${name} goes here.`:`Try the ${name} here.`);
 };
 
 Kit.init({id:'terrarium',title:'Terrarium',levels:LEVELS.length,

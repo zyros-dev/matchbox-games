@@ -164,7 +164,7 @@ function merge(from,to){
   render();press(old,to,used);Kit.beep(300+Math.min(v,99)*4,.12);Kit.say(text);
   if(ops)return;
   if(filled().every(Boolean)){bench.querySelectorAll('.ball').forEach(n=>n.classList.add('baked'));Kit.win(balls.map(b=>`${b.e} = ${b.v}`).join(' and '),orders.length>1?'Orders filled':'Order filled')}
-  else{const left=balls.filter(b=>!orders.includes(b.v));left.forEach(b=>shake(b.id));Kit.say(left.length?`No order for ${left.map(b=>b.v).join(' or ')}. Undo or restart.`:'Two loaves match. Undo or restart.')}
+  else{const left=balls.filter(b=>!orders.includes(b.v));left.forEach(b=>shake(b.id));Kit.say(left.length?`No order for ${left.map(b=>b.v).join(' or ')}. Undo or restart.`:'Two balls match the same slip. Undo or restart.')}
 }
 function tap(id){
   if(Kit.over)return;

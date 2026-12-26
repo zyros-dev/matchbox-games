@@ -47,9 +47,12 @@ body{background:radial-gradient(circle at 50% 50%,var(--motif) 0 15px,var(--wall
 .side~.shelf{padding-top:10px}
 .shelf button{position:relative;touch-action:none;border-radius:12px}
 .shelf .bag{position:absolute;left:0;top:0;width:100%;height:calc(100% - 17px)}
-.shelf .in{position:absolute;left:16%;top:32%;width:68%;height:calc(62% - 17px);overflow:visible;pointer-events:none}
+.shelf .in{position:absolute;left:9%;top:27%;width:82%;height:calc(70% - 17px);overflow:visible;pointer-events:none}
 .shelf .sign{position:absolute;left:50%;bottom:0;translate:-50% 0;width:min(100%,40px);height:23px;padding:2px;background:#fff1d6;border-radius:5px;box-shadow:0 2px 0 var(--teak-dark)}
 .shelf b{position:absolute;right:-1px;top:12%;min-width:21px;height:21px;border-radius:11px;background:var(--panel);font-size:14px;line-height:21px;font-weight:600}
+.shelf .size{position:absolute;left:0;top:10%;display:flex;flex-wrap:wrap;gap:1px;padding:2px;background:var(--panel);border-radius:4px}
+.shelf .size i{width:6px;height:6px;border-radius:1px;background:#9ff0e6}
+.shelf .none .size{opacity:.4}
 .shelf b:empty{display:none}
 .shelf .on{translate:0 -5px;background:#ffe14d;box-shadow:0 0 0 3px #ffe14d}
 .shelf .none .in{opacity:0}
@@ -236,53 +239,59 @@ const SIGN={
 
 // ---- level data --------------------------------------------------------
 // Width, height, rocks as "xy", one full arrangement as "kind x y", difficulty.
-// Difficulty is the median number of moves a tinkering player needs (moves unhappy pieces at random, keeps what helps).
+// Difficulty is how many pieces a careful player handles before the level is solved, averaged over 200 runs. That player
+// never breaks a visible rule, takes the awkward pieces first, guesses between the spaces left and starts over at a dead end.
 const LEVELS=[
-  [3,2,'','f11 g01',4],
-  [3,2,'','f21 t00 t01',4],
-  [3,3,'','w01 w11 g00 g10',7],
-  [4,3,'','w11 w31 h10 g30',6],
-  [3,3,'','w01 f12 g00 g11',7],
-  [4,3,'','f22 f32 h20 g31',7],
-  [4,3,'','c22 f02 h20',8],
-  [4,3,'','w01 f32 h10 g11',9],
-  [4,4,'','w12 o00 f23 t02 t03',14],
-  [4,4,'','w02 o00 f23 g22 g13',14],
-  [4,4,'13 33','w02 f12 h00 t11 t21',15],
-  [4,4,'','c13 w02 o10 f33',16],
-  [4,4,'23','w02 f22 f13 g32 t01 t11',16],
-  [4,4,'33','w12 o21 h10 l20 g03',17],
-  [4,4,'','w02 o13 l30 t00 t10 t20',19],
-  [4,4,'03 02 13 12','w22 w32 o11 h00 s20',21],
-  [4,4,'23 22','o01 h20 l10 l30 s00',22],
-  [5,4,'13 23 22','c33 o21 f12 h10 l30',27],
-  [5,4,'','c33 f13 f23 h10 g12',28],
-  [5,4,'03','c13 w42 f02 f33 n01 g41',37],
-  [5,4,'03 02 23 22','c33 w12 n01 t11 t21',38],
-  [5,4,'','c13 c33 f03 h40 l10 g11',54],
-  [5,4,'03 43 02','c23 w12 f01 n41 n42 p30',56],
-  [5,4,'23 13','c12 w32 f43 z03 d00 d02',59],
-  [5,4,'23 22 13 12','c11 w02 w32 f43 h00 h10 p40',60],
-  [5,4,'','c33 f03 f13 z23 d20 g02',61],
-  [5,4,'03 02 33 32 23 22','w30 h00 z13 d10 d11 g20',64],
-  [5,4,'33 13 12 23','o32 l10 l40 z03 d00 d01 p21',86],
-  [5,4,'23 22 43 42 13 12','c11 f41 f03 f33 n00 b40 b31 g32',88],
-  [5,5,'','c04 w43 f24 z34 d30 g42 g23',119],
-  [5,5,'','w43 a41 a32 f34 l40 z24 d22',135],
-  [5,5,'','c04 w43 a41 h20 h30 l40 g34',200],
-  [5,5,'24 23 14 13','m30 c12 w03 o34 a01 l00 l20 n43',232],
-  [5,5,'34','m31 c14 o02 f33 f04 f44 h40 p20',242],
-  [5,5,'14','c34 f13 f04 z24 n02 d23 g12 g03',257],
-  [5,5,'04 44 43','w02 a00 a11 h20 h40 l10 l30 z34 d33',266],
-  [5,5,'34 33 44','c04 w31 a20 a22 f24 h10 l30 n02',305],
-  [5,5,'04 24 23 34 33','m01 c22 o20 l00 z44 n40 d41 d43',347],
-  [5,5,'44 43 34 14 13','w11 a22 f33 z04 d01 d03 k02 k24 p31',386],
-  [5,5,'','m11 w13 w23 o30 o34 z04 n43 d00 d02 d03',402],
-  [5,5,'','m02 w43 a32 a23 o30 f14 f34 p00 s41',564],
-  [5,5,'04 03 14 13 44 43','m21 w01 w11 o00 z42 d40 k33 t24 t34',689],
-  [6,4,'13 12 23','m41 c33 a30 a21 f11 l20 l40 l50 k32 p00',695],
-  [5,5,'14 13 24','c34 f12 h20 z04 d01 d03 g02 g22 k21',787],
-  [6,4,'03 23','m00 w21 a30 a12 f02 f33 l20 n51 p42 p53',870]
+  [3,2,'','f21 g20',2],
+  [3,2,'','f21 t10 t20',3],
+  [3,3,'','w01 f22 t10 t11',4],
+  [3,3,'','w11 g22 t00 t10',4],
+  [4,3,'','w21 h10 h20 g32',4],
+  [4,3,'','f02 f12 h00 g22',4.3],
+  [4,3,'','c02 f22 h00 g32',4.7],
+  [4,3,'','w11 f32 g10 t00 t01',5.4],
+  [4,4,'','c03 o20 f33 t01 t11',5.7],
+  [4,4,'','w02 o12 f23 f33 h00 h10',6.6],
+  [4,4,'','c13 w32 o21 f03 g02',7.1],
+  [4,4,'33','c03 w31 w22 h10 t20 t21',7.7],
+  [4,4,'33 32','o13 f31 h00 g30 g21',8.8],
+  [4,4,'03 02','h10 h20 l00 l30 g31 t12 t22',9.5],
+  [4,4,'33 32','c03 f31 h00 l10 g30 g11 t21 t22',10.7],
+  [4,4,'','c03 c23 o21 h10 l30 s20',11.8],
+  [4,4,'33 32','c13 w30 w02 o01 h20 l00',12.5],
+  [5,4,'','c13 c33 o20 f03 g02 t22 t32',14.8],
+  [5,4,'23 22','c03 c33 w20 o30 o01 l10 n00',16.4],
+  [5,4,'03 02','c13 c33 o21 f01 n42 s11',16.8],
+  [5,4,'43 42','c03 c23 w40 h30 n01 t21 t22',17.4],
+  [5,4,'43 42','c03 w32 l40 g41 g23 p10 p01 p21',21.7],
+  [5,4,'23 03','c33 h40 z13 n01 d10 d11 d12',28.2],
+  [5,4,'33 32 43 42','c31 c03 w22 h40 n02 g12 p20 t00 t01',28.6],
+  [5,4,'03 02 13','c23 w42 h00 l20 z12 d11 p40 p31',28.9],
+  [5,4,'33 43 23 22','c32 w20 w12 o00 n01 g31 g02 p40',34.3],
+  [5,4,'33 32','w12 f23 z03 n43 d00 d01 d02 p30 p41',35.7],
+  [5,4,'33 32 03 02','o31 f13 b11 b43 g12 g23 p00 p20',39.6],
+  [5,5,'34 33 14 24','o22 z04 d00 d01 d02 k03 s21',46.4],
+  [5,4,'03 23 22','c33 l40 b32 b13 g41 p00 p20 p11',47.1],
+  [5,5,'','c34 w03 w23 a12 o21 z14 d10',66.1],
+  [5,5,'44 43 24 23','c04 w41 w33 o30 n03 g32 p21 p12 t00 t10',66.8],
+  [5,5,'04 24 23 14 13','c34 z22 n01 d20 d21 k02 k03',72.7],
+  [5,5,'34 14 13 24','w11 a21 a02 f23 f04 z33 d31 g10 k32',74.9],
+  [5,5,'04 03 34','c14 w01 w32 o30 a10 a21 l20 g23 s41',76.6],
+  [5,5,'14 13 44 43 34 33','w11 w31 w03 o00 a21 a41 l40 z24 d23 s20',82],
+  [5,5,'24 34 04 03','c23 w01 w43 o00 b31 b22 b13 g12 k14 p40',90.4],
+  [5,5,'','m12 w43 a33 o10 o31 f24 p01 p04 s40',92.1],
+  [5,5,'','m31 c04 c34 o02 h20 l10 l30 l40 p23',103],
+  [5,5,'44 14','c24 a20 a11 f13 l10 l30 z04 d00',131.1],
+  [5,5,'04 03','m11 c14 a00 f02 l10 p30 p41 p33',135.5],
+  [5,5,'14 13 34 44','m31 o00 o02 f43 h30 z24 d21 g33',165.5],
+  [5,5,'','m02 c04 c34 w23 o00 o32 h30 h40 n01 s22 s43',171.4],
+  [5,5,'44 43 04 03','m13 w01 o10 f34 b42 b33 p40 p31 t12 t22',175.7],
+  [5,5,'','c34 w03 w23 a12 o20 o32 h00 b02 b14 t01 t11',205.1],
+  [6,4,'','m41 a30 o00 o03 l20 l40 b50 b21 b43 t22 t32',232.8],
+  [5,5,'24','w22 o02 a20 a31 h00 l30 g40 g33 s11 s03 s13',253.6],
+  [5,5,'34 33','m31 w23 w43 h10 h20 h40 z04 d03 k21 p01 p12',259.8],
+  [5,5,'','m31 w43 o10 o04 h40 z24 d23 p01 p12',338.3],
+  [6,4,'53 43 42','w22 a31 o01 o03 f41 h20 h50 g40 g51 g33 s12',421.3]
 ].map(([W,H,r,s])=>({W,H,rocks:r?r.split(' ').map(c=>+c[1]*W+ +c[0]):[],sol:s.split(' ').map(c=>({k:c[0],x:+c[1],y:+c[2]}))}));
 // The level where each kind first turns up
 const DEBUT={};
@@ -308,7 +317,7 @@ const SAY={
   m:['The moonfish wants a plant beside it.','It takes up four spaces.']
 };
 // Each stretch of ten levels has its own wallpaper and gravel
-const ROOMS=[['#d8452e','#e65c39','#ff5f8f','#ffc3d8'],['#c98a1b','#dc9f2c','#f4f0ff','#c9b8e8'],['#c23a66','#d44f79','#ffb21f','#ffe08a'],['#6d8427','#7f9833','#ff6a3d','#ffc09a'],['#8d3f7d','#a0508f','#ffd23c','#fff0b0']];
+const ROOMS=[['#d8452e','#e65c39','#ff5f8f','#ffc3d8'],['#c98a1b','#dc9f2c','#f4f0ff','#c9b8e8'],['#c23a66','#d44f79','#ffb21f','#ffe08a'],['#6d8427','#7f9833','#ff6a3d','#ffc09a'],['#a02338','#b23347','#8fd0ff','#e4f4ff']];
 
 // ---- game --------------------------------------------------------------
 let L,pieces,hist,sel,goal,ids,cell=40,box,drag=null,sheet=null;
@@ -331,7 +340,7 @@ const put=(k,id,x,y)=>{
   const before=content();
   if(id)change(pieces.map(p=>p.id===id?{...p,x,y}:p));
   else change([...pieces,{id:id=++ids,k,x,y}]);
-  sel=!Kit.over&&leftOf(k)>0&&sel?.k===k&&!sel.id?{k}:null;
+  sel=!Kit.over&&leftOf(k)>0&&sel?.k===k&&!sel.id?{k,kept:true}:null;
   render();
   const n=content();Kit.beep(n>before?660:n<before?300:440,.12);
   after();
@@ -344,7 +353,7 @@ const after=()=>{
   const n=content(),all=wishers();
   if(pieces.length<L.sol.length)return Kit.say('');
   if(n<all)return Kit.say(all-n===1?'All in, but one still has a wish.':`All in, but ${all-n} still have a wish.`);
-  $('.tank').classList.add('party');
+  $('.tank').classList.add('party');Kit.say('');
   const next=Object.keys(DEBUT).filter(k=>DEBUT[k]===Kit.level+1);
   Kit.win(`You settled ${pieces.length} pieces in ${hist.length} moves.`+(next.length?` ${next.map(A).join(' and ').replace(/^./,c=>c.toUpperCase())} arrive${next.length>1?'':'s'} in level ${Kit.level+1}.`:''),'Tank settled');
 };
@@ -390,7 +399,7 @@ const build=()=>{
   place($('.cells'),0,air,cell*L.W,cell*L.H);place($('.fishes'),0,air,cell*L.W,cell*L.H);place($('.bed'),0,air+cell*L.H-4,tw-10,bed+4);
   const sh=$('.shelf');place(sh,box.sx,box.sy,box.sw,box.sh);
   sh.style.gridTemplateColumns=`repeat(${box.cols},${bw}px)`;sh.style.gridAutoRows=bh+'px';sh.style.gap=box.wide?'6px':'4px';
-  sh.innerHTML=kinds().map(k=>`<button data-k="${k}">${BAG}${pic(k,'in')}<b></b>${sign(k)||'<svg class="sign" viewBox="0 0 20 20">'+(KINDS[k].floats?SIGN.top:SIGN.floor)+'</svg>'}</button>`).join('');
+  sh.innerHTML=kinds().map(k=>`<button data-k="${k}">${BAG}${pic(k,'in')}${KINDS[k].w*KINDS[k].h>1?`<span class="size" style="width:${KINDS[k].w*7+3}px">${'<i></i>'.repeat(KINDS[k].w*KINDS[k].h)}</span>`:''}<b></b>${sign(k)||'<svg class="sign" viewBox="0 0 20 20">'+(KINDS[k].floats?SIGN.top:SIGN.floor)+'</svg>'}</button>`).join('');
   render();
 };
 const render=()=>{
@@ -446,7 +455,9 @@ const tapTank=c=>{
   if(!k)return Kit.say(shelf().length?'Tap a bag first, then a space.':'Tap a piece to move it.');
   const K=KINDS[k],col=K.stands||K.floats,all=spots(k,sel.id).filter(p=>col?x===p.x:covers(p,x,y));
   if(hit&&K.w*K.h===1)return choose(null);
-  all.sort((a,b)=>Math.hypot(a.x+K.w/2-c.x,a.y+K.h/2-c.y)-Math.hypot(b.x+K.w/2-c.x,b.y+K.h/2-c.y));
+  // big pieces go where the finger is nearest their middle; on a tie the tapped space is the top left one
+  const far=p=>Math.hypot(p.x+K.w/2-c.x,p.y+K.h/2-c.y)+(x-p.x+y-p.y)*.1;
+  all.sort((a,b)=>far(a)-far(b));
   const now=pieceSel(),p=all.find(p=>!now||p.x!==now.x||p.y!==now.y);
   if(p)return put(k,sel.id,p.x,p.y);
   if(hit)return choose(null);
@@ -473,7 +484,8 @@ const move=e=>{
   const r=Kit.stage.getBoundingClientRect(),K=KINDS[drag.k],lift=drag.touch?cell*.55:0,x=e.clientX-r.left,y=e.clientY-r.top-lift;
   drag.ghost.style.transform=`translate(${x-K.w*cell/2}px,${y-K.h*cell/2}px)`;
   drag.c={x:(x-box.x)/cell,y:(y-box.y)/cell};
-  drag.aim=inTank(drag.c)?nearest(drag.k,drag.id,drag.c,1.1):null;
+  drag.out=!inTank(spotAt(e));
+  drag.aim=!drag.out?nearest(drag.k,drag.id,drag.c,1.1):null;
   render();
 };
 const up=e=>{
@@ -483,15 +495,15 @@ const up=e=>{
   if(d.moved){
     const own=d.id&&pieces.find(p=>p.id===d.id);
     if(d.aim&&!(own&&own.x===d.aim.x&&own.y===d.aim.y))return put(d.k,d.id,d.aim.x,d.aim.y);
-    if(d.id&&!inTank(d.c))return takeOut(d.id);
-    sel=null;render();if(!d.aim&&inTank(d.c))whyNot(d.k);else Kit.say('');
+    if(d.id&&d.out)return takeOut(d.id);
+    sel=null;render();if(!d.aim&&!d.out)whyNot(d.k);else Kit.say('');
     return;
   }
   if(d.bag){
     const k=d.bag.dataset.k,mine=pieceSel();
     if(mine?.k===k)return takeOut(mine.id);
     if(!leftOf(k)){choose(null);return Kit.say(SAY[k][0])}
-    return choose(sel?.k===k?null:{k});
+    return choose(sel?.k===k&&!sel.kept?null:{k}); // a bag that stayed chosen by itself is not switched off by a second tap
   }
   tapTank(spotAt(e));
 };

@@ -323,6 +323,7 @@ function listen(){
   S.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||drag||Kit.over||e.button>0)return;drag={b,id:e.pointerId,x:e.clientX,y:e.clientY,g:guestOf(b),ghost:null};if(!b.classList.contains('pan'))b.setPointerCapture(e.pointerId)});
   S.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;
     if(!drag.ghost){if(drag.g<0||drag.g<L.fix||Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<9)return;
+      if(e.pointerType==='touch'&&drag.b.classList.contains('pan')&&Math.abs(e.clientY-drag.y)>Math.abs(e.clientX-drag.x))return; // that finger is scrolling the list
       drag.b.setPointerCapture(e.pointerId);sel=drag.g;refresh();const z=Math.max(56,geo.A);drag.ghost=document.createElement('div');drag.ghost.id='ghost';drag.ghost.className='face';drag.ghost.style.cssText=`width:${z}px;height:${z}px`;drag.ghost.innerHTML=face(L.g[drag.g]);document.body.append(drag.ghost);spot(drag.g).style.opacity=.25}
     const z=drag.ghost.offsetWidth;drag.ghost.style.left=e.clientX-z/2+'px';drag.ghost.style.top=e.clientY-z*.75+'px';
     const u=seatUnder(e.clientX,e.clientY-z*.25);seats.forEach((b,i)=>b.classList.toggle('over',i===u))});

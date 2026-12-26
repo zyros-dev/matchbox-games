@@ -505,7 +505,7 @@ function pointer(e){
 Kit.init({id:'repair',title:'Repair bench',levels:LEVELS.length,how:[
   'Take out the cracked part, mend it on the tray, then put every part back.',
   'Parts slide out and back in along their arrow. That path must be empty.',
-  'When the tray is full, put a part back while a deeper one is out.'],
+  'If the tray fills up, put a part you can spare back to make room.'],
   tools:[{id:'undo',label:'Undo',on:undo},{id:'restart',label:'Restart',on:restart},{id:'hint',label:'Hint',on:hint}],
   start,resize:layout,
   async solve(){

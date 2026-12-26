@@ -467,7 +467,7 @@ function climbDown(i){
 function finish(){
   const n=rungs.length-1;
   Kit.stage.classList.add('won');
-  Kit.win(`${up(rungs[0])} to ${up(target)} in ${steps(n)}. `+(n>best?`The shortest ladder takes ${best}.`:'No ladder is shorter.'),'You made it up!');
+  Kit.win(`${up(rungs[0])} to ${up(target)} in ${steps(n)}. `+(n>best?`The shortest ladder takes ${best}.`:'No ladder is shorter.'),'You reached the top!');
 }
 function undo(){
   if(!past.length)return;

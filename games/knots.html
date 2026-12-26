@@ -175,7 +175,7 @@ function undo(){
 // solution always works if the quick search gives up.
 function route(){
   if(plan?.length)return plan;
-  plan=board.search(pos,1,2500)||board.search(pos,3,9000);
+  plan=history.length?board.search(pos,1,2500)||board.search(pos,3,9000):L.s;
   if(!plan){plan=[...history.slice().reverse(),...L.s]}
   return plan;
 }
@@ -331,7 +331,9 @@ function draw(){
       line([[t[0]-u[0]*3.5-u[1]*3.5,t[1]-u[1]*3.5+u[0]*3.5],t,[t[0]-u[0]*3.5+u[1]*3.5,t[1]-u[1]*3.5-u[0]*3.5]],w,c)}}
   for(let i=0;i<at.length;i+=2)for(let j=i+2;j<at.length;j+=2){
     if(drag?.p&&drag.over<0&&(drag.e>>1===i/2||drag.e>>1===j/2))continue;
-    const p=touchPoint(at[i],at[i+1],at[j],at[j+1]);if(p)drawMark(map(p))}
+    const p=touchPoint(at[i],at[i+1],at[j],at[j+1]);if(!p)continue;
+    // a mark on a rope end sits at its corner, so the end and its rope color stay visible
+    const[x,y]=map(p),onEnd=at.some(q=>dist(q,p)<5);drawMark(onEnd?[x+4.6,y-4.6]:[x,y])}
   if(anims.length&&!frame)frame=requestAnimationFrame(()=>{frame=0;draw()});
 }
 
