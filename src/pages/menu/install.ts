@@ -38,6 +38,8 @@ const GLOBE =
   '<svg class="icon small" viewBox="-14 -14 28 28" aria-hidden="true"><path d="M0 -11a11 11 0 100 22a11 11 0 000 -22zM5 -5L2 2L-5 5L-2 -2z"/></svg>';
 const SHARE =
   '<svg class="icon small" viewBox="-14 -14 28 28" aria-hidden="true"><path d="M0 4V-10M-5 -6L0 -11L5 -6M-4 -2H-8V11H8V-2H4"/></svg>';
+const MORE =
+  '<svg class="icon small" viewBox="-14 -14 28 28" aria-hidden="true"><path stroke-width="5" d="M0 -9v.01M0 0v.01M0 9v.01"/></svg>';
 const ADD =
   '<svg class="icon small" viewBox="-14 -14 28 28" aria-hidden="true"><path d="M-5 -10H5a5 5 0 015 5V5a5 5 0 01-5 5H-5a5 5 0 01-5-5V-5a5 5 0 015-5zM0 -5V5M-5 0H5"/></svg>';
 
@@ -74,7 +76,10 @@ export function showInstall(): void {
     step(SHARE, 'Tap Share. It may be behind the three dots.'),
     step(ADD, 'Tap Add to Home Screen. You may need to scroll or tap View More.'),
   ];
-  const menu = [step(ADD, 'Open the browser menu and tap Add to home screen.')];
+  const menu = [
+    step(MORE, 'Open the browser menu: three dots or three lines.'),
+    step(ADD, 'Tap Add to Home screen or Install. If it asks, choose Install.'),
+  ];
   const move = wrongPlace ? [step(GLOBE, `Open this page in ${browser}. It does not work from here.`)] : [];
   const steps = `<ol>${[...move, ...(apple ? share : menu)].join('')}</ol>${
     apple ? '<p class="note">The new icon starts at level 1.</p>' : ''

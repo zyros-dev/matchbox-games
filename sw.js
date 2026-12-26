@@ -2,7 +2,7 @@
 const FILES = {
   "index.html": "7eeff5c0b734",
   "assets/menu.css": "6d5bc2d180aa",
-  "assets/menu.js": "9df0072264a3",
+  "assets/menu.js": "a3359cd45057",
   "assets/nunito-latin-800-normal.woff2": "c67319f41da5",
   "assets/nunito-latin-900-normal.woff2": "0b8fd77cb2bc",
   "games/liquid.html": "d5fbadad9e5b",
