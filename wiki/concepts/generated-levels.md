@@ -20,14 +20,15 @@ The owner wants about 2000 levels in each game, made by code. New rules keep arr
 - `levelOf(level)` in `levels.ts` hides the difference from the game.
 
 ## Difficulty
-- The owner wants ups and downs, with easy levels among the hard ones all the way. Only the first 50 or so climb steadily.
-- `heat(level, first)` gives the wanted difficulty from 0 to 1, in five different waves of ten levels. The peaks rise slowly. After a very hard level comes a rest.
-- `tools/rate-<game>.mjs` measures it: a simulated player who mostly makes sensible moves plays the level 40 times, and the rating is log2 of the average number of moves. Test the rating on the first levels: in Knots it climbs from 0.3 to 6.7 along the order they already had.
-- Ratings are kept in `tools/ratings/<game>.txt`: measured, wanted. Not shown to players. Draw a chart from them before a release.
-- Set the peaks near the last of the first levels. Otherwise the first hundred generated ones feel like a step back.
+- The owner wants the rating to bounce between about 3 and 7, often, all the way to the end. A first try from 2 to 6 felt too low and too slow. Only the first 50 or so levels climb steadily.
+- `heat(level, first)` gives the wanted difficulty from 0 to 1: up to a hard level every three or four levels, then straight down to an easy one. The peaks rise only a little (6.7 to 7).
+- The rating: a simulated player who mostly makes sensible moves plays the level 40 times, and the rating is log2 of the average number of moves. Test the rating on the first levels: in Knots it climbs from 0.3 to 6.9 along the order they already had.
+- Ratings are kept in `tools/ratings/<game>.txt`: measured, wanted. Not shown to players. Draw a chart from them before a release and show it to the owner.
+- Find out early what makes the top of the range possible. In Knots a 7 needs nine ropes and at least four iron plates.
 
 ## Speed
-- Knots takes 90 seconds for all levels on four cores. Rating took 70% of the time, so a quick look with 8 games comes first and the full rating only for boards that are close. Profile before making it cleverer.
+- Knots takes about five minutes for all levels on four cores, once, not on the phone.
+- What helped: a quick rating with 8 games before the full one, solving only boards that already have the right rating, and `tools/knots-fast.mjs`, which updates only the rope that moved (twice as fast, same answers as the game's solver). Profile first.
 
 ## Rules
 - Never change `planOf`, `lay`, `heat` or `seedOf` after release. Every level would change under the players. A checksum in the test guards this. For something new, add a new range of levels.

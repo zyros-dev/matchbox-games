@@ -16,7 +16,12 @@ void test('difficulty stays within bounds and the peaks rise, and easy levels st
     assert.ok(Math.min(...ten(n)) >= 0 && Math.min(...ten(n)) <= 0.1, `an easy level near ${n}`);
     assert.ok(Math.max(...ten(n)) > 0.75 && Math.max(...ten(n)) <= 1, `a hard level near ${n}`);
   }
-  for (let n = 50; n <= ENDLESS; n++) if (heat(n - 1, 48) > 0.85) assert.ok(heat(n, 48) < 0.5, `a rest at ${n}`);
+  let since = 0;
+  for (let n = 50; n <= ENDLESS; n++) {
+    if (heat(n - 1, 48) > 0.85) assert.ok(heat(n, 48) < 0.4, `a rest at ${n}`);
+    since = heat(n, 48) > 0.75 ? 0 : since + 1;
+    assert.ok(since < 4, `a hard level is never far away at ${n}`);
+  }
 });
 
 void test('a player who finished the old last level goes on with the next', () => {

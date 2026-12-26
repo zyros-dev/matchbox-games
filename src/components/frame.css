@@ -58,7 +58,8 @@ footer {
   display: flex;
   justify-content: center;
   gap: 18px;
-  padding: 8px 12px 26px;
+  /* The iPhone already leaves room below for its bar. */
+  padding: 8px 12px max(8px, 26px - env(safe-area-inset-bottom));
 }
 .word {
   position: fixed;

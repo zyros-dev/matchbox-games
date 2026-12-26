@@ -210,10 +210,12 @@ button {
 .fire::before {
   content: '';
   position: absolute;
-  left: -48px;
-  top: -28px;
-  width: 96px;
-  height: 96px;
+  left: -36px;
+  top: -16px;
+  width: 72px;
+  height: 72px;
+  /* The screen can end just above it. */
+  mask-image: linear-gradient(transparent 14px, #000 36px);
   background: radial-gradient(closest-side, rgb(255 138 46 / 0.5), rgb(255 138 46 / 0));
 }
 .flame {

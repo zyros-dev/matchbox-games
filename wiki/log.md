@@ -70,5 +70,8 @@
 - The owner also wants about 2000 generated levels for each game, new rules arriving as fast as now, an endless feeling after that, and a progress bar on a curved scale
 
 ## [2026-12-26] update | Knots has 2000 levels
-- The owner wants about 2000 generated levels in each game, from one seed (42), with an internal difficulty rating and ups and downs. The first levels keep their steady climb
+- The owner wants about 2000 generated levels in each game, from one seed (42), with an internal difficulty rating that bounces between 3 and 7, a hard level every three or four. The first levels keep their steady climb
 - Knots is the first and the example: [[generated-levels]]. Curved progress bars. The other 14 games still have 40 to 60 levels
+
+## [2026-12-26] update | Seating plan: the guests fit
+- Feedback from the owner: hard to scroll in the list of guests. Portraits blocked the swipe, and nearly every level scrolled. Now levels 1 to 12 fit at 320 x 630 and the rest scroll from anywhere: [[style-guide]]

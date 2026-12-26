@@ -31,10 +31,10 @@ export function planOf(level: number): Plan {
   const plates = kind === 1 || kind === 3 || hot > 0.6;
   const short = kind === 2 || kind === 3;
   return {
-    ropes: hot < 0.12 ? 5 : hot < 0.25 ? 6 : hot < 0.4 ? 7 : hot < 0.55 ? 8 : 9,
+    ropes: hot < 0.12 ? 6 : hot < 0.3 ? 7 : hot < 0.45 ? 8 : 9,
     // Hard ones are tight. With more empty holes there is nearly always a short way.
     empty: hot > 0.55 ? 1 + (n % 2) : at([2, 1, 3, 2, 1, 4], n % 6),
-    plates: plates ? (hot > 0.6 ? 4 : 2) + (n % 3) : 0,
+    plates: plates ? (hot > 0.8 ? 5 : hot > 0.6 ? 4 : 2) + (n % 3) : 0,
     short: short ? 2 + (n % 3) : 0,
   };
 }

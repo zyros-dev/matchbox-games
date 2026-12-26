@@ -19,18 +19,28 @@ export interface Geo {
 }
 
 export const TAG = 19;
-const BAND = 18;
+const BAND = 16;
 
-const middle = (A: number): number => Math.max(50, Math.min(92, A * 1.2));
+const middle = (A: number): number => Math.max(46, Math.min(92, A * 1.2));
 const block = (A: number): number => 2 * BAND + 2 * (A + TAG) + middle(A) - 4;
+
+/** The smallest chairs, when that lets every card fit, and when the cards scroll anyway. */
+const SMALL = 34;
+const PLAIN = 42;
+
+/** Room for the cards: all of them if small chairs allow it, else as many as fit. */
+export function roomFor(need: number, H: number): number {
+  // On a very short screen the table needs its place more than the cards.
+  if (H < 330) return Math.min(need, Math.max(64, H * 0.34)) + 6;
+  return need + 6 <= H - block(SMALL) ? need + 6 : H - block(H < 420 ? SMALL : PLAIN);
+}
 
 /** The largest chairs that fit `c` across `tw` and leave `rest` pixels below. */
 export function measure(tw: number, H: number, c: number, rest: number, wide: boolean): Geo {
   const cell = Math.min(tw >= 600 ? 124 : 100, (tw - 8) / c);
-  const least = H >= 420 ? 46 : 34;
   let A = Math.min(Math.floor(cell - 5), tw >= 600 && H > 420 ? 96 : 74);
   const room = H - rest;
-  while (A > least && block(A) > room) A--;
+  while (A > SMALL && block(A) > room) A--;
   const height = block(A);
   const spare = Math.max(0, H - height - (wide ? 0 : rest));
   const top = wide ? spare / 2 : Math.min(spare * 0.45, 40);

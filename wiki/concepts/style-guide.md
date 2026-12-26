@@ -54,3 +54,8 @@ Colors that carry meaning also need a shape, number or icon, always or through a
 
 ## Test
 Put a screenshot beside one of Liquid sort at the same size. It should look like the same shop made both. Then ask what is plain, what is too small, and what could go.
+
+## Lists that scroll
+- First make everything fit: smaller pieces, less empty space. The owner found scrolling the guest list in Seating plan hard, and it hid guests.
+- A touch switch blocks scrolling. `swipe(area, selector)` in `src/feel/touch.ts` lets a swipe that starts on one scroll the list.
+- Test at 320 x 630. Phones set to larger text are that narrow.

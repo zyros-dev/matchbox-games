@@ -17,7 +17,7 @@ import { read } from './save.ts';
 import { drawCards, fill, q } from './cards.ts';
 import { HOP, cheer, fly, ignite } from './moves.ts';
 import { target } from './solver.ts';
-import { TAG, measure, scenery, type Geo } from './table.ts';
+import { TAG, measure, roomFor, scenery, type Geo } from './table.ts';
 import './seating.css';
 
 function seating(frame: () => Frame): Rules {
@@ -143,8 +143,7 @@ function seating(frame: () => Frame): Rules {
     list.style.width = `${side}px`;
     list.style.height = 'auto';
     const need = list.scrollHeight;
-    // Keep at least two rows of cards in sight, the rest scrolls.
-    const rest = wide ? 4 : Math.min(need, Math.max(64, H * 0.34)) + 6;
+    const rest = wide ? 4 : roomFor(need, H);
     geo = measure(tw, H, L.c, rest, wide);
     const { A, cell, x0, far, near, table, tableH } = geo;
     seats.forEach((b, s) => {

@@ -96,8 +96,15 @@ void test('every generated level is solved by its stored moves and has at most t
   assert.equal(seen.size, COUNT - LEVELS.length, 'no level appears twice');
 });
 
+void test('generated levels store the fewest moves', () => {
+  for (let n = 49; n <= COUNT; n += 97) {
+    const board = makeBoard(levelOf(n));
+    assert.equal(search(board, board.start, 1, 100000)?.length, board.level.m, `level ${n}`);
+  }
+});
+
 void test('released levels never change', () => {
   const all = Array.from({ length: COUNT }, (_, i) => JSON.stringify(levelOf(i + 1))).join('\n');
   // If this fails, players would find other boards under their saved positions. Undo the change to the generator.
-  assert.equal(createHash('sha1').update(all).digest('hex'), 'a391909e646eed315e8ebdfe31943587da133b92');
+  assert.equal(createHash('sha1').update(all).digest('hex'), '6ed498a4f0e554a3314ddd19912573b92f494bd2');
 });

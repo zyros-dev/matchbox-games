@@ -1,4 +1,5 @@
 /** Taps and drags on chairs and place cards. */
+import { swipe } from '../../feel/touch.ts';
 import { feel } from '../../feel/feel.ts';
 import { isKeyPress } from '../../feel/touch.ts';
 
@@ -65,6 +66,7 @@ export function listen(stage: HTMLElement, hands: Hands): Input {
     drag = null;
   };
 
+  swipe(stage, '.list');
   stage.addEventListener('pointerdown', (e) => {
     const el = pieceAt(e);
     if (!el || drag || hands.over() || e.button > 0) return;
@@ -79,7 +81,10 @@ export function listen(stage: HTMLElement, hands: Hands): Input {
       const dy = e.clientY - drag.y;
       if (g < 0 || Math.hypot(dx, dy) < 9) return;
       // That finger is scrolling the list.
-      if (e.pointerType === 'touch' && el.classList.contains('pan') && Math.abs(dy) > Math.abs(dx)) return;
+      if (e.pointerType === 'touch' && el.classList.contains('pan') && Math.abs(dy) * 1.5 > Math.abs(dx)) {
+        end();
+        return;
+      }
       const art = hands.lift(g);
       if (art === null) {
         end();

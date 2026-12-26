@@ -278,3 +278,24 @@
   height: 100%;
   overflow: visible;
 }
+
+/* Small phones, and phones set to larger text: room for one more row of cards. */
+@media (max-height: 720px) and (orientation: portrait) {
+  header {
+    gap: 8px;
+    padding-top: 32px;
+  }
+  header .btn {
+    top: 6px;
+  }
+  #stage .list {
+    row-gap: 7px;
+    padding-bottom: 5px;
+  }
+  #stage .place {
+    padding: 2px 3px 3px;
+  }
+  #stage.slim .place {
+    min-height: 48px;
+  }
+}
