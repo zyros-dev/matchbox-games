@@ -1,8 +1,8 @@
 // Built from src/sw.js. Do not edit.
 const FILES = {
   "index.html": "7eeff5c0b734",
-  "assets/menu.css": "20fecf690abc",
-  "assets/menu.js": "3c85d2e9d851",
+  "assets/menu.css": "1a4065b9649d",
+  "assets/menu.js": "60f8559ef640",
   "assets/nunito-latin-800-normal.woff2": "c67319f41da5",
   "assets/nunito-latin-900-normal.woff2": "0b8fd77cb2bc",
   "games/liquid.html": "d5fbadad9e5b",
