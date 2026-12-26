@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Light beam</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#1d6f5a" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Faculty+Glyphic&display=swap" />
+    <link rel="stylesheet" href="../kit.css" />
+    <style>
+      /* A malachite cave seen from above: green stone bands around a dark polished floor, copper fittings. */
+      :root {
+        --bg: #1d6f5a;
+        --panel: #0a322d;
+        --ink: #eefae6;
+        --accent: #f2a663;
+        --accent-ink: #2c1307;
+        --font: 'Faculty Glyphic', Optima, Candara, ui-sans-serif, system-ui, sans-serif;
+        --floor: #0f423b;
+        --copper: #d17c47;
+        --copper-dark: #8a4526;
+        --white: #fffbe2;
+        --red: #ff6a5e;
+        --amber: #ffbe2e;
+        --blue: #66bfff;
+      }
+      body {
+        font-weight: 400;
+        font-synthesis: none;
+      }
+      #k-tools .kb:disabled {
+        opacity: 1;
+      }
+      #k-tools .kb:disabled > * {
+        opacity: 0.38;
+      }
+      #k-lvl b,
+      .k-veil h2,
+      .k-go {
+        font-weight: 400;
+      }
+      #cave,
+      #dim {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -2;
+      }
+      #dim {
+        z-index: -1;
+        background: #04231f;
+        transition: opacity 0.6s;
+      }
+      #board {
+        position: absolute;
+      }
+      #board > svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+      #board button {
+        position: absolute;
+        border-radius: 50%;
+      }
+      .turn {
+        transform-box: view-box;
+        transform-origin: 50px 50px;
+        transition: transform 0.22s cubic-bezier(0.3, 1.4, 0.5, 1);
+      }
+      .beam line {
+        stroke-dasharray: 103;
+        animation: run var(--t) linear var(--w) backwards;
+      }
+      .beam .end {
+        animation: show 0.1s linear var(--w) backwards;
+      }
+      .beam.old * {
+        animation: none;
+      }
+      @keyframes run {
+        from {
+          stroke-dashoffset: 103;
+        }
+      }
+      @keyframes show {
+        from {
+          opacity: 0;
+        }
+      }
+      .crystal .on {
+        opacity: 0;
+        transition: opacity 0.2s;
+      }
+      .crystal.lit .on {
+        opacity: 1;
+        transition-delay: var(--w);
+      }
+      .bat .up {
+        display: none;
+      }
+      .bat.awake .up {
+        display: block;
+        animation: flap 0.3s 2;
+        transform-origin: 50px 50px;
+      }
+      .bat.awake .asleep {
+        display: none;
+      }
+      @keyframes flap {
+        50% {
+          transform: scaleX(0.72);
+        }
+      }
+      .ring {
+        fill: none;
+        stroke: #ffe3bd;
+        stroke-width: 8;
+        animation: pulse 0.5s 5 alternate;
+      }
+      @keyframes pulse {
+        from {
+          stroke-opacity: 0.35;
+          stroke-width: 3;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="cave"></canvas>
+    <div id="dim"></div>
+    <script src="../kit.js"></script>
+    <script>
+      {
+        // Directions: 0 up, 1 right, 2 down, 3 left. Light: 0 white, 1 red, 2 amber, 3 blue.
+        // Map letters: ^>v< lamp, Z mirror leaning /, N mirror leaning \, z n the same for splitting cubes,
+        // r a b colored glass, C crystal for any light, R A B crystals for one color, # rock, w bat.
+        const parse = (rows, links = []) => {
+          const w = rows[0].length,
+            h = rows.length,
+            cells = [...rows.join('')].map((ch) => {
+              let k;
+              if ((k = '^>v<'.indexOf(ch)) >= 0) return { t: 'lamp', d: k };
+              if ((k = 'ZN'.indexOf(ch)) >= 0) return { t: 'mirror', o: k };
+              if ((k = 'zn'.indexOf(ch)) >= 0) return { t: 'cube', o: k };
+              if ((k = ' rab'.indexOf(ch)) > 0) return { t: 'glass', c: k };
+              if ((k = 'CRAB'.indexOf(ch)) >= 0) return { t: 'crystal', c: k };
+              return ch === '#' ? { t: 'rock' } : ch === 'w' ? { t: 'bat' } : { t: '' };
+            });
+          let groups = 0;
+          cells.forEach((c, i) => {
+            if (c.o === undefined) return;
+            const l = links.find((l) => l[1] === i);
+            c.g = l ? cells[l[0]].g : groups++;
+          });
+          return { w, h, cells, groups, links, crystals: cells.flatMap((c, i) => (c.t === 'crystal' ? [i] : [])) };
+        };
+        // Follow all light. turned[g] is 1 when group g is turned from its start, 0 when not, undefined when undecided (used by solutions()).
+        const trace = (L, turned) => {
+          const q = [],
+            seen = new Set(),
+            out = { segs: [], lit: new Set(), bats: new Set(), hit: new Set(), open: -1 },
+            { w, h, cells } = L;
+          const push = (i, d, c, n) => {
+            const k = i * 16 + d * 4 + c;
+            if (!seen.has(k)) {
+              seen.add(k);
+              q.push({ i, d, c, n, k });
+            }
+          };
+          cells.forEach((c, i) => {
+            if (c.t === 'lamp') push(i, c.d, 0, 0);
+          });
+          for (let a = 0; a < q.length; a++) {
+            const s = q[a],
+              { d, c, n } = s,
+              x = (s.i % w) + (d === 1) - (d === 3),
+              y = ((s.i / w) | 0) + (d === 2) - (d === 0);
+            out.segs.push(s);
+            if (x < 0 || y < 0 || x >= w || y >= h) {
+              s.end = 'wall';
+              continue;
+            }
+            const j = y * w + x,
+              o = cells[j];
+            if (o.t === 'rock' || o.t === 'lamp') {
+              s.end = 'stop';
+              continue;
+            }
+            if (o.t === 'bat') {
+              s.end = 'stop';
+              out.bats.add(j);
+              continue;
+            }
+            if (o.t === 'glass') {
+              if (!c || c === o.c) push(j, d, o.c, n + 1);
+              else s.end = 'stop';
+              continue;
+            }
+            if (o.t === 'crystal' && (!o.c || o.c === c)) out.lit.add(j);
+            if (o.o !== undefined) {
+              out.hit.add(o.g);
+              if (turned[o.g] === undefined) {
+                if (out.open < 0) out.open = o.g;
+                continue;
+              }
+              push(j, o.o ^ turned[o.g] ? 3 - d : d ^ 1, c, n + 1);
+              if (o.t === 'mirror') continue;
+            }
+            push(j, d, c, n + 1);
+          }
+          out.won = out.open < 0 && !out.bats.size && out.lit.size === L.crystals.length;
+          return out;
+        };
+        // Every distinct way to win, as partial settings: groups the light never reaches stay undecided.
+        const solutions = (L, limit = 1e9) => {
+          const found = [],
+            t = Array(L.groups).fill(undefined);
+          let nodes = 0;
+          const go = () => {
+            if (++nodes > limit) return;
+            const r = trace(L, t);
+            if (r.bats.size) return;
+            if (r.open < 0) {
+              if (r.won) found.push(t.slice());
+              return;
+            }
+            for (const v of [0, 1]) {
+              t[r.open] = v;
+              go();
+            }
+            t[r.open] = undefined;
+          };
+          go();
+          found.nodes = nodes;
+          return found;
+        };
+        const distance = (s, turned) => s.reduce((n, v, g) => n + (v !== undefined && v !== turned[g]), 0);
+        const nearest = (list, turned) => list.reduce((a, b) => (distance(b, turned) < distance(a, turned) ? b : a));
+
+        // Built offline by growing a solved cave, then scrambling it. Ordered by measured difficulty: the average number of
+        // turns a simulated player needs who only turns mirrors in the light and mostly follows progress.
+        // [least turns, simulated turns, map rows, chained pairs of cells]
+        const LEVELS = [
+          [1, 1, ['C.Z', '...', '...', '..^']],
+          [1, 1.4, ['N..N', '....', 'C...', '...^']],
+          [2, 2, ['....', '....', 'N..<', '....', 'ZC.C']],
+          [2, 2, ['.ZCZ', '....', '....', '>..N', '.C..']],
+          [2, 2.1, ['Z.NN', '>.NC', '....', '..#.', '...C']],
+          [2, 2.3, ['....', '....', '>CZ#', '.NZN', '...C']],
+          [2, 2.7, ['.....', '#Z#NC', '.Z..<', '...C.', '.NCN.']],
+          [3, 3.1, ['#....', 'NCZ#.', 'CZ...', 'ZN...', '.C^..']],
+          [1, 1.4, ['....', '..nC', '....', '>CZ.', '....']],
+          [3, 3.1, ['>..Z.', '.....', 'CnCNZ', '....#', '.C...']],
+          [3, 4.2, ['.v...', '.C...', 'Cn..N', 'NN..#', 'C....']],
+          [3, 4.6, ['.C.v.', '#....', '.....', 'NC.ZZ', '.n.C.', '#N..Z']],
+          [3, 5.5, ['...C#', '..#..', '...C.', '>.Z..', 'Z..zC', 'Z.N.N']],
+          [4, 6, ['.N..<', '#nCzC', 'CNC.#', '..NN.', '.....', '..Z..']],
+          [2, 2, ['....', '....', '>CZ.', '..r.', '..ZR']],
+          [3, 5, ['.N..Z', '.C...', '.....', '>b..Z', '....#', 'NzB.B']],
+          [4, 7.8, ['...#.', '>..Z.', 'B....', 'b....', 'nC..C', 'Z..NN']],
+          [3, 8.8, ['.#.v.', 'Z.B.B', '.N.ZZ', 'C....', 'Cb...', 'Zn#..']],
+          [5, 9.2, ['..C#.', 'AZ.Z.', 'NNC..', 'A....', 'a#...', 'Z.z.<']],
+          [5, 10.5, ['....B', '...#B', 'N.NNN', '...b.', '>CzN.', 'AaN.#']],
+          [5, 12, ['NC..#', 'Zna.Z', 'C.AAN', 'bZ..Z', '.#...', '....^']],
+          [2, 3.3, ['.C..', '.ZZN', '..C.', '.w..', '..^.']],
+          [5, 9.5, ['.N...', '.N..<', '#..C.', 'NNw..', 'ZC.nC', '.....']],
+          [4, 14.1, ['.#CN.', '>..N.', '..C..', '.Nn.C', '.Z.Nw', '.....']],
+          [4, 16.3, ['ZN.Z.', 'N.wnC', '.ZZC.', '.#.C.', '...r.', '..^R.']],
+          [5, 17.2, ['..v..', '....#', 'AZ.w.', '.AC..', '.Z.aZ', 'NZZCn']],
+          [5, 19.1, ['#.NNZ.', '......', 'N.N.n#', 'w.B.B.', 'BCN..w', '...Nb<']],
+          [4, 20.2, ['B.....', 'B#....', 'bNZN..', 'ZZ.Z.#', 'wwnC.C', '>.Z...']],
+          [3, 4.3, ['.#NZ.', '.....', '...C.', '>.NN.', '..C..'], [[3, 18]]],
+          [5, 18, ['.....', '..N.C', '.N.Z.', '.ZzCZ', '.#Z.<', '..wC.'], [[11, 16]]],
+          [5, 27.7, ['....v', '.....', '.Nw#.', '.NCnZ', '.ZZZC', '..C..'], [[11, 19]]],
+          [6, 29.5, ['..wnCZ', '......', '#ZNN..', '.N.BbN', '.BZ..<', '.B#...'], [[5, 15]]],
+          [6, 31.1, ['...w..', 'NbNN..', '..Z..<', '.NB.BZ', 'zN...B', '..##.B'], [[9, 25]]],
+          [5, 33.6, ['......', 'CzZ...', '.rZ.Zw', 'N.N.N.', '#R.#N.', '.R....', 'RN^...'], [[14, 16]]],
+          [6, 37.6, ['...v..', '.wN..R', '.Nr.Z.', '.R....', '.RZ.z#', '..ZZZ.', '.RN#..'], [[32, 34]]],
+          [3, 12.5, ['.ZC..', 'C...<', '.Z..Z', '..C..', '#ZN..', '....^']],
+          [5, 29.6, ['..#v..', '..Z.Z#', '.wC.nC', '..NZ..', '...C..', '.NaN..', '.AN.^.']],
+          [6, 34.4, ['N.#v#.', 'N..NZ.', '..NN..', '..C.C.', 'Z.C.nC', '..a.w.', 'Z.A^..'], [[9, 15]]],
+          [5, 47.8, ['.vBZ..', '...B..', '..NB.Z', '#NB.bz', '#ZZN..', '...w..', '.....^']],
+          [4, 49.6, ['......', '......', '......', 'ZNaAZ<', 'NCw#NA', '>N.CCn', '#Z...N'], [[24, 28]]],
+          [
+            7,
+            59.4,
+            ['#Zn...Z', '..w.w..', '.......', 'C.RZ.#.', 'Zr.RN.n', '>.aNN.Z', '....R.C', '.^N.ZRN'],
+            [
+              [51, 53],
+              [41, 55],
+            ],
+          ],
+          [
+            7,
+            63.4,
+            ['v..R...', '.wN.zZ.', 'N.NrN.#', 'n.N.#..', 'R..C..Z', '...N.NN', 'NC.CRbw', '^......'],
+            [
+              [9, 12],
+              [38, 42],
+            ],
+          ],
+          [8, 68.4, ['...NB#', '.w..B.', 'ZN..n<', 'NNbZ.#', '.B....', 'ZN.B..', '..CzZ.'], [[3, 13]]],
+          [8, 70.4, ['Zv.N.Z', 'NZ...N', '.#...w', '......', '...B..', '#NbnBZ', 'CzBN.B'], [[31, 39]]],
+          [5, 73.6, ['..#...', '>..rN<', '..N.NR', '.#..RZ', '.N.RzZ', '.RZ.N.', '.R..w.'], [[16, 25]]],
+          [7, 75.7, ['>.zzv.', 'Z.....', '..r...', '.ZN.N#', '.w#ZZ.', 'N.R.NA', '....A.', 'ZaAAN.'], [[28, 46]]],
+          [8, 78.2, ['.v...Z', '#.N.AZ', 'NZ....', '.a.#.A', '.ZNNb.', '..w..A', 'Z..nAn', 'Z..^.C'], [[25, 36]]],
+          [
+            7,
+            120.6,
+            ['vN....N', 'azNw...', 'ZZ.Z...', '>.N.RN.', '..R..r.', '..C#.Zn', 'NRN.#..', 'Rw....C'],
+            [
+              [1, 15],
+              [17, 44],
+            ],
+          ],
+        ];
+        const TIPS = {
+          1: 'Tap the mirror to turn it',
+          2: 'Follow the light from the lamp',
+          3: 'Light passes through crystals',
+          5: 'Rock stops the light',
+          9: 'The glass cube splits the light',
+          15: 'Colored glass colors the light',
+          22: 'Keep the light off the bat',
+          29: 'Chained mirrors turn together',
+          36: 'This cave has two lamps',
+        };
+
+        const COLOR = ['var(--white)', 'var(--red)', 'var(--amber)', 'var(--blue)'],
+          NAME = ['', 'red', 'amber', 'blue'];
+        const still = matchMedia('(prefers-reduced-motion:reduce)');
+        let L,
+          sols,
+          turned,
+          past,
+          angle,
+          size = 50,
+          board,
+          shown = new Set(),
+          ring = -1;
+
+        /* ---------- drawing, every object in a 100 x 100 cell lit from the top left ---------- */
+        const poly = (p, f, x = '') => `<path d="M${p}Z" fill="${f}" ${x}/>`;
+        // The three color marks: triangle, circle, square. Same shapes on glass, crystals and beams.
+        const mark = (c, x, y, r, attr) =>
+          c === 1
+            ? `<path d="M${x} ${y - r}L${x + r} ${y + r * 0.8}H${x - r}Z" ${attr}/>`
+            : c === 2
+              ? `<circle cx="${x}" cy="${y}" r="${r * 0.95}" ${attr}/>`
+              : `<rect x="${x - r * 0.85}" y="${y - r * 0.85}" width="${r * 1.7}" height="${r * 1.7}" ${attr}/>`;
+        const DRAW = {
+          lamp: (o) =>
+            `<g transform="rotate(${o.d * 90} 50 50)"><circle cx="50" cy="56" r="33" fill="#062621" opacity=".5"/><path d="M34 30L24 8H76L66 30Z" fill="var(--copper-dark)"/><path d="M30 8H70L66 17H34Z" fill="#fff4b8"/><rect x="26" y="26" width="48" height="58" rx="13" fill="var(--copper)"/><rect x="33" y="33" width="34" height="44" rx="8" fill="var(--copper-dark)"/><circle cx="50" cy="53" r="13" fill="#fff4b8"/><circle cx="50" cy="53" r="6" fill="#fff"/></g>`,
+          rock: (o, i) =>
+            `<g ${i % 2 ? 'transform="matrix(-1 0 0 1 100 0)"' : ''}>${poly('10 66L24 26L56 10L86 30L93 68L70 90H28', '#53796d')}${poly('24 26L56 10L64 40L38 50', '#9cc0ab')}${poly('56 10L86 30L64 40', '#7ea592')}${poly('10 66L24 26L38 50L34 78', '#6d9584')}${poly('10 66L34 78L70 90H28', '#365850')}${poly('64 40L86 30L93 68L70 90', '#3f6459')}</g>`,
+          glass: (o) =>
+            `<circle cx="50" cy="54" r="38" fill="#062621" opacity=".5"/><circle cx="50" cy="50" r="33" fill="${COLOR[o.c]}" fill-opacity=".62" stroke="var(--copper)" stroke-width="9"/><path d="M26 42A27 27 0 0142 25" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="5" stroke-linecap="round"/>${mark(o.c, 50, 50, 16, 'fill="#0a322d"')}`,
+          crystal: (o) => GEM[o.c],
+          bat: () =>
+            `<g class="asleep"><path d="M38 20V6M46 20V6M54 20V6M62 20V6" stroke="#2c1307" stroke-width="4" stroke-linecap="round"/><path d="M33 70L25 95L45 84M67 70L75 95L55 84" fill="#a9745a"/><circle cx="50" cy="69" r="19" fill="#a9745a"/><path d="M37 72q5-6 10 0M53 72q5-6 10 0" fill="none" stroke="#2c1307" stroke-width="4" stroke-linecap="round"/><path d="M36 14H64C84 24 86 48 74 64L62 54L50 68L38 54L26 64C14 48 16 24 36 14Z" fill="#6b4334"/><path d="M36 14H50V68L38 54L26 64C14 48 16 24 36 14Z" fill="#8f5d46"/><path d="M38 54L42 18M62 54L58 18" stroke="#4b2b20" stroke-width="3"/></g><g class="up"><path d="M50 60L30 82L24 66L4 70L10 26L36 38H64L90 26L96 70L76 66L70 82Z" fill="#8f5d46"/><path d="M50 60L30 82L24 66L4 70L10 26L36 38Z" fill="#6b4334"/><path d="M34 26L29 5L47 18M66 26L71 5L53 18" fill="#8f5d46"/><ellipse cx="50" cy="48" rx="19" ry="27" fill="#a9745a"/><circle cx="42" cy="38" r="8" fill="#fff"/><circle cx="58" cy="38" r="8" fill="#fff"/><circle cx="42" cy="38" r="3.500" fill="#2c1307"/><circle cx="58" cy="38" r="3.500" fill="#2c1307"/><ellipse cx="50" cy="54" rx="6" ry="5" fill="#2c1307"/></g>`,
+        };
+        // Crystals: a dull shape, and over it the same shape glowing with rays.
+        const RAYS = (c) =>
+          `<g stroke="${c}" stroke-width="6" stroke-linecap="round"><path d="M50 2V-6M84 16l6-6M98 50h8M84 84l6 6M50 98v8M16 84l-6 6M2 50h-8M16 16l-6-6"/></g>`;
+        const gem = (outer, facets, dull, edge, bright, glow) => {
+          const body = (tones, line) =>
+            poly(outer, tones[1], `stroke="${line}" stroke-width="5" stroke-linejoin="round"`) +
+            facets.map(([p, t]) => poly(p, tones[t])).join('');
+          return (
+            body(dull, edge) +
+            `<g class="on">${RAYS(glow)}<circle cx="50" cy="50" r="46" fill="${glow}" opacity=".3"/>${body(bright, '#fff')}</g>`
+          );
+        };
+        const GEM = [
+          gem(
+            '14 84L18 50L30 38L36 48L38 24L50 8L63 24L65 54L74 42L84 54L86 84',
+            [
+              ['38 24L50 8L50 84H36', 2],
+              ['50 8L63 24L64 84H50', 0],
+              ['18 50L30 38L30 84H14', 2],
+              ['74 42L84 54L86 84H74', 0],
+            ],
+            ['#5d8a80', '#7ba79b', '#a3c9bb'],
+            '#c4e2d6',
+            ['#cfeee6', '#e8fbf4', '#ffffff'],
+            '#f6ffe9',
+          ),
+          gem(
+            '50 10L90 82H10',
+            [
+              ['50 10L50 56L10 82', 2],
+              ['50 56L90 82H10', 0],
+            ],
+            ['#642c30', '#833a3b', '#a34d49'],
+            '#ff8f84',
+            ['#e2372f', '#ff6a5e', '#ffb1a6'],
+            '#ff8278',
+          ),
+          gem(
+            '50 9L79 21L91 50L79 79L50 91L21 79L9 50L21 21',
+            [
+              ['50 9L21 21L9 50L30 50L36 36L50 30', 2],
+              ['91 50L79 79L50 91L50 70L64 64L70 50', 0],
+            ],
+            ['#64501c', '#836921', '#a78a34'],
+            '#ffd46e',
+            ['#e89406', '#ffbe2e', '#ffe69a'],
+            '#ffcf57',
+          ),
+          gem(
+            '16 16H84V84H16',
+            [
+              ['16 16H84L66 34H34V66L16 84', 2],
+              ['84 16V84H16L34 66H66V34', 0],
+            ],
+            ['#234c74', '#31648f', '#4a83b0'],
+            '#9fd6ff',
+            ['#2389dd', '#66bfff', '#bfe4ff'],
+            '#83caff',
+          ),
+        ];
+        // Turning fittings: a plate on the floor (drawn under the light) and the mirror or cube on top of it.
+        const cog = (k) =>
+          k < 0
+            ? ''
+            : `<circle cx="50" cy="50" r="43" fill="none" stroke="${CHAIN[k]}" stroke-width="9" stroke-dasharray="9 7.880"/>`;
+        const CHAIN = ['#e39460', '#b9cfc9'];
+        const plate = (o, k) =>
+          o.t === 'mirror'
+            ? `<circle cx="50" cy="55" r="42" fill="#062621" opacity=".5"/>${cog(k)}<circle cx="50" cy="50" r="40" fill="#2f7c6a"/><path d="M16 38A36 36 0 0138 16" fill="none" stroke="#7fc7a6" stroke-width="4" stroke-linecap="round"/>`
+            : `<rect x="10" y="16" width="80" height="80" rx="10" fill="#062621" opacity=".5"/><rect x="10" y="10" width="80" height="80" rx="10" fill="#2a6d78"/>`;
+        const top = (o) =>
+          o.t === 'mirror'
+            ? `<rect x="6" y="42" width="88" height="16" rx="5" fill="#e6f4f1"/><rect x="6" y="48" width="88" height="4" fill="#87aaa8"/><rect x="2" y="38" width="13" height="24" rx="5" fill="var(--copper)"/><rect x="85" y="38" width="13" height="24" rx="5" fill="var(--copper)"/>`
+            : `<path d="M-4 50H104" stroke="#0a322d" stroke-width="13"/><path d="M-4 50H104" stroke="#d9fbff" stroke-width="7"/>`;
+        const shell = `<rect x="10" y="10" width="80" height="80" rx="10" fill="#bff3ff" fill-opacity=".22" stroke="#c9f5fb" stroke-width="5"/><path d="M20 38V20H38" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+        const at = (i) => [(i % L.w) * 100, ((i / L.w) | 0) * 100];
+        const put = (i, html, attr = '') => `<g transform="translate(${at(i)})" ${attr}>${html}</g>`;
+        const build = () => {
+          const { w, h, cells } = L,
+            chainOf = (i) => L.links.findIndex((l) => l.includes(i));
+          let floor = `<rect x="-6" y="-6" width="${w * 100 + 12}" height="${h * 100 + 12}" rx="26" fill="#07302a"/><rect width="${w * 100}" height="${h * 100}" rx="20" fill="var(--floor)"/>`,
+            plates = '',
+            tops = '',
+            buttons = '';
+          cells.forEach((c, i) => {
+            const [x, y] = at(i);
+            if (((i % w) + ((i / w) | 0)) % 2)
+              floor += `<rect x="${x + 3}" y="${y + 3}" width="94" height="94" rx="14" fill="#164f46"/>`;
+          });
+          L.links.forEach(([a, b], k) => {
+            const p = at(a),
+              q = at(b);
+            plates += `<path d="M${p[0] + 50} ${p[1] + 50}L${q[0] + 50} ${q[1] + 50}" stroke="#062621" stroke-width="17" opacity=".6"/><path d="M${p[0] + 50} ${p[1] + 50}L${q[0] + 50} ${q[1] + 50}" stroke="${CHAIN[k]}" stroke-width="9" stroke-dasharray="15 6"/>`;
+          });
+          cells.forEach((c, i) => {
+            if (c.o !== undefined) {
+              plates += put(i, plate(c, chainOf(i)));
+              tops += put(i, (c.t === 'cube' ? shell : '') + `<g class="turn" data-i="${i}">${top(c)}</g>`);
+              buttons += `<button data-i="${i}"></button>`;
+            } else if (c.t) tops += put(i, DRAW[c.t](c, i), `class="${c.t}" data-c="${i}"`);
+          });
+          Kit.stage.innerHTML = `<div id="board"><svg viewBox="0 0 ${w * 100} ${h * 100}" aria-hidden="true">${floor}${plates}<g id="light"></g>${tops}<g id="rings"></g></svg>${buttons}</div>`;
+          board = document.getElementById('board');
+          shown = new Set();
+          board.onclick = (e) => {
+            const b = e.target.closest('button');
+            if (b) return tap(L.cells[+b.dataset.i].g);
+            const r = board.getBoundingClientRect(),
+              x = ((e.clientX - r.left) / size) | 0,
+              y = ((e.clientY - r.top) / size) | 0;
+            if (!Kit.over && x >= 0 && y >= 0 && x < L.w && y < L.h) explain(L.cells[y * L.w + x]);
+          };
+        };
+        const explain = (c) => {
+          const t = {
+            lamp: 'The lamp stays where it is',
+            rock: 'Rock stops the light',
+            bat: 'Keep the light off this bat',
+            glass: `Only ${NAME[c.c]} light leaves this glass`,
+            crystal: c.c ? `This crystal needs ${NAME[c.c]} light` : 'Any light works on this crystal',
+          }[c.t];
+          if (t) Kit.say(t);
+        };
+
+        /* ---------- light ---------- */
+        const AIM = [
+          [0, -1],
+          [1, 0],
+          [0, 1],
+          [-1, 0],
+        ];
+        const drawLight = (r, quick) => {
+          const { w } = L,
+            mix = {},
+            edge = (s) => {
+              const [x, y] = AIM[s.d],
+                j = s.i + x + y * w;
+              return s.end ? s.i + '>' + s.d : Math.min(s.i, j) + '-' + Math.max(s.i, j);
+            };
+          r.segs.forEach((s) => (mix[edge(s)] ??= new Set()).add(s.c));
+          const fresh = r.segs.filter((s) => !shown.has(s.k)),
+            first = Math.min(...fresh.map((s) => s.n)),
+            last = Math.max(...fresh.map((s) => s.n));
+          const step = quick || still.matches || !fresh.length ? 0 : Math.min(38, 480 / (last - first + 1)),
+            wait = (n) => step * Math.max(0, n - first);
+          let glow = '',
+            core = '';
+          r.segs
+            .slice()
+            .sort((a, b) => a.c - b.c)
+            .forEach((s) => {
+              const [px, py] = at(s.i),
+                [ax, ay] = AIM[s.d],
+                shared = mix[edge(s)].size > 1,
+                off = shared && s.c ? (s.c - 2) * 9 : 0;
+              const x = px + 50 + Math.abs(ay) * off,
+                y = py + 50 + Math.abs(ax) * off,
+                far = s.end === 'wall' ? 51 : s.end ? 66 : 102,
+                X = x + ax * far,
+                Y = y + ay * far;
+              const g = `<g class="beam${shown.has(s.k) || !step ? ' old' : ''}" style="--w:${wait(s.n) | 0}ms;--t:${step | 0}ms">`,
+                l = `<line x1="${x}" y1="${y}" x2="${X}" y2="${Y}" stroke="${COLOR[s.c]}"`;
+              glow +=
+                g +
+                l +
+                ` stroke-width="${shared ? 22 : 30}"/>` +
+                (s.end ? `<circle class="end" cx="${X}" cy="${Y}" r="17" fill="${COLOR[s.c]}"/>` : '') +
+                '</g>';
+              core +=
+                g +
+                l +
+                ` stroke-width="${s.c ? (shared ? 6 : 9) : shared ? 20 : 11}"/>` +
+                (s.c && !s.end
+                  ? mark(
+                      s.c,
+                      x + ax * 50,
+                      y + ay * 50,
+                      12,
+                      `class="end" fill="${COLOR[s.c]}" stroke="#0a322d" stroke-width="4"`,
+                    )
+                  : '') +
+                '</g>';
+            });
+          document.getElementById('light').innerHTML = `<g opacity=".27">${glow}</g>` + core;
+          shown = new Set(r.segs.map((s) => s.k));
+          const reach = {};
+          r.segs.forEach((s) => {
+            const [x, y] = AIM[s.d];
+            reach[s.i + x + y * w] ??= wait(s.n + 1);
+          });
+          board.querySelectorAll('[data-c]').forEach((e) => {
+            const i = +e.dataset.c;
+            e.style.setProperty('--w', (reach[i] || 0) + 'ms');
+            e.classList.toggle('lit', r.lit.has(i));
+            e.classList.toggle('awake', r.bats.has(i));
+          });
+        };
+        const refresh = (quick) => {
+          const r = trace(L, turned),
+            n = past.length;
+          board.querySelectorAll('.turn').forEach((e) => {
+            const c = L.cells[+e.dataset.i];
+            e.style.transform = `rotate(${(c.o ? 45 : -45) + 90 * angle[c.g]}deg)`;
+          });
+          board.querySelectorAll('button').forEach((b) => {
+            const i = +b.dataset.i,
+              c = L.cells[i];
+            b.setAttribute(
+              'aria-label',
+              `${c.t === 'cube' ? 'Splitting cube' : 'Mirror'}, row ${((i / L.w) | 0) + 1}, column ${(i % L.w) + 1}, leaning ${c.o ^ turned[c.g] ? 'left' : 'right'}`,
+            );
+          });
+          document.getElementById('rings').innerHTML = L.cells
+            .map((c, i) =>
+              c.g !== undefined && c.g === ring ? put(i, '<circle class="ring" cx="50" cy="50" r="52"/>') : '',
+            )
+            .join('');
+          drawLight(r, quick);
+          Kit.stat(`${r.lit.size} of ${L.crystals.length} lit, ${n} ${n === 1 ? 'turn' : 'turns'}`);
+          Kit.tool('undo').disabled = !n;
+          Kit.tool('restart').disabled = !n;
+          document.getElementById('dim').style.opacity = 0.42 * (1 - r.lit.size / L.crystals.length);
+          if (r.bats.size && !r.won)
+            Kit.say(
+              r.lit.size === L.crystals.length
+                ? 'Every crystal is lit, but a bat is awake'
+                : r.bats.size > 1
+                  ? 'The light woke two bats'
+                  : 'The light woke a bat',
+            );
+          return r;
+        };
+
+        /* ---------- play ---------- */
+        const turn = (g) => {
+          turned[g] ^= 1;
+          angle[g]++;
+        };
+        const tap = (g) => {
+          if (Kit.over) return;
+          const before = trace(L, turned).lit.size;
+          turn(g);
+          past.push(g);
+          ring = -1;
+          Kit.say('');
+          const r = refresh();
+          Kit.save({ turned, past });
+          if (r.won) {
+            const n = past.length,
+              least = LEVELS[Kit.level - 1][0],
+              c = L.crystals.length;
+            return Kit.win(
+              `${c === 1 ? 'The crystal is' : c === 2 ? 'Both crystals are' : `All ${c} crystals are`} lit after ${n} ${n === 1 ? 'turn' : 'turns'}. ${n <= least ? 'That is the fewest possible.' : `It can be done in ${least}.`}`,
+              'The cave is lit',
+            );
+          }
+          Kit.beep(r.lit.size > before ? 560 + 40 * r.lit.size : 300, 0.1);
+        };
+        const nextTurn = () => {
+          // the first mirror in the light that differs from the nearest solution
+          sols ??= solutions(L);
+          const goal = nearest(sols, turned);
+          return [...trace(L, turned).hit].find((g) => goal[g] !== undefined && goal[g] !== turned[g]);
+        };
+        const hint = () => {
+          ring = nextTurn();
+          const c = L.cells.filter((c) => c.g === ring);
+          refresh(true);
+          Kit.say(
+            c.length > 1
+              ? 'Turn the ringed pair'
+              : c[0].t === 'cube'
+                ? 'Turn the ringed cube'
+                : 'Turn the ringed mirror',
+          );
+        };
+        const undo = () => {
+          if (!past.length) return;
+          ring = -1;
+          Kit.say('');
+          turn(past.pop());
+          refresh();
+          Kit.save({ turned, past });
+        };
+        const restart = () => {
+          turned.fill(0);
+          angle = turned.slice();
+          past = [];
+          ring = -1;
+          Kit.say('');
+          refresh();
+          Kit.save({ turned, past });
+        };
+
+        /* ---------- the cave around the board ---------- */
+        const BANDS = [
+          '#0b3f37',
+          '#8ed3a6',
+          '#2f9273',
+          '#175b4c',
+          '#4fb48a',
+          '#1f7560',
+          '#0f473d',
+          '#38a07d',
+          '#a5dfb4',
+          '#1a6452',
+          '#2b8a6d',
+          '#134f43',
+          '#58bb90',
+          '#206f5b',
+        ];
+        const paintCave = () => {
+          const c = document.getElementById('cave'),
+            k = Math.min(2, devicePixelRatio || 1),
+            W = innerWidth,
+            H = innerHeight,
+            x = c.getContext('2d'),
+            b = board.getBoundingClientRect();
+          c.width = W * k;
+          c.height = H * k;
+          x.scale(k, k);
+          const cx = b.left + b.width / 2,
+            cy = b.top + b.height / 2,
+            max = Math.hypot(W, H) * 0.75,
+            rings = [];
+          for (let d = 4, i = 0; d < max; i++) {
+            rings.push([d, BANDS[i % BANDS.length]]);
+            d += [5, 3, 9, 16, 4, 13, 22, 6, 3, 18, 9, 26, 5, 14][i % 14] * (1 + d / 260);
+          }
+          x.fillStyle = BANDS[3];
+          x.fillRect(0, 0, W, H);
+          // each band is the board outline pushed outwards, wobbling more the further it is
+          for (const [d, color] of rings.reverse()) {
+            x.beginPath();
+            for (let a = 0; a <= 140; a++) {
+              const t = (a / 140) * Math.PI * 2,
+                u = Math.cos(t),
+                v = Math.sin(t),
+                n = 6 / (1 + d / 90) + 2,
+                q = (Math.abs(u) ** n + Math.abs(v) ** n) ** (-1 / n);
+              const wob =
+                Math.min(d, 90) *
+                (0.26 * Math.sin(3 * t + Kit.level) +
+                  0.17 * Math.sin(5 * t + 2 * Kit.level + d / 70) +
+                  0.08 * Math.sin(11 * t + d / 40));
+              x.lineTo(cx + u * q * (b.width / 2 + d) + u * wob, cy + v * q * (b.height / 2 + d) + v * wob);
+            }
+            x.fillStyle = color;
+            x.fill();
+          }
+        };
+        const layout = () => {
+          const W = Kit.stage.clientWidth,
+            H = Kit.stage.clientHeight;
+          if (!W || !H || !board) return;
+          size = Math.min(92, (W - 14) / L.w, (H - 14) / L.h);
+          const s = board.style;
+          s.width = size * L.w + 'px';
+          s.height = size * L.h + 'px';
+          s.left = (W - size * L.w) / 2 + 'px';
+          s.top = (H - size * L.h) / 2 + 'px';
+          board.querySelectorAll('button').forEach((b) => {
+            const i = +b.dataset.i;
+            b.style.cssText = `left:${(i % L.w) * size}px;top:${((i / L.w) | 0) * size}px;width:${size}px;height:${size}px`;
+          });
+          paintCave();
+        };
+
+        Kit.init({
+          id: 'lightbeam',
+          title: 'Light beam',
+          levels: LEVELS.length,
+          how: [
+            'Tap a mirror to turn it. Send light from the lamp into every crystal.',
+            'Light passes through crystals, so one beam can light several.',
+            'Tap any other object to read what it does.',
+          ],
+          tools: [
+            { id: 'undo', label: 'Undo', on: undo },
+            { id: 'restart', label: 'Restart', on: restart },
+            { id: 'hint', label: 'Hint', on: hint },
+          ],
+          start(level, state) {
+            const [, , rows, links] = LEVELS[level - 1];
+            L = parse(rows, links);
+            sols = null;
+            ring = -1;
+            const ok = state && state.turned?.length === L.groups;
+            turned = ok ? state.turned.slice() : Array(L.groups).fill(0);
+            past = ok ? state.past.slice() : [];
+            angle = turned.slice();
+            build();
+            layout();
+            if (TIPS[level]) Kit.say(TIPS[level]);
+            refresh(true);
+          },
+          resize: layout,
+          async solve() {
+            while (!Kit.over) {
+              tap(nextTurn());
+              await new Promise((r) => setTimeout(r, 5));
+            }
+          },
+        });
+      }
+    </script>
+  </body>
+</html>
