@@ -5,7 +5,7 @@
     <title>Matchbox puzzles</title>
     <meta
       name="claude:search"
-      content="A collection of 22 calm single-player puzzle games in one place, with a main menu. Pick a game from sorting and logic, words and numbers, cozy, or strategy, and play levels that slowly get harder. The menu is drawn as a tray of old matchbox labels that show progress. Also a mini game arcade or brain teaser collection."
+      content="A collection of 16 calm single-player puzzle games in one place, with a main menu. Pick a game from sorting and logic, words and numbers, cozy, or strategy, and play levels that slowly get harder. The menu is drawn as a tray of old matchbox labels that show progress. Also a mini game arcade or brain teaser collection."
     />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="apple-mobile-web-app-title" content="Matchbox" />
@@ -223,7 +223,7 @@
   <body>
     <main>
       <h1>Matchbox puzzles</h1>
-      <p id="sum">22 puzzle games. Every one starts easy.</p>
+      <p id="sum">16 puzzle games. Every one starts easy.</p>
       <a id="cont" href="#liquid"></a>
       <div id="groups"></div>
     </main>
@@ -330,6 +330,11 @@
                   p('M70 48l14 12-6 22H62l-6-22z', T) +
                   p('M70 48l14 12-14 4z', R),
               ],
+            ],
+          ],
+          [
+            'Clues and placing',
+            [
               [
                 'suitcase',
                 'Suitcase',
@@ -341,6 +346,17 @@
                   r(68, 26, 8, 50, K) +
                   r(40, 40, 20, 14, P, 2) +
                   c(50, 47, 4, T),
+              ],
+              [
+                'terrarium',
+                'Terrarium',
+                M,
+                K,
+                p('M26 26h48q16 14 14 32-2 22-20 22H32q-18 0-20-22-2-18 14-32z', P) +
+                  p('M14 62q36-12 72 0-3 18-18 18H32q-15 0-18-18z', V) +
+                  l('M50 62V38M36 60q-2-12-10-14M64 60q2-10 8-12', G, 5) +
+                  c(50, 36, 8, G) +
+                  r(24, 16, 52, 10, K, 3),
               ],
               [
                 'seating',
@@ -361,6 +377,18 @@
                   r(42, 44, 16, 10, R) +
                   r(45, 36, 10, 8, V) +
                   r(49, 30, 2, 6, K),
+              ],
+              [
+                'nighttrain',
+                'Night train',
+                K,
+                P,
+                c(76, 20, 10, P) +
+                  c(71, 17, 9, K) +
+                  p('M0 80V40h84q14 2 16 26v14z', V) +
+                  [8, 30, 52].map((x) => r(x, 48, 16, 14, M, 2)).join('') +
+                  p('M76 48h8q6 4 7 14H76z', M) +
+                  r(0, 70, 100, 4, P),
               ],
             ],
           ],
@@ -402,98 +430,6 @@
                   l('M50 44v12M44 50h12', P, 4) +
                   p('M36 16q14-10 28 0l-4 8q-10-6-20 0z', P),
               ],
-              [
-                'oddoneout',
-                'Odd one out',
-                M,
-                K,
-                [
-                  [24, 28],
-                  [50, 28],
-                  [76, 28],
-                  [24, 62],
-                  [76, 62],
-                ]
-                  .map(([x, y]) => c(x, y, 11, T))
-                  .join('') + r(39, 51, 22, 22, V, 2, '45 50 62'),
-              ],
-              [
-                'emojiphrases',
-                'Emoji phrases',
-                V,
-                P,
-                r(12, 16, 76, 56, P, 3) +
-                  r(68, 22, 14, 17, T) +
-                  c(34, 42, 14, M) +
-                  c(29, 39, 2, K) +
-                  c(39, 39, 2, K) +
-                  l('M28 46q6 6 12 0', K, 3) +
-                  l('M58 52h22M58 61h16', K, 3),
-              ],
-            ],
-          ],
-          [
-            'Cozy',
-            [
-              [
-                'aquarium',
-                'Tiny aquarium',
-                T,
-                P,
-                p('M10 20h80v56H10z', B) +
-                  l('M10 14v62h80V14', P, 4) +
-                  p('M28 46q16-18 34 0l12-10v20l-12-10q-18 18-34 0z', M) +
-                  c(37, 44, 2.5, K) +
-                  l('M22 74q-6-10 0-18M80 74q6-8 0-16', R, 4) +
-                  c(24, 34, 3, P) +
-                  c(30, 27, 2, P),
-              ],
-              [
-                'teashop',
-                'Tea shop',
-                R,
-                K,
-                p('M20 40h48v14a22 22 0 01-22 22h-4a22 22 0 01-22-22z', V) +
-                  l('M68 46q16-2 14 9t-18 9', V, 6) +
-                  r(12, 77, 66, 5, K, 2) +
-                  l('M34 32q-6-8 0-16M50 32q-6-8 0-16', P, 4),
-              ],
-              [
-                'terrarium',
-                'Terrarium',
-                M,
-                K,
-                p('M26 26h48q16 14 14 32-2 22-20 22H32q-18 0-20-22-2-18 14-32z', P) +
-                  p('M14 62q36-12 72 0-3 18-18 18H32q-15 0-18-18z', V) +
-                  l('M50 62V38M36 60q-2-12-10-14M64 60q2-10 8-12', G, 5) +
-                  c(50, 36, 8, G) +
-                  r(24, 16, 52, 10, K, 3),
-              ],
-              [
-                'nighttrain',
-                'Night train',
-                K,
-                P,
-                c(76, 20, 10, P) +
-                  c(71, 17, 9, K) +
-                  p('M0 80V40h84q14 2 16 26v14z', V) +
-                  [8, 30, 52].map((x) => r(x, 48, 16, 14, M, 2)).join('') +
-                  p('M76 48h8q6 4 7 14H76z', M) +
-                  r(0, 70, 100, 4, P),
-              ],
-              [
-                'repair',
-                'Repair bench',
-                B,
-                P,
-                c(42, 46, 28, M) +
-                  c(42, 46, 21, P) +
-                  l('M42 32v14l10 7', K, 4) +
-                  r(72, 14, 10, 30, V, 4) +
-                  r(75, 44, 4, 32, P) +
-                  c(34, 12, 6, M) +
-                  c(52, 12, 6, M),
-              ],
             ],
           ],
           [
@@ -531,17 +467,6 @@
                   c(72, 40, 2, P) +
                   p('M80 58l12 6-6 12-12-6z', M),
               ],
-              [
-                'golf',
-                'Pocket golf',
-                R,
-                K,
-                p('M0 66q50-20 100 0v24H0z', T) +
-                  l('M62 66V14', K, 4) +
-                  p('M62 14l26 10-26 10z', V) +
-                  r(52, 64, 20, 6, K, 3) +
-                  c(28, 68, 7, P),
-              ],
             ],
           ],
         ];
@@ -569,15 +494,11 @@
           terrarium: 48,
           nighttrain: 40,
           trainyard: 48,
-          emojiphrases: 71,
-          oddoneout: 30,
-          repair: 40,
           ants: 48,
           lightbeam: 48,
           suitcase: 48,
           island: 48,
           seating: 42,
-          teashop: 48,
           dungeon: 48,
         }; /*END*/
         function progress(id) {

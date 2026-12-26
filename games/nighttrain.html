@@ -1011,7 +1011,8 @@
               ['Fenn', 'Siv', 'Imani', 'Jun', 'Berit'],
               ['cake', 'map', 'violin', 'lantern', 'cards'],
             ],
-            intro: 'Everyone has lent something to someone else. Who is in each cabin, and with what?',
+            intro:
+              'Everyone has lent something to someone else. Who is in each cabin, and with what? Cabin 1 is next to the engine, and the dining car is at the other end.',
             say: [
               ['Fenn', 'I lent my cards to the twin without glasses.', (p) => p.cards === p.Berit],
               [
@@ -1266,7 +1267,7 @@
             ],
             wrong: true,
             intro:
-              'The wedding is in the dining car at dawn. Get everyone and everything in place. Exactly one statement is false.',
+              'The wedding is in the dining car at dawn. Cabin 1 is next to the engine. Get everyone and everything in place. Exactly one statement is false.',
             say: [
               [
                 'Nell',
@@ -1788,6 +1789,9 @@ ${FRONT[id]}</g></svg>`;
               hinted = '';
               save();
               Kit.say(`${CAST[L.say[slip][0]].name} is mistaken. The red line is false.`);
+              draw();
+              paintWords(true);
+              return;
             } else {
               // words that clash with each other: the false one is among them
               const all = ways(L),
@@ -1799,7 +1803,6 @@ ${FRONT[id]}</g></svg>`;
               showMarks();
               return Kit.say("The marked words can't all be true.");
             }
-            return draw();
           }
           if (wrong) {
             if (again) {

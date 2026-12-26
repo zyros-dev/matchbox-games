@@ -10,7 +10,7 @@ then open http://localhost:8000. Progress is saved in the browser.
 
 ## Files
 
-- `index.html`: the menu. A game shows as "Not ready" until it has an entry in `LEVELS`.
+- `index.html`: the menu. `LEVELS` holds the level count of each game.
 - `games/<id>.html`: one file per game.
 - `kit.js`, `kit.css`: the frame the games share (level picker, saving, win screen, sound). Liquid sort came first and has its own.
 - `tools/BRIEF.md`: how to make a new game.
