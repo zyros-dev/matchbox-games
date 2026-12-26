@@ -1,41 +1,58 @@
 import { BoxGeometry, Color, MeshBasicMaterial, MeshLambertMaterial, PlaneGeometry, type Scene } from 'three';
 import { blockTexture, boostTexture, paint } from './art.ts';
 import { Batch } from './batch.ts';
-import { HOLE_HALF, type World } from './rules.ts';
-import { BEHIND, KEPT, LANES, ROW, centreOf, has, slideAt, type Row } from './track.ts';
+import { HALF, type Thing } from './lane.ts';
+import { BOOST_HALF, HOLE_HALF, RAMP_AT, type World } from './rules.ts';
+import { matchboxShape, rampShape } from './shapes.ts';
+import { BEHIND, BLOCK_WIDTHS, KEPT, ROW, centreOf, thingAt, type Row } from './track.ts';
 
-export const LANE_WIDE = 1.5;
 export const BLOCK_HIGH = 1.35;
-export const laneX = (lane: number): number => (lane - 1) * LANE_WIDE;
 
-const EDGE = (LANES * LANE_WIDE) / 2 + 0.12;
-const PLANK = 1.38;
+const BLOCK_DEEP = 1.05;
+const RAIL = 0.18;
+const HEAD = 0.34;
+const LIP = 0.13;
+const WALL = 0.7;
+const RAMP_LONG = RAMP_AT - HOLE_HALF;
 
 export class Road {
-  private readonly planks: Batch;
-  private readonly rungs: Batch;
+  private readonly floor: Batch;
+  private readonly lips: Batch;
+  private readonly walls: Batch;
+  private readonly ramps: Batch;
   private readonly rails: Batch;
   private readonly heads: Batch;
-  private readonly lips: Batch;
-  private readonly blocks: Batch;
   private readonly boosts: Batch;
+  private readonly blocks: readonly Batch[];
   private readonly batches: readonly Batch[];
-  private readonly even = new Color(paint.plank);
-  private readonly odd = new Color(paint.plankOdd);
+  private readonly even = new Color(paint.floor);
+  private readonly odd = new Color(paint.floorOdd);
 
   constructor(scene: Scene) {
     const cube = new BoxGeometry(1, 1, 1);
     const flat = new PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
     const lit = (hue: string): MeshLambertMaterial => new MeshLambertMaterial({ color: hue });
-    this.planks = new Batch(cube, lit('#ffffff'), KEPT * LANES * 2);
-    this.rungs = new Batch(cube, lit(paint.rung), KEPT * LANES * 2);
+    const plain = (hue: string): MeshBasicMaterial => new MeshBasicMaterial({ color: hue });
+    this.floor = new Batch(flat, lit('#ffffff'), KEPT * 6);
+    this.lips = new Batch(flat, plain(paint.lip), KEPT * 4);
+    this.walls = new Batch(new PlaneGeometry(1, 1), plain(paint.wall), KEPT * 2);
+    this.ramps = new Batch(rampShape(), lit(paint.ramp), KEPT / 2);
     this.rails = new Batch(cube, lit(paint.rail), KEPT * 2);
     this.heads = new Batch(cube, lit(paint.head), KEPT * 2);
-    this.lips = new Batch(cube, new MeshBasicMaterial({ color: paint.lip }), KEPT * LANES * 2);
-    this.blocks = new Batch(cube, new MeshLambertMaterial({ map: blockTexture() }), KEPT * 2);
-    const glow = new MeshBasicMaterial({ map: boostTexture(), transparent: true, depthWrite: false });
+    const glow = new MeshBasicMaterial({
+      map: boostTexture(),
+      transparent: true,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+    });
     this.boosts = new Batch(flat, glow, KEPT);
-    this.batches = [this.planks, this.rungs, this.rails, this.heads, this.lips, this.blocks, this.boosts];
+    const skin = new MeshLambertMaterial({ map: blockTexture() });
+    this.blocks = BLOCK_WIDTHS.map(
+      (wide, size) => new Batch(matchboxShape(size, wide, BLOCK_HIGH, BLOCK_DEEP), skin, KEPT),
+    );
+    const flats = [this.floor, this.lips, this.walls, this.ramps, this.rails, this.heads, this.boosts];
+    this.batches = [...flats, ...this.blocks];
     for (const batch of this.batches) scene.add(batch.mesh);
   }
 
@@ -53,39 +70,70 @@ export class Road {
   private row(world: World, index: number): void {
     const row = world.track.row(index);
     const z = world.distance - centreOf(index);
+    const hue = index % 2 ? this.odd : this.even;
     this.edges(z);
-    for (let lane = 0; lane < LANES; lane++) this.floor(row, index, lane, z);
-    if (row) this.things(row, z);
+    if (!row) {
+      this.plank(-HALF, HALF, z, ROW, hue);
+      return;
+    }
+    this.ground(row, z, hue);
+    this.things(row, z);
   }
 
   private edges(z: number): void {
     for (const side of [-1, 1]) {
-      this.rails.put(side * EDGE, -0.08, z + 0.12, 0.17, 0.17, ROW - 0.45);
-      this.heads.put(side * EDGE, -0.06, z - ROW / 2 + 0.28, 0.25, 0.25, 0.34);
+      const x = side * (HALF + RAIL / 2);
+      this.rails.put(x, -0.07, z + HEAD / 2, RAIL, 0.3, ROW - HEAD);
+      this.heads.put(x, -0.05, z - ROW / 2 + HEAD / 2, RAIL + 0.08, 0.34, HEAD);
     }
   }
 
-  private floor(row: Row | null, index: number, lane: number, z: number): void {
-    const x = laneX(lane);
-    const hue = (index + lane) % 2 ? this.odd : this.even;
-    if (!row || !has(row.hole, lane)) {
-      this.planks.put(x, -0.2, z, PLANK, 0.3, ROW - 0.08, hue);
-      for (const part of [-0.75, 0.75]) this.rungs.put(x, -0.05, z + part, PLANK - 0.3, 0.05, 0.1);
+  private plank(from: number, to: number, z: number, long: number, hue: Color): void {
+    if (to - from > 0.001) this.floor.put((from + to) / 2, 0, z, to - from, 1, long, hue);
+  }
+
+  private ground(row: Row, z: number, hue: Color): void {
+    const [a, b] = row.things;
+    const first = a.kind === 'hole' && (b.kind !== 'hole' || a.x < b.x) ? a : b;
+    const second = first === a ? b : a;
+    if (!row.leap && first.kind !== 'hole') {
+      this.plank(-HALF, HALF, z, ROW, hue);
       return;
     }
     const rest = ROW / 2 - HOLE_HALF;
-    for (const side of [-1, 1]) {
-      this.planks.put(x, -0.2, z + side * (HOLE_HALF + rest / 2), PLANK, 0.3, rest, hue);
-      this.lips.put(x, -0.04, z + side * (HOLE_HALF + 0.07), PLANK, 0.09, 0.14);
+    for (const side of [-1, 1]) this.plank(-HALF, HALF, z + side * (HOLE_HALF + rest / 2), rest, hue);
+    if (row.leap) {
+      this.hole(0, HALF, z);
+      this.ramps.put(0, 0.004, z + HOLE_HALF + RAMP_LONG / 2 + 0.02, HALF * 2, 0.34, RAMP_LONG);
+      return;
     }
+    let from = -HALF;
+    from = this.gap(first, from, z, hue);
+    if (second.kind === 'hole') from = this.gap(second, from, z, hue);
+    this.plank(from, HALF, z, HOLE_HALF * 2, hue);
+  }
+
+  private gap(thing: Thing, from: number, z: number, hue: Color): number {
+    this.plank(from, thing.x - thing.half, z, HOLE_HALF * 2, hue);
+    this.hole(thing.x, thing.half, z);
+    return thing.x + thing.half;
+  }
+
+  private hole(x: number, half: number, z: number): void {
+    const inside = HOLE_HALF - LIP / 2;
+    for (const side of [-1, 1]) {
+      this.lips.put(x, 0, z + side * inside, half * 2, 1, LIP);
+      this.lips.put(x + side * (half - LIP / 2), 0, z, LIP, 1, (HOLE_HALF - LIP) * 2);
+    }
+    this.walls.put(x, -WALL / 2 - 0.01, z - HOLE_HALF + 0.002, half * 2, WALL, 1);
   }
 
   private things(row: Row, z: number): void {
-    for (let lane = 0; lane < LANES; lane++) {
-      if (has(row.boost, lane)) this.boosts.put(laneX(lane), -0.02, z, 1.25, 1, ROW - 0.2);
-      if (!has(row.block, lane)) continue;
-      const at = lane === row.slideTo ? slideAt(row, -z) : lane;
-      this.blocks.put(laneX(at), BLOCK_HIGH / 2 - 0.05, z, 1.16, BLOCK_HIGH, 1.05);
+    if (row.boost !== null) this.boosts.put(row.boost, 0.012, z, BOOST_HALF * 2, 1, ROW - 0.2);
+    for (const thing of row.things) {
+      if (thing.kind !== 'block') continue;
+      const size = BLOCK_WIDTHS.findIndex((wide) => wide === thing.half * 2);
+      this.blocks[size]?.put(thingAt(row, thing, -z), BLOCK_HIGH / 2, z, 1, 1, 1);
     }
   }
 }

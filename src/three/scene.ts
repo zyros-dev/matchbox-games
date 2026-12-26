@@ -11,7 +11,7 @@ import {
 import type { Room } from '../components/run.ts';
 import { color } from '../theme.ts';
 
-const SHARPEST = 2;
+const SHARPEST = 3;
 
 export class Stage3D {
   readonly scene = new Scene();

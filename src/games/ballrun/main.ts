@@ -1,6 +1,5 @@
 import { Run, type Room, type RunGame } from '../../components/run.ts';
 import { buzz } from '../../feel/haptics.ts';
-import type { Point, Way } from '../../components/pad.ts';
 import { Bot } from './bot.ts';
 import { info } from './info.ts';
 import { World } from './rules.ts';
@@ -9,43 +8,38 @@ import { BOOSTS_FROM, GAPS_FROM, ROW, SLIDERS_FROM } from './track.ts';
 import { View } from './view.ts';
 
 const NEWS = [
-  { row: GAPS_FROM - 8, text: 'Gaps! Swipe up to jump' },
+  { row: GAPS_FROM - 8, text: 'Holes! Steer around them' },
   { row: BOOSTS_FROM - 6, text: 'Glowing strips: fast, double points' },
   { row: SLIDERS_FROM - 6, text: 'Some boxes slide' },
 ] as const;
 const NEWS_ROWS = 14;
+const CARRY = 1.2;
+const KEYS: Readonly<Record<string, number>> = { ArrowLeft: -1, ArrowRight: 1 };
 
 function ballRun(run: () => Run): RunGame {
   const world = new World();
   const bot = new Bot();
-  const heard = { nears: 0, boosts: 0, jumps: 0, dead: false };
+  const heard = { nears: 0, boosts: 0, leaps: 0, dead: false };
   let view: View | null = null;
-  let width = 0;
   let shown = 0;
   let said = '';
-  let used = true;
 
   const screen = (): View => (view ??= new View(run().stage));
 
-  const steer = (by: number): void => {
-    if (!world.steer(by)) return;
-    noise.lane(by);
-    buzz(6);
+  const drag = (pixels: number): void => {
+    if (view) world.drag(pixels * view.perPixel * CARRY);
   };
 
-  const swipe = (way: Way): void => {
-    if (used) return;
-    used = true;
-    if (way === 'left') steer(-1);
-    if (way === 'right') steer(1);
-    if (way === 'up') world.jump();
-  };
-
-  const tap = ({ x }: Point): void => {
-    if (used) return;
-    used = true;
-    if (x < width / 3) steer(-1);
-    else if (x > (width * 2) / 3) steer(1);
+  const listen = (): void => {
+    addEventListener('keydown', (e) => {
+      world.glide = KEYS[e.key] ?? world.glide;
+    });
+    addEventListener('keyup', (e) => {
+      if (KEYS[e.key] === world.glide) world.glide = 0;
+    });
+    addEventListener('blur', () => {
+      world.glide = 0;
+    });
   };
 
   const say = (text: string): void => {
@@ -62,7 +56,7 @@ function ballRun(run: () => Run): RunGame {
   };
 
   const hear = (): void => {
-    if (world.jumps > heard.jumps) noise.jump();
+    if (world.leaps > heard.leaps) noise.leap();
     if (world.nears > heard.nears) {
       noise.near(world.streak);
       screen().near(world);
@@ -74,7 +68,7 @@ function ballRun(run: () => Run): RunGame {
       screen().boost(world);
       buzz(25);
     }
-    heard.jumps = world.jumps;
+    heard.leaps = world.leaps;
     heard.nears = world.nears;
     heard.boosts = world.boosts;
     if (!world.dead || heard.dead) return;
@@ -85,31 +79,28 @@ function ballRun(run: () => Run): RunGame {
     else noise.crash();
   };
 
+  listen();
+
   return {
     info,
     firstTouchPlays: true,
     lesson: {
       title: 'Ball run',
-      text: 'Swipe or tap the sides to change lane. Swipe up to jump. Roll as far as you can.',
+      text: 'Drag sideways to steer. The ball follows your finger.',
     },
     touch: {
-      down: () => {
-        used = false;
+      move: (_, by) => {
+        drag(by.x);
       },
-      swipe: (way) => {
-        swipe(way);
-      },
-      up: tap,
     },
     begin: (random) => {
       world.begin(random);
       bot.reset(world.track);
-      heard.nears = heard.boosts = heard.jumps = shown = 0;
+      heard.nears = heard.boosts = heard.leaps = shown = 0;
       heard.dead = false;
-      used = true;
       said = '';
       view?.reset();
-      run().say('Swipe to start');
+      run().say('Drag to start');
     },
     step: (dt) => {
       world.step(dt);
@@ -123,7 +114,6 @@ function ballRun(run: () => Run): RunGame {
       screen().draw(world, dt);
     },
     resize: (room: Room) => {
-      width = room.width;
       screen().fit(room);
     },
     bot: (skill) => {

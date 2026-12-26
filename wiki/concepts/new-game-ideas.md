@@ -9,7 +9,7 @@ sources: []
 
 # New game ideas
 
-Talked through with the owner on 26 December 2026. Nothing is started. Do not build any of it until the owner says so.
+Talked through with the owner on 26 December 2026. The games the owner likes are built and being tried. The ones suggested by Claude are not started.
 
 ## What the owner said
 
@@ -58,9 +58,16 @@ Talked through with the owner on 26 December 2026. Nothing is started. Do not bu
 - Three.js for the games in 3D: Ball run and Bouncing ball, perhaps Tower. No Unity or Godot.
 - A small physics library, probably Matter.js, for Fruit merge.
 
+## What the owner said about the first versions
+
+All eleven are built, on the branch `new-games`.
+
+- The quick games do not go at the top of the menu.
+- Ball run: steer freely with the finger, not in three slots. The first ball looked rough. Judge 3D at three times sharpness, close up.
+- "Too slow on startup": not yet clear whether loading or the first seconds of a run.
+
 ## Open questions
 
-- Ball run: one lane at a swipe, or does the ball follow the finger? Can it jump?
 - Which of the suggested games does the owner want? They may add more.
 
 Related: [[matchbox]], [[good-puzzles]], [[building-a-game]].

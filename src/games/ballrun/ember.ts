@@ -4,34 +4,37 @@ import {
   BufferAttribute,
   BufferGeometry,
   Color,
-  IcosahedronGeometry,
   Mesh,
   MeshBasicMaterial,
   PlaneGeometry,
   Points,
   PointsMaterial,
+  SphereGeometry,
+  Vector3,
   Sprite,
   SpriteMaterial,
   type Scene,
 } from 'three';
 import { calmMotion } from '../../lib/util.ts';
-import { emberTexture, fadeTexture, paint } from './art.ts';
-import { LANE_WIDE } from './road.ts';
+import { fadeTexture, paint } from './art.ts';
+import { BALL } from './lane.ts';
 import type { World } from './rules.ts';
-import { JUMP_TIME } from './track.ts';
+import { emberShape } from './shapes.ts';
+import { LEAP } from './track.ts';
 
-export const BALL = 0.42;
-const JUMP_HIGH = 1.15;
+const JUMP_HIGH = 1.3;
+const ROLL = 0.4;
+const LIGHT = new Vector3(3, 10, 6).normalize().multiplyScalar(BALL);
 const BITS = 90;
 const GONE = -200;
 
 export class Ember {
   readonly calls = 7;
-  private readonly ball = new Mesh(new IcosahedronGeometry(BALL, 2), new MeshBasicMaterial({ map: emberTexture() }));
+  private readonly ball = new Mesh(emberShape(BALL), new MeshBasicMaterial({ vertexColors: true }));
   private readonly glow: Sprite;
   private readonly shine: Sprite;
   private readonly rim = new Mesh(
-    new IcosahedronGeometry(BALL * 1.09, 2),
+    new SphereGeometry(BALL * 1.07, 48, 32),
     new MeshBasicMaterial({ color: paint.rim, side: BackSide }),
   );
   private readonly shade: Mesh;
@@ -46,15 +49,34 @@ export class Ember {
   private burst = false;
 
   constructor(scene: Scene) {
-    const fade = fadeTexture('rgba(255,200,90,0.95)', 'rgba(255,120,30,0.35)', 'rgba(255,90,20,0)');
+    const fade = fadeTexture([
+      [0, 'rgba(255,200,90,0.95)'],
+      [0.5, 'rgba(255,120,30,0.35)'],
+      [1, 'rgba(255,90,20,0)'],
+    ]);
+    const halo = fadeTexture([
+      [0, 'rgba(255,150,40,0)'],
+      [0.38, 'rgba(255,150,40,0)'],
+      [0.46, 'rgba(255,150,40,0.55)'],
+      [1, 'rgba(255,90,20,0)'],
+    ]);
+    const spot = fadeTexture([
+      [0, 'rgba(255,252,235,1)'],
+      [0.3, 'rgba(255,244,200,0.55)'],
+      [1, 'rgba(255,240,200,0)'],
+    ]);
     const soft = { map: fade, blending: AdditiveBlending, depthWrite: false, transparent: true } as const;
-    this.glow = new Sprite(new SpriteMaterial(soft));
-    const white = fadeTexture('rgba(255,250,230,0.95)', 'rgba(255,240,200,0.3)', 'rgba(255,240,200,0)');
-    this.shine = new Sprite(new SpriteMaterial({ ...soft, map: white, depthTest: false }));
-    this.shine.scale.setScalar(BALL * 1.1);
+    this.glow = new Sprite(new SpriteMaterial({ ...soft, map: halo, depthTest: false }));
+    this.shine = new Sprite(new SpriteMaterial({ ...soft, map: spot, depthTest: false }));
+    this.shine.scale.setScalar(BALL * 0.7);
     const flat = new PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
-    const dark = fadeTexture('rgba(10,2,14,0.9)', 'rgba(10,2,14,0.7)', 'rgba(10,2,14,0)');
+    const dark = fadeTexture([
+      [0, 'rgba(10,2,14,0.9)'],
+      [0.5, 'rgba(10,2,14,0.7)'],
+      [1, 'rgba(10,2,14,0)'],
+    ]);
     this.shade = new Mesh(flat, new MeshBasicMaterial({ map: dark, transparent: true, depthWrite: false }));
+    this.shade.renderOrder = 1;
     this.ring = new Mesh(flat, new MeshBasicMaterial({ ...soft, opacity: 0.55 }));
     const shape = new BufferGeometry();
     shape.setAttribute('position', new BufferAttribute(this.at, 3));
@@ -75,19 +97,19 @@ export class Ember {
   }
 
   draw(world: World, dt: number): void {
-    const x = (world.x - 1) * LANE_WIDE;
-    const up = Math.sin(Math.PI * (1 - world.air / JUMP_TIME)) * (world.air > 0 ? JUMP_HIGH : 0);
+    const { x } = world;
+    const up = world.air > 0 ? Math.sin(Math.PI * (1 - world.air / LEAP)) * JUMP_HIGH : 0;
     this.die(world, x, dt);
     const y = BALL + up - this.fallen;
     const z = world.dead === 'hole' ? -Math.min(0.5, this.fallen * 0.2) : 0;
     this.ball.visible = world.dead !== 'block';
     this.glow.visible = this.rim.visible = this.shine.visible = this.ball.visible;
     this.ball.position.set(x, y, z);
-    this.ball.rotation.x = -world.distance / BALL / 2;
+    this.ball.rotation.set((-world.distance / BALL) * ROLL, 0, -x / BALL);
     this.rim.position.copy(this.ball.position);
-    this.shine.position.set(x - BALL * 0.3, y + BALL * 0.45, z + BALL);
-    this.glow.position.set(x, y, z + 0.1);
-    this.glow.scale.setScalar(world.boost > 0 ? 2.6 : 1.9 + Math.sin(world.distance * 3) * 0.06);
+    this.shine.position.copy(this.ball.position).add(LIGHT);
+    this.glow.position.copy(this.ball.position);
+    this.glow.scale.setScalar(world.boost > 0 ? 2.5 : 2 + Math.sin(world.distance * 3) * 0.06);
     this.ground(world, x, up);
     this.fly(world, x, y, dt);
   }

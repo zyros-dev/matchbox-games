@@ -2,13 +2,21 @@ import type { Room } from '../../components/run.ts';
 import { calmMotion } from '../../lib/util.ts';
 import { Stage3D } from '../../three/scene.ts';
 import { Ember } from './ember.ts';
-import { LANE_WIDE, Road } from './road.ts';
+import { BALL } from './lane.ts';
+import { Road } from './road.ts';
 import type { World } from './rules.ts';
 import { Scenery } from './scenery.ts';
 
 const CAMERA = { y: 4.6, z: 5.4, tall: -5.5, wide: -3.8 } as const;
 const REACH = Math.hypot(CAMERA.y, CAMERA.z);
 const HALF_ROAD = 2.75;
+const FOLLOW = 0.2;
+
+const unitsPerPixel = (room: Room, angle: number, ahead: number): number => {
+  const long = Math.hypot(CAMERA.y, ahead - CAMERA.z);
+  const depth = (CAMERA.y * (CAMERA.y - BALL) + CAMERA.z * (CAMERA.z - ahead)) / long;
+  return (2 * Math.tan((angle * Math.PI) / 360) * depth) / room.height;
+};
 
 const widthAngle = ({ width, height }: Room): number => {
   const angle = (2 * Math.atan((HALF_ROAD * height) / (REACH * width)) * 180) / Math.PI;
@@ -16,6 +24,7 @@ const widthAngle = ({ width, height }: Room): number => {
 };
 
 export class View {
+  perPixel = 0;
   private readonly stage: Stage3D;
   private readonly road: Road;
   private readonly scenery: Scenery;
@@ -36,6 +45,8 @@ export class View {
   fit(room: Room): void {
     this.wide = widthAngle(room);
     this.ahead = room.width > room.height ? CAMERA.wide : CAMERA.tall;
+    this.perPixel = unitsPerPixel(room, this.wide, this.ahead);
+    this.stage.camera.near = 0.5;
     this.stage.fit(room, this.wide);
   }
 
@@ -45,11 +56,11 @@ export class View {
   }
 
   near(world: World): void {
-    this.ember.splash((world.x - 1 + world.nearSide * 0.5) * LANE_WIDE, 0.5, 14, 4);
+    this.ember.splash(world.x + world.nearSide * 0.6, 0.5, 14, 4);
   }
 
   boost(world: World): void {
-    this.ember.splash((world.x - 1) * LANE_WIDE, 0.2, 24, 5);
+    this.ember.splash(world.x, 0.2, 24, 5);
   }
 
   crash(): void {
@@ -69,11 +80,11 @@ export class View {
     this.shake = Math.max(0, this.shake - dt);
     this.kick += ((world.boost > 0 && !calm ? 8 : 0) - this.kick) * Math.min(1, dt * 5);
     const rattle = calm ? 0 : Math.sin(this.shake * 90) * this.shake * 0.5;
-    const side = (world.x - 1) * LANE_WIDE * 0.3;
+    const side = world.x * FOLLOW;
     const { camera } = this.stage;
     camera.fov = this.wide + this.kick;
     camera.updateProjectionMatrix();
     camera.position.set(side + rattle, CAMERA.y + rattle, CAMERA.z);
-    camera.lookAt(side * 0.6 + rattle, 0, this.ahead);
+    camera.lookAt(side + rattle, 0, this.ahead);
   }
 }

@@ -1,11 +1,8 @@
 import { rush, sound, tone } from '../../feel/sound.ts';
 
 export const noise = {
-  lane: (by: number) => {
-    tone({ from: 300 + by * 40, to: 420 + by * 60, length: 0.08, loud: 0.06, wave: 'triangle' });
-  },
-  jump: () => {
-    tone({ from: 320, to: 760, length: 0.18, loud: 0.09 });
+  leap: () => {
+    tone({ from: 320, to: 760, length: 0.22, loud: 0.09 });
   },
   near: (streak: number) => {
     rush(0.14, 1800, 3200, 0.1);
