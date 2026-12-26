@@ -64,7 +64,12 @@ The first rule, no quick reflexes, is lifted: fast games are the category that i
 - How fast games should be: few mechanics, and the depth comes from getting good. A run, like a roguelike, not levels. New things appear the deeper a run goes. No easy, medium and hard: everyone plays the same game, so that scores can be compared.
 - Puzzles the owner likes: arrows that fly out unless another blocks them (must be large enough to tap without zooming), a ball that rolls to the wall and paints a maze, fruit merge, one line that fills a grid, nonograms, block fill, connecting colors.
 - Take the idea of a game, never its look or its levels.
-- Open: what exactly the ball run, the tower game, the bouncing ball and block fill are. Ask before building.
+- Ball run: seen from behind, a ball rolls down a three-lane track in the sky, avoids blocks and gets faster. Boosters speed it up. Like Temple Run with a ball.
+- Tower: a block slides in, a tap drops it, and whatever hangs over the edge is cut off, so the next one is narrower.
+- Bouncing ball: a ball bounces down a round tower, and must fall through the gaps in each floor.
+- Piano tiles: also wanted.
+- Multicolor fill: fill every square of a grid by drawing lines, with several colors. The one-line fill has a single start.
+- Open: how the ball run is steered and whether the ball jumps, what plain block fill is, and where the music for piano tiles comes from.
 
 ## App stores (talked about, not decided)
 - Capacitor around the same code, not a rewrite in Swift or Flutter. The website stays.
