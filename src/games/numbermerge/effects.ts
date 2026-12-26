@@ -1,4 +1,3 @@
-/** What a merge and a match look like. Pictures only: the position is already saved. */
 import { EMBERS, type Sparks } from '../../feel/sparks.ts';
 import { tone } from '../../feel/sound.ts';
 import { at, calmMotion } from '../../lib/util.ts';
@@ -6,7 +5,6 @@ import { signArt } from './art.ts';
 import type { Spot } from './layout.ts';
 import type { Op } from './rules.ts';
 
-/** How long two marbles take to meet. */
 export const MEET = 170;
 
 const clink = (): void => {
@@ -14,7 +12,6 @@ const clink = (): void => {
   tone({ from: 3520, length: 0.14, loud: 0.025, wait: 0.02 });
 };
 
-/** A tag turns over as its number appears. */
 export function flip(tag: HTMLElement, delay: number): void {
   if (calmMotion()) return;
   tag.animate(
@@ -31,18 +28,14 @@ export function flip(tag: HTMLElement, delay: number): void {
 interface Pull {
   readonly stage: HTMLElement;
   readonly sparks: Sparks;
-  /** The two marbles that were, already taken off the tray. */
   readonly olds: readonly HTMLElement[];
-  /** Where they were seen on the screen. */
   readonly starts: readonly DOMRect[];
   readonly made: HTMLElement;
-  /** Where the new marble sits, in stage pixels. */
   readonly end: Spot;
   readonly color: string;
   readonly op: Op;
 }
 
-/** Two marbles roll together, squash, and one new marble pops out. */
 export function pull({ stage, sparks, olds, starts, made, end, color, op }: Pull): void {
   if (calmMotion()) return;
   const home = stage.getBoundingClientRect();
@@ -90,7 +83,6 @@ export function pull({ stage, sparks, olds, starts, made, end, color, op }: Pull
   }, MEET);
 }
 
-/** The stamp that was used flies in from its place. */
 function stampDown(stage: HTMLElement, end: Spot, op: Op): void {
   const stamp = [...stage.querySelectorAll<HTMLElement>('.stamp.used')].findLast((e) => e.dataset['op'] === op);
   if (!stamp) return;

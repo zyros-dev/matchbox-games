@@ -1,4 +1,3 @@
-/** Number merge: glass marbles on a wooden tray. Merge them until every hanging tag is lit. */
 import { Frame, type Rules as Game } from '../../components/frame.ts';
 import { icon } from '../../components/icons.ts';
 import { piece } from '../../components/piece.ts';
@@ -40,7 +39,6 @@ function numbermerge(frame: () => Frame, levels: LevelSource<Level>): Game {
   let level: Level = levels.get(1);
   let pos: Position = level;
   let wanted: readonly number[] = [];
-  /** Every stamp of the level keeps its place, used or not. */
   let slots: Op[] = [];
   let kind: Op | '' = '';
   let past: Move[] = [];
@@ -55,14 +53,12 @@ function numbermerge(frame: () => Frame, levels: LevelSource<Level>): Game {
   const node = (id: number): HTMLElement | null => find(`.marble[data-id="${id}"]`);
   const marble = (id: number): Marble | undefined => pos.marbles.find((m) => m.id === id);
 
-  /* ---------- drawing ---------- */
   const lay = (): Layout => {
     const { stage } = frame();
     layout = arrange(stage.clientWidth, stage.clientHeight, wanted.length, slots.length);
     return layout;
   };
 
-  /** Where a marble sits and how big it is. */
   const seat = (m: Marble): Spot & { d: number } => {
     const { spots, size } = places(first, (layout ?? lay()).tray);
     const spot = at(spots, m.id);
@@ -73,7 +69,6 @@ function numbermerge(frame: () => Frame, levels: LevelSource<Level>): Game {
     furnish(frame().stage, lay());
   };
 
-  /** Bring the picture in line with the position. Safe to call at any time. */
   const show = (): void => {
     for (const e of all('.marble'))
       if (!marble(Number(e.dataset['id']))) {
@@ -115,7 +110,6 @@ function numbermerge(frame: () => Frame, levels: LevelSource<Level>): Game {
       e.toggleAttribute('disabled', has < 0);
       e.setAttribute('aria-label', has < 0 ? `${NAME[op]}, used` : NAME[op]);
     });
-    // Only one stamp of a kind is raised.
     const up = all('.stamp:not(.used)').find((e) => e.dataset['op'] === kind);
     for (const e of all('.stamp')) e.setAttribute('aria-pressed', String(e === up));
     const lit = filled(pos.marbles, wanted);
@@ -137,8 +131,6 @@ function numbermerge(frame: () => Frame, levels: LevelSource<Level>): Game {
     frame().say(m && kind ? `${m.v} ${SIGN[kind]} which marble?` : '');
   };
 
-  /* ---------- moves ---------- */
-  /** `starts` are the boxes the two marbles are seen at, for one that was dragged. */
   const join = (from: number, to: number, starts?: readonly DOMRect[]): void => {
     const a = marble(from);
     const b = marble(to);
@@ -161,14 +153,13 @@ function numbermerge(frame: () => Frame, levels: LevelSource<Level>): Game {
     const boxes = starts ?? [ea.getBoundingClientRect(), eb.getBoundingClientRect()];
     const lit = filled(pos.marbles, wanted);
     const nth = past.length;
-    // Copies of the two as they look now, for the show.
     const olds = [ea, eb].map((e) => e.cloneNode(true)).filter((e) => e instanceof HTMLElement);
     pos = next;
     past = [...past, [from, to, op]];
     if (!next.ops.includes(op)) kind = next.ops[0] ?? '';
     picked = null;
     hint = [];
-    save(); // the state first, then the show
+    save();
     eb.dataset['v'] = '';
     ea.remove();
     show();
@@ -294,7 +285,6 @@ function numbermerge(frame: () => Frame, levels: LevelSource<Level>): Game {
     }
     hint = [];
     show();
-    // Count how many steps back the level can still be solved.
     let back = 1;
     for (; back < past.length; back++) {
       const earlier = read({ m: past.slice(0, -back), k: '' }, level);
@@ -347,7 +337,6 @@ function numbermerge(frame: () => Frame, levels: LevelSource<Level>): Game {
     });
   };
 
-  /** The marble a dragged one would land on. */
   const under = (id: number, dx: number, dy: number): number | null => {
     const me = marble(id);
     if (!me) return null;
@@ -398,7 +387,6 @@ function numbermerge(frame: () => Frame, levels: LevelSource<Level>): Game {
         listen();
         listening = true;
       }
-      // The line under the title changes the stage height, so set it before measuring.
       frame().sub(topic(n, slots));
       place();
       show();

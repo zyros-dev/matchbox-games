@@ -1,10 +1,8 @@
-/** The drawings. Every thing sits in a 100 x 100 cell and is lit from above. */
 import { color, LIQUIDS } from '../../theme.ts';
 import { flame } from '../../components/flame.ts';
 import { at, mix } from '../../lib/util.ts';
 import type { Board, Cell, Color } from './rules.ts';
 
-/** White light is the warm light of the match. The others are the piece colors. */
 export const BEAMS = [
   { name: 'white', glow: '#ff9a4a', body: '#ffd9a0', core: '#fffaf0' },
   { name: 'red', glow: LIQUIDS[0].hex, body: LIQUIDS[0].hex, core: '#ffa9b5' },
@@ -12,10 +10,8 @@ export const BEAMS = [
   { name: 'blue', glow: LIQUIDS[1].hex, body: '#4a7cff', core: '#bcd0ff' },
 ] as const;
 
-/** Brass and silver: a chain has the color of the gears on its two mirrors. */
 const CHAINS = ['#d9a45a', '#c9bfd6'] as const;
 
-/** Triangle, circle and square mark red, amber and blue, on glass, crystals and light. */
 export function markPath(c: Color, x: number, y: number, r: number): string {
   if (c === 1) return `M${x} ${y - r}L${x + r} ${y + r * 0.75}H${x - r}Z`;
   if (c === 2)
@@ -28,7 +24,6 @@ const grad = (id: string, stops: readonly string[], across = false): string =>
     .map((s, i) => `<stop offset="${i / (stops.length - 1)}" stop-color="${s}"/>`)
     .join('')}</linearGradient>`;
 
-/** Shared gradients. They go into the first drawing on the page. */
 export function defs(): string {
   const halo = BEAMS.map(
     (b, c) =>
@@ -37,7 +32,6 @@ export function defs(): string {
   return `<defs>${grad('brass', ['#f3cb85', '#c08a45', '#8a5a2c'])}${grad('brass-dark', ['#8a5a2c', '#5b3620'])}${grad('glassbar', ['#ffffff', '#d5efff', '#8fb6e0', '#c4e2f8'])}${grad('cell', [mix(color.shadow, color.plumLow, 0.25), mix(color.shadow, color.plumLow, 0.55)])}${halo}</defs>`;
 }
 
-/** The sunken board: a raised plum rim, a dark well and one rounded hollow for each cell. */
 export function tray(board: Board, pad: number): string {
   const W = board.w * 100;
   const H = board.h * 100;
@@ -55,7 +49,6 @@ export function tray(board: Board, pad: number): string {
   return out;
 }
 
-/** A matchstick in a brass holder, its flame pointing where the light goes. */
 function lamp(d: number): string {
   return `<g transform="rotate(${d * 90} 50 50)">
     <circle cx="50" cy="60" r="36" fill="${color.shadow}" opacity="0.5"/>
@@ -83,7 +76,6 @@ function rock(i: number): string {
   </g>`;
 }
 
-/** A lens of colored glass in a brass ring, with its mark. */
 function lens(c: Color): string {
   const tint = BEAMS[c].body;
   return `<circle cx="50" cy="57" r="40" fill="${color.shadow}" opacity="0.45"/>
@@ -93,15 +85,12 @@ function lens(c: Color): string {
     <path d="M25 42A27 27 0 0142 25" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`;
 }
 
-/* Crystals: one outline for each kind of light, so they differ without color. */
 interface Cut {
   readonly outline: string;
-  /** Facets in three tones: 0 light, 1 middle, 2 dark. */
   readonly facets: readonly (readonly [string, 0 | 1 | 2])[];
 }
 const CUTS: readonly Cut[] = [
   {
-    // any light: a brilliant diamond
     outline: 'M28 14H72L94 40L50 92L6 40Z',
     facets: [
       ['M28 14H72L64 40H36Z', 0],
@@ -113,7 +102,6 @@ const CUTS: readonly Cut[] = [
     ],
   },
   {
-    // red: triangle
     outline: 'M42 12Q50 2 58 12L93 74Q97 86 84 87H16Q3 86 7 74Z',
     facets: [
       ['M50 9L50 56L11 82Z', 0],
@@ -122,7 +110,6 @@ const CUTS: readonly Cut[] = [
     ],
   },
   {
-    // amber: round
     outline: 'M32 8H68L92 32V68L68 92H32L8 68V32Z',
     facets: [
       ['M32 8H68L62 30H38Z', 0],
@@ -136,7 +123,6 @@ const CUTS: readonly Cut[] = [
     ],
   },
   {
-    // blue: square
     outline: 'M22 10H78Q90 10 90 22V78Q90 90 78 90H22Q10 90 10 78V22Q10 10 22 10Z',
     facets: [
       ['M14 14H86L68 32H32Z', 0],
@@ -161,7 +147,6 @@ function cut(c: Color, tones: readonly string[], rim: string): string {
     .join('')}`;
 }
 
-/** A big gem, dull until the class `lit` is set. */
 export function gem(c: Color): string {
   const base = c ? BEAMS[c].body : '#a893ad';
   const dull = [0.4, 0.58, 0.72].map((k) => mix(base, color.night, k));
@@ -181,7 +166,6 @@ export function gem(c: Color): string {
 
 const EARS = 'M34 30L27 6L48 22ZM66 30L73 6L52 22Z';
 
-/** Asleep it hangs folded in its wings. Woken, it spreads them and stares. */
 function bat(): string {
   const fur = '#9a6f8f';
   const wing = '#6b4569';
@@ -205,7 +189,6 @@ function bat(): string {
     </g>`;
 }
 
-/** What stands in a cell that does not turn. */
 export function thing(cell: Cell, i: number): string {
   switch (cell.t) {
     case 'lamp':
@@ -225,11 +208,9 @@ export function thing(cell: Cell, i: number): string {
   }
 }
 
-/** Gear teeth around a chained fitting. */
 const gear = (chain: number): string =>
   `<circle cx="50" cy="50" r="42" fill="none" stroke="${CHAINS[chain] ?? CHAINS[0]}" stroke-width="10" stroke-dasharray="10 9.79"/>`;
 
-/** The brass mount under a mirror or cube. The light runs over it. */
 export function mount(cell: Cell, chain: number): string {
   if (cell.t === 'mirror')
     return `<circle cx="50" cy="56" r="41" fill="${color.shadow}" opacity="0.5"/>${chain < 0 ? '' : gear(chain)}
@@ -241,7 +222,6 @@ export function mount(cell: Cell, chain: number): string {
     <rect x="18" y="18" width="64" height="62" rx="13" fill="${color.plumLow}"/>`;
 }
 
-/** The part that turns: a thick glass bar. Drawn flat, then turned into place. */
 export function bar(cell: Cell): string {
   if (cell.t === 'mirror')
     return `<rect x="4" y="44" width="92" height="21" rx="9" fill="${color.shadow}" opacity="0.45"/>
@@ -249,13 +229,11 @@ export function bar(cell: Cell): string {
       <path d="M22 44H62M69 44H76" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
       <rect x="0" y="35" width="17" height="30" rx="7" fill="url(#brass)"/><rect x="83" y="35" width="17" height="30" rx="7" fill="url(#brass)"/>
       <circle cx="8.5" cy="50" r="3.5" fill="#5b3620"/><circle cx="91.5" cy="50" r="3.5" fill="#5b3620"/>`;
-  // Half silvered: the light goes on through the gaps and also bounces.
   return `<path d="M2 50H98" stroke="${color.night}" stroke-width="17" stroke-linecap="round"/>
     <path d="M6 50H94" stroke="#d5efff" stroke-width="10" stroke-dasharray="17 6.7" stroke-linecap="butt"/>
     <circle cx="4" cy="50" r="7" fill="url(#brass)"/><circle cx="96" cy="50" r="7" fill="url(#brass)"/>`;
 }
 
-/** The glass block over a splitting cube. */
 export function shell(cell: Cell): string {
   if (cell.t !== 'cube') return '';
   return `<rect x="17" y="14" width="66" height="66" rx="12" fill="#cfeaff" fill-opacity="0.2" stroke="#e3f4ff" stroke-width="5"/>
@@ -269,7 +247,6 @@ export function chainPath(a: readonly [number, number], b: readonly [number, num
     <path class="chain" d="${d}" fill="none" stroke="${CHAINS[k] ?? CHAINS[0]}" stroke-width="10" stroke-dasharray="14 8" stroke-linecap="round"/>`;
 }
 
-/* Small pictures for the rule cards. */
 const beam = (d: string, c: Color): string =>
   `<path d="${d}" fill="none" stroke="${BEAMS[c].glow}" stroke-opacity="0.35" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="${d}" fill="none" stroke="${BEAMS[c].body}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>

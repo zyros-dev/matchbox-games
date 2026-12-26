@@ -6,7 +6,6 @@ const isList = <T>(v: unknown, test: (x: unknown) => x is T): v is T[] => Array.
 const isText = (v: unknown): v is string => typeof v === 'string';
 const noRepeats = (v: readonly unknown[]): boolean => new Set(v).size === v.length;
 
-/** Saved positions are unknown until checked. Null means start the level again. */
 export function read(v: unknown, p: Puzzle): State | null {
   if (!isRecord(v)) return null;
   const { found, open, bonus, bees, hints, order } = v;

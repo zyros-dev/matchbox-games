@@ -1,4 +1,3 @@
-/* A long table set for a wedding dinner, with a place card for every guest. */
 #msg {
   height: 42px;
   padding: 0 12px;
@@ -177,7 +176,6 @@
   text-align: left;
   touch-action: none;
 }
-/* When the cards scroll, only the portrait has the switch. The rest of the card scrolls. */
 #stage .long .tick {
   display: block;
   width: 47px;
@@ -279,7 +277,6 @@
   overflow: visible;
 }
 
-/* Small phones, and phones set to larger text: room for one more row of cards. */
 @media (max-height: 720px) and (orientation: portrait) {
   header {
     gap: 8px;

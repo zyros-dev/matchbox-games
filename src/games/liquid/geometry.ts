@@ -1,13 +1,10 @@
-/** Shape of the bottles and where liquid settles in them at any angle. Units are bottle units, y down. */
 import { at } from '../../lib/util.ts';
 import { CAP } from './rules.ts';
 
 export type Point = readonly [x: number, y: number];
 
 export const WIDTH = 76;
-/** Lip corners the liquid leaves from. */
 export const LIP = { left: [23, 7], right: [53, 7] } as const;
-/** Where the liquid stands in a full bottle, just under the shoulders. */
 const FULL = 58;
 const NORMAL_HEIGHT = 165;
 
@@ -40,10 +37,8 @@ function areaOf(shape: readonly Point[]): number {
   return Math.abs(sum) / 2;
 }
 
-/** Height of a point once the bottle is turned by `angle` (clockwise, radians). */
 const drop = ([x, y]: Point, angle: number): number => x * Math.sin(angle) + y * Math.cos(angle);
 
-/** The part of a shape that lies lower than `line`. With side -1, the part above it. */
 export function cut(shape: readonly Point[], angle: number, line: number, side: 1 | -1 = 1): Point[] {
   const out: Point[] = [];
   shape.forEach((p, i) => {
@@ -63,7 +58,6 @@ const UNIT = areaOf(cut(insideOutline(NORMAL_HEIGHT), 0, FULL)) / CAP;
 const UNIT_HEIGHT = UNIT / 63.6;
 const STEP = 0.05;
 
-/** A bottle for a number of units. All sizes are equally wide. */
 export class Glass {
   readonly cap: number;
   readonly height: number;
@@ -82,7 +76,6 @@ export class Glass {
     this.inside = insideOutline(h);
   }
 
-  /** The height the surface settles at for a volume in units. */
   surface(angle: number, volume: number): number {
     let low = -320;
     let high = 320;
@@ -94,7 +87,6 @@ export class Glass {
     return (low + high) / 2;
   }
 
-  /** The two ends of a level line across the inside. */
   chord(angle: number, line: number): { x0: number; x1: number } | null {
     let x0 = Infinity;
     let x1 = -Infinity;
@@ -113,7 +105,6 @@ export class Glass {
     return x1 > x0 ? { x0, x1 } : null;
   }
 
-  /** How far to tip the bottle (clockwise) so this volume just reaches its lip. */
   spillAngle(volume: number): number {
     this.spillTable ??= Array.from({ length: Math.round(this.cap / STEP) + 1 }, (_, i) => {
       const v = Math.max(i * STEP, 0.03);

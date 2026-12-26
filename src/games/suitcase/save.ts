@@ -1,4 +1,3 @@
-/** Saved positions: {now, past}, one [turn, column, row] for each thing. The format is older than this file. */
 import { isRecord } from '../../lib/util.ts';
 import { level } from './levels.ts';
 import { load, makeCase, type Pos } from './rules.ts';
@@ -16,7 +15,6 @@ function isPos(v: unknown): v is Pos {
   return r >= 0 && r <= 3 && ((x === -1 && y === -1) || (x >= 0 && y >= 0));
 }
 
-/** Null means start the level again. */
 export function read(v: unknown, n: number): State | null {
   if (!isRecord(v)) return null;
   const { rows, hinge, things } = level(n);

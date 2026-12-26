@@ -1,7 +1,3 @@
-/**
- * The drawings, in a tile of 100 by 100 with the feet near y = 90. Flat tones and one highlight, no gradients, so the
- * same drawing works on the board and on a rule card.
- */
 import { color, LIQUIDS } from '../../theme.ts';
 import { at } from '../../lib/util.ts';
 import type { Item, Kind } from './rules.ts';
@@ -20,7 +16,6 @@ const eyes = (x1: number, x2: number, y: number, r: number): string =>
     )
     .join('');
 
-/** The colour of each monster's embers. */
 export const TINT: Readonly<Record<Kind, string>> = {
   r: liquid('blue'),
   a: liquid('green'),
@@ -44,7 +39,6 @@ export const HERO = `<path d="M43 70L37 87M57 70L63 87" stroke="${color.stick}" 
 ${eyes(43, 58, 38, 5.2)}<path d="M45 47q5 4 11 0" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
 
 export const MONSTER: Readonly<Record<Kind, string>> = {
-  // A low, round blue rat with big pink ears and a long tail.
   r: `<path d="M22 76C2 82 2 56 17 52" fill="none" stroke="#ff9fb4" stroke-width="6" stroke-linecap="round"/>
 <path d="M14 82C10 52 30 40 46 40c22 0 30 14 46 28 4 6-2 11-9 11L70 87H24z" fill="${liquid('blue')}"/>
 <path d="M19 66c4-17 18-23 30-21 8 1 14 5 18 9-22-4-38 0-48 12z" fill="#6f95ff"/>
@@ -52,20 +46,17 @@ export const MONSTER: Readonly<Record<Kind, string>> = {
 <circle cx="68" cy="37" r="14" fill="#6f95ff"/><circle cx="68" cy="37" r="7.5" fill="#ff9fb4"/>
 ${eyes(60, 75, 58, 6)}<circle cx="91" cy="70" r="5" fill="#ff9fb4"/><path d="M76 77h10l-2 9h-6z" fill="${WHITE}"/>
 <path d="M28 87h13M56 87h13" stroke="#ff9fb4" stroke-width="7" stroke-linecap="round"/>`,
-  // A tall, pointed green hood with a bow.
   a: `<path d="M36 88h9M56 88h9" stroke="${color.stickLow}" stroke-width="8" stroke-linecap="round"/>
 <path d="M24 86q2-30 14-42h22q12 12 14 42z" fill="${liquid('green')}"/><path d="M24 86q2-30 14-42h9q-12 16-9 42z" fill="#97e257"/>
 <path d="M26 45Q28 20 56 1q-2 12 6 20 10 8 8 25L60 56H36z" fill="${liquid('green')}"/><path d="M26 45Q28 20 56 1 40 22 38 48z" fill="#97e257"/>
 <ellipse cx="49" cy="37" rx="16" ry="15" fill="${INK}"/><circle cx="43" cy="36" r="4.5" fill="#ffe36a"/><circle cx="56" cy="36" r="4.5" fill="#ffe36a"/>
 <path d="M73 30q27 27 0 56" fill="none" stroke="${color.stick}" stroke-width="7" stroke-linecap="round"/><path d="M73 30v56" stroke="${WHITE}" stroke-width="3"/>
 <path d="M46 61h43" stroke="${color.woodLight}" stroke-width="5" stroke-linecap="round"/><path d="M85 52l13 9-13 9z" fill="${WHITE}"/><circle cx="70" cy="62" r="6" fill="#d9f7b8"/>`,
-  // Wide purple wings.
   b: `<path d="M42 47Q26 16 1 26q11 9 6 30 10-6 15 7 9-9 21 3zM58 47q16-31 41-21-11 9-6 30-10-6-15 7-9-9-21 3z" fill="#7a2fd6"/>
 <path d="M42 47Q26 16 1 26q21 0 39 29zM58 47q16-31 41-21-21 0-39 29z" fill="#b07cff"/>
 <path d="M31 33l1-21 14 15h8L68 12l1 21z" fill="${liquid('purple')}"/><ellipse cx="50" cy="49" rx="23" ry="24" fill="${liquid('purple')}"/>
 <path d="M30 49c0-14 9-21 19-22-9 7-13 15-12 26z" fill="#b07cff"/>
 ${eyes(42, 59, 44, 7.5)}<path d="M38 58q12 9 24 0l-4 11-4-6h-8l-4 6z" fill="${WHITE}"/>`,
-  // A broad teal brute with a wooden club.
   t: `<path d="M28 88h15M58 88h15" stroke="#0b7d70" stroke-width="11" stroke-linecap="round"/>
 <path d="M8 80q-4-40 24-46h34q28 6 24 46-42 14-82 0z" fill="${liquid('teal')}"/><path d="M8 80q-4-40 24-46h14Q24 48 25 84z" fill="#3fd8c4"/>
 <path d="M12 74q38 12 76 0l-3 11q-35 10-70 0z" fill="${color.wood}"/>
@@ -74,7 +65,6 @@ ${eyes(42, 59, 44, 7.5)}<path d="M38 58q12 9 24 0l-4 11-4-6h-8l-4 6z" fill="${WH
 ${eyes(41, 57, 32, 4.6)}<path d="M36 45h26" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M36 46l3-12 6 12zM53 46l6-12 3 12z" fill="${WHITE}"/>
 <path d="M76 76L72 28q1-19 15-17t12 20L87 76z" fill="${color.wood}"/><path d="M76 76L72 28q1-18 14-17l-4 65z" fill="${color.woodLight}"/>
 <path d="M72 30l-7-3M97 34l5 1M74 48l-7 1" stroke="${WHITE}" stroke-width="5" stroke-linecap="round"/><circle cx="81" cy="70" r="9" fill="#3fd8c4"/>`,
-  // Empty steel armor: square shoulders, a dark visor and a red plume.
   s: `<path d="M38 76l-3 12M62 76l3 12" stroke="#8d97bb" stroke-width="13" stroke-linecap="round"/>
 <path d="M27 50h46l-5 30H32z" fill="#aab4d6"/><path d="M27 50h23v30H32z" fill="#dfe6fa"/>
 <path d="M11 61q-1-17 20-15l4 17-19 6zM89 61q1-17-20-15l-4 17 19 6z" fill="#aab4d6"/><path d="M11 61q-1-17 20-15l1 6q-14-1-18 12z" fill="#f4f7ff"/>
@@ -82,7 +72,6 @@ ${eyes(41, 57, 32, 4.6)}<path d="M36 45h26" stroke="${INK}" stroke-width="4" str
 <path d="M29 45V30q1-18 21-19 20 1 21 19v15l-8 7H37z" fill="#aab4d6"/><path d="M29 45V30q1-18 21-19-11 8-9 21v20h-4z" fill="#f4f7ff"/>
 <path d="M34 28h32v10l-6 8H40l-6-8z" fill="${INK}"/><path d="M40 33l8 3-8 2zM60 33l-8 3 8 2z" fill="#8cf6ff"/>
 <circle cx="18" cy="70" r="7" fill="#8d97bb"/><circle cx="82" cy="70" r="7" fill="#8d97bb"/>`,
-  // A pink witch with a tall bent hat and a flame in her hand.
   w: `<path d="M20 90q4-36 20-44h20q14 8 20 44z" fill="${liquid('pink')}"/><path d="M20 90q4-36 20-44h9q-15 16-12 44z" fill="#ffb8d8"/>
 <path d="M32 34h36v10q-7 14-18 14T32 44z" fill="#d9f29a"/>${eyes(43, 58, 41, 5)}<path d="M43 51q7 4 13 0" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>
 <path d="M11 35q39-15 78 0-39 9-78 0z" fill="#b83d80"/><path d="M29 31Q38 12 28 0q28 1 43 31-21-6-42 0z" fill="#d94f98"/><path d="M29 31Q38 12 28 0q18 8 17 28z" fill="#f47ab8"/>
@@ -97,7 +86,6 @@ export const ITEM_ART: Readonly<Record<Item, string>> = {
   s: `<path d="M9 7h23v26H9z" fill="${color.label}"/><rect x="4" y="3" width="32" height="8" rx="4" fill="${color.stickLow}"/><rect x="4" y="29" width="32" height="8" rx="4" fill="${color.stickLow}"/><path d="M13 17h13m-5-4l5 4-5 4M28 24H15m5-4l-5 4 5 4" fill="none" stroke="#3566f5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
 };
 
-/** The white sign on a marked tile, so an attack can be read without colour. */
 export const GLYPH: Readonly<Record<Kind, string>> = {
   r: '<path d="M2 3h20l-4 13-4-9h-4L6 16z"/>',
   b: '<path d="M2 3h20l-4 13-4-9h-4L6 16z"/>',
@@ -107,7 +95,6 @@ export const GLYPH: Readonly<Record<Kind, string>> = {
   w: '<path d="M12 23Q2 19 6 9q2 3 3 1 0-6 5-9 0 6 4 9 4 9-6 13z"/>',
 };
 
-/** A small picture for a rule card: one thing on a floor stone. */
 export function card(art: string, box = '-6 -14 112 116'): string {
   return `<svg viewBox="${box}" aria-hidden="true">${art}</svg>`;
 }

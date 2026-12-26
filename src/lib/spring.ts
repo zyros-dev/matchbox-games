@@ -1,4 +1,3 @@
-/** A value pulled toward a target, with bounce. */
 export class Spring {
   value: number;
   target: number;
@@ -13,7 +12,6 @@ export class Spring {
     this.target = value;
   }
 
-  /** Advance by dt seconds. Returns false once it has come to rest. */
   step(dt: number): boolean {
     const parts = Math.max(1, Math.ceil(dt / 0.008));
     const h = dt / parts;

@@ -8,7 +8,6 @@ import { across, PICTURE_SCALE, picture } from '../../pixi/textures.ts';
 
 const PAD = 26;
 
-/** Pictures that depend on the size of the bottle. */
 interface GlassArt {
   readonly back: Texture;
   readonly shade: Texture;
@@ -117,7 +116,6 @@ function glassArt(glass: Glass): GlassArt {
   };
 }
 
-/** Wax over the lip and a tag in the color that opens it. */
 function lockPicture(liquid: number): Texture {
   const hex = at(LIQUIDS, liquid).hex;
   const dark = mix(hex, '#200018', 0.45);
@@ -155,7 +153,6 @@ function lockPicture(liquid: number): Texture {
   });
 }
 
-/** Draw the shared parts. Call once, after the font has loaded. */
 export function bottleArt(): BottleArt {
   return {
     sizes: new Map(),
@@ -225,7 +222,6 @@ function cached<T>(store: Map<number, T>, key: number, make: () => T): T {
   return value;
 }
 
-/** What kind of bottle this is. It never changes during a level. */
 export interface BottleKind {
   readonly cap: number;
   readonly valve: boolean;
@@ -239,11 +235,8 @@ function part(texture: Texture, pad = PAD): Sprite {
   return s;
 }
 
-/** A glass bottle of layered liquid that stays level while the glass moves. */
 export class Bottle {
-  /** Stands at its bottom center. */
   readonly view = new Container();
-  /** Light it throws on the shelf. Sits behind every bottle. */
   readonly pool: Sprite;
   readonly lift = new Spring(spring.lift);
   readonly squash = new Spring(spring.squash);
@@ -251,21 +244,16 @@ export class Bottle {
   readonly shake = new Spring({ k: 900, d: 16 });
   readonly pick = new Spring(spring.lift);
   readonly corkUp = new Spring(spring.pop, 1);
-  /** 0 while locked, 1 once the lock has flown off. */
   readonly lockOff = new Spring({ k: 60, d: 12 });
   readonly kind: BottleKind;
   readonly glass: Glass;
   units: readonly Unit[] = [];
-  /** Units gone from the top while pouring out. */
   drained = 0;
-  /** Units added on top while being poured into. */
   gained = 0;
   gainColor = 0;
   corked = false;
-  /** A pour target shown by a hint pulses. */
   hinted = false;
   showMarks = false;
-  /** Tilt and offset while pouring, in bottle units. */
   tilt = 0;
   lipSide: 'left' | 'right' = 'left';
   dx = 0;
@@ -330,14 +318,12 @@ export class Bottle {
     this.home = { x, y, scale };
   }
 
-  /** The lip the liquid leaves from, in screen pixels. */
   lipAt(): { x: number; y: number } {
     const [px, py] = LIP[this.lipSide];
     const { x, y, scale } = this.home;
     return { x: x + (px + this.dx - WIDTH / 2) * scale, y: y + (py + this.dy - this.glass.height) * scale };
   }
 
-  /** Screen height of the liquid surface. */
   surfaceAt(): number {
     return (
       this.home.y +
@@ -446,7 +432,6 @@ export class Bottle {
     this.drawLabels(bands.length > 0 && Math.abs(angle) < 0.25);
   }
 
-  /** A level surface seen slightly from above. */
   private oval(angle: number, line: number, depth: number, fill: string, rim: string | null): void {
     const ends = this.glass.chord(angle, line);
     if (!ends) return;

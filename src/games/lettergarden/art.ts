@@ -1,8 +1,6 @@
-/** The night garden as SVG strings. Colors come from the classes in lettergarden.css, except the six flowers. */
 import { at, mix } from '../../lib/util.ts';
 import { color, LIQUIDS } from '../../theme.ts';
 
-/** One flower for each ten levels: daisy, poppy, sunflower, cornflower, cosmos, dahlia. Light and deep petal color. */
 const FLOWERS = [
   { light: '#fff8ef', deep: '#efbfd0' },
   { light: '#ffa48f', deep: '#ef4f48' },
@@ -18,18 +16,15 @@ export const flowerFor = (level: number): Flower => at(FLOWERS, Math.min(FLOWERS
 const leafColor = mix(LIQUIDS[3].hex, color.night, 0.28);
 const leafLight = mix(LIQUIDS[3].hex, color.cream, 0.15);
 
-/** A leaf lying along the x axis, from the point 0,0, `l` long. */
 export const leaf = (x: number, y: number, turn: number, l: number): string =>
   `<g transform="translate(${x} ${y}) rotate(${turn})"><path d="M0 0C${l * 0.25} ${-l * 0.36} ${l * 0.7} ${-l * 0.34} ${l} 0C${l * 0.7} ${l * 0.34} ${l * 0.25} ${l * 0.36} 0 0Z" fill="${leafColor}"/><path d="M${l * 0.12} 0H${l * 0.72}" stroke="${leafLight}" stroke-width="${Math.max(2, l * 0.05)}" stroke-linecap="round" opacity="0.6"/></g>`;
 
-/** A round-ended petal pointing up: it starts near the middle and its broad end is a circle of radius r around 0,-d. */
 function petalPath(d: number, r: number): string {
   const base = d * 0.12;
   return `M0 ${-base}C${-r * 0.5} ${-base - d * 0.12} ${-r} ${-d + r * 0.9} ${-r} ${-d}A${r} ${r} 0 0 1 ${r} ${-d}C${r} ${-d + r * 0.9} ${r * 0.5} ${-base - d * 0.12} 0 ${-base}Z`;
 }
 
 export interface Wheel {
-  /** Radius to the letters and radius of a petal. */
   readonly d: number;
   readonly r: number;
 }
@@ -45,7 +40,6 @@ export function petalAt(S: number, n: number, i: number): readonly [number, numb
   return [Math.sin(a) * d, -Math.cos(a) * d];
 }
 
-/** The flower around 0,0. `letters` are in their order around it. */
 export function flower(S: number, letters: readonly string[], f: Flower): string {
   const n = letters.length;
   const { d, r } = wheelSize(S, n);
@@ -55,7 +49,6 @@ export function flower(S: number, letters: readonly string[], f: Flower): string
   </defs>`;
   const turns = Array.from({ length: n }, (_, i) => (i * 360) / n);
   const leaves = [118, 150, 210, 242].map((a) => leaf(0, 0, a - 90, S * (a === 150 || a === 210 ? 0.57 : 0.61)));
-  // A ring of small darker petals behind. They must not look like petals that miss a letter.
   const small = n < 5 ? n * 3 : n * 2;
   const under = Array.from(
     { length: small },
@@ -87,7 +80,6 @@ export function flower(S: number, letters: readonly string[], f: Flower): string
     ${names.join('')}`;
 }
 
-/** The glowing vine through the picked petals, with a small leaf on each stretch. */
 export function vine(points: readonly (readonly [number, number])[], size: number): string {
   if (points.length < 2) return '';
   let path = '';
@@ -104,7 +96,6 @@ export function vine(points: readonly (readonly [number, number])[], size: numbe
     const my = (py + y) / 2 + (x - px) * bow;
     path += `Q${mx} ${my} ${x} ${y}`;
     const along = (Math.atan2(y - py, x - px) * 180) / Math.PI;
-    // Halfway along the curve.
     const lx = (px + 2 * mx + x) / 4;
     const ly = (py + 2 * my + y) / 4;
     leaves.push(
@@ -115,19 +106,16 @@ export function vine(points: readonly (readonly [number, number])[], size: numbe
   return `<path class="vine-glow" d="${path}" stroke-width="${w * 2.6}"/><path class="vine-edge" d="${path}" stroke-width="${w + 4}"/><path class="vine-line" d="${path}" stroke-width="${w}"/><path class="vine-core" d="${path}" stroke-width="${w * 0.3}"/>${leaves.join('')}`;
 }
 
-/** A cream letter tile centered on 0,0 in a square of size c. */
 export function tile(c: number, ch: string): string {
   const s = c - Math.max(2, c * 0.08);
   const foot = Math.max(2, c * 0.09);
   return `<rect class="tile-foot" x="${-s / 2}" y="${-s / 2 + foot * 0.5}" width="${s}" height="${s - foot * 0.5}" rx="${s * 0.26}"/><rect class="tile" x="${-s / 2}" y="${-s / 2 - foot * 0.3}" width="${s}" height="${s - foot * 0.5}" rx="${s * 0.26}"/><path class="tile-edge" d="M${-s * 0.24} ${-s / 2 - foot * 0.3 + 1.5}H${s * 0.24}"/><text class="ink" y="${c * 0.21 - foot * 0.35}" font-size="${Math.max(12, c * 0.66)}">${ch}</text>`;
 }
 
-/** A square opened by a hint or the bees: a letter that has only sprouted. */
 export function sprout(c: number, ch: string): string {
   return `${leaf(-c * 0.08, -c * 0.16, -150, c * 0.3)}${leaf(c * 0.08, -c * 0.16, -30, c * 0.3)}<text class="sprout" y="${c * 0.28}" font-size="${Math.max(12, c * 0.58)}">${ch}</text>`;
 }
 
-/** A sunk soil square. */
 export function soil(c: number): string {
   const s = c - Math.max(2, c * 0.08);
   return `<rect class="soil-lip" x="${-s / 2}" y="${-s / 2 + 1.5}" width="${s}" height="${s}" rx="${s * 0.26}"/><rect class="soil" x="${-s / 2}" y="${-s / 2}" width="${s}" height="${s}" rx="${s * 0.26}"/><ellipse class="pit" cy="${s * 0.14}" rx="${s * 0.14}" ry="${s * 0.09}"/>`;
@@ -138,7 +126,6 @@ export function chosen(c: number): string {
   return `<rect class="chosen" x="${-s / 2}" y="${-s / 2}" width="${s}" height="${s}" rx="${s * 0.26}"/>`;
 }
 
-/** A round bright bee around 0,0, about 2.6r wide. */
 export function bee(r: number): string {
   const wing = (x: number, turn: number): string =>
     `<ellipse class="wing" cx="${x}" cy="${-r * 0.85}" rx="${r * 0.48}" ry="${r * 0.68}" transform="rotate(${turn} ${x} ${-r * 0.85})"/>`;
@@ -147,7 +134,6 @@ export function bee(r: number): string {
   return `${wing(-r * 0.45, -28)}${wing(r * 0.25, 22)}<ellipse class="bee" rx="${r * 1.14}" ry="${r * 0.94}"/>${band(-r * 0.62)}${band(-r * 0.14)}<circle class="eye" cx="${r * 0.36}" cy="${-r * 0.2}" r="${r * 0.17}"/><circle class="eye" cx="${r * 0.76}" cy="${-r * 0.2}" r="${r * 0.14}"/><path class="smile" stroke-width="${r * 0.13}" d="M${r * 0.38} ${r * 0.22}q${r * 0.2} ${r * 0.22} ${r * 0.42} ${-r * 0.02}"/><circle class="gloss" cx="${-r * 0.4}" cy="${-r * 0.5}" r="${r * 0.16}"/>`;
 }
 
-/** Three round honey cells, the filled ones with a bee. Offsets from the first. */
 export function combPlace(i: number, h: number): readonly [number, number] {
   return [[-h, 0] as const, [h, 0] as const, [0, h * 1.72] as const][i] ?? [0, 0];
 }
@@ -166,7 +152,6 @@ export function comb(h: number, bees: number): string {
     .join('');
 }
 
-/** The word so far, on a paper label. */
 export function label(word: string, x: number, y: number): string {
   const w = Math.max(80, word.length * 23 + 30);
   const rect = (look: string, dy: number): string =>

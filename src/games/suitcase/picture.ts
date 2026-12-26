@@ -1,9 +1,7 @@
-/** Sizes and places one thing on the board, and lets it travel there. */
 import { calmMotion } from '../../lib/util.ts';
 import { art } from './art.ts';
 import { shape } from './rules.ts';
 
-/** The middle of a thing and the size of a square. */
 export interface Spot {
   readonly cx: number;
   readonly cy: number;
@@ -21,7 +19,6 @@ export function draw(e: HTMLElement, id: string, r: number, { cx, cy, cell }: Sp
   }
   const pw = w * cell;
   const ph = h * cell;
-  // a small thing still needs a box that is easy to hit
   const bw = Math.max(30, pw);
   const bh = Math.max(30, ph);
   picture.style.width = `${pw}px`;

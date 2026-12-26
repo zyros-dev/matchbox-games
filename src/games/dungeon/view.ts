@@ -1,4 +1,3 @@
-/** The stage: the room with a button over every tile, the items you carry, and their size on this screen. */
 import { isKeyPress } from '../../feel/touch.ts';
 import { piece } from '../../components/piece.ts';
 import { at } from '../../lib/util.ts';
@@ -32,7 +31,6 @@ export function board(room: Room, level: number): string {
   return `<div class="dn"><div class="board">${drawRoom(room, level)}${tiles}</div>${shelf}</div>`;
 }
 
-/** As large as fits, with the items under the room or beside it. */
 export function fit(stage: HTMLElement, room: Room): void {
   const box = stage.querySelector<HTMLElement>('.dn');
   const inner = stage.querySelector<HTMLElement>('.board');
@@ -51,7 +49,6 @@ export function fit(stage: HTMLElement, room: Room): void {
   inner.style.height = `${vh * k}px`;
 }
 
-/** Tap a tile or an item, swipe across the room, or use the arrow keys. */
 export function listen(
   area: HTMLElement,
   tap: (tile: number) => void,
@@ -82,7 +79,6 @@ export function listen(
     const hit = e.target instanceof Element ? e.target.closest<HTMLElement>('.tile, .item') : null;
     if (!hit) return;
     const k = hit.dataset['k'] as Item | undefined;
-    // The unseen switch takes the touch, and its click comes through here.
     if (k) hold(k);
     else if (isKeyPress(e)) tap(Number(hit.dataset['i']));
   });

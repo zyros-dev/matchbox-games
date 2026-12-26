@@ -1,4 +1,3 @@
-/** What a shelf asks for, and when a level is won. Pure functions, no page. */
 import { at } from '../../lib/util.ts';
 
 export type Color = 'r' | 'b' | 'g' | 'p' | 'i';
@@ -6,11 +5,8 @@ export type Color = 'r' | 'b' | 'g' | 'p' | 'i';
 export interface Book {
   readonly id: number;
   readonly c: Color;
-  /** 1 to 5. */
   readonly h: number;
-  /** 0 means no number. */
   readonly n: number;
-  /** Chained: it never moves. */
   readonly fixed: boolean;
 }
 
@@ -19,22 +15,14 @@ export type RuleId = 'up' | 'down' | 'tog' | 'apart' | 'num' | 'hill' | 'dip' | 
 export interface Rule {
   readonly id: RuleId;
   readonly name: string;
-  /** What the shelf wants. */
   readonly full: string;
-  /** Why the marked book breaks it. */
   readonly why: string;
-  /** The colors an `only` plate names. */
   readonly set: readonly Color[];
-  /**
-   * Index of the first book that breaks the rule, or -1. While `full` is false the list is only the left part of a
-   * shelf, so a rule may only complain about what can no longer be repaired.
-   */
   readonly test: (a: readonly Book[], full?: boolean) => number;
 }
 
 export interface Shelf {
   readonly rules: readonly Rule[];
-  /** The first place of this shelf, counting across all shelves. */
   readonly at: number;
   readonly size: number;
 }
@@ -46,9 +34,7 @@ export interface Level {
   readonly books: readonly Book[];
 }
 
-/** A swap of two places. */
 export type Swap = readonly [number, number];
-/** `order[place]` is the id of the book standing there. */
 export type Order = readonly number[];
 
 type Test = (a: readonly Book[], full: boolean, set: readonly Color[]) => number;
@@ -67,7 +53,6 @@ export const colorName = (c: Color): string => COLOR_NAME[c];
 const firstStep = (a: readonly Book[], broken: (x: Book, before: Book) => boolean): number =>
   a.findIndex((x, i) => i > 0 && broken(x, at(a, i - 1)));
 
-/** Heights go one way and then the other. `first` is 1 for climbing first and -1 for dropping first. */
 const turn =
   (first: 1 | -1): Test =>
   (a, full) => {
@@ -155,7 +140,6 @@ export function colorOf(c: string): Color {
   return c;
 }
 
-/** "up+only-rb" becomes the list of rules for one shelf. */
 export function readRules(text: string): Rule[] {
   return text.split('+').map((k): Rule => {
     const [id = '', letters = ''] = k.split('-');
@@ -180,7 +164,6 @@ export function readRules(text: string): Rule[] {
 export const booksOn = (level: Level, order: Order, shelf: Shelf): Book[] =>
   order.slice(shelf.at, shelf.at + shelf.size).map((i) => at(level.books, i));
 
-/** A shelf lights up when every plate below it is satisfied. */
 export function isLit(level: Level, order: Order, shelf: Shelf): boolean {
   const a = booksOn(level, order, shelf);
   return shelf.rules.every((r) => r.test(a) < 0);

@@ -3,11 +3,9 @@ import { LEVELS } from './levels.ts';
 import { allowed, boardOf, kindsOf, readMap } from './rules.ts';
 
 export interface State {
-  /** The space of each tile, in the order they were placed. */
   placed: number[];
 }
 
-/** Saved positions are unknown until checked. Null means start the level again. */
 export function read(v: unknown, level: number): State | null {
   const data = LEVELS[level - 1];
   if (!data || !isRecord(v) || !Array.isArray(v['placed'])) return null;

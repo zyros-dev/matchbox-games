@@ -8,13 +8,11 @@
   height: 100%;
   display: block;
 }
-/* One unseen button on each hole, for the tick, the keyboard and screen readers. The canvas draws them. */
 #stage .hole {
   position: absolute;
   border-radius: 50%;
   translate: -50% -50%;
 }
-/* Taps count well outside a hole, so its switch is larger too. */
 #stage .hole .tick {
   inset: -40%;
   width: 180%;

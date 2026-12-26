@@ -1,12 +1,9 @@
-/** The drawings: books, brass tags, the lamp and the cat, as SVG strings. */
 import { LIQUIDS, color, type Mark } from '../../theme.ts';
 import { at, mix } from '../../lib/util.ts';
 import type { Book, Color, RuleId } from './rules.ts';
 
-/** Which of the ten shared colors each saved letter is. */
 const LOOK: Readonly<Record<Color, number>> = { r: 0, b: 1, g: 3, p: 6, i: 9 };
 
-/** The same shapes as on Liquid sort's colors, drawn in a 20 unit box. */
 const SHAPE: Readonly<Record<Mark, string>> = {
   circle: 'M10 4a6 6 0 100 12 6 6 0 000-12z',
   triangle: 'M10 3.500L17 16H3z',
@@ -21,20 +18,17 @@ const SHAPE: Readonly<Record<Mark, string>> = {
 };
 
 const paint = (c: Color): (typeof LIQUIDS)[number] => at(LIQUIDS, LOOK[c]);
-/** What is printed on the spine: cream on the dark books, ink on the pale one. */
 const ink = (c: Color): string => (c === 'i' ? color.glowInk : color.cream);
 
 const shape = (c: Color, x: number, y: number, size: number, fill: string): string =>
   `<path transform="translate(${x} ${y}) scale(${size / 20})" d="${SHAPE[paint(c).mark]}" fill="${fill}" fill-rule="evenodd"/>`;
 
-/** Height 1 to 5 as a part of the tallest book. */
 const share = (h: number): number => 0.52 + 0.12 * (h - 1);
 
 const bookTop = (book: Book, room: number, tall: number): number => room - Math.round(tall * share(book.h));
 
 let drawn = 0;
 
-/** A book standing on the bottom edge of a box `w` wide and `room` high. */
 export function bookArt(book: Book, w: number, room: number, tall: number): string {
   const { hex } = paint(book.c);
   const foil = ink(book.c);
@@ -48,12 +42,10 @@ export function bookArt(book: Book, w: number, room: number, tall: number): stri
   const face = h - foot;
   const stripe = Math.max(3, Math.min(5, face * 0.045));
   const bands = face > 58;
-  // A chained book keeps its spine clear of the padlock.
   const lock = book.fixed && face > 40 ? 8 : 0;
   const inner = (bands ? face - 2 * (stripe + 7) : face - 6) - lock;
   const top = y + (bands ? stripe + 7 : 3) + lock;
 
-  // The number sits on a paper label. A book too short to stack them puts them side by side.
   const label = book.n ? Math.min(28, Math.max(17, face * 0.3), wide - 6) : 0;
   const flat = book.n > 0 && inner < label + 17;
   const size = flat
@@ -107,11 +99,9 @@ export function bookArt(book: Book, w: number, room: number, tall: number): stri
   );
 }
 
-/** The little book on an "Only" tag. */
 export const chip = (c: Color): string =>
   `<svg class="chip" viewBox="0 0 20 24"><rect x="0.500" y="0.500" width="19" height="23" rx="4" fill="${paint(c).hex}" stroke="${color.glowInk}"/>${shape(c, 2, 4, 16, ink(c))}</svg>`;
 
-/** A small picture of each rule about shapes and colors, so a tag can be read at a glance. */
 const PICTURE: Readonly<Record<Exclude<RuleId, 'only' | 'num'>, string>> = {
   up: 'M2 21v-6h4v6zM8 21V11h4v10zM14 21V7h4v14zM20 21V3h3v18z',
   down: 'M2 21V3h4v18zM8 21V7h4v14zM14 21V11h4v10zM20 21v-6h3v6z',
@@ -126,16 +116,13 @@ const PICTURE: Readonly<Record<Exclude<RuleId, 'only' | 'num'>, string>> = {
 export const picture = (id: Exclude<RuleId, 'only' | 'num'>): string =>
   `<svg class="sign" viewBox="0 0 24 24"><path d="${PICTURE[id]}" fill="${color.glowInk}" fill-rule="evenodd"/></svg>`;
 
-/** A dot that becomes a check mark. */
 export const state = (): string =>
   `<svg class="state" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/><path d="M5.500 10.500l3 3 6-6.500"/></svg>`;
 
-/** A brass shade with its bulb, hanging from the top of a shelf. */
 export const lamp = (): string =>
   `<svg viewBox="0 0 48 18"><path d="M22 0h4v4h-4z" fill="${color.stickLow}"/><ellipse class="bulb" cx="24" cy="13" rx="8" ry="4.500"/>` +
   `<path d="M8 13q2-10 16-10t16 10z" fill="${color.stickLow}"/><path d="M11 11q3-7 13-7t13 7z" fill="${color.stick}"/></svg>`;
 
-/** The cat asleep on top of the bookcase. It opens its eyes when every lamp is on. */
 export const cat = (): string =>
   `<svg viewBox="0 0 130 60" aria-hidden="true">` +
   `<path class="tail" d="M100 52c18 4 28-4 23-16" fill="none" stroke="${color.label}" stroke-width="10" stroke-linecap="round"/>` +

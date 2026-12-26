@@ -1,7 +1,3 @@
-/**
- * Width, the board with its rooted things, one full solution and the measured difficulty (median tries of a tinkering
- * player). The shelf is whatever the solution adds. Levels are hand-kept data: players are half way through them.
- */
 export interface Level {
   readonly w: number;
   readonly b: string;

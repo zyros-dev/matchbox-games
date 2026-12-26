@@ -1,8 +1,3 @@
-/**
- * Digs allowed, then rows. N nest, o food, # stone, ~ clay (2 digs), r red ant, + honeydew, s soldier ants, . soil.
- * The same 48 levels in the same order as the first version: players are part way through them.
- * Made offline. From level 7 on, the digs allowed are the fewest that can possibly work.
- */
 export const LEVELS: readonly string[] = [
   '5 ...../.N.../...../...o./.....',
   '7 ...../...N./...../o..../..o..',

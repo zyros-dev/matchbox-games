@@ -1,4 +1,3 @@
-/** Movement that is only this game's: letters flying to the bed, bees flying to the comb and the first finger. */
 import { sound } from '../../feel/sound.ts';
 import { buzz } from '../../feel/haptics.ts';
 import { calmMotion } from '../../lib/util.ts';
@@ -7,13 +6,11 @@ import type { Layout } from './layout.ts';
 
 type Point = readonly [number, number];
 
-/** Time between two letters, and from take-off to landing. */
 export const GAP = 90;
 export const LANDS = 415;
 
 const group = (): SVGGElement => document.createElementNS('http://www.w3.org/2000/svg', 'g');
 
-/** Animate around the element's own middle. Does nothing when motion is turned down. */
 export function move(
   e: Element,
   frames: Keyframe[],
@@ -28,7 +25,6 @@ export function move(
   return e.animate(frames, { duration, ...more });
 }
 
-/** A tile swells out of its square, hidden until then. */
 export function swell(e: Element, delay: number): void {
   move(
     e,
@@ -45,11 +41,9 @@ export function swell(e: Element, delay: number): void {
 export interface Letter {
   readonly from: Point;
   readonly to: Point;
-  /** The tile, drawn around 0,0. */
   readonly art: string;
 }
 
-/** Tiles hop from the petals to their squares, each with a note. Returns how long the last one takes. */
 export function flyLetters(air: Element, letters: readonly Letter[], size: number): number {
   if (calmMotion()) return 0;
   letters.forEach(({ from: [sx, sy], to: [x, y], art: tile }, i) => {
@@ -79,7 +73,6 @@ export function flyLetters(air: Element, letters: readonly Letter[], size: numbe
   return letters.length * GAP + LANDS;
 }
 
-/** A bee loops over the flower on its way to the comb. */
 export function flyBee(air: Element, box: Layout, [x, y]: Point): void {
   if (calmMotion()) return;
   const bee = group();
@@ -99,7 +92,6 @@ export function flyBee(air: Element, box: Layout, [x, y]: Point): void {
   };
 }
 
-/** A fingertip that traces a word, again and again. */
 export function showSwipe(air: Element, path: readonly Point[]): void {
   if (calmMotion()) return;
   air.innerHTML = '<circle class="finger" r="18"/>';

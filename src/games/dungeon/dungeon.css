@@ -32,7 +32,6 @@
   touch-action: none;
 }
 
-/* The pieces. Their place is a transform, their movement the separate translate and scale. */
 .who,
 .glide,
 .react,
@@ -69,7 +68,6 @@
   pointer-events: none;
 }
 
-/* Light */
 .light {
   transition: transform 0.21s ease-in-out;
 }
@@ -114,7 +112,6 @@
   scale: 0.12 1;
 }
 
-/* Items you carry */
 .items {
   display: flex;
   gap: 14px;

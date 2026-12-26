@@ -1,11 +1,9 @@
-/** One rule card for each new idea, with a small drawing of it. */
 import type { Lesson } from '../../components/frame.ts';
 import { color } from '../../theme.ts';
 import { ant, clay, EARTH, FOODS, honey, queen, rival, soldier, stone } from './art.ts';
 
 const put = (x: number, art: string, k = 0.66): string => `<g transform="translate(${x} 45) scale(${k})">${art}</g>`;
 
-/** A short lit tunnel from the first thing to the last. */
 function scene(...things: readonly string[]): string {
   const xs = things.map((_, i) => 45 + i * 80);
   const width = 90 + (things.length - 1) * 80;

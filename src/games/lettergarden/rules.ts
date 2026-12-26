@@ -1,33 +1,24 @@
-/** Letter garden without a page: the puzzle of a level, and what a word or a hint does to the position. */
 import { rng } from '../../lib/rng.ts';
 import { at } from '../../lib/util.ts';
 import { LEVELS } from './levels.ts';
 
 export interface Word {
   readonly w: string;
-  /** Squares of the bed as "row,column". */
   readonly keys: readonly string[];
 }
 
 export interface Puzzle {
-  /** The letters of the flower. */
   readonly letters: string;
   readonly words: readonly Word[];
   readonly cells: ReadonlyMap<string, string>;
   readonly extras: ReadonlySet<string>;
-  /** Order of the letters around the flower at the start. */
   readonly first: readonly number[];
 }
 
-/** The saved position, in the format of the first version. */
 export interface State {
-  /** Numbers of the found words. */
   readonly found: readonly number[];
-  /** Squares opened by hints or bees. */
   readonly open: readonly string[];
-  /** Extra words found. */
   readonly bonus: readonly string[];
-  /** Bees waiting in the comb. */
   readonly bees: number;
   readonly hints: number;
   readonly order: readonly number[];
@@ -66,7 +57,6 @@ export function shown(p: Puzzle, s: State, key: string): boolean {
 
 export const isWon = (p: Puzzle, s: State): boolean => s.found.length >= p.words.length;
 
-/** The square a hint opens: the chosen one, else the next letter of the unfinished word that is nearest to done. */
 export function nextHint(p: Puzzle, s: State, target: string | null): string | null {
   if (target !== null && p.cells.has(target) && !shown(p, s, target)) return target;
   const left = p.words
@@ -76,7 +66,6 @@ export function nextHint(p: Puzzle, s: State, target: string | null): string | n
   return left[0]?.o.keys.find((k) => !shown(p, s, k)) ?? null;
 }
 
-/** Words whose squares are all open count as found. */
 function settle(p: Puzzle, s: State): { state: State; words: number[] } {
   let state = s;
   const words: number[] = [];
@@ -91,9 +80,7 @@ function settle(p: Puzzle, s: State): { state: State; words: number[] } {
 export type Outcome =
   | { readonly kind: 'short' | 'unknown' | 'oldExtra' }
   | { readonly kind: 'again'; readonly word: number }
-  /** A word of the bed. `words` lists it and any others it completes. */
   | { readonly kind: 'bloom'; readonly state: State; readonly words: readonly number[] }
-  /** An extra word. It brings a bee to `slot`; the third bee opens `opened`. */
   | {
       readonly kind: 'extra';
       readonly state: State;

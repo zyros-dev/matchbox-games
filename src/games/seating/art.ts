@@ -1,4 +1,3 @@
-/** The drawings: guests, chairs, cake, punch, candles and the marks on the place cards. */
 import { color } from '../../theme.ts';
 import { mix } from '../../lib/util.ts';
 import type { Mood, Status } from './rules.ts';
@@ -8,13 +7,9 @@ const INK = '#2a1018';
 interface Look {
   readonly skin: string;
   readonly shirt: string;
-  /** Behind the head. */
   readonly back?: string;
-  /** Over the head, under the eyes. */
   readonly front: string;
-  /** Over the eyes, for glasses. */
   readonly glasses?: string;
-  /** Over the mouth. The mouth is then drawn on top of the beard. */
   readonly beard?: string;
 }
 
@@ -23,7 +18,6 @@ const circle = (x: number, y: number, r: number, fill: string): string =>
 const path = (d: string, fill: string): string => `<path d="${d}" fill="${fill}"/>`;
 const line = (d: string, stroke: string, width: number): string =>
   `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
-/** A cap of hair over the top of the head. */
 const cap = (fill: string): string => path('M9 25C7 0 41 0 39 25C36 16 31 14 24 14S12 16 9 25Z', fill);
 const beard = (fill: string): string => path('M10 27C10 49 38 49 38 27C33 33 15 33 10 27Z', fill);
 
@@ -188,7 +182,6 @@ function dog(m: Mood): string {
   );
 }
 
-/** A guest's head and shoulders in a 48 unit square. */
 export function face(name: string, m: Mood = 'calm'): string {
   const look = GUESTS[name];
   let body = '';
@@ -203,16 +196,13 @@ export function face(name: string, m: Mood = 'calm'): string {
       look.front +
       eyes(m) +
       (look.glasses ?? '') +
-      // Beards are drawn under the mouth, which turns light on a dark beard.
       (look.beard ?? '') +
       mouth(m, look.beard !== undefined && name !== 'Otto' && name !== 'Amos' ? '#fff3e6' : INK);
   return `<svg viewBox="0 0 48 48" aria-hidden="true">${body}</svg>`;
 }
 
-/** Chair cushions. Pink is by the cake and orange is by the punch. */
 export const CUSHION = { cake: '#ff8cc0', punch: '#f5701a', plain: '#a2566a' } as const;
 
-/** A chair seen from above. The back is at the top for the far side of the table, at the bottom for the near side. */
 export function chair(cushion: string, far: boolean): string {
   const dark = mix(cushion, color.shadow, 0.4);
   const arm = (x: number): string =>
@@ -225,7 +215,6 @@ export function chair(cushion: string, far: boolean): string {
   return `<svg viewBox="0 0 48 48" aria-hidden="true"><g${flip}>${arm(0)}${arm(41)}${seat}${back}</g></svg>`;
 }
 
-/** Three tiers, pink icing and cherries, in a 40 unit square. */
 export const CAKE =
   `<ellipse cx="20" cy="35" rx="19" ry="4.500" fill="${color.stickLow}"/><ellipse cx="20" cy="33.500" rx="19" ry="4.500" fill="${color.stick}"/>` +
   `<rect x="5" y="23" width="30" height="11" rx="3" fill="#fff3e6"/><rect x="10" y="14" width="20" height="10" rx="3" fill="#fff3e6"/><rect x="14.500" y="7" width="11" height="8" rx="3" fill="#fff3e6"/>` +
@@ -238,7 +227,6 @@ export const CAKE =
   circle(20, 30, 1.8, '#e5304c') +
   circle(28, 30, 1.8, '#e5304c');
 
-/** A glass bowl of punch with a ladle. */
 export const PUNCH =
   `<ellipse cx="19" cy="36" rx="11" ry="3.500" fill="#bcd3ee"/>` +
   path('M2 15q0 21 17 21t17-21Z', '#cfe4ff') +
@@ -249,7 +237,6 @@ export const PUNCH =
   line('M24 17L35 3q4-1 4 3', '#fbe9d6', 3.2) +
   line('M7 22q1 6 5 9', '#fff', 2.4);
 
-/** A candle in a brass dish. The flame and its glow show only when the holder has the class `lit`. */
 export const CANDLE =
   `<svg viewBox="0 0 24 40" aria-hidden="true">` +
   `<g class="glow"><circle cx="12" cy="9" r="17" fill="url(#halo)"/></g>` +
@@ -258,7 +245,6 @@ export const CANDLE =
   line('M12 17v-4', INK, 2) +
   `<g class="fl">${path('M12.500 0C19 7 19 9 18 12q-1.500 4-6 4t-6-4c-1-5 4-6 6.500-12Z', '#ff7a22')}${path('M12 7q4 4 3 6.500q-1 2-3 2t-3-2q0-3 3-6.500Z', '#ffd257')}</g></svg>`;
 
-/** Glow behind a flame. Put it in the page once. */
 export const HALO = `<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><radialGradient id="halo"><stop offset="0" stop-color="#ffb23c" stop-opacity=".75"/><stop offset="1" stop-color="#ff8a2e" stop-opacity="0"/></radialGradient></defs></svg>`;
 
 const STROKES: Readonly<Record<Status | 'lock', string>> = {

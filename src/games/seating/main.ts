@@ -1,4 +1,3 @@
-/** Seating plan: tap a guest and then a chair, or drag them there. */
 import { Frame, type Rules } from '../../components/frame.ts';
 import { FixedLevels } from '../../levels/supply.ts';
 import { piece } from '../../components/piece.ts';
@@ -48,7 +47,6 @@ function seating(frame: () => Frame): Rules {
   const name = (g: number): string => at(L.g, g);
   const moodOf = (g: number): Mood => mood(L, g, chairs);
   const happy = (): number => L.g.filter((_, g) => moodOf(g) === 'good').length;
-  /** Where a guest is drawn: in a chair, or on their card while standing. */
   const spot = (g: number): HTMLElement => {
     const s = at(chairs, g);
     return s >= 0 ? q(at(seats, s), '.face') : q(at(cards, g), '.face');
@@ -108,7 +106,6 @@ function seating(frame: () => Frame): Rules {
     frame().progress(happy() / L.g.length);
   };
 
-  /** Scroll the list so this guest's card can be read. */
   const reveal = (g: number): void => {
     const list = q(frame().stage, '.list');
     tickIfItFits(list);
@@ -138,7 +135,6 @@ function seating(frame: () => Frame): Rules {
     const tw = wide ? W - side - 6 : W;
     const list = q(stage, '.list');
     const cols = side < 330 && (wide || side < 300) ? 1 : Math.max(2, Math.min(3, Math.floor(side / 185)));
-    // Narrow cards put the guest above the rules.
     stage.classList.toggle('slim', side / cols < 168);
     list.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
     list.style.width = `${side}px`;
@@ -154,7 +150,6 @@ function seating(frame: () => Frame): Rules {
     const cw = ch * 0.6;
     candles.forEach((e, s) => {
       const col = s % L.c;
-      // In the end columns the candles stand aside for the cake and the punch.
       const off = col === 0 ? cell / 2 - cw / 2 - 1 : col === L.c - 1 ? -(cell / 2 - cw / 2 - 1) : 0;
       e.style.cssText = `left:${x0 + col * cell + cell / 2 - cw / 2 + off}px;top:${s < L.c ? table + 2 : table + tableH - ch - 3}px;width:${cw}px;height:${ch}px`;
     });
@@ -169,7 +164,6 @@ function seating(frame: () => Frame): Rules {
     fades();
   };
 
-  /** Light a candle once the guest has landed. */
   const kindle = (s: number, nth: number): void => {
     const candle = at(candles, s);
     ignite(candle);
@@ -179,7 +173,6 @@ function seating(frame: () => Frame): Rules {
     });
   };
 
-  /** Show a new seating: travel, land, and let everybody react. */
   const play = (from: DOMRect[], before: Mood[], placed: number): void => {
     show();
     const moved = L.g.map((_, g) => g).filter((g) => fly(spot(g), at(from, g)));
@@ -193,7 +186,6 @@ function seating(frame: () => Frame): Rules {
           shake(spot(g), 5);
           shake(at(cards, g), 4);
         });
-      // The rule marks that just changed give a little jump.
       at(cards, g)
         .querySelectorAll('.rule-line.ok, .rule-line.bad')
         .forEach((line) => {
@@ -247,7 +239,7 @@ function seating(frame: () => Frame): Rules {
     if (hist.length > 80) hist.shift();
     chairs = next;
     sel = -1;
-    frame().save({ at: chairs, hist }); // the state first, then the show
+    frame().save({ at: chairs, hist });
     play(from, before, placed);
     finish();
   };
@@ -295,7 +287,6 @@ function seating(frame: () => Frame): Rules {
     }
   };
 
-  /** A guest is picked up by dragging. Null if they may not move. */
   const lift = (g: number): string | null => {
     if (g < L.fix) {
       stuck(g);
@@ -311,12 +302,10 @@ function seating(frame: () => Frame): Rules {
     from[g] = ghost;
     if (s >= 0 && s !== at(chairs, g)) seat(g, s, from);
     else if (s < 0 && at(chairs, g) >= 0) {
-      // Dropped away from the table: the guest stands up again.
       const next = [...chairs];
       next[g] = -1;
       commit(next, g, from);
     } else {
-      // Nowhere to go: glide home.
       sel = -1;
       show();
       fly(spot(g), ghost);

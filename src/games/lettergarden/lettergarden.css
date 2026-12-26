@@ -19,7 +19,6 @@
   text-anchor: middle;
   pointer-events: none;
 }
-/* Buttons over the drawing, for keyboards and screen readers. The stage handles the finger. */
 .hit {
   position: absolute;
   border-radius: 50%;

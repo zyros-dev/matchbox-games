@@ -41,7 +41,6 @@ void test('hints alone finish a level, even from a wrong start', () => {
   for (const n of [1, 12, 30]) {
     const { box, ids, known, loose } = open(n);
     const now = [...loose];
-    // a first thing put somewhere legal but perhaps wrong
     outer: for (let y = 0; y < box.h; y++)
       for (let x = 0; x < box.w; x++)
         if (!blocked(box, ids, 0, at(known, 0)[0], x, y)) {

@@ -1,4 +1,3 @@
-/** The menu. Games open in a frame over it, by the part of the address after #. */
 import { FAR, share } from '../../levels/difficulty.ts';
 import { matchbox } from '../../components/matchbox.ts';
 import { glideFrom } from '../../feel/motion.ts';
@@ -19,7 +18,6 @@ interface Progress {
   readonly won: number;
 }
 
-/** Progress sent by open games, for browsers that refuse storage. */
 const heard = new Map<string, unknown>();
 let lastHeard: string | null = null;
 
@@ -94,7 +92,6 @@ function draw(): void {
   placeShelves();
 }
 
-/** Each shelf sits right under its boxes, whatever the names below need. */
 function placeShelves(): void {
   for (const trio of main.querySelectorAll<HTMLElement>('.trio')) {
     const picture = trio.querySelector<HTMLElement>('.matchbox');
@@ -103,14 +100,12 @@ function placeShelves(): void {
   }
 }
 
-/** Star a game: it moves to the top, or back to its own shelf. The boxes travel there. */
 function star(id: string): void {
   const cells = (): [string, HTMLElement][] =>
     [...main.querySelectorAll<HTMLElement>('.cell')].map((c) => [c.querySelector('a')?.hash ?? '', c]);
   const before = new Map(cells().map(([key, c]) => [key, c.getBoundingClientRect()]));
   toggleFavorite(id, IDS);
   draw();
-  // The other boxes stay where they are on the screen, and the finger stays on the same shelf.
   const drift = cells()
     .filter(([key]) => key !== `#${id}`)
     .map(([key, c]) => c.getBoundingClientRect().y - (before.get(key)?.y ?? 0))
@@ -172,7 +167,6 @@ function useSound(): void {
   setQuiet(isRecord(liquid) && liquid['quiet'] === true);
 }
 
-// The box slides open first, then the game appears.
 main.addEventListener('click', (e) => {
   if (e.target instanceof Element && e.target.closest('#install')) {
     sound.tick();
@@ -215,7 +209,6 @@ addEventListener('message', (e: MessageEvent<unknown>) => {
   if (d['arcade'] === 'hello') frame.contentWindow?.postMessage({ arcade: 'load', save: saved(id) }, '*');
 });
 
-// Older games bring their own background. Match the strips around the notch to it.
 frame.addEventListener('load', () => {
   const root = frame.contentDocument?.documentElement;
   const page = frame.contentDocument?.body;
@@ -225,17 +218,13 @@ frame.addEventListener('load', () => {
 
 route();
 
-// Ask the browser not to clear saved progress when space runs low.
 if ('storage' in navigator) void navigator.storage.persist().catch(() => false);
 
-// Keep the whole site on the phone, so later visits open at once and work offline. See src/sw.js.
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   const workers = navigator.serviceWorker;
-  // Wait a moment, so the first game to be opened gets the connection to itself.
   setTimeout(() => {
     void workers.register('sw.js', { updateViaCache: 'none' }).catch(() => undefined);
   }, 1500);
-  // A new release has arrived. Show it now, or when the player comes back from a game.
   if (workers.controller)
     workers.addEventListener('controllerchange', () => {
       if (open) reloadOnReturn = true;

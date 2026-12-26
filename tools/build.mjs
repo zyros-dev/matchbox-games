@@ -1,4 +1,3 @@
-// Bundle src/ into assets/. With --check, fail if the committed files are out of date.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
@@ -7,7 +6,6 @@ import { bundle, games, workers } from './bundle.mjs';
 const checking = process.argv.includes('--check');
 const files = await bundle(['menu', ...games]);
 
-// The offline copy: what each page needs, with the game people start with first.
 const read = (name) => files.get(name) ?? readFileSync(name);
 const offline = [
   'index.html',

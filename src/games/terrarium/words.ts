@@ -1,10 +1,8 @@
-/** Everything the game says: rule cards and the line under the jar. */
 import type { Lesson } from '../../components/frame.ts';
 import { thing } from './art.ts';
 import { LEVELS } from './levels.ts';
 import { plantOf, PLANT_CODES, PLANTS, type Reach } from './rules.ts';
 
-/** A small row of drawings for a rule card. */
 function cardArt(things: readonly string[]): string {
   const size = 100;
   const body = things
@@ -51,7 +49,6 @@ export function lessons(): Lesson[] {
   ].sort((a, b) => a.from - b.from);
 }
 
-/** What something on the shelf (`r` null) or in the jar is, and what it has. */
 export function describe(c: string, r: Reach | null): string {
   if (c === '#') return 'Stones block the light.';
   if (c === 'L') return 'A lamp lights its row and column.';

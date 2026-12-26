@@ -1,4 +1,3 @@
-/** Where the case and the loose things go. The loose things have a slot each, so none moves when another is taken. */
 import { shape, type Case } from './rules.ts';
 
 export interface Box {
@@ -9,18 +8,13 @@ export interface Box {
 }
 
 export interface View {
-  /** Pixels to a square in the case, and in the slots. */
   readonly c: number;
   readonly t: number;
-  /** The leather around the lining. */
   readonly pad: number;
-  /** The open case: the shell, without lid and handle. */
   readonly shell: Box;
   readonly handle: number;
-  /** Top left of the first square. */
   readonly gx: number;
   readonly gy: number;
-  /** Height of the open lid above the case, 0 when there is no room. */
   readonly lid: number;
   readonly tray: Box;
   readonly slots: readonly Box[];
@@ -77,7 +71,6 @@ export function arrange(box: Case, ids: readonly string[], W: number, H: number)
       const handle = Math.round(c * 0.2) + 6;
       const ch = box.h * c + 2 * pad + handle;
       const tw = side ? inW - cw - GAP : inW;
-      // room kept for the open lid, on screens tall enough to spare it
       const open = H > 430 ? Math.min(64, Math.max(40, c * 0.8)) : 0;
       const th = side ? H - 12 : H - ch - open - GAP - 12;
       if (cw > inW || ch + open > H - 4 || tw < 60 || th < 36) continue;

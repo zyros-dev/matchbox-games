@@ -1,7 +1,3 @@
-/**
- * The page around a game: match progress, level title, tools, options, level picker, rule cards, win and lose cards,
- * and saving. A game only fills the stage. Saves keep the format of the first version: see wiki/concepts/saves.md.
- */
 import { time } from '../theme.ts';
 import type { LevelSupply } from '../levels/supply.ts';
 import { at, byId, calmMotion, readJson, writeText } from '../lib/util.ts';
@@ -16,14 +12,10 @@ import { animatePresses } from '../feel/touch.ts';
 import './frame.css';
 
 export interface Lesson {
-  /** Remembered in the save, so never rename it. */
   readonly id: string;
   readonly title: string;
-  /** One or two short sentences. */
   readonly text: string;
-  /** An <svg> that shows the rule. */
   readonly art?: string;
-  /** The first level that needs it. */
   readonly from: number;
 }
 
@@ -31,7 +23,6 @@ export interface Tool {
   readonly id: string;
   readonly label: string;
   readonly icon: Icon;
-  /** Amber. One tool at most, normally the hint. */
   readonly main?: boolean;
   readonly act: () => void;
 }
@@ -39,30 +30,22 @@ export interface Tool {
 export interface Option {
   readonly id: string;
   readonly label: string;
-  /** Also called once before the first `start`, so it must not need a level. */
   readonly change: (on: boolean) => void;
 }
 
 export interface Rules {
-  /** The save key is `arcade-<id>`. */
   readonly id: string;
   readonly title: string;
   readonly levels: LevelSupply;
   readonly lessons: readonly Lesson[];
-  /** At most three. Options is the fourth button. Restart is in the options. */
   readonly tools: readonly Tool[];
-  /** Extra switches in the options. */
   readonly options?: readonly Option[];
-  /** Draw a level. `state` is what was last passed to `save`, possibly by an older version, or null. */
   readonly start: (level: number, state: unknown) => void;
-  /** The stage changed size. Lay out again without losing the game. */
   readonly resize: () => void;
-  /** Play the current level to a win from where it stands, through the functions a tap calls. For tests. */
   readonly solve: () => void | Promise<void>;
 }
 
 const WIN = ['Solved!', 'Lovely!', 'Well done!', 'Bright!', 'Perfect!'] as const;
-/** Locked levels shown in the level list, and how many before them. */
 const AHEAD = 5;
 const BACK = 200;
 const inside = window.parent !== window;
@@ -129,7 +112,6 @@ export class Frame {
   private readonly rules: Rules;
   private readonly data: Save;
   private done = false;
-  /** Counts the levels opened, so that a level that took a while does not replace a later choice. */
   private opened = 0;
   private card = 0;
   private lessons: readonly Lesson[] = [];
@@ -145,10 +127,6 @@ export class Frame {
     this.connect();
   }
 
-  /**
-   * Build the page and open the saved level. `make` gets the frame and returns the game. It must not draw anything:
-   * drawing starts with the first `start`.
-   */
   static async open(make: (frame: () => Frame) => Rules): Promise<Frame> {
     let frame: Frame | null = null;
     const rules = make(() => {
@@ -168,7 +146,6 @@ export class Frame {
     return this.data.level;
   }
 
-  /** True from the win or loss until the next start. Ignore input meanwhile. */
   get over(): boolean {
     return this.done;
   }
@@ -177,19 +154,16 @@ export class Frame {
     return this.data.opts[id] === true;
   }
 
-  /** Remember the position. Call it after every move, before the animation. */
   save(state: unknown): void {
     if (this.done) return;
     this.data.state = state;
     this.store();
   }
 
-  /** One short line under the stage. */
   say(text: string): void {
     byId('msg', HTMLElement).textContent = text;
   }
 
-  /** A small line under the level title, for things like moves left. */
   sub(text: string): void {
     byId('sub', HTMLElement).textContent = text;
   }
@@ -198,12 +172,10 @@ export class Frame {
     return press(`t-${id}`);
   }
 
-  /** How much of the level is finished, from 0 to 1. The flame moves along and flares. */
   progress(part: number): void {
     setMatch(byId('match', HTMLElement), 0.04 + 0.96 * Math.min(1, Math.max(0, part)));
   }
 
-  /** A word of praise over a piece. Use it for real steps forward, not for every tap. */
   praise(over: Element, text: string): void {
     if (calmMotion()) return;
     const box = over.getBoundingClientRect();
@@ -257,10 +229,8 @@ export class Frame {
     );
   }
 
-  /** Show one card, or none. */
   private show(id: string | null, focus = false): void {
     for (const veil of document.querySelectorAll<HTMLElement>('.veil')) veil.hidden = veil.id !== id;
-    // The card takes the focus, so no button wears a ring that nobody asked for.
     if (id !== null && focus) document.querySelector<HTMLElement>(`#${id} .card`)?.focus({ preventScroll: true });
   }
 
@@ -269,7 +239,6 @@ export class Frame {
     if (inside) window.parent.postMessage({ arcade: 'progress', id: this.rules.id, save: this.data }, '*');
   }
 
-  /** Open a level. Nearly always at once: only a made level that is not ready yet takes a moment. */
   private async go(level: number, state: unknown = null): Promise<void> {
     const { levels } = this.rules;
     const turn = ++this.opened;
@@ -297,7 +266,6 @@ export class Frame {
 
   private async begin(): Promise<void> {
     const { data, rules } = this;
-    // Players from before this version know the rules up to their level.
     if (data.seen && !data.met.length) data.met = rules.lessons.filter((l) => l.from <= data.max).map((l) => l.id);
     for (const o of rules.options ?? []) o.change(this.option(o.id));
     try {
@@ -307,7 +275,6 @@ export class Frame {
       await this.go(data.level);
     }
     new ResizeObserver(() => {
-      // The stage shrinks to nothing while a game closes.
       if (this.stage.clientWidth > 50 && this.stage.clientHeight > 50) rules.resize();
     }).observe(this.stage);
     Object.assign(window, {
@@ -327,7 +294,6 @@ export class Frame {
     document.documentElement.classList.add('ready');
   }
 
-  /** Show rule cards one after another. */
   private teach(lessons: readonly Lesson[]): void {
     this.lessons = lessons;
     const [first] = lessons;

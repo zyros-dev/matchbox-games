@@ -1,4 +1,3 @@
-/** The drawings: a wooden toy railway, as SVG strings. */
 import { color, LIQUIDS, type Mark } from '../../theme.ts';
 import { at, mix } from '../../lib/util.ts';
 import type { Layout } from './layout.ts';
@@ -10,7 +9,6 @@ export interface Paint {
   readonly mark: Mark;
 }
 
-/** The level letters. The old black is purple here: black cannot be seen on a plum floor. */
 const PAINT: Readonly<Record<string, Paint>> = {
   r: at(LIQUIDS, 0),
   b: at(LIQUIDS, 1),
@@ -43,7 +41,6 @@ export function defs(): string {
   return `<defs>${paints.join('')}${vertical('ty-brass', light(BRASS, 0.35), dark(BRASS, 0.1))}${vertical('ty-steel', light(STEEL, 0.25), dark(STEEL, 0.15))}${vertical('ty-enamel', color.plumLow, color.night)}${vertical('ty-wall', light(color.wood, 0.08), dark(color.wood, 0.35))}${vertical('ty-floor', color.plum, color.plumLow)}<radialGradient id="ty-warm"><stop offset="0" stop-color="${color.glow}" stop-opacity="0.55"/><stop offset="1" stop-color="${color.glow}" stop-opacity="0"/></radialGradient></defs>`;
 }
 
-/** The shape on a roof or a sign, about `2r` across, around 0,0. */
 export function mark(kind: Mark, r: number, fill: string): string {
   const d = (path: string): string => `<path d="${path}" transform="scale(${f1(r)})" fill="${fill}"/>`;
   switch (kind) {
@@ -65,14 +62,12 @@ export function mark(kind: Mark, r: number, fill: string): string {
   }
 }
 
-/** A soft play mat under the railway, so it stands on something. */
 export function floor(w: number, h: number): string {
   const rect = (y: number, fill: string, more = ''): string =>
     `<rect x="3" y="${y}" width="${w - 6}" height="${h - 9}" rx="26" fill="${fill}" ${more}/>`;
   return `${rect(8, color.plumEdge, 'opacity="0.7"')}${rect(2, 'url(#ty-floor)', 'opacity="0.6"')}<rect x="10" y="9" width="${w - 20}" height="${h - 23}" rx="20" fill="none" stroke="${color.line}" stroke-width="2" stroke-dasharray="2 9" stroke-linecap="round"/>`;
 }
 
-/** Thick wooden rails with two grooves. `all` is every piece of track as one path. */
 export function track(all: string, unit: number): string {
   const w = Math.max(13, unit * 0.37);
   const line = (stroke: string, width: number, more = ''): string =>
@@ -87,7 +82,6 @@ export function track(all: string, unit: number): string {
   );
 }
 
-/** A rod that joins two switches. */
 export function rod(x1: number, y1: number, x2: number, y2: number, unit: number): string {
   const line = (stroke: string, width: number, dy: number): string =>
     `<path d="M${x1} ${f1(y1 + dy)}L${x2} ${f1(y2 + dy)}" stroke="${stroke}" stroke-width="${f1(width)}" stroke-linecap="round"/>`;
@@ -98,10 +92,6 @@ export function rod(x1: number, y1: number, x2: number, y2: number, unit: number
   );
 }
 
-/**
- * A switch: a square brass plate stays as set, a round dark disc in a brass rim turns itself after each carriage, a
- * steel one is bolted. The lever inside `.arm` points the way carriages go.
- */
 export function switchArt(s: Switch, angles: readonly number[], unit: number): string {
   const r = Math.max(11, unit * 0.39);
   const round = flips(s);
@@ -115,7 +105,6 @@ export function switchArt(s: Switch, angles: readonly number[], unit: number): s
   const ink = round ? light(iron ? STEEL : BRASS, 0.45) : color.glowInk;
   let face = '';
   if (round) {
-    // Two curved arrows round the lever: this one turns by itself.
     const arc = `<path d="M${f1(-r * 0.74)} ${f1(-r * 0.2)}A${f1(r * 0.77)} ${f1(r * 0.77)} 0 0 1 ${f1(r * 0.28)} ${f1(-r * 0.72)}" fill="none" stroke="${ink}" stroke-width="${f1(r * 0.11)}" stroke-linecap="round"/><path d="M${f1(r * 0.6)} ${f1(-r * 0.54)}L${f1(r * 0.2)} ${f1(-r * 0.94)}L${f1(r * 0.14)} ${f1(-r * 0.5)}Z" fill="${ink}"/>`;
     face = `<circle r="${f1(r * 0.86)}" fill="${iron ? dark(STEEL, 0.5) : 'url(#ty-enamel)'}"/>${arc}<g transform="rotate(180)">${arc}</g>`;
   }
@@ -147,7 +136,6 @@ export function switchArt(s: Switch, angles: readonly number[], unit: number): s
   );
 }
 
-/** The mark around a switch or carriage that is hinted, picked or wrong. */
 function ring(round: boolean, r: number, unit: number, w = 2 * r, h = 2 * r): string {
   const sw = f1(Math.max(3, unit * 0.075));
   return round
@@ -164,9 +152,6 @@ export interface CarSize {
 
 export const carSize = (g: CarPlace): CarSize => ({ length: g.gapCar * 0.9, breadth: g.unit * 0.58 });
 
-/**
- * A toy carriage from above. `.body` turns with the track, `.roof` leans in bends, `.face` stays upright.
- */
 export function carArt(letter: string, g: CarPlace): string {
   const p = paint(letter);
   const { length: L, breadth: B } = carSize(g);
@@ -190,10 +175,6 @@ export function carArt(letter: string, g: CarPlace): string {
   );
 }
 
-/**
- * A little house: a gabled roof in the station color with its shape on a sign, and one window for each carriage due
- * here. `w` and `h` are its size, around the point where its track ends.
- */
 export function stationArt(letter: string, need: number, w: number, h: number): string {
   const p = paint(letter);
   const top = -h * 0.34;
@@ -226,7 +207,6 @@ export function stationArt(letter: string, need: number, w: number, h: number): 
   );
 }
 
-/** A small drawing for a rule card. */
 export function card(inner: string): string {
   return `<svg viewBox="-110 -50 220 100" aria-hidden="true">${defs()}${inner}</svg>`;
 }

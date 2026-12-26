@@ -1,4 +1,3 @@
-/** Ember: every color, size and motion value lives here. The build turns `color` into CSS variables. */
 export const color = {
   night: '#2c0f30',
   deep: '#140619',
@@ -24,7 +23,6 @@ export const color = {
   hidden: '#1f081c',
 } as const;
 
-/** Liquid colors. The order is part of the save format: never reorder, only restyle. */
 export const LIQUIDS = [
   { name: 'red', hex: '#e5304c', mark: 'circle' },
   { name: 'blue', hex: '#3566f5', mark: 'triangle' },
@@ -40,7 +38,6 @@ export const LIQUIDS = [
 
 export type Mark = (typeof LIQUIDS)[number]['mark'];
 
-/** Spring presets: stiffness and damping, for a mass of one. */
 export const spring = {
   lift: { k: 420, d: 19 },
   squash: { k: 520, d: 15 },
@@ -48,7 +45,6 @@ export const spring = {
   pop: { k: 480, d: 17 },
 } as const;
 
-/** Times in milliseconds. */
 export const time = { reach: 230, perUnit: 150, back: 250, winCard: 850 } as const;
 
 export function cssVariables(): string {

@@ -1,4 +1,3 @@
-/** Label pictures for the matchboxes, on a 100 x 90 label. Round shapes, a light top edge, no outlines. */
 import { mix } from '../../lib/util.ts';
 
 const R = '#e5304c';
@@ -13,14 +12,12 @@ const wood = '#b97d4d';
 
 const dot = (x: number, y: number, r: number, f: string): string =>
   `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
-/** A ball with a highlight. */
 const ball = (x: number, y: number, r: number, f: string): string =>
   dot(x, y, r, mix(f, '#2a0030', 0.22)) +
   dot(x, y - r * 0.08, r * 0.92, f) +
   `<ellipse cx="${x - r * 0.3}" cy="${y - r * 0.45}" rx="${r * 0.3}" ry="${r * 0.18}" fill="#fff" opacity=".55" transform="rotate(-30 ${x - r * 0.3} ${y - r * 0.45})"/>`;
 const flat = (x: number, y: number, w: number, h: number, f: string, r = 4): string =>
   `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
-/** A raised block: darker foot, light top edge. */
 const block = (x: number, y: number, w: number, h: number, f: string, r = 6): string =>
   flat(x, y, w, h, mix(f, '#2a0030', 0.3), r) +
   flat(x, y, w, h - 4, f, r) +

@@ -1,4 +1,3 @@
-/** The word lists, exactly as in the first version. COMMON is what hints and shortest ladders use; ALSO is also accepted. */
 export const COMMON = `
 ace act add ado ads age ago aid aim air ale all amp and ant any ape apt arc are ark arm art ash ask ate awe axe aye bad bag ban bar bat bay bed bee
 beg bet bid big bin bit boa bob bog boo bop bow box boy bra bud bug bun bus but buy bye cab cad cam can cap car cat chi cod con cop cot cow cry cub

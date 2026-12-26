@@ -1,4 +1,3 @@
-// node tools/side.js <id> <outdir> [levels]: the same half-played level before and after, to compare by eye.
 const { chromium } = require('playwright'),
   { open, finish, oldStates } = require('./play.js');
 (async () => {

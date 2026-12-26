@@ -1,4 +1,3 @@
-/** Taps and drags on chairs and place cards. */
 import { swipe } from '../../feel/touch.ts';
 import { feel } from '../../feel/feel.ts';
 import { isKeyPress } from '../../feel/touch.ts';
@@ -6,17 +5,12 @@ import { isKeyPress } from '../../feel/touch.ts';
 export interface Hands {
   readonly over: () => boolean;
   readonly seats: () => readonly HTMLElement[];
-  /** The size of a chair. */
   readonly size: () => number;
-  /** The guest on a chair or card, or -1. */
   readonly guestOf: (piece: HTMLElement) => number;
   readonly tapGuest: (g: number) => void;
   readonly tapSeat: (s: number) => void;
-  /** Returns the drawing to drag, or null if this guest may not move. */
   readonly lift: (g: number) => string | null;
-  /** Let go over chair s, or -1 for no chair. */
   readonly drop: (g: number, s: number, ghost: DOMRect) => void;
-  /** A drag was broken off. */
   readonly cancel: () => void;
 }
 
@@ -80,7 +74,6 @@ export function listen(stage: HTMLElement, hands: Hands): Input {
       const dx = e.clientX - drag.x;
       const dy = e.clientY - drag.y;
       if (g < 0 || Math.hypot(dx, dy) < 9) return;
-      // That finger is scrolling the list.
       if (e.pointerType === 'touch' && el.classList.contains('pan') && Math.abs(dy) * 1.5 > Math.abs(dx)) {
         end();
         return;
@@ -134,7 +127,6 @@ export function listen(stage: HTMLElement, hands: Hands): Input {
     if (had) hands.cancel();
   });
 
-  // Keyboards and screen readers. The unseen switch sends its own click after a touch.
   stage.addEventListener('click', (e) => {
     const el = pieceAt(e);
     if (el && isKeyPress(e) && !hands.over()) tap(el);

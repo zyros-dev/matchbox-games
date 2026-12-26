@@ -1,11 +1,6 @@
-// Does every piece answer a touch with feedback? Taps and drags each kind of piece twice over: once with Safari's switch
-// modelled on its source (CheckboxSwitch.cpp) and once as Android, where the phone must vibrate. Both must also leave the
-// same saved position, or one touch was counted twice. Returns what is wrong.
 const { open, oldStates } = require('./play.js');
 const LEVEL = 12;
 
-// Safari's switch, step by step. It follows the finger after 200 ms and ticks when the finger crosses its middle. When the
-// finger lifts it sends a click with detail 0. That click ticks after a tap, but not after a drag (felt on a phone).
 const model = (safari) => {
   window.answers = 0;
   if (!safari) {
@@ -20,7 +15,6 @@ const model = (safari) => {
       on,
       changed = false,
       slid = false;
-    // A script that sets `checked` makes Safari forget the drag.
     const own = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'checked');
     Object.defineProperty(target, 'checked', {
       configurable: true,
@@ -68,7 +62,6 @@ const kinds = () => {
   const all = [...document.querySelectorAll('#stage button')].map(name);
   return document.querySelector('#stage > .tick') ? [...new Set(all), 'tick'] : [...new Set(all)];
 };
-// Pieces in a list that scrolls are left out: a switch would block the scrolling.
 const spots = (kind) =>
   [...document.querySelectorAll(`#stage .${kind}`)]
     .filter((e) => e.getClientRects().length && !e.disabled && !e.closest('.long'))

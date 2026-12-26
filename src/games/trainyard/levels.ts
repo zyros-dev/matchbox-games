@@ -1,9 +1,3 @@
-/**
- * The 48 yards, made offline and kept as they were. Each is: entrance lane | rows of lanes | station color by lane |
- * train, front carriage first | `loose` when the order can change. A lane cell is a direction (< left, | ahead, > right)
- * or a switch: kind, the direction it starts in, its other direction. Kinds: h stays where it is set, f flips after each
- * carriage, H F are the bolted versions, k j are versions joined by a rod to the next k j in the row.
- */
 export const LEVELS: readonly string[] = [
   '1 ,h<>, k.g g',
   '1 ,h><,/h>|,,| kry kk',

@@ -46,7 +46,6 @@
   opacity: 0.75;
 }
 
-/* The goal, on a lit sign */
 .wl-sign {
   position: absolute;
   display: flex;
@@ -116,7 +115,6 @@
   aspect-ratio: 1;
 }
 
-/* Words: rows of cream letter tiles. Amber: the letter just changed. Green bar: it fits the sign. */
 .wl-now,
 .wl-past {
   position: absolute;
@@ -232,7 +230,6 @@
   height: 100%;
 }
 
-/* Keys: raised buttons, the whole cell is the target */
 .wl-keys {
   position: absolute;
   z-index: 2;

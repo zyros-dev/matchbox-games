@@ -1,8 +1,6 @@
-/** The hand-made levels, carried over unchanged. Every one is built from a seating that works. */
 import { at } from '../../lib/util.ts';
 import type { Kind, Level } from './rules.ts';
 
-/** c chairs on each side, g guests, sol their chairs, fix how many are already seated, r rules by guest number. */
 interface Packed {
   readonly c: number;
   readonly g: string;

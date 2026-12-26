@@ -1,10 +1,7 @@
-/** Where everything goes in a stage of a given size: the bed, the word label, the flower and the comb. */
 export interface Layout {
   readonly W: number;
   readonly H: number;
-  /** Width of the flower. */
   readonly S: number;
-  /** Size of a square of the bed, and where the first one starts. */
   readonly c: number;
   readonly x: number;
   readonly y: number;
@@ -12,19 +9,15 @@ export interface Layout {
   readonly cy: number;
   readonly tagX: number;
   readonly tagY: number;
-  /** Radius of one honey cell. */
   readonly hex: number;
   readonly combX: number;
   readonly combY: number;
 }
 
 const TAG = 46;
-/** Up to this width a bigger flower is worth more than bigger squares, so its letters stay large. */
 const ROOMY = 255;
-/** Squares smaller than this are hard to read, so the flower gives way to reach it. */
 const READABLE = 22;
 
-/** Tries the flower below the bed and beside it, at several sizes, and keeps the arrangement with the largest squares. */
 export function fit(W: number, H: number, cols: number, rows: number): Layout {
   let best = { score: -Infinity, S: Math.min(W, H) * 0.7, side: false, c: 12, bw: W, bh: H * 0.4 };
   for (let S = 130; S <= 380; S += 5) {

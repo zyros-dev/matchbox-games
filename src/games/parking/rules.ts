@@ -1,18 +1,14 @@
-/** What a vehicle may do and what wins. Pure functions, no page. */
 import { at } from '../../lib/util.ts';
 
 export const SIZE = 6;
-/** A position is 0 to 4 along the vehicle's own lane. This one means driven out. */
 export const GONE = 5;
 
 export type Side = 'L' | 'R' | 'T' | 'B';
 
 export interface Gate {
   readonly side: Side;
-  /** The row or column. */
   readonly line: number;
   readonly hor: boolean;
-  /** True on the left and top, where positions are small. */
   readonly low: boolean;
 }
 
@@ -22,20 +18,17 @@ export interface Car {
   readonly hor: boolean;
   readonly line: number;
   readonly start: number;
-  /** The last position that is still inside the lot. */
   readonly end: number;
   readonly gate: Gate | null;
 }
 
 export interface Level {
   readonly cars: readonly Car[];
-  /** Cells with a tree. */
   readonly walls: readonly number[];
   readonly gates: readonly Gate[];
   readonly par: number;
 }
 
-/** A move in the history: which vehicle, and where it came from. */
 export type Move = [car: number, from: number];
 
 export interface Position {
@@ -80,12 +73,10 @@ export function cellsOf(L: Level, i: number, p: number): number[] {
   return Array.from({ length: c.len }, (_, j) => (c.hor ? c.line * SIZE + p + j : (p + j) * SIZE + c.line));
 }
 
-/** The vehicle in a cell, or -1. */
 export function carAt(L: Level, pos: readonly number[], cell: number): number {
   return L.cars.findIndex((_, i) => !gone(pos, i) && cellsOf(L, i, at(pos, i)).includes(cell));
 }
 
-/** The first and last position this vehicle can slide to. */
 export function range(L: Level, pos: readonly number[], i: number): [number, number] {
   const taken = new Set(L.walls);
   L.cars.forEach((_, k) => {
@@ -100,14 +91,12 @@ export function range(L: Level, pos: readonly number[], i: number): [number, num
   return [a, b];
 }
 
-/** A taxi at this position is at its gate and drives out. */
 export function exits(L: Level, i: number, p: number): boolean {
   const c = at(L.cars, i);
   if (!c.gate) return false;
   return c.gate.low ? p <= 0 : p >= c.end;
 }
 
-/** The taxi has a clear run to its gate. */
 export function isFree(L: Level, pos: readonly number[], i: number): boolean {
   const c = at(L.cars, i);
   if (!c.gate || gone(pos, i)) return false;
@@ -115,10 +104,6 @@ export function isFree(L: Level, pos: readonly number[], i: number): boolean {
   return exits(L, i, c.gate.low ? a : b);
 }
 
-/**
- * Slide vehicle i toward p, or out of its gate with GONE. It stops where it has to. Null when nothing moves.
- * Sliding the same vehicle again is still one move.
- */
 export function slide(L: Level, at_: Position, i: number, p: number): Position | null {
   if (gone(at_.pos, i)) return null;
   const c = at(L.cars, i);
@@ -140,7 +125,6 @@ export const fresh = (L: Level): Position => ({ pos: L.cars.map((c) => c.start),
 
 export const isWon = (L: Level, pos: readonly number[]): boolean => L.cars.every((c, i) => !c.taxi || gone(pos, i));
 
-/** Filled cells between a taxi and its gate. */
 export function inTheWay(L: Level, pos: readonly number[], i: number): number {
   const c = at(L.cars, i);
   if (!c.gate || gone(pos, i)) return 0;

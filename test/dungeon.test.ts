@@ -6,7 +6,6 @@ import { begin, read } from '../src/games/dungeon/save.ts';
 import { nextMove, solveRoom } from '../src/games/dungeon/solver.ts';
 import { at } from '../src/lib/util.ts';
 
-/** Play the hint moves to the end. */
 function solution(level: number): string[] {
   const { room, turns, best } = begin(level);
   const solved = solveRoom(room, room.start, turns);

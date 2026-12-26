@@ -1,4 +1,3 @@
-/** One card for the basics, then one for each new rule at the level that brings it. */
 import type { Lesson } from '../../components/frame.ts';
 import { color } from '../../theme.ts';
 import { art, badge } from './art.ts';

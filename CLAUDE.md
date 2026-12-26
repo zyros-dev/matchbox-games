@@ -13,6 +13,7 @@ Give every subagent the same instruction: read the wiki pages for its task first
 - People are playing. Everything on `main` must work: test in a browser first, keep unfinished work on a branch.
 - Never rename a saved-progress key or change its format. See `wiki/concepts/saves.md`.
 - Everything is TypeScript in `src/`. Edit there, run `npm run build` and commit `assets/` and `sw.js`. For a new or changed game follow `wiki/concepts/building-a-game.md`. Use the shared parts in `src/components/` and the shared reactions in `src/feel/`. Never draw a second version of something that is already there.
+- No comments and no doc comments, in any code. Use clear names and small functions. What code can't say goes in `wiki/concepts/code-notes.md`: read it before touching saves, levels or touch code.
 - `npm run check` must pass.
 - The repo is public. Keep personal details out of it, the wiki included.
 

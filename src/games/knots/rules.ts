@@ -1,10 +1,7 @@
-/** Rules: where ropes touch, which moves are allowed and what wins. Pure functions, no page. */
 import { at } from '../../lib/util.ts';
 
 export type Point = readonly [number, number];
-/** [end, hole] */
 export type Move = readonly [number, number];
-/** The hole of every rope end. Rope i has ends 2i and 2i+1. */
 export type Position = readonly number[];
 
 export interface Level {
@@ -15,7 +12,6 @@ export interface Level {
   readonly s: readonly Move[];
 }
 
-/** A rope passing closer than this to another rope's end is lying on it. */
 export const CLEAR = 7;
 
 export const dist = (a: Point, b: Point): number => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -27,7 +23,6 @@ export function toSegment(p: Point, a: Point, b: Point): number {
   return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
 }
 
-/** Where ropes a-b and c-d touch, or null. */
 export function touchPoint(a: Point, b: Point, c: Point, d: Point): Point | null {
   const ux = b[0] - a[0];
   const uy = b[1] - a[1];
@@ -50,7 +45,6 @@ export function touchPoint(a: Point, b: Point, c: Point, d: Point): Point | null
 }
 
 export interface Contact {
-  /** The two ropes. */
   readonly ropes: readonly [number, number];
   readonly point: Point;
 }
@@ -58,15 +52,11 @@ export interface Contact {
 export interface Board {
   readonly level: Level;
   readonly bolted: ReadonlySet<number>;
-  /** Where the ropes of a new level start. */
   readonly start: Position;
-  /** Can end `end` be moved into hole `to`, as far as the rope's length goes? */
   readonly reaches: (p: Position, end: number, to: number) => boolean;
-  /** Touching pairs, and how many of them share no rope (each needs a move of its own). */
   readonly measure: (p: Position) => { pairs: number; least: number };
   readonly moves: (p: Position) => Move[];
   readonly contacts: (p: Position) => Contact[];
-  /** For each rope, true when it touches no other. */
   readonly free: (p: Position) => boolean[];
 }
 

@@ -1,4 +1,3 @@
-/** Where everything goes, and the jar, the shelves, the soil and what the lamps and dishes reach. */
 import { at } from '../../lib/util.ts';
 import { color } from '../../theme.ts';
 import { DIRECTIONS, isFlat, isPlant, wets, type Rays } from './rules.ts';
@@ -20,7 +19,6 @@ export interface Geometry {
   readonly w: number;
   readonly h: number;
   readonly cell: number;
-  /** Top left of the grid. */
   readonly bx: number;
   readonly by: number;
   readonly jar: {
@@ -56,8 +54,8 @@ function fit(width: number, height: number, w: number, h: number, n: number, sid
   const shelfW = side ? cols * (slot + 6) + 8 : width;
   const areaW = side ? width - shelfW - 10 : width;
   const areaH = side ? height - 4 : height - rows * rowH - 4;
-  const neck = clamp((areaH - 150) * 0.09, 8, 32); // a short stage gives the room to the soil
-  const rise = neck * 0.75; // room for the open cork
+  const neck = clamp((areaH - 150) * 0.09, 8, 32);
+  const rise = neck * 0.75;
   const fixed = rise + neck * 2 + BOARD + 4;
   const pad = clamp((areaH - fixed) / h / 7, 5, 15);
   const cell = Math.floor(Math.min(108, (areaW - 2 * pad - 10) / w, (areaH - fixed - pad) / h));
@@ -97,7 +95,6 @@ function fit(width: number, height: number, w: number, h: number, n: number, sid
   };
 }
 
-/** The shelf goes below the jar or beside it, whichever gives larger spaces. */
 export function arrange(width: number, height: number, w: number, h: number, n: number): Geometry {
   const below = fit(width, height, w, h, n, false);
   const beside = fit(width, height, w, h, n, true);
@@ -122,7 +119,6 @@ const plank = ({ x, y, w }: Board): string =>
   `<rect x="${x}" y="${y}" width="${w}" height="${BOARD - 2}" rx="7.5" fill="url(#tr-wood)"/>` +
   `<path d="M${x + 10} ${y + 2.5}H${x + w - 10}" stroke="${color.woodLight}" stroke-width="2" stroke-linecap="round" opacity="0.75"/>`;
 
-/** A few leaves growing in the air above the soil. */
 function sprigs({ by, cell, jar: { x, w, neck } }: Geometry): string {
   const tall = Math.min(neck * 1.5, cell * 0.6);
   return [0.09, 0.15, 0.22, 0.78, 0.86, 0.92]
@@ -134,7 +130,6 @@ function sprigs({ by, cell, jar: { x, w, neck } }: Geometry): string {
     .join('');
 }
 
-/** Behind everything: shelves, the inside of the jar, and the sunken soil cells with their moss. */
 export function backdrop(g: Geometry): string {
   const { cell: c, bx, by, w, h } = g;
   const { x, w: jw, bottom } = g.jar;
@@ -172,7 +167,6 @@ export function backdrop(g: Geometry): string {
   );
 }
 
-/** The glass over everything, with its lip and cork. */
 export function glass(g: Geometry): string {
   const { x, w, top, neck, bottom } = g.jar;
   const cx = x + w / 2;
@@ -195,14 +189,12 @@ export function glass(g: Geometry): string {
   );
 }
 
-/** One arm of light or water from a source. `len` is in cells, measured from the middle of the source. */
 export interface Beam {
   readonly key: string;
   readonly kind: 'light' | 'mint' | 'water';
   readonly from: number;
   readonly dir: number;
   readonly len: number;
-  /** The space of the tall thing that stops a lamp's light. */
   readonly stop: number | null;
 }
 
@@ -249,7 +241,6 @@ const band = (
 ): string =>
   `<rect x="${Math.min(x, x + dx * len) - (dy ? wide / 2 : 0)}" y="${Math.min(y, y + dy * len) - (dx ? wide / 2 : 0)}" width="${dx ? len : wide}" height="${dy ? len : wide}" rx="${wide / 2}" fill="${fill}" opacity="${o}"/>`;
 
-/** The group is scaled from the source when it grows, so its origin is set there. */
 export function drawBeam(g: Geometry, b: Beam): string {
   const c = g.cell;
   const [x, y] = middle(g, b.from);

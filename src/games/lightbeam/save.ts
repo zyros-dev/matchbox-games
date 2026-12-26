@@ -1,15 +1,11 @@
-/** The position inside `arcade-lightbeam`. People are playing: never rename a field. */
 import { isRecord } from '../../lib/util.ts';
 import type { Board } from './rules.ts';
 
 export interface State {
-  /** For each group, 1 when it is turned from its start. */
   turned: number[];
-  /** The groups that were turned, in order, for undo. */
   past: number[];
 }
 
-/** Saved positions are unknown until checked. Null means start the level again. */
 export function read(v: unknown, board: Board): State | null {
   if (!isRecord(v)) return null;
   const { turned, past } = v;

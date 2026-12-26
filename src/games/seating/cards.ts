@@ -1,4 +1,3 @@
-/** The place cards: who the guest is and what they ask for, with a tick or a cross. */
 import { hapticSwitch } from '../../feel/haptics.ts';
 import { at } from '../../lib/util.ts';
 import { face, mark } from './art.ts';
@@ -10,7 +9,6 @@ export function q(root: Element, selector: string): HTMLElement {
   return found;
 }
 
-/** Change the inside only when it differs, so running animations and the touch switch survive. */
 export function fill(e: HTMLElement, html: string): void {
   if (e.dataset['html'] === html) return;
   e.dataset['html'] = html;

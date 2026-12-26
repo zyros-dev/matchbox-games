@@ -23,12 +23,10 @@ function letterGarden(frame: () => Frame): Rules {
   let p: Puzzle = puzzle(1);
   let s: State = begin(p);
   let box: Layout = fit(375, 500, 3, 3);
-  /** Places on the flower chosen now, and the square chosen for the next hint. */
   let picked: number[] = [];
   let target: string | null = null;
   let finishing = 0;
   let later: number[] = [];
-  /** Where the finger is while it swipes. */
   let finger: readonly [number, number] | null = null;
   let listening = false;
 
@@ -48,8 +46,6 @@ function letterGarden(frame: () => Frame): Rules {
     const [x, y] = art.petalAt(box.S, s.order.length, place);
     return [box.cx + x, box.cy + y];
   };
-
-  // ---------- drawing ----------
 
   const count = (): void => {
     frame().sub(`${s.found.length} of ${p.words.length} words`);
@@ -78,7 +74,6 @@ function letterGarden(frame: () => Frame): Rules {
     frame().tool('undo').disabled = !picked.length;
   };
 
-  /** The word so far on a paper label. */
   const label = (word = spelled()): void => {
     const tag = find('#tag');
     if (!word) {
@@ -91,7 +86,6 @@ function letterGarden(frame: () => Frame): Rules {
   const comb = (bees = s.bees): void => {
     const e = find('#comb');
     e.setAttribute('transform', `translate(${box.combX} ${box.combY})`);
-    // Popped on the inner group: scaling the placed one would move it.
     e.innerHTML = `<g class="cells">${art.comb(box.hex, bees)}</g>`;
   };
 
@@ -114,14 +108,11 @@ function letterGarden(frame: () => Frame): Rules {
     comb();
   };
 
-  /** Level 1: a fingertip traces the first word until the player touches the screen. */
   const swipeDemo = (): void => {
     if (frame().level !== 1) return;
     const path = Array.from(at(p.words, 0).w, (ch) => spot(s.order.findIndex((l) => p.letters[l] === ch)));
     showSwipe(find('#air'), path);
   };
-
-  // ---------- reactions ----------
 
   const sprung = (key: string, delay: number): void => {
     swell(grownAt(key), delay);
@@ -129,7 +120,6 @@ function letterGarden(frame: () => Frame): Rules {
 
   const grownAt = (key: string): SVGElement => find(`[data-k="${key}"] .grown`);
 
-  /** Letters leave the petals one after another and land in their squares. */
   const fly = (keys: readonly string[], from: readonly number[]): number =>
     flyLetters(
       find('#air'),
@@ -153,7 +143,6 @@ function letterGarden(frame: () => Frame): Rules {
       const f = art.flowerFor(frame().level);
       feel.finish(grownAt(middle), s.found.indexOf(n), frame().sparks, [f.light, f.deep, '#ffd257', '#fff3cf']);
       if (word.w.length >= 5 || (s.found.length === p.words.length - 1 && p.words.length > 3)) {
-        // Above the flower, where it hides no letters.
         frame().praise(find('#wheel .flower'), word.w.length >= 6 ? 'Full bloom!' : 'Lovely!');
       }
     });
@@ -174,8 +163,6 @@ function letterGarden(frame: () => Frame): Rules {
       );
     });
   };
-
-  // ---------- play ----------
 
   const keep = (next: State): void => {
     s = next;
@@ -211,7 +198,6 @@ function letterGarden(frame: () => Frame): Rules {
       const { keys } = at(p.words, n);
       if (target !== null && keys.includes(target)) target = null;
       bed();
-      // Only the word that was spelled flies in from the flower. Others that it completes grow where they are.
       if (i === 0 && from) after += fly(keys, from);
       else {
         keys.forEach((k, j) => {
@@ -224,7 +210,6 @@ function letterGarden(frame: () => Frame): Rules {
     return after;
   };
 
-  /** Not a word: the flower shakes its head and the label shows what was tried before it goes. */
   const refuse = (word: string): void => {
     const flower = find('#wheel .flower');
     feel.refuse(flower);
@@ -241,7 +226,6 @@ function letterGarden(frame: () => Frame): Rules {
     });
   };
 
-  /** Try the spelled word. */
   const plant = (): void => {
     const word = spelled();
     if (busy() || !word) return;
@@ -282,7 +266,7 @@ function letterGarden(frame: () => Frame): Rules {
         buzz(12);
         const opened = out.opened;
         if (opened === null) {
-          comb(out.slot); // the bee fills its cell when it gets there
+          comb(out.slot);
           wait(600, () => {
             comb();
             pop(find('#comb .cells'), 1.25);
@@ -362,8 +346,6 @@ function letterGarden(frame: () => Frame): Rules {
     }
   };
 
-  // ---------- touch ----------
-
   const listen = (): void => {
     gestures(frame().stage, {
       size: () => box,
@@ -423,7 +405,7 @@ function letterGarden(frame: () => Frame): Rules {
         listen();
         listening = true;
       }
-      count(); // first: the line under the title changes the height of the stage
+      count();
       draw();
       arrive(all('.petal'), 24);
       if (!s.found.length) swipeDemo();

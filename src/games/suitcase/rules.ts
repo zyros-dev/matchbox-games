@@ -1,9 +1,7 @@
-/** Where things may go. Pure functions, no page. */
 import { at } from '../../lib/util.ts';
 import { DRY, FROM, thing, UPRIGHT, WET } from './levels.ts';
 
 export type Cell = readonly [x: number, y: number];
-/** Quarter turns clockwise, column, row. Column and row are -1 while the thing is outside the case. */
 export type Pos = readonly [r: number, x: number, y: number];
 
 export interface Shape {
@@ -16,15 +14,12 @@ export interface Shape {
 export interface Case {
   readonly w: number;
   readonly h: number;
-  /** Column of the hinge, 0 without one. */
   readonly hinge: number;
   readonly upright: boolean;
   readonly wet: boolean;
-  /** -1 empty, -2 sewn-in pocket, otherwise a thing's number. */
   grid: number[];
 }
 
-/** '' if it may go there. wet:<n> names the thing it clashes with. */
 export type Why = '' | 'out' | 'taken' | 'hinge' | `wet:${number}`;
 
 const shapes = new Map<string, readonly Shape[]>();
@@ -91,7 +86,7 @@ export function blocked(c: Case, ids: readonly string[], i: number, r: number, x
       const p = a + dx;
       const q = b + dy;
       if (p < 0 || q < 0 || p >= c.w || q >= c.h) continue;
-      if (c.hinge && a < c.hinge !== p < c.hinge) continue; // the hinge keeps the two halves apart
+      if (c.hinge && a < c.hinge !== p < c.hinge) continue;
       const o = at(c.grid, q * c.w + p);
       if (o >= 0 && foe.includes(at(ids, o))) return `wet:${o}`;
     }
@@ -106,7 +101,6 @@ export function empty(c: Case): void {
   c.grid = c.grid.map((v) => (v === -2 ? -2 : -1));
 }
 
-/** Fill the case from a list of positions. False if they do not fit this level. */
 export function load(c: Case, ids: readonly string[], list: readonly Pos[]): boolean {
   empty(c);
   if (list.length !== ids.length) return false;
@@ -120,10 +114,6 @@ export function load(c: Case, ids: readonly string[], list: readonly Pos[]): boo
 
 export const fixed = (c: Case, id: string): boolean => c.upright && UPRIGHT.includes(id);
 
-/**
- * Where a packed thing goes when it gets a quarter turn: the closest place around where it was. The thing must be
- * taken out of the grid first.
- */
 export function turnSpot(c: Case, ids: readonly string[], i: number, from: Pos): Pos | null {
   const [old, x, y] = from;
   const r = (old + 1) % 4;

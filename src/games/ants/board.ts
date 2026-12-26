@@ -1,4 +1,3 @@
-/** The picture: a round cornered block of earth with grass on top, one square for each cell, and the tunnels. */
 import { color } from '../../theme.ts';
 import { at, calmMotion, mix } from '../../lib/util.ts';
 import { rng } from '../../lib/rng.ts';
@@ -14,7 +13,6 @@ const GRASS_LOW = mix('#6cc72f', color.night, 0.55);
 
 export class Board {
   readonly svg: SVGSVGElement;
-  /** The side of a square in pixels. */
   readonly S: number;
   private readonly L: Level;
   private readonly flip: boolean;
@@ -25,7 +23,6 @@ export class Board {
   private readonly pipTop: number;
   private lit = new Set<string>();
   private facing = 0;
-  /** Which drawing each food square has. */
   readonly foodKind: ReadonlyMap<number, number>;
 
   constructor(stage: HTMLElement, L: Level, level: number) {
@@ -65,14 +62,12 @@ export class Board {
     stage.replaceChildren(this.svg);
   }
 
-  /** The middle of a square. */
   xy(i: number): Point {
     const r = Math.floor(i / this.L.C);
     const c = i % this.L.C;
     return [this.X0 + ((this.flip ? r : c) + 0.5) * this.S, this.Y0 + ((this.flip ? c : r) + 0.5) * this.S];
   }
 
-  /** The square under a point of the stage. `edge` is how much of the rim of a square is ignored. */
   cellAt(x: number, y: number, edge: number): number {
     let c = (x - this.X0) / this.S;
     let r = (y - this.Y0) / this.S;
@@ -87,12 +82,10 @@ export class Board {
     return this.svg.querySelector<SVGElement>(selector);
   }
 
-  /** The element of a square's thing: food, honey, soldier, stone, clay or nest. */
   thing(i: number): SVGElement | null {
     return this.one(`[data-i="${i}"]`);
   }
 
-  /** A square in screen pixels, for sparks. */
   screen(i: number): Point {
     const box = this.svg.getBoundingClientRect();
     const [x, y] = this.xy(i);
@@ -128,7 +121,6 @@ export class Board {
           cells += `<ellipse cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" rx="${(r * 1.4).toFixed(1)}" ry="${r.toFixed(1)}" fill="${rnd() < 0.6 ? EARTH.grit : EARTH.hollow}" opacity=".55"/>`;
         }
     }
-    // grass: two rows of rounded blades along the top of the block
     const blades = (tone: string, high: number, step: number, seed: number): string => {
       const r = rng(level + seed);
       const inner = w - rad;
@@ -208,7 +200,6 @@ export class Board {
     );
   }
 
-  /** Rings that show what a hint did, then fade. */
   rings(cells: readonly number[], tone: string): void {
     const fx = this.one('.fx');
     if (!fx) return;
@@ -231,7 +222,6 @@ export class Board {
     }
   }
 
-  /** Draw the tunnels, the food and the digs left. `from` is the position before, so that new parts can grow. */
   paint(par: Par, before: Par | null): void {
     const { L, S } = this;
     const edge = (i: number): string => {
@@ -240,7 +230,6 @@ export class Board {
       return `M${a} ${b}L${x} ${y}`;
     };
     const dug = par.map((_, i) => i).filter((i) => isDug(par, i) && i !== L.nest);
-    // Light runs along every tunnel that has reached food or honeydew.
     const lit = new Set<number>([L.nest]);
     const ways: number[][] = [];
     for (const goal of [...L.foods, ...L.honey]) {
@@ -293,7 +282,6 @@ export class Board {
     tunnels.innerHTML = svg;
 
     if (!calmMotion()) {
-      // The newest dark stretch grows out of the one before it. New light travels out from the nest.
       for (const way of ways) {
         let n = 0;
         for (const v of way.slice(1)) {
@@ -336,14 +324,12 @@ export class Board {
     this.pips(par);
   }
 
-  /** The digs that remain, as lumps of earth in a tray over the grass. */
   private pips(par: Par): void {
     const { L } = this;
     const u = used(L, par);
     const all = allowed(L, par);
     const n = Math.max(u, all);
     const d = Math.min(this.pipRow < 24 ? 12 : 19, (this.width - 36) / n);
-    // Just over the grass.
     const y = this.pipTop + this.pipRow / 2 - 1;
     const tall = this.pipRow - 6;
     let out = `<rect x="${this.width / 2 - (n * d) / 2 - 9}" y="${y - tall / 2 - 1}" width="${n * d + 18}" height="${tall + 2}" rx="${tall / 2 + 1}" fill="${bits.INK}" opacity=".55"/>`;
@@ -361,7 +347,6 @@ export class Board {
     if (tray) tray.innerHTML = out;
   }
 
-  /** Is all the food reached? Then the scout has nothing left to lead. */
   scout(par: Par, pen: number, glide: boolean): void {
     const { L, S } = this;
     const scout = this.one('.scout');
@@ -378,7 +363,6 @@ export class Board {
     scout.style.translate = `${x}px ${y}px`;
     scout.style.rotate = `${home ? 0 : this.facing}deg`;
     scout.style.scale = String((S / 100) * 0.66);
-    // The queen, the food and the soldiers have their own drawing there.
     scout.style.opacity = home || full || fed(L, par) ? '0' : '1';
   }
 }

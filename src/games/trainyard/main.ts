@@ -1,4 +1,3 @@
-/** The page and the input. */
 import { Frame, type Rules } from '../../components/frame.ts';
 import { FixedLevels } from '../../levels/supply.ts';
 import { feel } from '../../feel/feel.ts';
@@ -31,25 +30,20 @@ import { nearest, swapFor } from './solver.ts';
 import { clack, wheel, whistle } from './sounds.ts';
 import './trainyard.css';
 
-/** Milliseconds for one row of track. */
 const STEP = 400;
 const PLAY = '<path d="M-6 -9L9 0L-6 9Z" fill="currentColor"/>';
 const STOP = '<path d="M-7 -7H7V7H-7Z" fill="currentColor"/>';
 
 interface Run {
-  /** Switch settings as the carriages change them. */
   readonly live: Bits;
   readonly want: string;
   readonly routes: readonly Route[];
-  /** What happens at which time, in rows of track. */
   readonly events: [number, () => void][];
-  /** Carriages arrived, by lane. */
   readonly got: Map<number, number>;
   readonly done: () => void;
   t: number;
   last: number;
   speed: number;
-  /** Set once the train has stopped for good: all home, or a wrong station. */
   frozen: number | null;
 }
 
@@ -91,10 +85,7 @@ function trainyard(frame: () => Frame): Rules {
       .map((to, r) => g.edge(r, at(lanes, r), to))
       .join('');
 
-  // ---- drawing
-
   const draw = (): void => {
-    // The words above the stage first: they take room from it.
     words();
     const root = stage();
     const { clientWidth: w, clientHeight: h } = root;
@@ -128,7 +119,6 @@ function trainyard(frame: () => Frame): Rules {
     }
   };
 
-  /** Everything that changes between taps. During a run the frame loop moves the carriages. */
   const show = (): void => {
     setArms(run ? run.live : data.bits);
     one('#lit').setAttribute('d', run || trace ? '' : g.lead + pathOf(at(simulate(yard, data.bits, 1), 0).lanes));
@@ -177,9 +167,6 @@ function trainyard(frame: () => Frame): Rules {
     frame().tool('hint').disabled = run !== null;
   };
 
-  // ---- running the train
-
-  /** Move each carriage to where it is at this moment of the run. */
   const animate = (): void => {
     if (!run) return;
     const t = calmMotion() && run.frozen === null ? Math.floor(run.t * 2) / 2 : run.t;
@@ -257,7 +244,6 @@ function trainyard(frame: () => Frame): Rules {
       if (run !== me) return;
       me.t += (Math.max(0, Math.min(now - me.last, 100)) * me.speed) / STEP;
       me.last = now;
-      // An event can end the run, so look again after each one.
       const due = (): (() => void) | undefined =>
         run === me && me.frozen === null && (me.events[0]?.[0] ?? Infinity) <= me.t
           ? me.events.shift()?.[1]
@@ -322,11 +308,9 @@ function trainyard(frame: () => Frame): Rules {
     }, 1200);
   };
 
-  /** Bring the train back to the siding. */
   const halt = (): void => {
     if (!run) return;
     const { done, routes, want } = run;
-    // A wrong run that is cut short still shows where it went wrong.
     if (run.frozen !== null) {
       const i = routes.findIndex((r, k) => r.end !== want[k]);
       if (i >= 0) {
@@ -344,8 +328,6 @@ function trainyard(frame: () => Frame): Rules {
     });
   };
 
-  // ---- taps
-
   const clearMarks = (): void => {
     ringSwitches = [];
     ringCars = [];
@@ -358,7 +340,6 @@ function trainyard(frame: () => Frame): Rules {
     data.past.push([data.bits.slice(), data.order.slice()]);
   };
 
-  /** A change to the yard: save it, then show it, with the carriages gliding to their new places. */
   const changed = (): void => {
     const before = data.order.map((id) => carEl(id).getBoundingClientRect());
     clearMarks();
@@ -436,12 +417,10 @@ function trainyard(frame: () => Frame): Rules {
   const listen = (): void => {
     onTap(stage(), '.piece', (e) => {
       const { sw, at: spot } = e.dataset;
-      // A tap while a wrong run is showing skips to the end of it, and then counts.
       if (run?.frozen !== null) halt();
       if (sw !== undefined) tapSwitch(at(yard.switches, Number(sw)));
       else if (spot !== undefined) tapCar(Number(spot));
     });
-    // Tapping the board while the train runs hurries it along.
     stage().addEventListener('pointerdown', () => {
       if (run?.frozen === null) run.speed = Math.max(run.speed, 3);
     });

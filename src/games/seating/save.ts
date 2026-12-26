@@ -2,7 +2,6 @@ import { isRecord, at } from '../../lib/util.ts';
 import type { Level } from './rules.ts';
 
 export interface State {
-  /** The chair of every guest, -1 while standing. */
   at: number[];
   hist: number[][];
 }
@@ -23,7 +22,6 @@ function seating(v: unknown, l: Level): v is number[] {
   );
 }
 
-/** Saved positions are unknown until checked. Null means start the level again. Broken undo steps are dropped. */
 export function read(v: unknown, l: Level): State | null {
   if (!isRecord(v)) return null;
   const { at: seats, hist } = v;

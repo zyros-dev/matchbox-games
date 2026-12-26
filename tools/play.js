@@ -1,8 +1,3 @@
-// Open a game in a phone-sized browser. src/ is bundled in memory, so no build is needed and nothing is written.
-//   const { open } = require('./tools/play.js');
-//   const { page, errors, shot, close } = await open('knots', { w: 375, h: 560, level: 3 });
-//   await page.touchscreen.tap(x, y); await shot('/abs/file.png'); await close();
-// Options: w, h, level, state (a saved position), save (a whole save), old (the version before the Ember look), sharp, browser.
 const { chromium } = require('playwright'),
   http = require('http'),
   fs = require('fs'),
@@ -12,7 +7,6 @@ const ROOT = path.join(__dirname, '..'),
   OLD = 'e8c0111',
   TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2' };
 
-// Many agents share this machine. Each of the few ports is a seat: a script waits here until one is free.
 async function seat(server) {
   for (;;) {
     for (const port of [4601, 4602, 4603, 4604, 4605])
@@ -58,7 +52,7 @@ async function serve(id) {
 
 exports.open = async (id, o = {}) => {
   const { w = 375, h = 560, level = 1, state = null, save, old = false, sharp = 1, browser } = o;
-  if (site && site.id !== id) await exports.finish(); // the server only bundles one game
+  if (site && site.id !== id) await exports.finish();
   site ??= Object.assign(serve(id), { id });
   const { url, stop } = await site;
   const b = browser || (await chromium.launch()),
@@ -89,13 +83,11 @@ exports.open = async (id, o = {}) => {
   };
 };
 
-/** Close the server when you passed your own browser. */
 exports.finish = async () => {
   if (site) (await site).stop();
   site = undefined;
 };
 
-/** Half-played positions of every level, made by winning them in the old version. Kept in node_modules/.cache. */
 exports.oldStates = async (id, browser) => {
   const dir = path.join(ROOT, 'node_modules/.cache'),
     file = path.join(dir, `old-${id}.json`);

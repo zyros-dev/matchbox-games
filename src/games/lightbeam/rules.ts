@@ -1,7 +1,3 @@
-/**
- * How light moves. Pure functions, no page.
- * Directions: 0 up, 1 right, 2 down, 3 left. Light: 0 white, 1 red, 2 amber, 3 blue.
- */
 import { at } from '../../lib/util.ts';
 
 export type Color = 0 | 1 | 2 | 3;
@@ -9,7 +5,6 @@ export type Color = 0 | 1 | 2 | 3;
 export type Cell =
   | { readonly t: 'empty' | 'rock' | 'bat' }
   | { readonly t: 'lamp'; readonly d: number }
-  /** `o` is how it leans at the start: 0 like /, 1 like \. Cells of one group `g` turn together. */
   | { readonly t: 'mirror' | 'cube'; readonly o: number; readonly g: number }
   | { readonly t: 'glass' | 'crystal'; readonly c: Color };
 
@@ -22,17 +17,14 @@ export interface Board {
   readonly crystals: readonly number[];
 }
 
-/** 1 when a group is turned from its start, 0 when not, undefined while the solver has not decided. */
 export type Turns = readonly (number | undefined)[];
 
-/** Light leaving cell `i` in direction `d`, `n` steps from its lamp. */
 export interface Segment {
   readonly i: number;
   readonly d: number;
   readonly c: Color;
   readonly n: number;
   readonly key: number;
-  /** It leaves the board, or stops at something. Unset when it goes on. */
   end?: 'wall' | 'stop';
 }
 
@@ -40,9 +32,7 @@ export interface Trace {
   readonly segments: readonly Segment[];
   readonly lit: ReadonlySet<number>;
   readonly bats: ReadonlySet<number>;
-  /** Groups the light touches. */
   readonly hit: ReadonlySet<number>;
-  /** The first group the light met that is undecided, or -1. */
   readonly open: number;
   readonly won: boolean;
 }
@@ -79,7 +69,6 @@ export function parse(rows: readonly string[], links: readonly (readonly [number
   };
 }
 
-/** Follow all light. */
 export function trace(board: Board, turned: Turns): Trace {
   const queue: Segment[] = [];
   const seen = new Set<number>();
@@ -98,7 +87,6 @@ export function trace(board: Board, turned: Turns): Trace {
   cells.forEach((c, i) => {
     if (c.t === 'lamp') push(i, c.d, 0, 0);
   });
-  // The queue grows while it is read.
   for (const s of queue) {
     const { d, c, n } = s;
     const x = (s.i % w) + at(DX, d);
@@ -135,7 +123,6 @@ export function trace(board: Board, turned: Turns): Trace {
   return { segments, lit, bats, hit, open, won };
 }
 
-/** Every distinct way to win. Groups the light never reaches stay undecided. */
 export function solutions(board: Board): Turns[] {
   const found: Turns[] = [];
   const t = Array.from({ length: board.groups }, (): number | undefined => undefined);
@@ -156,12 +143,10 @@ export function solutions(board: Board): Turns[] {
   return found;
 }
 
-/** How many groups must be turned to get from here to a solution. */
 export function distance(goal: Turns, turned: Turns): number {
   return goal.reduce<number>((n, v, g) => n + (v !== undefined && v !== turned[g] ? 1 : 0), 0);
 }
 
-/** The hint: the first group in the light that differs from the nearest solution. */
 export function nextTurn(board: Board, found: readonly Turns[], turned: Turns): number | undefined {
   const goal = found.reduce((a, b) => (distance(b, turned) < distance(a, turned) ? b : a));
   return [...trace(board, turned).hit].find((g) => goal[g] !== undefined && goal[g] !== turned[g]);

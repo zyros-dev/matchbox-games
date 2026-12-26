@@ -15,7 +15,6 @@ const PATHS: Record<Mark, string> = {
   drop: 'M10 2.500c3 4 5 6.300 5 9a5 5 0 01-10 0c0-2.700 2-5 5-9z',
 };
 
-/** A shape for each liquid color, for players who can't tell the colors apart. */
 export function markPicture(mark: Mark): Texture {
   return picture(20, 20, 1, (c) => {
     const path = new Path2D(PATHS[mark]);

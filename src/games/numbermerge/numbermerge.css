@@ -16,7 +16,6 @@
   stroke-linecap: round;
 }
 
-/* A round wooden tray: a raised rim around a sunk floor. */
 .tray {
   position: absolute;
   border-radius: 50%;
@@ -39,7 +38,6 @@
     0 2px 0 rgb(255 181 154 / 0.5);
 }
 
-/* Cream tags on a string */
 .tag {
   position: absolute;
   display: grid;
@@ -93,7 +91,6 @@
   transition-delay: 0.4s;
 }
 
-/* Marbles */
 .marble {
   position: absolute;
   border-radius: 50%;
@@ -189,7 +186,6 @@
   pointer-events: none;
 }
 
-/* Round stamps on a shelf */
 .shelf {
   position: absolute;
 }

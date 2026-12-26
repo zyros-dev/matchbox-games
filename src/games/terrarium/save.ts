@@ -2,13 +2,11 @@ import { isRecord } from '../../lib/util.ts';
 import type { Level } from './levels.ts';
 import { shelfLeft } from './rules.ts';
 
-/** `put` is what the player placed, one letter per space. `past` holds earlier values of it, for undo. */
 export interface State {
   put: string;
   past: string[];
 }
 
-/** Saved positions are unknown until checked. Null means start the level again. */
 export function read(v: unknown, level: Level): State | null {
   if (!isRecord(v)) return null;
   const { put, past } = v;

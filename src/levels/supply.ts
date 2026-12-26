@@ -1,14 +1,10 @@
-/** Where a game's levels come from. The frame only needs `LevelSupply`, the game also `get`. */
 import { at } from '../lib/util.ts';
 import type { Background } from './background.ts';
 import type { Generator } from './generator.ts';
 
 export interface LevelSupply {
-  /** Infinity when they never end. */
   readonly count: number;
-  /** Can `level` start at once? */
   readonly ready: (level: number) => boolean;
-  /** Settles when it can. Never rejects. */
   readonly prepare: (level: number) => Promise<void>;
 }
 
@@ -40,10 +36,8 @@ export class FixedLevels<L> implements LevelSource<L> {
   }
 }
 
-/** Made levels kept in memory: the one being played, the next one and a few before. */
 const KEEP = 6;
 
-/** The fixed levels first, then made ones without end. The next one is made while this one is being played. */
 export class EndlessLevels<L> implements LevelSource<L> {
   readonly count = Infinity;
   private readonly fixed: readonly L[];
@@ -68,7 +62,6 @@ export class EndlessLevels<L> implements LevelSource<L> {
     if (before) return before;
     const coming = this.background
       .make(level)
-      // Without a worker the page makes the level itself.
       .catch(() => this.generator.make(level))
       .then((made) => {
         this.keep(level, made);

@@ -1,4 +1,3 @@
-/** Finds a way to fill the case, for hints and tests. */
 import { at } from '../../lib/util.ts';
 import { blocked, cellsAt, empty, fill, fixed, load, shape, type Case, type Pos } from './rules.ts';
 
@@ -9,7 +8,6 @@ export interface Placement {
   readonly y: number;
 }
 
-/** Fill the first empty square with each unused thing in turn. The case is left as it was. */
 export function search(c: Case, ids: readonly string[], packed: readonly boolean[]): Placement[] | null {
   const used = [...packed];
   const sol: Placement[] = [];
@@ -50,10 +48,6 @@ export function search(c: Case, ids: readonly string[], packed: readonly boolean
 
 export type Hint = ({ readonly kind: 'put' } & Placement) | { readonly kind: 'remove'; readonly i: number };
 
-/**
- * The next good step from a position: put the biggest missing thing in its place, or take out the thing that stops the
- * case from being filled. `known` is one solution of the level.
- */
 export function hint(c: Case, ids: readonly string[], now: readonly Pos[], known: readonly Pos[]): Hint | null {
   load(c, ids, now);
   const packed = now.map((p) => p[1] >= 0);

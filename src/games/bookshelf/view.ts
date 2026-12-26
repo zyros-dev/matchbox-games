@@ -1,4 +1,3 @@
-/** The bookcase as HTML: a bay, plank and tags for each shelf, the cat on top and the books in their places. */
 import { piece } from '../../components/piece.ts';
 import { at } from '../../lib/util.ts';
 import { bookArt, cat, chip, lamp, picture, state } from './art.ts';
@@ -19,7 +18,6 @@ function tag(rule: Rule, s: number, r: number, single: boolean): string {
   return piece({ look: 'tag', label: rule.name, data: { s, r }, art: state() + art });
 }
 
-/** Shrink the words of a row of tags until they fit under their shelf. */
 export function fit(row: HTMLElement): void {
   const over = (): boolean => row.scrollWidth > row.clientWidth;
   for (let size = 15; size > 13 && over(); size--) row.style.fontSize = `${size - 1}px`;

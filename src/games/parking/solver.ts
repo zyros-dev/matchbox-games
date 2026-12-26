@@ -1,8 +1,6 @@
-/** Breadth first over whole positions, so the answer is always the shortest one. */
 import { at } from '../../lib/util.ts';
 import { GONE, SIZE, type Level, type Move } from './rules.ts';
 
-/** The moves from here to every taxi out, each as [vehicle, new position]. Null if there is no way. */
 export function shortest(L: Level, pos: readonly number[]): Move[] | null {
   const { cars } = L;
   const n = cars.length;

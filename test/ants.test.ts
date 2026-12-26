@@ -17,7 +17,6 @@ import {
 import { read } from '../src/games/ants/save.ts';
 import { at } from '../src/lib/util.ts';
 
-/** Follow hints until the level is won, keeping each position. */
 function play(L: Level): number[][] {
   let par = fresh(L);
   const seen = [par];

@@ -76,7 +76,6 @@ function parking(frame: () => Frame): Rules {
   let hinted: [number, number] | null = null;
   let listening = false;
   const leaving = new Map<number, number>();
-  /** Reactions still to come. A new level cancels them. */
   const later = new Set<number>();
   const soon = (act: () => void, ms: number): void => {
     const t = window.setTimeout(() => {
@@ -85,9 +84,7 @@ function parking(frame: () => Frame): Rules {
     }, ms);
     later.add(t);
   };
-  /** Taxis whose clear run was already praised on this level. */
   const praised = new Set<number>();
-  /** Filled cells in front of each taxi at the start, for the match. */
   let blocked: number[] = [];
 
   const el = (i: number): HTMLElement => at([...frame().stage.querySelectorAll<HTMLElement>('.car')], i);
@@ -100,7 +97,6 @@ function parking(frame: () => Frame): Rules {
     e.style.setProperty('--x', String(c.hor ? p : c.line));
     e.style.setProperty('--y', String(c.hor ? c.line : p));
   };
-  /** Where a taxi ends up after driving out. */
   const away = (i: number): number => (at(L.cars, i).gate?.low ? -3.4 : at(L.cars, i).end + 3.4);
 
   const marks = (): string => {
@@ -130,7 +126,6 @@ function parking(frame: () => Frame): Rules {
     return out;
   };
 
-  /** Bring the picture in line with the state. Safe to call at any time. */
   const show = (): void => {
     L.cars.forEach((c, i) => {
       const e = el(i);
@@ -165,7 +160,6 @@ function parking(frame: () => Frame): Rules {
     frame().progress(part / taxis);
   };
 
-  /** A car tips on its springs after a knock. */
   const rock = (i: number, push: number): void => {
     if (calmMotion()) return;
     const c = at(L.cars, i);
@@ -179,7 +173,6 @@ function parking(frame: () => Frame): Rules {
       );
   };
 
-  /** Knock whatever stands at one end of a lane. */
   const knockInto = (i: number, side: number, span: readonly [number, number]): void => {
     const c = at(L.cars, i);
     const k = side < 0 ? span[0] - 1 : span[1] + c.len;
@@ -214,7 +207,6 @@ function parking(frame: () => Frame): Rules {
         speed: 280,
       });
     }
-    // Those beside its lane rock as it passes.
     const c = at(L.cars, i);
     L.cars.forEach((o, k) => {
       if (k === i || gone(now.pos, k)) return;
@@ -225,7 +217,6 @@ function parking(frame: () => Frame): Rules {
     });
   };
 
-  /** The one way a vehicle ever moves: taps, drags, keys and solve() all end here. */
   const move = (i: number, to: number): void => {
     if (frame().over) return;
     const next = slide(L, now, i, to);
@@ -237,7 +228,7 @@ function parking(frame: () => Frame): Rules {
     sel = -1;
     hinted = null;
     frame().say('');
-    frame().save(now); // the state first, then the show
+    frame().save(now);
     const out = gone(now.pos, i);
     if (out) rollOut(i);
     else {
@@ -271,7 +262,6 @@ function parking(frame: () => Frame): Rules {
     show();
   };
 
-  /** A short touch without movement: on a vehicle, or on an empty cell of the lot. */
   const tap = (i: number, [x, y]: readonly [number, number]): void => {
     if (frame().over) return;
     if (i < 0) {
@@ -386,7 +376,6 @@ function parking(frame: () => Frame): Rules {
           frame().say('');
           frame().save(now);
           if (back) {
-            // Start outside the gate, so it backs in.
             const e = el(i);
             e.hidden = false;
             put(i, away(i));
@@ -439,7 +428,6 @@ function parking(frame: () => Frame): Rules {
       names = looks.map((l) => bodyName(l.type, l.paint.name.charAt(0).toUpperCase() + l.paint.name.slice(1)));
       const cars = L.cars.map((c, i) => {
         const { type, paint } = at(looks, i);
-        // A taxi points at its gate. The others face either way.
         const back = c.gate ? c.gate.low : random() < 0.5;
         const turn = c.hor ? (back ? 180 : 0) : back ? 270 : 90;
         return piece({

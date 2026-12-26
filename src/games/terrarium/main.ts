@@ -1,4 +1,3 @@
-/** The page and input. Every move saves first and then plays its reactions. */
 import { Frame, type Rules } from '../../components/frame.ts';
 import { FixedLevels } from '../../levels/supply.ts';
 import { piece } from '../../components/piece.ts';
@@ -47,7 +46,6 @@ function terrarium(frame: () => Frame): Rules {
   let lengths = new Map<string, number>();
   let seen = new Map<number, readonly [number, number]>();
   let input: Input | null = null;
-  /** Raised at each new level, so late reactions of the last one stay quiet. */
   let turn = 0;
 
   const later: Later = (ms, act) => {
@@ -70,7 +68,6 @@ function terrarium(frame: () => Frame): Rules {
     return new Set(board.map((_, i) => i).filter((i) => glad(board, rays, i)));
   };
 
-  /** Grow the light and water that changed out of their source. */
   const shine = (board: readonly string[]): void => {
     const next = beams(board, rays);
     q('.beams').innerHTML = next.map((b) => drawBeam(geo, b)).join('');
@@ -89,7 +86,6 @@ function terrarium(frame: () => Frame): Rules {
     }
   };
 
-  /** Bring the picture in line with the state. Safe to call at any time. */
   const paint = (): void => {
     const board = boardOf(level, put);
     const left = shelfLeft(level, put);
@@ -114,9 +110,8 @@ function terrarium(frame: () => Frame): Rules {
         values.set(i, now);
         const holder = e.querySelector('.tag');
         const html = tag(plant, r.l, r.v, was ?? [0, 0]);
-        // Redrawn only on a change, so a pop is not restarted.
         if (holder && (fresh || was?.[0] !== r.l || was[1] !== r.v)) holder.innerHTML = html;
-        if (fresh) e.getBoundingClientRect(); // so that standing up or drooping starts from upright
+        if (fresh) e.getBoundingClientRect();
       }
       e.classList.toggle('glad', happy);
       e.classList.toggle('sad', plant !== null && !happy);
@@ -159,7 +154,6 @@ function terrarium(frame: () => Frame): Rules {
     frame().sub(`${happy} of ${total} ${total === 1 ? 'plant' : 'plants'} happy`);
   };
 
-  /** Build the stage for the current size. */
   const layout = (): void => {
     const { stage } = frame();
     geo = arrange(stage.clientWidth, stage.clientHeight, level.w, level.b.length / level.w, kinds.length);
@@ -199,7 +193,6 @@ function terrarium(frame: () => Frame): Rules {
     paint();
   };
 
-  /** Move what changed between two positions, so nothing jumps. `dropped` is where a dragged thing was let go. */
   const travel = (before: readonly string[], dropped: DOMRect | null): void => {
     const lost = new Map<number, string>();
     before.forEach((c, i) => {
@@ -230,7 +223,6 @@ function terrarium(frame: () => Frame): Rules {
     }
   };
 
-  /** Answer the plants whose needs were just met, or just lost. */
   const react = (before: ReadonlySet<number>): void => {
     const now = gladSpots();
     const newly = [...now].filter((i) => !before.has(i));
@@ -256,7 +248,6 @@ function terrarium(frame: () => Frame): Rules {
     paint();
   };
 
-  /** The one way anything moves. `to` is a space, or null for the shelf. */
   const act = (from: From, to: number | null, dropped: DOMRect | null = null): void => {
     if (frame().over) return;
     const made = move(level, put, from, to);
@@ -333,7 +324,6 @@ function terrarium(frame: () => Frame): Rules {
       return;
     }
     if (level.b[i] !== '.') {
-      // With something in hand this was a move, and it cannot be made. Without, the player is only asking.
       if (sel) {
         act(sel, i);
         return;
@@ -458,7 +448,7 @@ function terrarium(frame: () => Frame): Rules {
         if (n === 1) frame().say('Tap the lamp, then a space by the fern.');
         if (n === 3) frame().say('Plants in clay pots can be moved.');
       }
-      status(); // both lines of words change the height of the stage, so they come first
+      status();
       layout();
       arrive([...spots.filter((_, i) => level.b[i] !== '.' || at(put, i) !== '.'), ...slots]);
     },

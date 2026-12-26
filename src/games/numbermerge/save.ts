@@ -1,10 +1,8 @@
-/** The saved position: the merges made and the stamp in use. The shape is the first version's, do not change it. */
 import { isRecord } from '../../lib/util.ts';
 import { isOp, merge, type Move, type Op, type Position } from './rules.ts';
 
 export interface State {
   m: Move[];
-  /** '' once every stamp is used. */
   k: Op | '';
 }
 
@@ -18,7 +16,6 @@ export interface Saved extends State {
   position: Position;
 }
 
-/** Saved positions are unknown until checked. Null means start the level again. */
 export function read(v: unknown, level: Position): Saved | null {
   if (!isRecord(v)) return null;
   const { m, k } = v;

@@ -1,4 +1,3 @@
-/** The saved position is the list of moves made, `{ m: ['g0', 'w'] }`, as in the first version. */
 import { at, isRecord } from '../../lib/util.ts';
 import { LEVELS } from './levels.ts';
 import { cleared, legal, makeRoom, play, type Move, type Pos, type Room } from './rules.ts';
@@ -12,7 +11,6 @@ export interface Position {
   readonly turns: number;
   readonly best: number;
   readonly moves: Move[];
-  /** The start and the position after every move. */
   readonly past: Pos[];
 }
 
@@ -22,7 +20,6 @@ export function begin(level: number): Position {
   return { room, turns, best, moves: [], past: [room.start] };
 }
 
-/** Saved positions are unknown until checked. Null means start the level again. */
 export function read(v: unknown, level: number): Position | null {
   if (!isRecord(v)) return null;
   const list = v['m'];

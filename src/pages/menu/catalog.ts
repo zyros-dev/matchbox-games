@@ -4,7 +4,6 @@ export interface Entry {
   readonly id: GameId;
   readonly name: string;
   readonly sleeve: string;
-  /** Number of levels. Zero means endless. */
   readonly levels: number;
 }
 

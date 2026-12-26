@@ -1,4 +1,3 @@
-/** Cloth and clasps. */
 import { rush, tone } from '../../feel/sound.ts';
 
 export const rustle = (): void => {

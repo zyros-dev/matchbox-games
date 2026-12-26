@@ -1,7 +1,6 @@
 import { at } from '../../lib/util.ts';
 import { fresh, status, type Level } from './rules.ts';
 
-/** Calls `found` for every seating that meets all rules. */
 function search(l: Level, found: (seats: readonly number[]) => boolean): void {
   const a = fresh(l);
   const go = (g: number): boolean => {
@@ -27,7 +26,6 @@ export function solve(l: Level): number[] | null {
   return out;
 }
 
-/** Early levels have several good seatings, so a hint aims for the one closest to what is on the table. */
 export function target(l: Level, seats: readonly number[]): readonly number[] {
   if (l.g.length > 6) return l.sol;
   const same = (a: readonly number[]): number => a.filter((s, g) => s === at(seats, g)).length;

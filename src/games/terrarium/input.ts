@@ -1,4 +1,3 @@
-/** Taps and drags on the stage. A short touch without movement is a tap. */
 import { feel } from '../../feel/feel.ts';
 import { isKeyPress } from '../../feel/touch.ts';
 import { thing } from './art.ts';
@@ -6,13 +5,9 @@ import type { From } from './rules.ts';
 
 export interface Hands {
   readonly over: () => boolean;
-  /** What would be picked up from a space or shelf slot. */
   readonly holds: (target: HTMLElement) => From | null;
-  /** `y` is measured from the top of the stage. */
   readonly tap: (target: HTMLElement | null, y: number) => void;
-  /** A drag began. Returns how large the held thing is drawn. */
   readonly lift: (from: From) => number;
-  /** The space under a point of the screen. */
   readonly under: (x: number, y: number) => number | null;
   readonly open: (i: number) => boolean;
   readonly drop: (from: From, to: number | null, dropped: DOMRect) => void;
@@ -20,7 +15,6 @@ export interface Hands {
 }
 
 export interface Input {
-  /** Forget a drag in progress, for a new level or a new size. */
   readonly cancel: () => void;
 }
 
@@ -92,7 +86,6 @@ export function listen(stage: HTMLElement, hands: Hands): Input {
   };
   stage.addEventListener('pointerup', up);
   stage.addEventListener('pointercancel', up);
-  // Keyboards and screen readers arrive as clicks without a pointer.
   stage.addEventListener('click', (e) => {
     if (!isKeyPress(e) || hands.over()) return;
     const target = pieceAt(e);

@@ -1,4 +1,3 @@
-/* The bookcase is a plum board. Each shelf is a shadowed bay with a lamp, a wooden plank and brass tags. */
 .case {
   position: absolute;
   border-radius: 24px;
@@ -87,7 +86,6 @@
     0 16px 14px -2px rgb(9 2 13 / 0.5);
 }
 
-/* Brass tags, hung from the plank */
 .tags {
   z-index: 2;
   display: flex;
@@ -159,7 +157,6 @@
   display: none;
 }
 
-/* Books. The button is the whole place; the drawing stands on the bottom of it. */
 .piece.bk {
   position: absolute;
   z-index: 3;
@@ -227,7 +224,6 @@
   outline-offset: 2px;
 }
 
-/* The cat on top of the case */
 .cat {
   pointer-events: none;
 }

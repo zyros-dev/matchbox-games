@@ -1,4 +1,3 @@
-// node tools/check.js <id> [outdir]: fits every screen, every level can be won, old saves carry on, every piece answers a touch. Exit 1 on failure.
 const { chromium } = require('playwright'),
   { open, finish, oldStates } = require('./play.js'),
   { touches } = require('./touch.js');
@@ -48,7 +47,6 @@ const win = async ([level, state]) => {
     return { ms: 0, e: e.message };
   }
 };
-/** Endless games are played this far, and at a few levels beyond. */
 const MADE = 2000;
 
 (async () => {
@@ -78,11 +76,10 @@ const MADE = 2000;
     async () => {
       const g = await open(id, { browser });
       levels = await g.page.evaluate(() => window.matchbox.levels);
-      // Of the levels made on the phone every 40th is played.
       const list = Array.from({ length: Math.min(MADE, levels) }, (_, i) => i + 1).filter(
         (i) => i <= 60 || levels < 200 || i % 40 === 0,
       );
-      if (levels > MADE) list.push(MADE + 1, 3456, 5678, 12345); // they never end
+      if (levels > MADE) list.push(MADE + 1, 3456, 5678, 12345);
       for (const i of list) {
         const r = await g.page.evaluate(win, [i, null]);
         played++;

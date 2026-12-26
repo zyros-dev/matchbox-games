@@ -1,4 +1,3 @@
-/** Movement and sound that only this game has. */
 import { feel } from '../../feel/feel.ts';
 import { glideFrom } from '../../feel/motion.ts';
 import { tone } from '../../feel/sound.ts';
@@ -19,7 +18,6 @@ export function sway(e: Element, delay = 0): void {
   );
 }
 
-/** A copy of a thing that flies from one place to another and is gone. */
 export function fly(stage: HTMLElement, k: string, from: DOMRect, to: DOMRect): void {
   if (calmMotion()) return;
   const host = stage.getBoundingClientRect();
@@ -34,7 +32,6 @@ export function fly(stage: HTMLElement, k: string, from: DOMRect, to: DOMRect): 
   }, 300);
 }
 
-/** Something was set down in the soil: a puff of earth, warm light from a lamp, a splash from a dish. */
 export function landed(e: HTMLElement, c: string, sparks: Sparks): void {
   feel.place(e);
   const box = e.getBoundingClientRect();
@@ -63,7 +60,6 @@ export function landed(e: HTMLElement, c: string, sparks: Sparks): void {
   }
 }
 
-/** The jar closes, the moss spreads and everything sways. */
 export function celebrate(stage: HTMLElement, w: number, spots: readonly HTMLElement[], later: Later): void {
   const wave = (i: number): number => (i % w) + Math.floor(i / w);
   stage.querySelector('.glass')?.classList.add('shut');

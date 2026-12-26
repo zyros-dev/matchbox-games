@@ -1,5 +1,3 @@
-// Makes levels as the phone does, prints how long they took and how far they are from the wanted difficulty, and draws it.
-// node tools/curve.js <game> <out.png> [last level]
 const { chromium } = require('playwright');
 
 const [id, out, last = '200'] = process.argv.slice(2);

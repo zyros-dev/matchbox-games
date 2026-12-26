@@ -1,4 +1,3 @@
-/** Beam search for a good way to place the rest, for hints. */
 import { allowed, boardOf, earn, scoreOf, type Island, type Kind, type Space } from './rules.ts';
 
 interface Line {
@@ -8,7 +7,6 @@ interface Line {
   readonly path: readonly number[];
 }
 
-/** Returns the best end found, or null when nothing fits. */
 function search(
   m: Island,
   board: readonly Space[],
@@ -32,7 +30,7 @@ function search(
         const key = nb.join('-') + String(s);
         if (seen.has(key)) continue;
         seen.add(key);
-        let promise = 0; // what the coming tiles could earn on this board
+        let promise = 0;
         for (const [x, count] of left) {
           let top = 0;
           for (let j = 0; j < nb.length; j++) if (allowed(m, nb, j, x)) top = Math.max(top, earn(m, nb, j, x));
@@ -46,7 +44,6 @@ function search(
   return first ? beam.reduce((a, b) => (b.score > a.score ? b : a), first) : null;
 }
 
-/** A way from these placements to the target, as the whole list of spaces, or null. */
 export function reach(m: Island, tiles: readonly Kind[], target: number, placed: readonly number[]): number[] | null {
   const board = boardOf(m, tiles, placed);
   const score = scoreOf(m, tiles, placed);

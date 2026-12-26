@@ -1,10 +1,8 @@
-/** Rule cards, each at the first level that needs it. */
 import type { Lesson } from '../../components/frame.ts';
 import { carArt, card, rod, stand, stationArt, switchArt } from './art.ts';
 import { LEVELS } from './levels.ts';
 import { bolted, flips, parse, type Switch, type Yard } from './rules.ts';
 
-/** Rule cards, each at the first level that needs it. */
 export function lessons(): Lesson[] {
   const all = LEVELS.map((_, i) => parse(i + 1));
   const first = (has: (y: Yard) => boolean): number => all.findIndex(has) + 1;

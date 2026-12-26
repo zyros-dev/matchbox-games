@@ -1,4 +1,3 @@
-/** The things to pack. Drawn upright with 100 units to a square. */
 import { color, LIQUIDS } from '../../theme.ts';
 import { at, mix } from '../../lib/util.ts';
 import { thing } from './levels.ts';
@@ -32,7 +31,6 @@ const circ = (x: number, y: number, r: number, f: string): string =>
 const path = (d: string, f: string): string => `<path d="${d}" fill="${f}"/>`;
 const line = (d: string, c: string, w: number, more = ''): string =>
   `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`;
-/** The one soft highlight. */
 const gleam = (d: string, w = 10): string => line(d, '#fff', w, 'opacity="0.55"');
 
 const scarf = (a: string, b: string): string =>
@@ -265,7 +263,6 @@ const DRAW: Readonly<Record<string, () => string>> = {
     gleam('M44 26H150', 9),
 };
 
-/** Each thing has its own color, deep under the thing to show which squares it covers. */
 const TONE: Readonly<Record<string, string>> = {
   watch: YELLOW,
   passport: RED,
@@ -296,10 +293,8 @@ const TONE: Readonly<Record<string, string>> = {
 
 const tone = (id: string): string => TONE[id] ?? BROWN;
 
-/** The dark foot under a thing. */
 export const footOf = (id: string): string => mix(tone(id), color.shadow, 0.74);
 
-/** The squares a thing covers, as one rounded shape. */
 function pad(id: string, fillColor: string): string {
   const cs = cellsAt(id, 0, 0, 0);
   const has = (x: number, y: number): boolean => cs.some(([a, b]) => a === x && b === y);
@@ -317,7 +312,6 @@ function pad(id: string, fillColor: string): string {
     .join('');
 }
 
-/** A whole thing after r quarter turns, as an <svg> of its squares. */
 export function art(id: string, r: number): string {
   const { w, h } = shape(id, 0);
   const turned = shape(id, r);
@@ -338,7 +332,6 @@ export type Badge = 'up' | 'wet' | 'dry';
 
 const DROP = 'M0 -7Q6 1 6 3A6 6 0 01-6 3Q-6 1 0 -7Z';
 
-/** A mark for a thing with a rule of its own. */
 export function badge(kind: Badge): string {
   const inner = {
     up: circ(0, 0, 11, color.cream) + line('M0 5V-5M-5 0L0 -5L5 0', INK, 3),

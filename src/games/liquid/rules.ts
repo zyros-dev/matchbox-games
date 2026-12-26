@@ -1,35 +1,26 @@
-/** Liquid sort rules. No drawing here. A tube is a list of color numbers, bottom first. */
 import { at } from '../../lib/util.ts';
 
-/** Units in a normal bottle. */
 export const CAP = 4;
 const SEARCH_LIMIT = 30_000;
 
 export type Tube = readonly number[];
 export type Board = readonly Tube[];
 export type Move = readonly [from: number, to: number];
-/** One unit each of a and b become two units of `made`. */
 export type Recipe = readonly [a: number, b: number, made: number];
 
-/** What stays the same during a level. The lists have one entry per bottle. */
 export interface Setup {
   readonly caps: readonly number[];
-  /** A bottle stays shut until this color is finished. */
   readonly locks: readonly (number | null)[];
-  /** One-way bottles: liquid goes in and never comes out. */
   readonly valves: readonly boolean[];
   readonly recipes: readonly Recipe[];
-  /** Units each color has once finished, by color number. Zero for a color that must be mixed away. */
   readonly goals: readonly number[];
 }
 
 export interface Flow {
   readonly amount: number;
-  /** The color that appears if the pour mixes. */
   readonly made: number | null;
 }
 
-/** How many units of the top color sit together. */
 export function run(tube: Tube): number {
   const top = tube.at(-1);
   let n = 0;
@@ -51,7 +42,6 @@ export function withExtraBottle(s: Setup): Setup {
   return { ...s, caps: [...s.caps, CAP], locks: [...s.locks, null], valves: [...s.valves, false] };
 }
 
-/** Full to the top with one color, and that is all of it. */
 export function isDone(setup: Setup, board: Board, i: number): boolean {
   const t = at(board, i);
   const color = t[0];
@@ -70,7 +60,6 @@ export function made(setup: Setup, a: number | undefined, b: number | undefined)
   return setup.recipes.find(([x, y]) => (x === a && y === b) || (x === b && y === a))?.[2] ?? null;
 }
 
-/** What a pour would do, or null if it is not allowed. */
 export function flow(setup: Setup, board: Board, [from, to]: Move): Flow | null {
   const a = at(board, from);
   const b = at(board, to);
@@ -104,10 +93,8 @@ export function canPick(setup: Setup, board: Board, i: number): boolean {
 export const isStuck = (setup: Setup, board: Board): boolean =>
   !board.some((_, i) => board.some((_t, j) => flow(setup, board, [i, j]) !== null));
 
-/** Bottles of the same kind can stand in for each other. */
 const kind = (s: Setup, i: number): string => `${s.caps[i] ?? 0}${s.valves[i] ? 'v' : ''}`;
 
-/** Allowed pours, best guess first, without the ones that change nothing. */
 export function usefulMoves(setup: Setup, board: Board): Move[] {
   const scored: { move: Move; score: number }[] = [];
   const firstEmpty = new Map<string, number>();
@@ -122,7 +109,6 @@ export function usefulMoves(setup: Setup, board: Board): Move[] {
       if (!f) return;
       if (!b.length) {
         if (setup.locks[j] === null && firstEmpty.get(kind(setup, j)) !== j) return;
-        // Moving a single color to an empty bottle of the same size changes nothing.
         if (run(a) === a.length && setup.caps[i] === setup.caps[j]) return;
       }
       const all = f.amount === run(a) ? 5 : 0;
@@ -138,7 +124,6 @@ export type Solution =
   | { readonly kind: 'impossible' }
   | { readonly kind: 'unknown' };
 
-/** Depth-first search. `unknown` means it ran out of steps. */
 export function solve(setup: Setup, start: Board, limit = SEARCH_LIMIT): Solution {
   const seen = new Set<string>();
   const kinds = start.map((_, i) => `${kind(setup, i)}${setup.locks[i] ?? ''}:`);
@@ -164,7 +149,6 @@ export function solve(setup: Setup, start: Board, limit = SEARCH_LIMIT): Solutio
   return { kind: left < 0 ? 'unknown' : 'impossible' };
 }
 
-/** The top unit is always visible, and a finished bottle shows everything. */
 export function uncover(setup: Setup, board: Board, hidden: readonly number[]): number[] {
   return board.map((t, i) => (isDone(setup, board, i) ? 0 : Math.min(hidden[i] ?? 0, Math.max(0, t.length - 1))));
 }

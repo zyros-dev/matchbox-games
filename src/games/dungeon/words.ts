@@ -1,4 +1,3 @@
-/** Everything the game says. Short enough for one line on a small phone. */
 import type { Item, Kind } from './rules.ts';
 
 export const NAME: Readonly<Record<Kind, string>> = {
@@ -37,7 +36,6 @@ export const ITEM: Readonly<Record<Item, { name: string; ask: string; none: stri
 
 const WAY = ['up', 'right', 'down', 'left'] as const;
 
-/** A short line at the start of a few early levels. */
 export const NUDGE: Readonly<Record<number, string>> = {
   1: 'Walk up to the rat and tap it.',
   3: 'Press Wait and let them come to you.',
@@ -46,7 +44,6 @@ export const NUDGE: Readonly<Record<number, string>> = {
   7: 'Monsters cannot walk through bodies.',
 };
 
-/** What the hint says. `who` is the monster the move is aimed at. */
 export function advice(kind: string, way: number, who: string | null): string {
   const to = WAY[way] ?? '';
   const words: Record<string, string> = {

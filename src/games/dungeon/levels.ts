@@ -1,7 +1,5 @@
-/** Map, items, turns of torchlight, and the fewest turns that clear the room. The same levels as the first version. */
 export type Level = readonly [map: string, items: string, turns: number, best: number];
 
-// Found by random search. Difficulty climbs from the first level to the last. Keep the order: saves count on it.
 // prettier-ignore
 export const LEVELS: readonly Level[] = [
   ['...../..@../...../..r../.....', '', 7, 2],

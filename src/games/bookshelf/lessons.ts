@@ -1,10 +1,8 @@
-/** The rule cards: each new plate is shown once, with a shelf that satisfies it. */
 import type { Lesson } from '../../components/frame.ts';
 import { color } from '../../theme.ts';
 import { bookArt } from './art.ts';
 import { readLevel } from './levels.ts';
 
-/** A little shelf with these books on it. */
 function shelfArt(books: string): string {
   const { books: list } = readLevel(`1,1|up=${books}`);
   const w = 40;

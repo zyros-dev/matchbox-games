@@ -7,7 +7,7 @@
     "lint": "eslint .",
     "test": "node --test test/*.test.ts",
     "format": "prettier --write .",
-    "check": "npm run types && npm run lint && prettier --check . && npm test && node tools/build.mjs --check"
+    "check": "npm run types && npm run lint && ! grep -rn --include=*.css '/[*]' src && prettier --check . && npm test && node tools/build.mjs --check"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

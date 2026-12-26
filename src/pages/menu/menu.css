@@ -15,7 +15,6 @@ main {
   overflow-x: clip;
   max-width: 460px;
   margin: 0 auto;
-  /* iPhones blur a strip below the status bar. The title starts under it. */
   padding: calc(env(safe-area-inset-top) + 38px) max(18px, env(safe-area-inset-right))
     calc(env(safe-area-inset-bottom) + 40px) max(18px, env(safe-area-inset-left));
 }
@@ -73,7 +72,6 @@ h2 {
 .cell.moving {
   z-index: 3;
 }
-/* A favorite. The star sits on the corner of the box; the space around it counts too. */
 .star {
   position: absolute;
   right: -5px;
@@ -162,7 +160,6 @@ body.in main {
   }
 }
 
-/* Add to home screen */
 .quiet {
   display: block;
   min-height: 44px;

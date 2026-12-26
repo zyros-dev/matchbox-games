@@ -1,11 +1,9 @@
-/** The board, ropes and pegs on a 2D canvas. All sizes are board units; light comes from above. */
 import { color, LIQUIDS, type Mark } from '../../theme.ts';
 import { at, mix } from '../../lib/util.ts';
 import type { Point } from './rules.ts';
 
 type Pen = CanvasRenderingContext2D;
 
-/** How the 100 x 120 board sits on the canvas. A wide stage turns it on its side. */
 export interface View {
   readonly k: number;
   readonly ox: number;
@@ -27,7 +25,6 @@ export function fit(width: number, height: number): View {
 
 export const toView = (v: View, p: Point): Point => (v.turned ? [p[1], 100 - p[0]] : p);
 
-/** Stage pixels to board units. */
 export function toBoard(v: View, x: number, y: number): Point {
   const a = (x - v.ox) / v.k;
   const b = (y - v.oy) / v.k;
@@ -77,7 +74,6 @@ function down(pen: Pen, y: number, h: number, top: string, low: string): CanvasG
   return g;
 }
 
-/** The plum board with its sunken holes. Drawn once for each size. */
 export function drawBoard(pen: Pen, v: View, holes: readonly Point[]): void {
   const { W, H } = v;
   box(pen, 0.8, 4.2, W - 1.6, H, 8, alpha(color.shadow, 0.35));
@@ -96,14 +92,12 @@ export function drawBoard(pen: Pen, v: View, holes: readonly Point[]): void {
   }
 }
 
-/** An empty hole that the held end can go to. */
 export function drawReach(pen: Pen, [x, y]: Point, strong: boolean): void {
   disc(pen, x, y, strong ? 8.2 : 6.4, alpha(color.glow, strong ? 0.3 : 0.16));
   disc(pen, x, y, 4.9, mix(color.shadow, color.glow, strong ? 0.65 : 0.45));
   ring(pen, x, y, strong ? 6.2 : 5.3, strong ? 1.7 : 1.2, color.glow);
 }
 
-/** How far a short rope goes, around the end that stays. */
 export function drawCircle(pen: Pen, v: View, [x, y]: Point, r: number): void {
   pen.save();
   pen.beginPath();
@@ -114,7 +108,6 @@ export function drawCircle(pen: Pen, v: View, [x, y]: Point, r: number): void {
   pen.restore();
 }
 
-/** Points along a rope from a to b whose middle is pushed aside by bend. */
 export function curve(a: Point, b: Point, bend: Point): Point[] {
   const n = Math.max(12, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.6));
   const cx = (a[0] + b[0]) / 2 + bend[0] * 2;
@@ -137,7 +130,6 @@ function stroke(pen: Pen, pts: readonly Point[], width: number, paint: string, d
   pen.stroke();
 }
 
-/** The same line moved sideways: positive is toward the light above. */
 function beside(pts: readonly Point[], by: number): Point[] {
   const first = at(pts, 0);
   const last = at(pts, pts.length - 1);
@@ -151,7 +143,6 @@ function beside(pts: readonly Point[], by: number): Point[] {
   });
 }
 
-/** The light around a rope that touches no other. */
 export function drawGlow(pen: Pen, pts: readonly Point[], rope: number, strength: number): void {
   const c = mix(ropeColor(rope), '#ffffff', 0.4);
   for (const [w, a] of [
@@ -169,7 +160,6 @@ export function drawRope(pen: Pen, pts: readonly Point[], rope: number, raised: 
   stroke(pen, pts, 5.8, mix(base, color.night, 0.62));
   stroke(pen, pts, 4.8, mix(base, color.night, 0.22));
   stroke(pen, beside(pts, 0.5), 3.5, base);
-  // the twist: short slanted strands, dark with a light one behind
   let run = 1.5;
   const strands: [Point, Point][] = [];
   for (let i = 1; i < pts.length; i++) {
@@ -198,7 +188,6 @@ export function drawRope(pen: Pen, pts: readonly Point[], rope: number, raised: 
   stroke(pen, beside(pts, 1.25), 0.85, alpha('#ffffff', 0.5));
 }
 
-/** A bright run along a rope that has just come free. */
 export function drawFlash(pen: Pen, pts: readonly Point[], t: number): void {
   const n = pts.length - 1;
   const from = Math.max(0, Math.floor((t * 1.35 - 0.35) * n));
@@ -277,9 +266,7 @@ function shape(pen: Pen, mark: Mark, r: number, ink: string): void {
   }
 }
 
-/** The iron plate under an end that cannot move. */
 export function drawPlate(pen: Pen, [x, y]: Point): void {
-  // a cold steel, so it reads as metal against the plum
   const iron = mix(color.dim, '#56607a', 0.7);
   box(pen, x - 8.4, y - 6, 18, 17, 2.6, alpha(color.shadow, 0.45));
   box(pen, x - 9, y - 7, 18, 17.6, 2.6, mix(iron, color.night, 0.55));
@@ -294,9 +281,7 @@ export function drawPlate(pen: Pen, [x, y]: Point): void {
 
 export interface PegLook {
   readonly rope: number;
-  /** 0 rests, 1 is picked up. */
   readonly lift: number;
-  /** Wider than tall when above 0: the landing. */
   readonly squash: number;
   readonly scale: number;
 }
@@ -333,7 +318,6 @@ export function drawPeg(pen: Pen, [x, y]: Point, { rope, lift, squash, scale }: 
   pen.restore();
 }
 
-/** A stitched ring round an end that another rope lies on. */
 export function drawTouch(pen: Pen, [x, y]: Point, r: number): void {
   ring(pen, x, y, r, 1.8, alpha(color.night, 0.8));
   pen.setLineDash([(r * Math.PI) / 7, (r * Math.PI) / 10.5]);

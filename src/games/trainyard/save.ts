@@ -1,19 +1,15 @@
-/** A half-played yard: the same fields as the first version wrote. */
 import { isRecord } from '../../lib/util.ts';
 import type { Bits, Yard } from './rules.ts';
 
 export interface State {
   bits: Bits;
-  /** Indexes into the train, front first. */
   order: number[];
   runs: number;
-  /** For undo: switches and order before each change. */
   past: [Bits, number[]][];
 }
 
 const KEPT = 60;
 
-/** Saved positions are unknown until checked. Null means start the level again. */
 export function read(v: unknown, yard: Yard): State | null {
   if (!isRecord(v)) return null;
   const isBits = (b: unknown): b is Bits =>
@@ -31,5 +27,4 @@ export function read(v: unknown, yard: Yard): State | null {
   return { bits, order, runs, past };
 }
 
-/** What goes into the save. */
 export const packed = ({ bits, order, runs, past }: State): State => ({ bits, order, runs, past: past.slice(-KEPT) });

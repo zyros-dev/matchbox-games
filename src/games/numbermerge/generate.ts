@@ -1,7 +1,3 @@
-/**
- * Makes the levels after the first ones. Draws marbles and stamps from a seed, works out the exact chance of every board
- * that random legal play can end on, and asks for one of those boards whose chance fits the wanted difficulty.
- */
 import { Procedural, type Ask, type Rated, type Recipe } from '../../levels/generator.ts';
 import { rng, type Rng } from '../../lib/rng.ts';
 import { at } from '../../lib/util.ts';
@@ -9,16 +5,12 @@ import { FIXED } from './levels.ts';
 import { calc, levelFrom, OPS, type Level, type Op } from './rules.ts';
 
 const FIRST = FIXED.length;
-/** Difficulty is log2(1/p). The last five first levels average 12, and that is a rating of 7. */
 const SCALE = 7 / 12;
 const CLOSE = 0.1;
-/** Wanted numbers stay in the range of the first levels, and mostly in the lower part of it. */
 const HIGH = 89;
 const USUAL = 50;
-/** Some way to win never makes a number above this. */
 const BIG = 150;
 
-/** Every ten levels bring another mix of stamps, with at most two of take away, multiply and divide. */
 const MIXES: readonly (readonly Op[])[] = [
   ['+', '-', '*'],
   ['+', '-', '/'],
@@ -30,7 +22,6 @@ const MIXES: readonly (readonly Op[])[] = [
   ['+', '-', '/'],
 ];
 
-/** How many marbles and stamps, as on the first levels. */
 type Shape = readonly [marbles: number, stamps: number];
 function shapes(goal: number): readonly Shape[] {
   // prettier-ignore
@@ -58,14 +49,11 @@ const taken = new Set(
 );
 
 interface Ending {
-  /** From small to large. */
   readonly list: readonly number[];
-  /** Stamps left, in the order of OPS. */
   readonly left: readonly number[];
   p: number;
 }
 
-/** Every board that uses all the stamps, with the chance that random legal play ends on it. */
 function endings(marbles: readonly number[], stamps: readonly Op[]): Ending[] {
   const left = OPS.map((op) => stamps.filter((s) => s === op).length);
   let layer = new Map<string, Ending>([['', { list: sorted(marbles), left, p: 1 }]]);
@@ -97,7 +85,6 @@ function endings(marbles: readonly number[], stamps: readonly Op[]): Ending[] {
   return [...layer.values()];
 }
 
-/** Whether the board can be reached without any big number on the way. */
 function gently(marbles: readonly number[], stamps: readonly Op[], wanted: readonly number[]): boolean {
   const target = sorted(wanted).join();
   const dead = new Set<string>();
@@ -120,14 +107,12 @@ function gently(marbles: readonly number[], stamps: readonly Op[], wanted: reado
   return walk(marbles, stamps);
 }
 
-/** One of each stamp of the mix, then more of them, in the order + - * /. */
 function stampsFor(random: Rng, mix: readonly Op[], count: number): Op[] {
   const out = random.shuffle(mix).slice(0, count);
   while (out.length < count) out.push(random() < 0.4 ? '+' : random.pick(mix));
   return out.sort((a, b) => OPS.indexOf(a) - OPS.indexOf(b));
 }
 
-/** Numbers from 2 up, at most one of them twice. */
 function marblesFor(random: Rng, count: number, top: number): number[] {
   const out: number[] = [];
   while (out.length < count) {
@@ -151,7 +136,6 @@ class NumberMergeRecipe implements Recipe<Level> {
       .filter(({ list }) => list.every((v) => v > 1 && v <= HIGH && !marbles.includes(v)))
       .filter(({ list }) => new Set(list).size === list.length)
       .map(({ list, p }) => {
-        // Rounded, because phones can differ in the last digits of a logarithm.
         const rating = Math.round(-Math.log2(p) * SCALE * 1000) / 1000;
         return { list, rating, off: Math.abs(rating - goal) };
       })

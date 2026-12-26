@@ -1,4 +1,3 @@
-/** The room as SVG: walls, door, torches, floor stones, pits and pillars, and the marks on the floor. */
 import { color, LIQUIDS } from '../../theme.ts';
 import { at } from '../../lib/util.ts';
 import { rng } from '../../lib/rng.ts';
@@ -7,7 +6,6 @@ import type { Kind, Plan, Pos, Room } from './rules.ts';
 
 export const corner = (room: Room, i: number): [number, number] => [(i % room.w) * 100, Math.floor(i / room.w) * 100];
 
-/** The part of the drawing around the floor, in the same units. */
 export const EDGE = { side: 34, top: 100, bottom: 34 } as const;
 
 const DANGER = at(LIQUIDS, 0).hex;
@@ -21,7 +19,6 @@ function walls(room: Room): string {
 <rect x="${left}" y="${-EDGE.top}" width="${W + 2 * EDGE.side}" height="${H + EDGE.top + EDGE.bottom - 4}" rx="34" fill="${color.plumLow}"/>`;
   const block = (x: number, y: number, w: number, h: number, fill: string): string =>
     `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="11" fill="${fill}"/><path d="M${x + 10} ${y + 4}h${w - 20}" stroke="#a5567a" stroke-width="4" stroke-linecap="round" opacity=".55"/>`;
-  // The far wall is two courses of cut stone.
   for (let r = 0; r < 2; r++) {
     const step = (W + 2 * EDGE.side - 12) / (r ? 5 : 4);
     for (let k = 0; k < (r ? 5 : 4); k++)
@@ -113,7 +110,6 @@ ${torch(Math.max(52, W / 2 - 150))}${torch(Math.min(W - 52, W / 2 + 150))}
 <g class="dots"></g><g class="marks"></g><g class="pick"></g>${pillars(room)}${foes}${sprite(`<g transform="translate(-8 -14) scale(1.16)">${HERO}</g>`, 'hero', 'dn-hero', 30)}<g class="over"></g><g class="fx"></g></svg>`;
 }
 
-/** Red tiles and pale arrows for the plans, and the signs that go on top of the pieces. */
 export function marks(room: Room, s: Pos, plan: readonly Plan[]): { under: string; over: string } {
   let under = '';
   let paths = '';

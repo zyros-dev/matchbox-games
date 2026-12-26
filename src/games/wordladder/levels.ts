@@ -1,8 +1,3 @@
-/**
- * Levels: start word, target word, then any words blocked by wasp nests. Ordered by a measured score: shortest ladder
- * plus log2 of the steps a simulated player needs. The first 3, 4 and 5 letter levels and the first nest sit a little
- * below the curve because each brings something new.
- */
 const DATA = `
 rat cat
 pig pen

@@ -1,9 +1,3 @@
-/**
- * Levels: marbles, stamps (+ - * /), wanted numbers, difficulty. Each was made by playing forward from the marbles, so it
- * can always be solved. Difficulty is log2(1/p), where p is the exact chance that random legal play lights every tag:
- * 1 is a coin toss, 10 is one in a thousand. It climbs evenly inside each group and dips a little when a new stamp
- * arrives. The order is part of players' saves: do not change it. The levels after these are made on the phone: see generate.ts.
- */
 import { isOp, levelFrom, type Level } from './rules.ts';
 
 export const LEVELS: readonly (readonly [marbles: string, stamps: string, wanted: string, difficulty: number])[] = [

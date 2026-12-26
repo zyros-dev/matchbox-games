@@ -1,4 +1,3 @@
-/** Searches every position a room can reach, for hints and tests. */
 import { at } from '../../lib/util.ts';
 import { cleared, movesOf, play, type Move, type Pos, type Room } from './rules.ts';
 
@@ -6,14 +5,12 @@ export interface Solved {
   readonly id: ReadonlyMap<string, number>;
   readonly all: readonly Pos[];
   readonly next: readonly (readonly (readonly [Move, number])[])[];
-  /** The fewest turns to a win from each position, or -1 if none was found. */
   readonly turns: Int32Array;
 }
 
 export const keyOf = (s: Pos): string =>
   String.fromCharCode(s.h + 1, ...s.p.map((x, m) => (at(s.hp, m) ? x * 3 + at(s.hp, m) : 0)), ...s.t);
 
-/** Every position reachable from s within `left` turns. */
 export function solveRoom(room: Room, s: Pos, left: number, limit = 9e4): Solved | null {
   const id = new Map([[keyOf(s), 0]]);
   const all = [s];
@@ -61,7 +58,6 @@ export function solveRoom(room: Room, s: Pos, left: number, limit = 9e4): Solved
   return { id, all, next, turns };
 }
 
-/** A move from s that still wins within `left` turns. */
 export function nextMove(solved: Solved, s: Pos, left: number): Move | null {
   const i = solved.id.get(keyOf(s));
   if (i === undefined || s.down) return null;

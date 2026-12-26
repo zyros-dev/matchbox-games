@@ -1,20 +1,15 @@
-/** Everything on the board that moves, and the clock for it. It runs only while something does. */
 import { Spring } from '../../lib/spring.ts';
 import { at, calmMotion } from '../../lib/util.ts';
 import { color, spring } from '../../theme.ts';
 import * as draw from './draw.ts';
 import { CLEAR, dist, toSegment, type Board, type Move, type Point } from './rules.ts';
 
-/** A rope end being dragged. */
 export interface Drag {
   readonly end: number;
   readonly id: number;
-  /** Where the finger came down, in screen pixels. */
   readonly x: number;
   readonly y: number;
-  /** It was already picked up, so a tap puts it back. */
   readonly was: boolean;
-  /** Where the loose end is, once the finger has moved. */
   point: Point | null;
   raw: Point;
   over: number;
@@ -28,20 +23,16 @@ export interface Shown {
   readonly hint: Move | null;
 }
 
-/** One rope end on screen. Times are from performance.now. */
 interface End {
-  /** Where its glide started, and when. */
   from: Point;
   at: number;
   readonly lift: Spring;
   landed: number;
   refused: number;
-  /** When it drops in at the start of a level. */
   born: number;
 }
 
 interface Rope {
-  /** How far the middle of the rope is pushed aside. */
   readonly bx: Spring;
   readonly by: Spring;
   readonly glow: Spring;
@@ -67,7 +58,6 @@ export class Scene {
     this.canvas.setAttribute('aria-hidden', 'true');
   }
 
-  /** A new level: ends drop into place and the ropes swing. */
   reset(free: readonly boolean[]): void {
     const { board, pos } = this.shown();
     const now = performance.now();
@@ -126,7 +116,6 @@ export class Scene {
     at(this.ends, end).refused = performance.now();
   }
 
-  /** Set a rope swinging, across its own line. */
   swing(i: number, speed: number): void {
     const { board, pos } = this.shown();
     const [ax, ay] = draw.toView(this.view, at(board.level.c, at(pos, 2 * i)));
@@ -135,14 +124,12 @@ export class Scene {
     this.push(i, (-(by - ay) / len) * speed, ((bx - ax) / len) * speed);
   }
 
-  /** The slack rope trails behind a finger that moved from a to b. */
   trail(i: number, a: Point, b: Point): void {
     const [ax, ay] = draw.toView(this.view, a);
     const [bx, by] = draw.toView(this.view, b);
     this.push(i, (ax - bx) * 7, (ay - by) * 7);
   }
 
-  /** Glide an end to the hole it is in now, from wherever it was drawn. */
   travel(e: number, from: Point): void {
     const { board, pos } = this.shown();
     const a = at(this.ends, e);
@@ -190,7 +177,6 @@ export class Scene {
     r.by.speed += y;
   }
 
-  /** Advance the springs. False once everything is at rest. */
   private step(dt: number, now: number): boolean {
     let busy = false;
     for (const r of this.ropes) {
@@ -204,7 +190,6 @@ export class Scene {
     return busy;
   }
 
-  /** Where an end is drawn right now, in board units. */
   private spot(e: number, now: number): Point {
     const { board, pos, drag } = this.shown();
     if (drag?.end === e && drag.point) return drag.over >= 0 ? at(board.level.c, drag.over) : drag.point;
@@ -217,7 +202,6 @@ export class Scene {
     return [a.from[0] + (to[0] - a.from[0]) * q, a.from[1] + (to[1] - a.from[1]) * q];
   }
 
-  /** Draw in board units from here on. */
   private place(pen: CanvasRenderingContext2D): void {
     const { view, sharp } = this;
     pen.setTransform(sharp * view.k, 0, 0, sharp * view.k, sharp * view.ox, sharp * view.oy);
@@ -250,7 +234,6 @@ export class Scene {
     where.forEach((p, e) => {
       if (board.bolted.has(e)) draw.drawPlate(pen, p);
     });
-    // the picked rope goes on top
     const raised = held === null ? -1 : held >> 1;
     const order = ropes.map((_, i) => i).sort((a, b) => Number(a === raised) - Number(b === raised));
     for (const i of order) {
@@ -263,7 +246,6 @@ export class Scene {
         if (!board.reaches(pos, held, c) || (hint && hint[1] !== c)) continue;
         draw.drawReach(pen, onView(c), drag?.over === c || hint?.[1] === c);
       }
-    // a hole under a rope still shows, so it can be found
     pen.globalAlpha = 0.45;
     pen.lineWidth = 1.3;
     pen.strokeStyle = color.cream;
@@ -294,8 +276,6 @@ export class Scene {
       });
     }
 
-    // A crossing shows itself. A rope on or right beside an end hides under the peg, so that end gets a ring once
-    // nothing is on its way.
     if (ends.every((a) => now - a.at >= GLIDE))
       for (const contact of board.contacts(pos)) {
         if (drag?.point && contact.ropes.includes(drag.end >> 1)) continue;

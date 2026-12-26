@@ -1,8 +1,3 @@
-/**
- * 36 cells row by row | gates (side + row or column) | par, the fewest moves.
- * '.' empty, '#' tree, X Y Z taxis, a-p other vehicles. Made offline and measured with the solver. Never edit a level:
- * saved positions refer to it.
- */
 export const LEVELS: readonly string[] = [
   '..........a.XX..a...................|R2|2',
   '...........bXX.a.b...a..............|R2|3',

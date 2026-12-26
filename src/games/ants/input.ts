@@ -1,14 +1,9 @@
-/** One finger on the board: where it lands, where it goes and how it leaves. Points are relative to the stage. */
 export interface Hand {
-  /** Returns false when the touch is not taken. */
   readonly down: (x: number, y: number) => boolean;
-  /** The finger went from one point to another. */
   readonly move: (from: readonly [number, number], to: readonly [number, number]) => void;
-  /** `tap` is false when the system took the finger away. */
   readonly up: (tap: boolean) => void;
 }
 
-/** Returns a function that forgets the finger, for when the board is replaced. */
 export function listen(stage: HTMLElement, hand: Hand): () => void {
   let finger: number | null = null;
   let last: [number, number] = [0, 0];
@@ -25,9 +20,7 @@ export function listen(stage: HTMLElement, hand: Hand): () => void {
     last = to;
     try {
       stage.setPointerCapture(finger);
-    } catch {
-      // The finger has already left.
-    }
+    } catch {}
   });
   stage.addEventListener('pointermove', (e) => {
     if (e.pointerId !== finger) return;

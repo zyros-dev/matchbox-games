@@ -1,4 +1,3 @@
-/** The drawings, as SVG strings. Plants grow upward from 0,0 and stay within 40 to each side and 62 high. */
 import { LIQUIDS, color } from '../../theme.ts';
 import { at } from '../../lib/util.ts';
 import { isPlant, type Plant, type PlantCode, PLANTS } from './rules.ts';
@@ -22,7 +21,6 @@ const glow = (id: string, fill: string, mid = 0.5): string =>
   `<radialGradient id="tr-${id}"><stop offset="0" stop-color="${fill}" stop-opacity="0.95"/><stop offset="${mid}" stop-color="${fill}" stop-opacity="0.4"/><stop offset="1" stop-color="${fill}" stop-opacity="0"/></radialGradient>`;
 const url = (id: string): string => `url(#tr-${id})`;
 
-/** Gradients shared by every drawing. Goes into the page once. */
 export function defs(): string {
   return `<svg class="defs" width="0" height="0" aria-hidden="true"><defs>${[
     gradient('leaf', '#a4e65a', '#3f9b3a'),
@@ -49,7 +47,6 @@ export function defs(): string {
   ].join('')}</defs></svg>`;
 }
 
-/** A leaf-shaped blade from 0,0 upward, turned by `turn`. */
 const blade = (turn: number, len: number, half: number, fill: string): string =>
   `<g transform="rotate(${turn})">${path(`M0 0C${-half} ${-len * 0.25} ${-half} ${-len * 0.72} 0 ${-len}C${half} ${-len * 0.72} ${half} ${-len * 0.25} 0 0Z`, fill)}${line(`M0 -4V${-len * 0.74}`, 'rgba(255,255,255,0.35)', 2.4)}</g>`;
 
@@ -61,9 +58,7 @@ const flower = (x: number, y: number, r: number, fill: string, mid: string): str
     .join('') + dot(x, y, r * 0.36, mid);
 
 interface Drawing {
-  /** Droops when the plant is unhappy. */
   readonly leaf: string;
-  /** Opens when it is happy. */
   readonly bloom: string;
 }
 
@@ -246,7 +241,6 @@ const stone = (): string =>
   dot(26, 76, 6, '#8fbf4a') +
   dot(34, 79, 4.5, '#a9d65a');
 
-/** A little hill of soil for things that are rooted and cannot be moved. */
 const mound = (): string =>
   ellipse(50, 75, 39, 10, '#1b0712') +
   ellipse(49, 72, 34, 8, '#6a3a35') +
@@ -260,7 +254,6 @@ const pot = (): string =>
   line('M27 55H50', 'rgba(255,220,200,0.6)', 3) +
   ellipse(50, 53, 25, 3.5, '#3a1822');
 
-/** A wooden coaster under a lamp or dish that can be moved. */
 const coaster = (): string =>
   ellipse(50, 90, 34, 7, '#33142a') +
   ellipse(50, 87, 34, 7, color.wood) +
@@ -272,7 +265,6 @@ const dropShape = 'M0 -10C4 -4 7.8 -1 7.8 3.2A7.8 7 0 01-7.8 3.2C-7.8 -1 -4 -4 0
 
 interface Pip {
   readonly body: string;
-  /** True for a light or water that reaches the plant. */
   readonly got: boolean;
 }
 
@@ -292,10 +284,6 @@ function pips(need: number, got: number, shape: string, full: string): Pip[] {
   });
 }
 
-/**
- * The needs under a plant: empty means still missing, full means it has it, red with a cross means too much, struck
- * out means it wants none. Pips from `fresh` upward pop in.
- */
 export function tag(plant: Plant, l: number, v: number, before?: readonly [number, number]): string {
   const light = pips(plant.light, l, sunShape, SUN);
   const water = pips(plant.water, v, dropShape, WATER);
@@ -318,7 +306,6 @@ export function tag(plant: Plant, l: number, v: number, before?: readonly [numbe
   );
 }
 
-/** One whole space: a lamp, dish, stone or plant. Potted and coaster things can move, rooted ones stand in soil. */
 export function thing(c: string, rooted: boolean, l = 0, v = 0): string {
   let body: string;
   if (c === '#') body = stone();

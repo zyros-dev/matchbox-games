@@ -1,13 +1,10 @@
-/** The island's tiles and little models, as SVG strings. Light comes from above. */
 import type { Space } from './rules.ts';
 
-/** Half width, half height and row step of a space, and the height of its foot. */
 export const HW = 43.3;
 export const HH = 40;
 export const ROW = 60;
 export const FOOT = 13;
 
-/** Center of the neighbor on each side, from this space. */
 export const SIDES: readonly (readonly [number, number])[] = [
   [HW * 2, 0],
   [HW, ROW],
@@ -17,7 +14,6 @@ export const SIDES: readonly (readonly [number, number])[] = [
   [HW, -ROW],
 ];
 
-/** A six sided tile with round corners, `m` smaller than the space. */
 export function hex(m = 0, round = 9): string {
   const w = HW - m;
   const h = HH - m;
@@ -50,7 +46,6 @@ const at = (x: number, y: number, s: number, body: string): string =>
   `<g transform="translate(${x} ${y}) scale(${s})">${body}</g>`;
 const shade = (x: number, y: number, rx: number, ry: number): string =>
   `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#0a020e" opacity=".28"/>`;
-/** A lit window with a warm halo. */
 const window_ = (x: number, y: number, w: number, h: number): string =>
   `<rect x="${x - 2.5}" y="${y - 2.5}" width="${w + 5}" height="${h + 5}" rx="4" fill="#ffc34d" opacity=".32"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="#ffdc6e"/>`;
 
@@ -111,7 +106,6 @@ const block =
   path('M2-3L11-8V2L2 7Z', '#8d84a0') +
   path('M-9-7L0-12L11-8L2-3Z', '#f6f1fa');
 
-/** Ground color, then the darker foot. */
 const GROUND: Readonly<Record<Space, readonly [string, string]>> = {
   '': ['#4f7f68', '#24483f'],
   G: ['#5cae4e', '#2a5c33'],
@@ -217,7 +211,6 @@ const MODEL: Readonly<Record<Space, () => string>> = {
     path('M13-21L19-27L25-13L18-17L15-10Z', '#e6dcee'),
 };
 
-/** A whole tile: foot, face, light edge and what stands on it. */
 export function tile(kind: Space): string {
   const [face, foot] = GROUND[kind];
   return (
@@ -228,26 +221,22 @@ export function tile(kind: Space): string {
   );
 }
 
-/** A tile on its own, for the tray and the rule cards. */
 export function tileIcon(kind: Space): string {
   return `<svg viewBox="-46 -58 92 114" aria-hidden="true">${tile(kind)}</svg>`;
 }
 
 export const signed = (n: number): string => (n > 0 ? `+${n}` : String(n));
 
-/** The number on a space: what the tile would earn there. */
 export function badge(n: number): string {
   if (n === 0) return `<text class="zero" y="9">0</text>`;
   return `<g class="badge${n < 0 ? ' minus' : ''}"><rect x="-23" y="-17" width="46" height="34" rx="17"/><text y="10">${signed(n)}</text></g>`;
 }
 
-/** The hint's mark on a space. */
 export const flag =
   `<path class="ring" d="${hex(3)}"/>` +
   line('M0 12V-34', '#4a1a10', 5) +
   path('M2-35L30-25Q31-24 30-23L2-13Z', '#ffae1a', 'stroke="#4a1a10" stroke-width="2.500" stroke-linejoin="round"');
 
-/** Little picture for a rule card: the new tile between the things it cares about. */
 export function lessonArt(kind: Space, near: readonly Space[], n: number): string {
   const [left = '', right] = near;
   const spot = (x: number, y: number, k: Space): string => `<g transform="translate(${x} ${y})">${tile(k)}</g>`;

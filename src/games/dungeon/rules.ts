@@ -1,9 +1,3 @@
-/**
- * One turn: you act, then every marked tile is struck, then monsters walk, then they show their next plan.
- * A plan depends only on where everybody stands, so a position holds nothing hidden.
- *
- * Moves: g0-g3 step or strike (up right down left), w wait, k0-k3 kick, n0-n3 knife, h0-h3 hook, s0.. swap with monster.
- */
 import { at } from '../../lib/util.ts';
 
 export type Kind = 'r' | 'a' | 'b' | 't' | 's' | 'w';
@@ -13,7 +7,6 @@ export type Move = string;
 export const ITEMS: readonly Item[] = ['k', 'n', 'h', 's'];
 const HEALTH: Readonly<Record<Kind, number>> = { r: 1, a: 1, b: 1, t: 2, s: 1, w: 1 };
 
-/** h your tile, p monster tiles, hp monster health (0 is gone), t uses left of each item, down when you were hit. */
 export interface Pos {
   h: number;
   p: number[];
@@ -29,9 +22,7 @@ export interface Room {
   readonly kinds: readonly Kind[];
   readonly wall: readonly boolean[];
   readonly pit: readonly boolean[];
-  /** For every tile the tile up, right, down and left of it, or -1. */
   readonly side: readonly (readonly number[])[];
-  /** The same for the four diagonals. */
   readonly corner: readonly (readonly number[])[];
   readonly start: Pos;
 }
@@ -54,7 +45,6 @@ const DIAG: readonly Step[] = [
 
 const isKind = (c: string): c is Kind => c in HEALTH;
 
-/** map: rows split by '/'. . floor, # pillar, o pit, @ you, or a monster letter. items: 'k1n2'. */
 export function makeRoom(map: string, items = ''): Room {
   const rows = map.split('/');
   const w = at(rows, 0).length;
@@ -101,7 +91,6 @@ const next = (room: Room, i: number, d: number): number => at(at(room.side, i), 
 
 const open = (room: Room, j: number): boolean => j >= 0 && !at(room.wall, j);
 
-/** Steps from every tile to you, for walkers or for the bat. */
 function distances(room: Room, h: number, flies: boolean): number[] {
   const d = Array.from({ length: room.n }, () => 99);
   const q = [h];
@@ -123,7 +112,6 @@ function distances(room: Room, h: number, flies: boolean): number[] {
   return d;
 }
 
-/** The tiles monster m will hit from where it stands, or null if you are out of its reach. */
 function strike(room: Room, s: Pos, k: Kind, i: number): number[] | null {
   if (k === 'w') return [s.h, ...at(room.corner, s.h).filter((j) => open(room, j))];
   if (k === 'b') return at(room.corner, i).includes(s.h) ? [s.h] : null;
@@ -144,7 +132,6 @@ function strike(room: Room, s: Pos, k: Kind, i: number): number[] | null {
   return null;
 }
 
-/** The plan of every monster: tiles it will hit, a tile it will walk to, or nothing. */
 export function plans(room: Room, s: Pos): Plan[] {
   const taken = new Set<number>();
   const found: (number[] | undefined)[] = [];
@@ -223,7 +210,6 @@ export function movesOf(room: Room, s: Pos): Move[] {
   );
 }
 
-/** The tile a player taps to make move a. */
 export function target(room: Room, s: Pos, a: Move): number {
   const d = Number(a[1]);
   if (a.startsWith('n') || a.startsWith('h')) return s.p[firstInLine(room, s, s.h, d)] ?? -1;
@@ -234,7 +220,6 @@ export function target(room: Room, s: Pos, a: Move): number {
 
 const copy = (s: Pos): Pos => ({ h: s.h, p: [...s.p], hp: [...s.hp], t: [...s.t], down: s.down });
 
-/** Plays one legal move. `film`, if given, collects the three moments of the turn for the animation. */
 export function play(room: Room, s: Pos, a: Move, film?: Pos[]): Pos {
   const plan = plans(room, s);
   const n = copy(s);

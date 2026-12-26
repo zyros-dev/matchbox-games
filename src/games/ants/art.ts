@@ -1,6 +1,3 @@
-/**
- * Drawings for Ant colony. Each thing is drawn in a box from -50 to 50 with the light from above. Ants face right.
- */
 import { color, LIQUIDS } from '../../theme.ts';
 import { at, mix } from '../../lib/util.ts';
 
@@ -20,7 +17,6 @@ export const EARTH = {
   lip: mix(color.wood, color.woodLight, 0.25),
 } as const;
 
-/** Bits that fly when earth is dug. */
 export const CRUMBS = [EARTH.lip, EARTH.clod, EARTH.grit, color.stickLow] as const;
 
 const shine = (x: number, y: number, rx: number, ry: number, turn = -30): string =>
@@ -28,7 +24,6 @@ const shine = (x: number, y: number, rx: number, ry: number, turn = -30): string
 
 interface AntLook {
   readonly body: string;
-  /** A light edge, so the ant stands out on dark earth. */
   readonly rim: string;
   readonly eye?: string;
 }
@@ -37,7 +32,6 @@ export const WORKER: AntLook = { body: INK, rim: color.woodLight };
 const RIVAL: AntLook = { body: RED, rim: color.cream, eye: color.cream };
 const SOLDIER: AntLook = { body: mix(TEAL, color.night, 0.55), rim: color.cream };
 
-/** An ant with a clear head, two feelers and six legs. The two halves of the legs move in turn when it walks. */
 export function ant(look: AntLook = WORKER, jaws = false): string {
   const legs = [
     ['M6 0L14-16 24-22', 'M-4 0L-20 16-30 19', 'M1 0L-2 18-10 26'],
@@ -89,7 +83,6 @@ const blueberry = (): string =>
   `<circle cy="2" r="32" fill="${LIQUIDS[1].hex}"/><path d="M17-25A32 32 0 01-20 27 36 36 0 0017-25Z" fill="${mix(LIQUIDS[1].hex, color.night, 0.35)}"/><path d="M-9-19l5 7 7-7 2 10 9 1-7 7 4 7-10-2-5 7-5-8-9-1 6-7Z" fill="${mix(LIQUIDS[1].hex, color.night, 0.6)}"/>${shine(-17, -10, 8, 5)}`;
 
 export const FOODS = [berry, leaf, seed, crumb, mushroom, blueberry] as const;
-/** What a worker carries home from each kind of food. */
 export const LOADS = [
   RED,
   GREEN,
@@ -117,11 +110,9 @@ export function stone(shape: number): string {
 
 const CLAY = mix(LIQUIDS[6].hex, color.dim, 0.72);
 
-/** Hard clay: a slab with a paper tag that says it takes two digs. */
 export const clay = (): string =>
   `<rect x="-45" y="-41" width="90" height="87" rx="22" fill="${mix(CLAY, color.night, 0.5)}"/><rect x="-45" y="-45" width="90" height="84" rx="22" fill="${CLAY}"/><path d="M-32-33Q0-40 30-33M-40 17L-20 6-24-8M40-6L24 0" fill="none" stroke="${mix(CLAY, color.cream, 0.45)}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cy="2" r="21" fill="${color.label}"/><text y="14" text-anchor="middle" font-size="35" font-weight="900" fill="${color.glowInk}">2</text>`;
 
-/** The queen's little crown on the ant that stays at home. */
 export const queen = (): string =>
   `<g transform="translate(-4 4) scale(.82)">${ant()}</g><path d="M2-12L4-34 12-23 20-36 27-22 35-30 33-10Z" fill="${YELLOW}" stroke="${color.glowEdge}" stroke-width="4" stroke-linejoin="round"/>`;
 

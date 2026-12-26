@@ -27,7 +27,6 @@ void test('each tile earns by its rule', () => {
   board[0] = 'F';
   board[1] = 'G';
   board[3] = 'V';
-  // Space 4 is in the middle of the second row, which sits half a space to the right.
   assert.equal(earn(m, board, 4, 'M'), 1 * -1);
   assert.equal(earn(m, board, 4, 'V'), 1);
   assert.equal(earn(m, board, 4, 'K'), 4);

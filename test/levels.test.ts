@@ -37,7 +37,6 @@ void test('a player who finished the old last level goes on with the next', () =
   assert.equal(readSave({ level: 48, max: 48, won: [47] }, FAR).max, 48);
 });
 
-/** A generator that counts its work: level 7 is the text "7". */
 class Fake implements Generator<string> {
   calls = 0;
   make(level: number): string {

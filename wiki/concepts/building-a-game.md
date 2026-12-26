@@ -39,10 +39,9 @@ Split a file when it passes about 400 lines. Import with the `.ts` ending. A par
 SVG and HTML, or a plain 2D canvas for things like light and ropes. No PixiJS: it adds about 100 KB to a game, and the owner plays on a phone network. An Ember game should be under 60 KB.
 
 ## The frame
-`Frame.open(game)` makes the page: progress, title, tools, options, level list, rule cards, win and lose cards, saves. A game fills `frame.stage`. Read the comments in `src/components/frame.ts`. A complete example:
+`Frame.open(game)` makes the page: progress, title, tools, options, level list, rule cards, win and lose cards, saves. A game fills `frame.stage`. Its types are in `src/components/frame.ts`, and [[code-notes]] has what they don't say. A complete example:
 
 ```ts
-// main.ts
 import { Frame, type Rules } from '../../components/frame.ts';
 import { piece } from '../../components/piece.ts';
 import { feel } from '../../feel/feel.ts';
@@ -63,7 +62,6 @@ function sample(frame: () => Frame): Rules {
   const pieces = (): HTMLElement[] => [...frame().stage.querySelectorAll<HTMLElement>('.lamp')];
   const lit = (): number => lamps.filter(Boolean).length;
 
-  /** Bring the picture in line with the state. Safe to call at any time. */
   const show = (): void => {
     pieces().forEach((e, i) => {
       e.classList.toggle('lit', at(lamps, i));
@@ -82,7 +80,7 @@ function sample(frame: () => Frame): Rules {
     }
     past.push(lamps);
     lamps = lamps.map((on, k) => on || k === i);
-    frame().save({ lamps, past }); // the state first, then the show
+    frame().save({ lamps, past });
     show();
     feel.finish(e, lit() - 1, frame().sparks, EMBERS);
     if (lit() === lamps.length) frame().win(`${past.length} taps`);
@@ -91,7 +89,7 @@ function sample(frame: () => Frame): Rules {
   return {
     id: 'sample',
     title: 'Sample',
-    levels: new FixedLevels(LEVELS), // or EndlessLevels, see generated-levels
+    levels: new FixedLevels(LEVELS),
     lessons: [{ id: 'basics', title: 'Lamps', text: 'Tap every lamp to light it.', from: 1 }],
     tools: [
       { id: 'undo', label: 'Undo', icon: 'undo', act: () => {
@@ -119,7 +117,7 @@ function sample(frame: () => Frame): Rules {
       show();
       arrive(pieces());
     },
-    resize: () => undefined, // CSS does the layout here. Measured layouts go in this function.
+    resize: () => undefined,
     solve: () => {
       while (lit() < lamps.length) tap(lamps.indexOf(false));
     },
@@ -129,13 +127,11 @@ function sample(frame: () => Frame): Rules {
 void Frame.open(sample);
 ```
 ```ts
-// save.ts
 import { isRecord } from '../../lib/util.ts';
 export interface State {
   lamps: boolean[];
   past: boolean[][];
 }
-/** Saved positions are unknown until checked. Null means start the level again. */
 export function read(v: unknown, level: number): State | null {
   if (!isRecord(v)) return null;
   const { lamps, past } = v;

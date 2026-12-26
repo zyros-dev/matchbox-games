@@ -1,4 +1,3 @@
-/** Where the carriages are during a run: along the siding, round the loop, then down the yard. */
 import { at } from '../../lib/util.ts';
 import type { Layout } from './layout.ts';
 import type { Route } from './rules.ts';
@@ -6,21 +5,16 @@ import type { Route } from './rules.ts';
 export interface Spot {
   readonly x: number;
   readonly y: number;
-  /** Heading in degrees. */
   readonly deg: number;
-  /** How far the roof leans out in a bend, in pixels. */
   readonly lean: number;
-  /** It has gone into its station. */
   readonly inside: boolean;
 }
 
-/** Pixels in the time of one row, before the first switch. */
 export const cruise = (g: Layout): number => Math.max(g.gapAlong * 2.2, g.gapCar);
 
 const turned = (from: number, to: number): number => ((to - from + 540) % 360) - 180;
 const limit = (deg: number): number => Math.max(-30, Math.min(30, deg));
 
-/** `t` counts rows of track since the start. `lead` is the path of `g.lead`. */
 export function whereAt(g: Layout, lead: SVGPathElement, routes: readonly Route[], depth: number, t: number): Spot[] {
   const length = lead.getTotalLength();
   const wait = length / cruise(g);
@@ -33,7 +27,6 @@ export function whereAt(g: Layout, lead: SVGPathElement, routes: readonly Route[
   return routes.map((route, i): Spot => {
     const k = t - wait - i;
     if (k < 0) {
-      // Still on the siding or in the loop.
       const d = length - Math.min(-k * cruise(g), length + i * g.gapCar);
       if (d <= 0) {
         const [x, y] = g.siding(-d);

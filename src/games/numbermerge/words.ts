@@ -1,4 +1,3 @@
-/** The words on screen: tips, rule cards and names. */
 import type { Lesson } from '../../components/frame.ts';
 import { lessonArt } from './art.ts';
 import { LEVELS } from './levels.ts';
@@ -16,7 +15,6 @@ export const TIP: Readonly<Record<number, string>> = {
 
 export const NAME: Readonly<Record<Op, string>> = { '+': 'Add', '-': 'Take away', '*': 'Multiply', '/': 'Divide' };
 
-/** The line under the level title. After the first levels it shows the stamps in the mix. */
 export function topic(n: number, stamps: readonly Op[]): string {
   if (n > LEVELS.length) return [...new Set(stamps)].map((op) => SIGN[op]).join(' ');
   return n < 9 ? 'Adding' : n < 17 ? 'Taking away' : n < 28 ? 'Multiplying' : n < 37 ? 'Dividing' : 'All four';

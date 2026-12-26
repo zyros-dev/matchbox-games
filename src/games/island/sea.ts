@@ -1,8 +1,6 @@
-/** The night sea around the island and where the island lies in it. */
 import { FOOT, hex, HH, HW, tile } from './art.ts';
 import type { Space } from './rules.ts';
 
-/** Scale and shift from island units to pixels. */
 export interface View {
   readonly s: number;
   readonly x: number;
@@ -11,7 +9,6 @@ export interface View {
 
 export type Spots = readonly (readonly [number, number])[];
 
-/** The largest view that shows the whole island in W by H pixels. */
 export function fit(spots: Spots, W: number, H: number): View {
   const xs = spots.map((p) => p[0]);
   const ys = spots.map((p) => p[1]);
@@ -23,7 +20,6 @@ export function fit(spots: Spots, W: number, H: number): View {
   return { s, x: W / 2 - ((x0 + x1) / 2) * s, y: H / 2 - ((y0 + y1) / 2) * s };
 }
 
-/** Waves, shallows, the tiles, and empty layers for the numbers and for things in the air. */
 export function sea(spots: Spots, board: readonly Space[], view: View, W: number, H: number): string {
   let waves = '';
   for (let y = 22, row = 0; y < H - 10; y += 38, row++)

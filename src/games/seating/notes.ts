@@ -1,4 +1,3 @@
-/** What the guests say. Each has steady tastes, so the notes agree from one wedding to the next. */
 import type { Kind } from './rules.ts';
 
 export type Tastes = Partial<Record<Kind, string>> & { readonly end: readonly [string, string] };

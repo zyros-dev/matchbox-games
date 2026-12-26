@@ -1,16 +1,10 @@
-/**
- * Offers to put Matchbox on the home screen. Shown once by itself, on the way back to the menu after a first win.
- * Early on purpose: on iPhone the home screen copy keeps its own progress. A link at the end of the menu opens it again.
- */
 import { button } from '../../components/button.ts';
 import { sound } from '../../feel/sound.ts';
 import { byId, writeText } from '../../lib/util.ts';
 
 const SHOWN = 'matchbox-install';
-/** With more levels than this behind them, players would lose too much by starting again. */
 const FEW = 8;
 
-/** Android browsers offer this. TypeScript does not know it yet. */
 interface InstallEvent extends Event {
   prompt: () => Promise<unknown>;
 }
@@ -23,10 +17,6 @@ const installed =
   matchMedia('(display-mode: standalone)').matches || ('standalone' in navigator && navigator.standalone === true);
 
 const agent = navigator.userAgent;
-/**
- * Other iPhone browsers, and pages opened inside apps like Instagram, can't be trusted to add a full-screen icon. Brave
- * calls itself Safari, but gives itself away.
- */
 const safari =
   agent.includes('Safari/') &&
   !/CriOS|FxiOS|EdgiOS|OPT\/|OPiOS|DuckDuckGo|GSA\/|FBAN|FBAV|Instagram|Line\//.test(agent);
@@ -50,7 +40,6 @@ addEventListener('beforeinstallprompt', (e) => {
   offer = e;
 });
 
-/** A link for the end of the menu, or nothing where it makes no sense. */
 export function installLink(): string {
   return !installed && (apple || android)
     ? '<button id="install" type="button" class="quiet">Add to home screen</button>'

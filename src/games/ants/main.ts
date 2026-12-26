@@ -1,4 +1,3 @@
-/** Ant colony: connects the rules, the save and the picture. */
 import { Frame, type Rules } from '../../components/frame.ts';
 import { FixedLevels } from '../../levels/supply.ts';
 import { arrive, pop, shake } from '../../feel/motion.ts';
@@ -34,7 +33,6 @@ import { crunch, tumble } from './sounds.ts';
 import './ants.css';
 
 interface Stroke {
-  /** The tunnels before this drag, for undo. */
   readonly was: number[];
   moved: boolean;
   readonly down: number;
@@ -52,14 +50,10 @@ function ants(frame: () => Frame): Rules {
   let pen = L.nest;
   let level = 1;
   let stroke: Stroke | null = null;
-  /** A drag is still going: winning in the middle of one ends it. */
   const dragging = (): boolean => stroke !== null;
   let refused = '';
-  /** Set once the stage is listened to. */
   let letGo: (() => void) | null = null;
-  /** Stops the walk home, while there is one. */
   let halting: (() => void) | null = null;
-  /** Stops the ants that run to food just reached. */
   let visits: (() => void)[] = [];
 
   const view = (): Board => {
@@ -83,7 +77,6 @@ function ants(frame: () => Frame): Rules {
     frame().tool('undo').disabled = !past.length || marching();
   };
 
-  /** Level 1 shows the way with a row of dots until the first dig. */
   const guide = (): void => {
     const fx = view().one('.fx');
     if (!fx) return;
@@ -133,7 +126,6 @@ function ants(frame: () => Frame): Rules {
     frame().win(`${food} home, ${spare ? `with ${count(spare, 'dig')} to spare` : 'using every dig'}.`);
   };
 
-  /** The walk home: ants go out along the tunnels and each brings a bite back. A tap skips it. */
   const walkHome = (): void => {
     halt();
     stroke = null;
@@ -162,7 +154,6 @@ function ants(frame: () => Frame): Rules {
     });
   };
 
-  /** Ants run out to food that was just reached. */
   const visit = (goal: number): void => {
     const fx = view().one('.fx');
     const thing = view().thing(goal);
@@ -182,7 +173,6 @@ function ants(frame: () => Frame): Rules {
     blocked(frame(), view(), L, why, c);
   };
 
-  /** The digging ant goes to a square next to it. */
   const go = (c: number): boolean => {
     const before = par;
     const s = step(L, par, pen, c);
@@ -219,7 +209,6 @@ function ants(frame: () => Frame): Rules {
     return true;
   };
 
-  /** A drag or a hint is over: remember it for undo. */
   const close = (): void => {
     const s = stroke;
     stroke = null;
@@ -238,7 +227,6 @@ function ants(frame: () => Frame): Rules {
     }
   };
 
-  /** A finger lands on square c. */
   const begin = (c: number): void => {
     refused = '';
     frame().say('');
@@ -288,7 +276,6 @@ function ants(frame: () => Frame): Rules {
     }
   };
 
-  /** A tap on a tunnel fills it in from there to its end. */
   const fillIn = (c: number): void => {
     const up = at(par, c);
     const before = par;
@@ -330,7 +317,6 @@ function ants(frame: () => Frame): Rules {
     tumble();
   };
 
-  /** Dig the next tunnel of a plan that fits, or else fill in what spoils it. */
   const help = (): void => {
     if (marching()) return;
     stroke = null;
@@ -373,7 +359,6 @@ function ants(frame: () => Frame): Rules {
       return true;
     },
     move: (from, [x, y]) => {
-      // Follow the finger square by square, however fast it was.
       const n = Math.ceil(Math.hypot(x - from[0], y - from[1]) / (view().S * 0.2)) || 1;
       for (let k = 1; k <= n && dragging(); k++) {
         const c = view().cellAt(from[0] + ((x - from[0]) * k) / n, from[1] + ((y - from[1]) * k) / n, 0.12);
@@ -385,7 +370,7 @@ function ants(frame: () => Frame): Rules {
 
   const draw = (): void => {
     board = new Board(frame().stage, L, level);
-    frame().stage.insertAdjacentHTML('beforeend', hapticSwitch()); // one for the whole board
+    frame().stage.insertAdjacentHTML('beforeend', hapticSwitch());
     show();
   };
 
@@ -408,12 +393,10 @@ function ants(frame: () => Frame): Rules {
       const state = read(saved, L);
       ({ par, past } = state ?? { par: fresh(L), past: [] });
       frame().stage.classList.add('ants');
-      // The line under the title first: it takes room from the stage.
       counts();
       draw();
       arrive(view().svg.querySelectorAll<SVGElement>('[data-i]'), 24);
       letGo ??= listen(frame().stage, hand);
-      // A position that was won just before the game closed finishes its walk.
       if (state && isWon(L, par)) walkHome();
     },
     resize: () => {

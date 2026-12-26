@@ -1,4 +1,3 @@
-/** The whole yard: one drawing, with an unseen button over each switch and carriage. */
 import { piece } from '../../components/piece.ts';
 import { at } from '../../lib/util.ts';
 import { carArt, defs, floor, rod, stationArt, switchArt, track } from './art.ts';
@@ -48,7 +47,6 @@ export function board(yard: Yard, order: readonly number[], g: Layout): string {
       return `<g class="house" data-lane="${lane}" transform="translate(${cx} ${cy})"><g class="pop">${stationArt(letter, need, houseW, houseH)}</g></g>`;
     })
     .join('');
-  // A little arrow at the front of the train says which carriage leaves first.
   const [ax, ay] = g.siding(-g.gapCar * 0.5 - u * 0.2);
   const couplers = yard.loose
     ? ''

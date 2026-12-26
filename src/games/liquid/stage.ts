@@ -1,4 +1,3 @@
-/** Draws the board with PixiJS and plays the pours. It knows nothing about winning or saving. */
 import { Application, Container, Graphics } from 'pixi.js';
 import { Bottle, bottleArt, type BottleArt, type Unit } from './bottle.ts';
 import { Particles } from '../../pixi/particles.ts';
@@ -27,7 +26,6 @@ export interface PourOrder {
   readonly to: number;
   readonly amount: number;
   readonly color: number;
-  /** The color that appears when the pour mixes. */
   readonly made: number | null;
   readonly done: () => void;
 }
@@ -72,7 +70,6 @@ export class Stage {
     return new Stage(app, area);
   }
 
-  /** Wake the clock. It stops by itself when nothing moves, to save battery. */
   wake(): void {
     if (!this.app.ticker.started) this.app.ticker.start();
   }
@@ -83,7 +80,6 @@ export class Stage {
       valve: at(setup.valves, i),
       lock: setup.locks[i] ?? null,
     }));
-    // Keep the bottles that are still right, from the first one on.
     const same = this.bottles.findIndex(({ kind }, i) => {
       const k = kinds[i];
       return k?.cap !== kind.cap || k.valve !== kind.valve || k.lock !== kind.lock;
@@ -108,7 +104,6 @@ export class Stage {
     this.wake();
   }
 
-  /** Set one bottle to its final contents. */
   settle(index: number, tube: readonly number[], covered: number, marks: boolean): void {
     const bottle = at(this.bottles, index);
     const wasHidden = bottle.units[covered]?.hidden === true && tube.length > covered;
@@ -130,7 +125,6 @@ export class Stage {
     this.wake();
   }
 
-  /** Place everything again. Returns the box of each bottle and the shelf heights, in screen pixels. */
   layout(): { boxes: DOMRectReadOnly[]; shelves: number[] } {
     const area = this.area.getBoundingClientRect();
     const plan = arrange(
@@ -151,7 +145,6 @@ export class Stage {
     return { boxes, shelves: plan.shelves.map((y) => area.top + y) };
   }
 
-  /** New level: the bottles drop onto the shelves one after another. */
   arrive(): void {
     if (calmMotion()) return;
     this.bottles.forEach((b, i) => {
@@ -192,7 +185,6 @@ export class Stage {
     return this.pours.length > 0;
   }
 
-  /** Finish pours at once, all of them or only those that use a bottle. */
   hurry(index?: number): void {
     const b = index === undefined ? null : at(this.bottles, index);
     for (const p of [...this.pours]) if (!b || p.from === b || p.to === b) this.finish(p, true);
@@ -210,7 +202,6 @@ export class Stage {
       this.wake();
       return;
     }
-    // The body of the bottle stays toward the middle of the screen.
     const turn = b.view.x > this.app.screen.width / 2 || (b.view.x === a.view.x && b.view.x > 0) ? 1 : -1;
     a.lipSide = turn > 0 ? 'right' : 'left';
     const lip = LIP[a.lipSide][0];
@@ -231,7 +222,6 @@ export class Stage {
     this.wake();
   }
 
-  /** The cork drops in and embers fly. */
   complete(index: number): void {
     const b = at(this.bottles, index);
     b.corked = true;
@@ -267,7 +257,6 @@ export class Stage {
       size: 6,
       gravity: -90,
     });
-    // The neighbors feel it.
     this.bottles.forEach((other) => {
       const near = Math.hypot(other.view.x - x, other.view.y - y);
       if (other !== b && near < tall * 1.1) {
@@ -278,7 +267,6 @@ export class Stage {
     this.wake();
   }
 
-  /** Colors met and became a new one. */
   mixed(index: number, color: number): void {
     if (calmMotion()) return;
     const b = at(this.bottles, index);
@@ -299,7 +287,6 @@ export class Stage {
     this.wake();
   }
 
-  /** Show which locks are off. With `play`, one that opens now flies off. */
   setLocks(open: readonly boolean[], play = false): void {
     this.bottles.forEach((b, i) => {
       const off = (open[i] ?? true) ? 1 : 0;
@@ -388,7 +375,6 @@ export class Stage {
     for (const b of this.bottles) busy = b.step(dt) || busy;
     busy = this.particles.step(dt) || busy;
     if (!busy) {
-      // Draw this last frame, then rest.
       this.app.render();
       this.app.ticker.stop();
     }
@@ -411,7 +397,6 @@ export class Stage {
     from.dx = p.dx * near;
     from.dy = p.dy * near - Math.sin(near * Math.PI) * 12;
     from.drained = moved;
-    // Each unit poured turns one unit already there into the new color too.
     to.gained = p.made === null ? moved : moved * 2;
     to.drained = p.made === null ? 0 : moved;
     const tip = from.glass.spillAngle(p.start - moved);
@@ -446,7 +431,6 @@ export class Stage {
     const lip = p.from.lipAt();
     const x = p.to.view.x;
     const end = p.to.surfaceAt();
-    // The tail falls away once the pour ends.
     const top = lip.y + (end - lip.y) * Math.min(1, back / 0.35);
     const first = Math.min(1, (p.age - time.reach) / 70);
     const bottom = lip.y + (end - lip.y) * first;

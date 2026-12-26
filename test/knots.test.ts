@@ -79,7 +79,6 @@ void test('a damaged save gives null', () => {
   assert.equal(read({ p: start }, at(LEVELS, 40)), null);
 });
 
-/** Levels 49 to 88, and some from far beyond. */
 const SOME = [...Array.from({ length: 40 }, (_, i) => 49 + i), 777, 2001, 12345, 1000003];
 
 void test('levels made on the phone are solved by their moves and near the wanted rating', () => {
@@ -105,7 +104,6 @@ void test('levels made on the phone are solved by their moves and near the wante
 });
 
 void test('the same number always gives the same level', () => {
-  // A player's half played level is saved as moves on it. A change here restarts that level for them.
   for (const n of [49, 60, 2001]) assert.deepEqual(generator.make(n), generator.make(n));
 });
 

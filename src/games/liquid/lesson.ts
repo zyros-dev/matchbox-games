@@ -1,11 +1,9 @@
-/** A short explanation, shown the first time a special rule appears. */
 import { LIQUIDS } from '../../theme.ts';
 import { at } from '../../lib/util.ts';
 import type { Recipe } from './rules.ts';
 
 const dot = (color: number): string => `<i class="drop" style="--drop:${at(LIQUIDS, color).hex}"></i>`;
 
-/** Blue + yellow = green, in drops. */
 export function recipe([a, b, made]: Recipe): string {
   const name = (c: number): string => at(LIQUIDS, c).name;
   return `<span class="recipe" role="img" aria-label="${name(a)} and ${name(b)} make ${name(made)}">${dot(a)}<b>+</b>${dot(b)}<b>=</b>${dot(made)}</span>`;

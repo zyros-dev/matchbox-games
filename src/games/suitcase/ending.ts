@@ -1,4 +1,3 @@
-/** The end of a level: the lid comes down, the clasps snap and the label goes on. */
 import type { Frame } from '../../components/frame.ts';
 import { land } from '../../feel/motion.ts';
 import { sound, tone } from '../../feel/sound.ts';
@@ -9,7 +8,6 @@ import { trip } from './levels.ts';
 import { drawLid } from './scene.ts';
 import { click, rustle } from './sounds.ts';
 
-/** `still` draws it already shut, after the screen changed size. */
 export function addLid(board: HTMLElement, view: View, n: number, still: boolean): void {
   const e = document.createElement('div');
   e.className = `sc-lid${still ? ' still' : ''}`;
@@ -20,7 +18,6 @@ export function addLid(board: HTMLElement, view: View, n: number, still: boolean
   if (still) for (const x of e.querySelectorAll('.sc-clasp, .sc-label')) x.classList.add('snapped', 'on');
 }
 
-/** Play it, then win. `current` turns false when another level has started. */
 export function close(frame: Frame, board: HTMLElement, view: View, n: number, current: () => boolean): void {
   const later = (ms: number, act: () => void): void => {
     window.setTimeout(

@@ -29,11 +29,10 @@ function island(frame: () => Frame): Rules {
   let tiles: Kind[] = [];
   let placed: number[] = [];
   let plan: readonly number[] = [];
-  /** A tile being read about, not placed. `k` is its place in the queue, or null for one on the island. */
   let peek: { kind: Kind; k: number | null } | null = null;
   let flagged: number | null = null;
   let view: View = { s: 1, x: 0, y: 0 };
-  let turn = 0; // changes with every move, so a slow answer or a late effect never lands on a newer board
+  let turn = 0;
   let listening = false;
 
   const board = (): Space[] => boardOf(m, tiles, placed);
@@ -131,7 +130,6 @@ function island(frame: () => Frame): Rules {
     paintMarks();
   };
 
-  /** Draw the sea and the island to fit the room there is. */
   const layout = (): void => {
     const root = find('.island', HTMLElement);
     const stage = frame().stage;
@@ -140,7 +138,6 @@ function island(frame: () => Frame): Rules {
     const wide = w > h * 1.35 && w > 480;
     root.classList.toggle('wide', wide);
     root.classList.toggle('low', h < (wide ? 260 : 340));
-    // Room for every row of coming tiles, so the sea does not grow while playing.
     const queue = find('.queue', HTMLElement);
     queue.style.minHeight = '';
     paintTray();
@@ -171,7 +168,6 @@ function island(frame: () => Frame): Rules {
     paintMarks();
   };
 
-  /** Numbers leave where they were earned and fly to the score. */
   const fly = (i: number, found: readonly Part[]): void => {
     const [x, y] = spot(i);
     const box = find('.map', SVGElement).getBoundingClientRect();
@@ -209,7 +205,6 @@ function island(frame: () => Frame): Rules {
     });
   };
 
-  /** The neighbors that gave points hop, those that took some shake. */
   const answer = (i: number, found: readonly Part[]): void => {
     found.forEach((p, k) => {
       const j = at(m.cells, i).around[p.side];
@@ -233,7 +228,6 @@ function island(frame: () => Frame): Rules {
     });
   };
 
-  /** A splash on a side of sea. */
   const ripple = (i: number, side: number): void => {
     if (calmMotion()) return;
     const [x, y] = spot(i);
@@ -269,7 +263,6 @@ function island(frame: () => Frame): Rules {
     refresh();
   };
 
-  /** The one move of the game. Taps and solve() both come here. */
   const tap = (i: number): void => {
     if (frame().over) return;
     const b = board();
@@ -340,7 +333,6 @@ function island(frame: () => Frame): Rules {
             ? `${total} points, the best known.`
             : `${total} points. The best known is ${level.best}.`;
       frame().win(words);
-      // A wave of hops over the whole island.
       later(520, () => {
         m.cells.forEach((p, j) => {
           if (at(board(), j))
@@ -352,7 +344,6 @@ function island(frame: () => Frame): Rules {
         });
       });
     }
-    // Running short, or no shore left, is told on the tray.
   };
 
   const undo = (): void => {
@@ -370,7 +361,6 @@ function island(frame: () => Frame): Rules {
     sound.drop();
     pop(find('.now', HTMLElement), 1.18);
     if (calmMotion()) return;
-    // The tile lifts off and fades.
     const [x, y] = spot(i);
     const ghost = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     ghost.setAttribute('transform', `translate(${x} ${y})`);
@@ -408,7 +398,6 @@ function island(frame: () => Frame): Rules {
       say(`Try the ${TILES[t].name.toLowerCase()} by the flag.`);
       return;
     }
-    // The longest start of this game that still leads to the target.
     let lo = 0;
     let hi = placed.length;
     let way: readonly number[] = level.solution;

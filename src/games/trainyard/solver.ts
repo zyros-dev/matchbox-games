@@ -1,16 +1,13 @@
-/** Finds the working setting closest to the one on the board, for hints and tests. */
 import { bolted, simulate, turn, type Bits, type Yard } from './rules.ts';
 
 export interface Goal {
   readonly bits: Bits;
-  /** The station colors the carriages then reach, front first. */
   readonly ends: string;
 }
 
 const sorted = (s: string): string => Array.from(s).sort().join('');
 
 export function nearest(yard: Yard, from: Readonly<Bits>): Goal | null {
-  // A joined pair counts once.
   const own = yard.switches.filter((s) => !bolted(s) && !(s.mate !== null && s.mate < s.id));
   const goal = yard.loose ? sorted(yard.train) : yard.train;
   let best: Goal | null = null;
@@ -36,7 +33,6 @@ export function nearest(yard: Yard, from: Readonly<Bits>): Goal | null {
   return best;
 }
 
-/** Two places in a loose train to swap, to get nearer to `ends`. Null when the order is right. */
 export function swapFor(now: string, ends: string): [number, number] | null {
   const a = Array.from(now).findIndex((c, i) => c !== ends[i]);
   if (a < 0) return null;

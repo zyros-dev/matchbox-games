@@ -1,4 +1,3 @@
-/** The bed above the flower: a wooden planter shaped like the crossword, soil squares and the letters grown in them. */
 import { rng } from '../../lib/rng.ts';
 import { at } from '../../lib/util.ts';
 import * as art from './art.ts';
@@ -10,12 +9,10 @@ export function squareAt(box: Layout, key: string): [number, number] {
   return [box.x + (c + 0.5) * box.c, box.y + (r + 0.5) * box.c];
 }
 
-/** The square under a point of the stage, whether the bed has one there or not. */
 export function squareUnder(box: Layout, x: number, y: number): string {
   return `${Math.floor((y - box.y) / box.c)},${Math.floor((x - box.x) / box.c)}`;
 }
 
-/** The shape of the bed: a rounded patch under each square, joined where squares touch. */
 function patch(p: Puzzle, box: Layout, grow: number, dy: number, look: string): string {
   const c = box.c;
   const side = c + grow * 2;
@@ -33,7 +30,6 @@ function patch(p: Puzzle, box: Layout, grow: number, dy: number, look: string): 
   return `<g class="${look}">${out.join('')}</g>`;
 }
 
-/** Leaves at the corners of the bed and a few fireflies in the empty night. */
 function sprigs(p: Puzzle, box: Layout, level: number): string {
   const keys = [...p.cells.keys()].map((k) => squareAt(box, k));
   const c = box.c;

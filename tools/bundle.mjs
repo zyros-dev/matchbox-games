@@ -1,13 +1,8 @@
-// Bundle games from src/ in memory. Used by the build and by the test tools.
 import { build } from 'esbuild';
 import { existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { cssVariables } from '../src/theme.ts';
 
-/**
- * PixiJS brings two more renderers and systems for touch, HTML overlays, sprite sheets and filters. The games draw with
- * WebGL and use none of these, and without them the download is a quarter smaller. A game that needs one removes it here.
- */
 const UNUSED =
   /pixi\.js.lib.*((WebGPURenderer|CanvasRenderer|webworkerAll)\.mjs|(accessibility|dom|events|spritesheet|filters).init\.mjs)$/;
 const onlyWebgl = {
@@ -19,13 +14,10 @@ const onlyWebgl = {
   },
 };
 
-/** Every folder in src/games is a game. */
 const root = fileURLToPath(new URL('..', import.meta.url));
 export const games = readdirSync(`${root}src/games`);
-/** Games that make levels on the phone. */
 export const workers = games.filter((g) => existsSync(`${root}src/games/${g}/worker.ts`));
 
-/** Returns a map of file name to contents. */
 export async function bundle(names) {
   const result = await build({
     entryPoints: Object.fromEntries(

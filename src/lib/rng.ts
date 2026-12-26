@@ -1,14 +1,12 @@
 import { at } from './util.ts';
 
 export interface Rng {
-  /** 0 up to, but not including, 1. */
   (): number;
   int: (n: number) => number;
   pick: <T>(list: readonly T[]) => T;
   shuffle: <T>(list: readonly T[]) => T[];
 }
 
-/** The same seed always gives the same numbers. Levels depend on this, so never change it. */
 export function rng(seed: number): Rng {
   let s = (seed * 7919 + 13) | 0;
   const next = (): number => {

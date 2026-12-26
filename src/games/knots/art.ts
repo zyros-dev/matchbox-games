@@ -1,4 +1,3 @@
-/** Small drawings for the rule cards. */
 import { color, LIQUIDS } from '../../theme.ts';
 import { at } from '../../lib/util.ts';
 import type { Point } from './rules.ts';

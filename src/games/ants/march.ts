@@ -1,21 +1,15 @@
-/** Ants walking along the tunnels. */
 import { at } from '../../lib/util.ts';
 import { ant, LOADS } from './art.ts';
 import type { Board, Point } from './board.ts';
 import { wayTo, type Level, type Par } from './rules.ts';
 
 export interface Walker {
-  /** The points to pass, from the nest outward. */
   readonly way: readonly Point[];
-  /** Milliseconds before it sets off. */
   readonly wait: number;
-  /** Milliseconds for the whole walk. */
   readonly takes: number;
-  /** Walk back again, carrying something of this color. */
   readonly load?: string;
 }
 
-/** Returns a function that stops the walk and clears the ants away. `done` is called once, when all have arrived. */
 export function march(layer: Element, S: number, walkers: readonly Walker[], done: () => void): () => void {
   const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   group.innerHTML = walkers
@@ -52,7 +46,6 @@ export function march(layer: Element, S: number, walkers: readonly Walker[], don
       const [x2, y2] = at(w.way, a + 1);
       const f = s - a;
       const turn = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI + (home ? 180 : 0);
-      // Out on one side of the tunnel and home on the other.
       const side = (home ? -1 : 1) * 0.09;
       const x = x1 + (x2 - x1) * f - (y2 - y1) * side;
       const y = y1 + (y2 - y1) * f + (x2 - x1) * side;
@@ -72,7 +65,6 @@ export function march(layer: Element, S: number, walkers: readonly Walker[], don
 
 const points = (board: Board, L: Level, par: Par, goal: number): Point[] => wayTo(L, par, goal).map((i) => board.xy(i));
 
-/** The last walk: three ants to every food, and back with a bite of it. */
 export function homeward(board: Board, L: Level, par: Par): Walker[] {
   return L.foods.flatMap((goal, j) => {
     const way = points(board, L, par, goal);
@@ -81,7 +73,6 @@ export function homeward(board: Board, L: Level, par: Par): Walker[] {
   });
 }
 
-/** A few ants run out to food that was just reached. */
 export function outward(board: Board, L: Level, par: Par, goal: number): Walker[] {
   const way = points(board, L, par, goal);
   const takes = Math.min(900, 110 * way.length + 200);

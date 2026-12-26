@@ -1,4 +1,3 @@
-/** Finds a winning list of merges from any position, for hints and tests. */
 import { at } from '../../lib/util.ts';
 import { calc, type Move, type Op, type Position } from './rules.ts';
 
@@ -10,7 +9,6 @@ interface Weight {
 export function solve(pos: Position, wanted: readonly number[]): Move[] | null {
   const goal = [...wanted].sort((x, y) => x - y).join();
   const dead = new Set<string>();
-  // `list` stays sorted by weight.
   const walk = (list: readonly Weight[], ops: readonly Op[]): Move[] | null => {
     const key = list.map((m) => m.v).join();
     if (!ops.length) return key === goal ? [] : null;
@@ -25,7 +23,7 @@ export function solve(pos: Position, wanted: readonly number[]): Move[] | null {
         for (let j = 0; j < i; j++) {
           const low = at(list, j);
           const high = at(list, i);
-          if (low.v === list[j - 1]?.v) continue; // the same pair as the one just tried
+          if (low.v === list[j - 1]?.v) continue;
           const v = calc(op, high.v, low.v);
           if (!v) continue;
           const next = list.filter((_, z) => z !== i && z !== j);

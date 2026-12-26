@@ -1,14 +1,11 @@
-/** The drawings: glass marbles, stamp signs and the pictures on the rule cards. */
 import { color, LIQUIDS } from '../../theme.ts';
 import { at, mix } from '../../lib/util.ts';
 import { SIGN, type Op } from './rules.ts';
 
-/** Which liquid color the marble in each place wears. Amber stays for picked things. */
 const WORN = [0, 1, 3, 6, 7, 4, 5] as const;
 
 export const marbleColor = (id: number): string => at(LIQUIDS, at(WORN, id % WORN.length)).hex;
 
-/** Gradients shared by every marble. Put it in the page once. */
 export function glass(): string {
   const balls = WORN.map((_, i) => {
     const hex = marbleColor(i);
@@ -47,7 +44,6 @@ export function signArt(op: Op): string {
   return `<svg class="sign" viewBox="-13 -13 26 26" aria-hidden="true"><path d="${GLYPH[op]}"/></svg>`;
 }
 
-/** Two marbles, a stamp and the marble they make. */
 export function lessonArt(op: Op, a: number, b: number, made: number): string {
   const marble = (x: number, r: number, id: number, v: number): string =>
     `<g transform="translate(${x} 0) scale(${r / 46})">${marbleParts(id, v)}</g>`;

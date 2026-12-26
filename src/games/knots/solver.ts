@@ -1,4 +1,3 @@
-/** Best-first search for hints. */
 import { at } from '../../lib/util.ts';
 import type { Board, Move, Position } from './rules.ts';
 
@@ -10,7 +9,6 @@ interface Node {
   readonly move?: Move;
 }
 
-/** Weight 1 gives a proven shortest answer; higher is faster. Null when it gives up. */
 export function search(board: Board, start: Position, weight: number, cap: number): Move[] | null {
   const { bolted, measure, moves } = board;
   const key = (p: Position): string => {
@@ -52,10 +50,6 @@ export function search(board: Board, start: Position, weight: number, cap: numbe
   return null;
 }
 
-/**
- * Moves to a win from here. Every move can be reversed, so going back to the start and using the stored solution
- * always works if the quick search gives up.
- */
 export function route(board: Board, p: Position, history: readonly Move[]): readonly Move[] {
   if (!history.length) return board.level.s;
   return search(board, p, 1, 2500) ?? search(board, p, 3, 9000) ?? [...history.slice().reverse(), ...board.level.s];

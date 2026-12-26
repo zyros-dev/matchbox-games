@@ -20,7 +20,6 @@
   place-items: center;
   pointer-events: none;
 }
-/* Only the unseen switch takes the touch. Which thing it was is worked out from the place. */
 .sc-thing .tick {
   pointer-events: auto;
 }

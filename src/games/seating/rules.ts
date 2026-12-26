@@ -1,10 +1,5 @@
-/**
- * Chairs 0..c-1 are the far side (shade), c..2c-1 the near side (sun). Cake at the left end, punch at the right.
- * A seating is a list with the chair of every guest, or -1 while they stand.
- */
 import { at } from '../../lib/util.ts';
 
-/** What each rule letter says about guest g. X and Y are other guests. */
 export const RULE = {
   n: 'Next to X',
   N: 'Not next to X',
@@ -28,22 +23,18 @@ export type Kind = keyof typeof RULE;
 export interface Rule {
   readonly g: number;
   readonly k: Kind;
-  /** Other guests, or -1. */
   readonly x: number;
   readonly y: number;
 }
 
 export interface Level {
-  /** Chairs on each side. */
   readonly c: number;
   readonly g: readonly string[];
   readonly sol: readonly number[];
-  /** The first `fix` guests are already seated and cannot move. */
   readonly fix: number;
   readonly r: readonly Rule[];
 }
 
-/** 'wait' while somebody it depends on is still standing. */
 export type Status = 'ok' | 'bad' | 'wait';
 export type Mood = 'calm' | 'good' | 'bad';
 
@@ -112,10 +103,6 @@ export const isWon = (l: Level, seats: readonly number[]): boolean =>
 export const words = (l: Level, text: string, r: Rule): string =>
   text.replaceAll('X', r.x >= 0 ? at(l.g, r.x) : '').replaceAll('Y', r.y >= 0 ? at(l.g, r.y) : '');
 
-/**
- * Seats guest g in chair s. Somebody already there swaps places, or stands up if the new guest was standing.
- * Null if the move is not allowed or changes nothing.
- */
 export function sit(l: Level, seats: readonly number[], g: number, s: number): number[] | null {
   if (g < l.fix || at(seats, g) === s) return null;
   const other = seats.indexOf(s);

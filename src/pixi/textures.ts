@@ -1,11 +1,9 @@
-/** Pictures drawn once on a canvas, then reused by PixiJS as sprites. */
 import { Texture } from 'pixi.js';
 
 const SHARP = 3;
 
 export type Paint = (c: CanvasRenderingContext2D) => void;
 
-/** Draw in your own units. `pad` leaves room around the picture for glows. */
 export function picture(width: number, height: number, pad: number, paint: Paint): Texture {
   const canvas = document.createElement('canvas');
   canvas.width = Math.ceil((width + pad * 2) * SHARP);

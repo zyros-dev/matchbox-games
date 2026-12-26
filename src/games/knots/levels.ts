@@ -1,9 +1,3 @@
-/**
- * The first levels, one per line. c: holes [x, y] on a 100 x 120 board. r: ropes [holeA, holeB, longest reach].
- * f: ends on iron plates. m: fewest moves, proved by search. s: one such solution, [end, hole].
- * Rope i has ends 2i and 2i+1. The data is the same as in the first version: do not change it.
- * The levels after these are made on the phone: see generate.ts.
- */
 import type { Level } from './rules.ts';
 
 // prettier-ignore

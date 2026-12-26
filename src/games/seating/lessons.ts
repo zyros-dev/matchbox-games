@@ -1,10 +1,8 @@
-/** One card for each kind of rule, shown at the first level that needs it, with a small table that shows it. */
 import { color } from '../../theme.ts';
 import type { Lesson } from '../../components/frame.ts';
 import { CAKE, CUSHION, PUNCH, face } from './art.ts';
 import { COUNT, level } from './levels.ts';
 
-/** Chairs 0 to 2 are the far side. `who` are guests, `yes` chairs that fit and `no` chairs that do not. */
 interface Picture {
   readonly who?: Readonly<Record<number, string>>;
   readonly yes?: readonly number[];
@@ -132,7 +130,6 @@ const CARDS: readonly Card[] = [
   },
 ];
 
-/** The first level with any of these rules. `f` stands for guests seated from the start. */
 function first(keys: string): number {
   for (let n = 1; n <= COUNT; n++) {
     const l = level(n);

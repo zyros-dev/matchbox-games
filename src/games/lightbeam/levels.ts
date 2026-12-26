@@ -1,12 +1,5 @@
-/** The levels of the first version, unchanged. Players are half way through them. */
-/** Least turns, simulated turns, map rows, chained pairs of cells. */
 export type Level = readonly [number, number, readonly string[], (readonly (readonly [number, number])[])?];
 
-// Map letters: ^>v< lamp, Z mirror leaning /, N mirror leaning \, z n the same for splitting cubes,
-// r a b colored glass, C crystal for any light, R A B crystals for one color, # rock, w bat.
-// Built offline by growing a solved cave, then scrambling it. Ordered by measured difficulty: the average number of
-// turns a simulated player needs who only turns mirrors in the light and mostly follows progress.
-// [least turns, simulated turns, map rows, chained pairs of cells]
 export const LEVELS: readonly Level[] = [
   [1, 1, ['C.Z', '...', '...', '..^']],
   [1, 1.4, ['N..N', '....', 'C...', '...^']],

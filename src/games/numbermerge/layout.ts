@@ -1,4 +1,3 @@
-/** Where the tags, the tray, the marbles and the stamps go for a given stage size. Pure arithmetic. */
 import { at } from '../../lib/util.ts';
 
 export interface Spot {
@@ -7,7 +6,6 @@ export interface Spot {
 }
 
 export interface Layout {
-  /** Short stages put the tags to the left and the stamps to the right of the tray. */
   readonly side: boolean;
   readonly tagW: number;
   readonly tagH: number;
@@ -17,7 +15,6 @@ export interface Layout {
   readonly stamps: readonly Spot[];
 }
 
-/** Places on a tray of radius 1 for each number of starting marbles, in reading order, with the marble radius. */
 const PLACES: Readonly<Record<number, { r: number; at: readonly (readonly [number, number])[] }>> = {
   2: {
     r: 0.4,
@@ -78,7 +75,6 @@ const PLACES: Readonly<Record<number, { r: number; at: readonly (readonly [numbe
   },
 };
 
-/** The centre of each place and the largest marble, in stage pixels. */
 export function places(count: number, tray: Layout['tray']): { spots: Spot[]; size: number } {
   const set = PLACES[count] ?? at(Object.values(PLACES), 5);
   const radius = tray.d * 0.445;
@@ -90,7 +86,6 @@ export function places(count: number, tray: Layout['tray']): { spots: Spot[]; si
   };
 }
 
-/** Heavier numbers make bigger marbles. */
 export const weight = (v: number): number => Math.min(1, 0.78 + (0.22 * Math.log(v)) / Math.log(90));
 
 const clamp = (v: number, low: number, high: number): number => Math.max(low, Math.min(high, v));
@@ -133,7 +128,6 @@ function beside(width: number, height: number, tags: number, stamps: number): La
   const tagH = clamp((height - 12) / tags - 14, 40, 58);
   const tagW = clamp(tagH * 1.2, 52, 70);
   const room = width - tagW - 24;
-  // A second column of stamps only where it does not shrink the tray.
   const roomy = room - height > 120;
   const columns = stamps > 3 && roomy ? 2 : 1;
   const rows = Math.ceil(stamps / columns);

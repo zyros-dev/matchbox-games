@@ -1,20 +1,15 @@
-/** Embers, drops and flying matches on a canvas over the page. The clock stops when nothing flies. */
 import { calmMotion } from '../lib/util.ts';
 
 export interface Burst {
-  /** Screen pixels. */
   readonly x: number;
   readonly y: number;
   readonly count: number;
   readonly colors: readonly string[];
   readonly look?: 'ember' | 'drop' | 'match';
-  /** Pixels a second. */
   readonly speed?: number;
-  /** Seconds. */
   readonly life?: number;
   readonly size?: number;
   readonly gravity?: number;
-  /** Direction in radians and how wide it spreads. Up is -PI/2. */
   readonly aim?: number;
   readonly spread?: number;
 }
@@ -76,7 +71,6 @@ export class Sparks {
     requestAnimationFrame(this.step);
   }
 
-  /** For a won level: matches fly up from the bottom corners. */
   celebrate(): void {
     const speed = Math.min(1150, innerHeight * 1.35);
     const both = {

@@ -1,14 +1,8 @@
-/**
- * A quick solver and a difficulty rating, for making levels on the phone. A move changes one rope, so only that rope's
- * crossings are worked out again. The test checks both against the rules and the solver used for hints.
- */
 import { rng } from '../../lib/rng.ts';
 import type { Board, Move } from './rules.ts';
 
-/** For each rope, a bit for every rope it touches. */
 type Masks = readonly number[];
 
-/** A list read that is known to be in range. Faster than `at`, and these loops run millions of times. */
 const g = (list: ArrayLike<number>, i: number): number => list[i] ?? 0;
 
 export interface Table {
@@ -17,7 +11,6 @@ export interface Table {
   readonly ropes: number;
   readonly maskOf: (p: ArrayLike<number>, rope: number) => number;
   readonly start: Masks;
-  /** Calls each(end, hole) for every allowed move. */
   readonly moves: (p: ArrayLike<number>, each: (end: number, hole: number) => void) => void;
 }
 
@@ -67,11 +60,9 @@ const bits = (n: number): number => {
   return count;
 };
 
-/** The masks after a rope changed to `mask`. */
 const changed = (masks: Masks, rope: number, mask: number): Masks =>
   masks.map((m, o) => (o === rope ? mask : (mask >> o) & 1 ? m | (1 << rope) : m & ~(1 << rope)));
 
-/** Touching pairs that share no rope: each needs a move of its own. */
 function least(masks: Masks): number {
   let used = 0;
   let count = 0;
@@ -94,10 +85,8 @@ interface Node {
   readonly move?: Move;
 }
 
-/** The shortest solution, or null after `cap` positions. */
 export function solve(table: Table, cap: number): Move[] | null {
   const { board, holes, ropes, maskOf, moves } = table;
-  // A position's key is a sum of random numbers, one for each rope and pair of holes. Loose ends can swap.
   const random = rng(1);
   const big = (): number => random.int(2 ** 24) * 2 ** 24 + random.int(2 ** 24);
   const keys = board.level.r.map((_, r) => {
@@ -150,13 +139,8 @@ export function solve(table: Table, cap: number): Move[] | null {
 }
 
 const LIMIT = 150;
-/** Rounded, because phones can differ in the last digits of a logarithm. */
 const log2 = (n: number): number => Math.round(Math.log2(n) * 1000) / 1000;
 
-/**
- * How hard is a level? A simulated player plays it many times: mostly moves that leave fewer crossings, sometimes any
- * move. The rating is log2 of the average number of moves until the ropes are free. One more means twice the trouble.
- */
 export function rate(table: Table, games: number): number {
   const { board, maskOf, moves } = table;
   const random = rng(42);
@@ -176,7 +160,6 @@ export function rate(table: Table, games: number): number {
         last = -1;
         continue;
       }
-      // Looks at a few moves, like a person, and takes the best one.
       const looks = random() < 0.8 ? Math.min(list.length / 2, 6) : 1;
       let best = { now: Infinity, mask: 0, end: 0, hole: 0 };
       for (let k = 0; k < looks; k++) {

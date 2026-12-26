@@ -1,4 +1,3 @@
-/** Dragging, tapping and keys. A dragged vehicle stays exactly under the finger, along its own lane. */
 import type { Frame } from '../../components/frame.ts';
 import { feel } from '../../feel/feel.ts';
 import { isKeyPress } from '../../feel/touch.ts';
@@ -13,9 +12,7 @@ interface Drag {
   readonly car: number;
   readonly span: readonly [number, number];
   moved: boolean;
-  /** How far the finger ever went, in pixels. */
   travel: number;
-  /** Which end it is pressing against: -1, 1 or neither. */
   bumped: number;
   at: number;
 }
@@ -24,24 +21,19 @@ export interface Board {
   readonly frame: () => Frame;
   readonly level: () => Level;
   readonly places: () => readonly number[];
-  /** The box the vehicles stand in: six cells wide and high. */
   readonly layer: () => HTMLElement;
   readonly car: (i: number) => HTMLElement;
-  /** Draw a vehicle at a place, which may be a fraction. */
   readonly put: (i: number, p: number) => void;
   readonly move: (i: number, to: number) => void;
   readonly tap: (i: number, cell: readonly [number, number]) => void;
   readonly knockInto: (i: number, side: number, span: readonly [number, number]) => void;
   readonly name: (i: number) => string;
-  /** A drag has begun. */
   readonly started: () => void;
-  /** Put every vehicle where it belongs. */
   readonly settle: () => void;
 }
 
 export interface Controls {
   readonly listen: (stage: HTMLElement) => void;
-  /** Forget the finger, if one is down. */
   readonly cancel: () => void;
   readonly holds: (i: number) => boolean;
 }
@@ -99,12 +91,11 @@ export function controls(board: Board): Controls {
     const cell = board.layer().getBoundingClientRect().width / SIZE;
     const want = at(board.places(), i) + (c.hor ? dx : dy) / cell;
     const [a, b] = d.span;
-    // A free taxi can be pulled out through its gate.
     const lo = c.gate?.low && exits(L, i, a) ? a - 1.6 : a;
     const hi = c.gate && !c.gate.low && exits(L, i, b) ? b + 1.6 : b;
     const before = Math.round(d.at);
     d.at = Math.max(lo, Math.min(hi, want));
-    if (Math.round(d.at) !== before) feel.over(); // one more square
+    if (Math.round(d.at) !== before) feel.over();
     board.put(i, d.at);
     const side = want < lo - 0.07 ? -1 : want > hi + 0.07 ? 1 : 0;
     if (side && side !== d.bumped) {
@@ -120,7 +111,6 @@ export function controls(board: Board): Controls {
     cancel();
     const p = d.car < 0 ? 0 : at(board.places(), d.car);
     const to = Math.round(d.at);
-    // A finger that wobbled and came back was a tap.
     if (!d.moved || (d.travel < 14 && to === p)) board.tap(d.car, d.cell);
     else if (to === p) {
       feel.drop();
@@ -128,7 +118,6 @@ export function controls(board: Board): Controls {
     } else board.move(d.car, to);
   };
 
-  /** For keyboards and screen readers. */
   const button = (e: Event): number | null => {
     const car = e.target instanceof Element ? e.target.closest<HTMLElement>('.car') : null;
     return car ? Number(car.dataset['i']) : null;
@@ -145,11 +134,9 @@ export function controls(board: Board): Controls {
       cancel();
       board.settle();
     });
-    // A quick flick must not swallow the next button tap.
     stage.addEventListener(
       'touchstart',
       (e) => {
-        // a car's switch needs its touch, and stops the flick by itself
         if (!(e.target instanceof HTMLInputElement)) e.preventDefault();
       },
       { passive: false },

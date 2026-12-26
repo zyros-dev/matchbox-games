@@ -1,10 +1,7 @@
-/** The movements that only this game has. */
 import { calmMotion } from '../../lib/util.ts';
 
-/** How long a guest is in the air. */
 export const HOP = 300;
 
-/** A guest flies from where they were to where they are now. False if they did not move. */
 export function fly(e: HTMLElement, from: DOMRectReadOnly): boolean {
   const to = e.getBoundingClientRect();
   const dx = from.x + from.width / 2 - to.x - to.width / 2;
@@ -29,7 +26,6 @@ export function fly(e: HTMLElement, from: DOMRectReadOnly): boolean {
   return true;
 }
 
-/** The flame catches as the guest lands. */
 export function ignite(candle: HTMLElement): void {
   if (calmMotion()) return;
   for (const part of candle.querySelectorAll('.fl, .glow'))
@@ -41,7 +37,6 @@ export function ignite(candle: HTMLElement): void {
     });
 }
 
-/** Two hops of joy when the whole table is happy. */
 export function cheer(e: HTMLElement): void {
   if (calmMotion()) return;
   e.animate(

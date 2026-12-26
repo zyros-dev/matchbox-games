@@ -1,4 +1,3 @@
-/** The show for one turn: your move, then their strikes, then their steps. The position is already saved. */
 import type { Frame } from '../../components/frame.ts';
 import { feel } from '../../feel/feel.ts';
 import { pop, shake } from '../../feel/motion.ts';
@@ -12,22 +11,17 @@ export interface Turn {
   readonly frame: Frame;
   readonly scene: Stage;
   readonly room: Room;
-  /** Before the move, and after the whole turn. */
   readonly s: Pos;
   readonly n: Pos;
-  /** After your move, and after their strikes. */
   readonly mine: Pos;
   readonly theirs: Pos;
   readonly a: Move;
-  /** What the monsters meant to do. */
   readonly plan: readonly Plan[];
-  /** Turns taken and turns left, and the fewest that clear the room. */
   readonly used: number;
   readonly left: number;
   readonly best: number;
   readonly tileButton: (tile: number) => HTMLElement;
   readonly burst: (m: number, tile: number) => void;
-  /** Rings, dots, buttons and torches again. */
   readonly refresh: () => void;
 }
 
@@ -45,7 +39,6 @@ export function showTurn(turn: Turn): void {
   const struck = bodyAt(s, aim);
   const won = cleared(n);
 
-  // Your move. A monster you hit or move loses its turn.
   const active = plan.map((q, m) => ((kind !== 'w' && m === struck) || at(mine.hp, m) === 0 ? null : q));
   let hit = 0;
   if (kind === 'g' && struck >= 0) {
@@ -69,7 +62,6 @@ export function showTurn(turn: Turn): void {
     sound.mix();
   }
   scene.pose(mine, kind === 's' ? 'warp' : kind === 'g' ? 'hop' : 'slide', kind === 'k' || kind === 'h' ? hit : 0);
-  // A monster killed by your hit stays until the blade arrives.
   let fallen = 0;
   room.kinds.forEach((_, m) => {
     const lostHp = at(s.hp, m) - at(mine.hp, m);
@@ -98,7 +90,6 @@ export function showTurn(turn: Turn): void {
   }
   scene.marks(mine, active, false);
 
-  // Their strikes.
   let t = Math.max(230, hit + 150);
   if (active.some((q) => q && 'hit' in q)) {
     scene.later(t, () => {
@@ -141,7 +132,6 @@ export function showTurn(turn: Turn): void {
     t += 150;
   }
 
-  // Their steps and new plans.
   scene.later(t, () => {
     scene.pose(n, 'hop');
     scene.marks(n, n.down ? [] : plans(room, n), true);

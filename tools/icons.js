@@ -1,4 +1,3 @@
-// node tools/icons.js: draw icon-*.png from src/icon.svg. Needs Playwright.
 const { chromium } = require('playwright'),
   fs = require('fs'),
   path = require('path');

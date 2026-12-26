@@ -1,21 +1,13 @@
-/** What each tile earns, once, at the moment it is placed. Pure functions, no page. */
-
 export type Kind = 'G' | 'F' | 'V' | 'M' | 'H' | 'Q' | 'P' | 'L' | 'K' | '^';
-/** A space on the island: empty, or built. */
 export type Space = Kind | '';
 
 interface Tile {
   readonly name: string;
-  /** Points for each neighbor of that kind. */
   readonly per: Partial<Record<Kind, number>>;
   readonly rule: string;
-  /** Must touch the sea. */
   readonly shore?: boolean;
-  /** Points per side of empty land. */
   readonly open?: number;
-  /** Points per side of sea. */
   readonly sea?: number;
-  /** Points per different kind of neighbor. */
   readonly kinds?: number;
 }
 
@@ -45,10 +37,8 @@ export interface Cell {
   readonly c: number;
   readonly r: number;
   readonly rock: boolean;
-  /** The six sides: east, south east, south west, west, north west, north east. Undefined is sea. */
   readonly around: readonly (number | undefined)[];
   readonly next: readonly number[];
-  /** Sides on the sea. */
   readonly sea: number;
 }
 
@@ -57,7 +47,6 @@ export interface Island {
   readonly start: readonly Space[];
 }
 
-/** Rows of a map: o = land, ^ = mountain, . = sea. Odd rows sit half a cell to the right. */
 export function readMap(map: string): Island {
   const found: { c: number; r: number; rock: boolean }[] = [];
   const where = new Map<string, number>();
@@ -90,9 +79,7 @@ export function allowed(m: Island, board: readonly Space[], i: number, t: Kind):
   return board[i] === '' && (!TILES[t].shore || (m.cells[i]?.sea ?? 0) > 0);
 }
 
-/** One reason for points: a neighbor, an empty space or a side of sea. */
 export interface Part {
-  /** 0 to 5, see Cell.around. */
   readonly side: number;
   readonly n: number;
 }
@@ -144,7 +131,6 @@ export function scoreOf(m: Island, tiles: readonly Kind[], placed: readonly numb
   }, 0);
 }
 
-/** A tile is waiting and no space takes it. */
 export function stuck(m: Island, tiles: readonly Kind[], placed: readonly number[]): boolean {
   const t = tiles[placed.length];
   if (!t) return false;

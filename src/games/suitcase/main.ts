@@ -1,4 +1,3 @@
-/** Suitcase: drag, turn and drop the things until the lining is covered. */
 import { Frame, type Rules } from '../../components/frame.ts';
 import { FixedLevels } from '../../levels/supply.ts';
 import { piece } from '../../components/piece.ts';
@@ -49,11 +48,9 @@ interface Drag {
   readonly sx: number;
   readonly sy: number;
   readonly touch: boolean;
-  /** From the finger to the middle of the thing. */
   dx: number;
   dy: number;
   on: boolean;
-  /** Middle of the held thing. */
   cx: number;
   cy: number;
   readonly before: Pos[];
@@ -104,20 +101,17 @@ function suitcase(frame: () => Frame): Rules {
     frame().progress(open.filter((v) => v >= 0).length / open.length);
   };
 
-  /** Where a thing belongs now: its middle and the size of a square. */
   const spot = (i: number): Spot => {
     const v = view;
     if (!v) return { cx: 0, cy: 0, cell: 10 };
     const p = item(i);
     const { w, h } = shape(id(i), p.r);
-    // the held thing rides a little above the squares it will fill, so their glow shows
     if (drag?.on && drag.i === i) return { cx: drag.cx, cy: drag.cy - v.c * 0.3, cell: v.c };
     if (p.x >= 0) return { cx: v.gx + (p.x + w / 2) * v.c, cy: v.gy + (p.y + h / 2) * v.c, cell: v.c };
     const s = at(v.slots, i);
     return { cx: s.x + s.w / 2, cy: s.y + s.h / 2 - 2, cell: v.t };
   };
 
-  /** Put a thing's picture where it belongs. With `fly`, it travels there from where it was. */
   const put = (i: number, fly = 0): void => {
     if (view) draw(el(i), id(i), item(i).r, spot(i), fly);
   };
@@ -148,7 +142,6 @@ function suitcase(frame: () => Frame): Rules {
     show();
   };
 
-  /** Everything is in: the lid comes down, the clasps snap, the label goes on. */
   const shut = (): void => {
     closing = true;
     tools();
@@ -157,7 +150,6 @@ function suitcase(frame: () => Frame): Rules {
     if (view && board) close(frame(), board, view, n, () => mine === run);
   };
 
-  /** A change has been made: remember it first, then show it. */
   const moved = (before: Pos[], fly: number): void => {
     past.push(before);
     store();
@@ -166,7 +158,6 @@ function suitcase(frame: () => Frame): Rules {
     if (full()) shut();
   };
 
-  /** The sound and light of a thing going into the case. */
   const settled = (i: number, wait: number): void => {
     const mine = run;
     const count = items.filter((p) => p.x >= 0).length;
@@ -197,7 +188,6 @@ function suitcase(frame: () => Frame): Rules {
     );
   };
 
-  /** True when this thing filled up its side of the hinge. */
   const halfFull = (i: number): boolean => {
     if (!box.hinge || full()) return false;
     const left = item(i).x < box.hinge;
@@ -233,7 +223,6 @@ function suitcase(frame: () => Frame): Rules {
     picture.animate([{ rotate: '-90deg' }, { rotate: '0deg' }], { duration: 340, easing: SPRING });
   };
 
-  /** A tap turns a thing, in the case if there is room near by. */
   const turn = (i: number): void => {
     if (fixed(box, id(i))) {
       feel.refuse(el(i));
@@ -262,7 +251,6 @@ function suitcase(frame: () => Frame): Rules {
     tone({ from: 700, to: 1100, length: 0.08, loud: 0.05, wait: 0.05 });
   };
 
-  /** Which thing is under this point: by squares in the case, by slot outside it. */
   const find = (x: number, y: number): number => {
     const v = view;
     if (!v) return -1;
@@ -292,7 +280,6 @@ function suitcase(frame: () => Frame): Rules {
       sx: x,
       sy: y,
       touch: e.pointerType === 'touch',
-      // keep the grabbed part under the pointer
       dx: (cx - x) * (view.c / cell),
       dy: (cy - y) * (view.c / cell),
       on: false,
@@ -307,7 +294,6 @@ function suitcase(frame: () => Frame): Rules {
     pop(el(i), 1.06);
   };
 
-  /** A finger hides what is under it, so the thing rides above it, but never so high that the case is out of reach. */
   const raise = (d: Drag, v: View): void => {
     if (!d.touch) return;
     const half = (shape(id(d.i), item(d.i).r).h * v.c) / 2;
@@ -317,7 +303,6 @@ function suitcase(frame: () => Frame): Rules {
     d.dx = Math.max(-v.c / 2, Math.min(v.c / 2, d.dx));
   };
 
-  /** The nearest legal place to where the thing is held, and the glow that shows it. */
   const aim = (d: Drag, v: View): void => {
     const r = item(d.i).r;
     const { w, h } = shape(id(d.i), r);
@@ -365,7 +350,6 @@ function suitcase(frame: () => Frame): Rules {
     aim(d, v);
   };
 
-  /** Let go of the thing and leave it where it was. */
   const home = (d: Drag, fly: number): void => {
     el(d.i).classList.remove('held');
     clearSpot();
@@ -405,7 +389,6 @@ function suitcase(frame: () => Frame): Rules {
       feel.refuse(el(d.i));
       frame().say(why(d.bad, d.i));
     } else {
-      // dropped outside: back to the tray
       sound.drop();
       if (d.from[1] >= 0) moved(d.before, 280);
       else put(d.i, 280);
@@ -465,7 +448,6 @@ function suitcase(frame: () => Frame): Rules {
     b.addEventListener('pointerup', up);
     b.addEventListener('pointercancel', cancel);
     b.addEventListener('lostpointercapture', cancel);
-    // keyboards and screen readers turn the focused thing
     b.addEventListener('click', (e) => {
       const t = e.target instanceof Element ? e.target.closest<HTMLElement>('.sc-thing') : null;
       if (!isKeyPress(e) || !t || frame().over || closing) return;
@@ -497,7 +479,6 @@ function suitcase(frame: () => Frame): Rules {
       items = now.map(([r, x, y]) => ({ r, x, y }));
       past = state?.past ?? [];
       load(box, ids, now);
-      // before measuring: the line under the title takes height from the stage
       frame().sub(`Packing for ${trip(n).city}`);
       const { stage } = frame();
       stage.innerHTML = `<div class="sc-board" role="group" aria-label="An open suitcase with things to pack"><div class="sc-back"></div>${ids

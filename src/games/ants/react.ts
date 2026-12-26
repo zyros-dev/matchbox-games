@@ -1,4 +1,3 @@
-/** How the earth, the food and the red ants answer a dig. */
 import type { Frame } from '../../components/frame.ts';
 import { feel } from '../../feel/feel.ts';
 import { pop } from '../../feel/motion.ts';
@@ -13,14 +12,12 @@ import { fed, GIFT, isDug, type Level, type Par } from './rules.ts';
 
 const PRAISE = ['Yum!', 'Found it!', 'Tasty!', 'Nice dig!'] as const;
 
-/** Loose bits fly out of a square. */
 export function burst(frame: Frame, board: Board, i: number, n: number, colors: readonly string[] = CRUMBS): void {
   const [x, y] = board.screen(i);
   const size = board.S * 0.14;
   frame.sparks.burst({ x, y, count: n, colors, look: 'drop', speed: 150, life: 0.55, size, gravity: 700 });
 }
 
-/** What a newly dug square does. True when it was food, so that ants can run to it. */
 export function reached(frame: Frame, board: Board, L: Level, par: Par, i: number): boolean {
   const k = at(L.kind, i);
   const thing = board.thing(i);
@@ -46,11 +43,9 @@ export function reached(frame: Frame, board: Board, L: Level, par: Par, i: numbe
   return false;
 }
 
-/** Stone or a guarded square: the thing in the way shakes, and one line says why. */
 export function blocked(frame: Frame, board: Board, L: Level, why: 'stone' | 'guard', c: number): void {
   let thing = board.thing(c);
   if (why === 'guard') {
-    // Shake the red ant that watches this square.
     const rival = L.rivals.find((r) => r === c || at(L.nb, r).includes(c));
     thing = rival === undefined ? thing : board.thing(rival);
     frame.say(L.soldier < 0 ? 'The red ants guard that square.' : 'Reach the soldiers to clear the red ants.');

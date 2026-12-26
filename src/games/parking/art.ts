@@ -1,9 +1,7 @@
-/** The drawings, as SVG strings. One cell of the lot is 100 units. */
 import { color, LIQUIDS } from '../../theme.ts';
 import { at, mix } from '../../lib/util.ts';
 import type { Car, Gate, Level } from './rules.ts';
 
-/** How thick the wall is, and the width of the whole drawing. */
 export const WALL = 44;
 export const TOTAL = 600 + 2 * WALL;
 
@@ -13,7 +11,6 @@ const liquid = (name: (typeof LIQUIDS)[number]['name']): { name: string; hex: st
   const found = LIQUIDS.find((l) => l.name === name);
   return { name: found?.name ?? name, hex: found?.hex ?? color.cream };
 };
-/** No yellow and no orange: amber means taxi. */
 export const PAINTS = (['red', 'blue', 'green', 'pink', 'purple', 'teal', 'cream'] as const).map(liquid);
 export const TAXI = { name: 'taxi', hex: color.glow };
 
@@ -25,7 +22,6 @@ const box = (x: number, y: number, w: number, h: number, r: number, fill: string
 const dot = (x: number, y: number, r: number, fill: string, more = ''): string =>
   `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${more}/>`;
 
-/** Gradients used by all drawings. They live in the ground of the lot. */
 export const DEFS = `<defs>
 <linearGradient id="pj-light" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="${color.deep}" stop-opacity=".28"/></linearGradient>
 <linearGradient id="pj-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color.plum}"/><stop offset="1" stop-color="${color.plumLow}"/></linearGradient>
@@ -34,7 +30,6 @@ export const DEFS = `<defs>
 <radialGradient id="pj-halo"><stop offset="0" stop-color="${color.glowTop}" stop-opacity=".6"/><stop offset="1" stop-color="${color.glowTop}" stop-opacity="0"/></radialGradient>
 </defs>`;
 
-/** A vehicle seen from above, pointing right, `h` half its length and 38 half its width. */
 function details(type: Body, h: number, paint: string): string {
   const low = mix(paint, color.night, 0.3);
   const top = mix(paint, '#ffffff', 0.28);
@@ -99,7 +94,6 @@ function details(type: Body, h: number, paint: string): string {
         box(h - 21, -20, 5, 22, 2.5, '#b9c4ff', 'opacity=".7"') +
         box(-h - 1, -39, long, 78, 11, low) +
         box(-h + 7, -31, long - 16, 62, 7, mix(paint, color.night, 0.55)) +
-        // Crates in the bed.
         [0, 1, 2]
           .map((k) => {
             const w = (long - 34) / 3;
@@ -144,10 +138,6 @@ function details(type: Body, h: number, paint: string): string {
   }
 }
 
-/**
- * A vehicle in a box that is `len` cells long. `turn` is the way it points: 0 right, 90 down, 180 left, 270 up.
- * The dark foot and the light always face the same way, whatever the turn.
- */
 export function vehicle(type: Body, len: number, turn: number, paint: string): string {
   const flat = turn % 180 === 0;
   const L = len * 100;
@@ -195,7 +185,6 @@ ${sign}
 </svg>`;
 }
 
-/** A round planter with a small tree. */
 export function planter(x: number, y: number): string {
   const leaf = '#3f7d55';
   const light = '#5ea36a';
@@ -227,7 +216,6 @@ const gatePose = (g: Gate): string => {
   }[g.side];
 };
 
-/** The sunken lot with its thick wall, bay lines, gates and trees. */
 export function ground(L: Level): string {
   const outer = 600 + 2 * WALL;
   let lines = '';
@@ -280,7 +268,6 @@ export function ground(L: Level): string {
   );
 }
 
-/** The barrier arms and their lamps, above the vehicles. */
 export function barriers(L: Level): string {
   return L.gates
     .map(
@@ -296,7 +283,6 @@ export function barriers(L: Level): string {
     .join('');
 }
 
-/** A small picture for a rule card. */
 export function lessonArt(kind: 'basics' | 'trees' | 'two'): string {
   const put = (x: number, y: number, len: number, type: Body, paint: string, turn = 0): string =>
     vehicle(type, len, turn, paint).replace(
@@ -316,7 +302,6 @@ export function lessonArt(kind: 'basics' | 'trees' | 'two'): string {
 
 export const bodyName = (type: Body, paint: string): string => (type === 'taxi' ? 'The taxi' : `${paint} ${type}`);
 
-/** Which drawing each vehicle gets. */
 export function bodies(
   L: Level,
   shuffle: <T>(l: readonly T[]) => T[],

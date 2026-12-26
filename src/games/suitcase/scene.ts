@@ -1,4 +1,3 @@
-/** The leather suitcase, its lid and the luggage labels, and the tray the loose things lie on. */
 import { color } from '../../theme.ts';
 import { at, mix } from '../../lib/util.ts';
 import { WORN } from './art.ts';
@@ -24,7 +23,6 @@ const stitched = (x: number, y: number, w: number, h: number, r: number, c: stri
 
 const SHADE = `<defs><linearGradient id="sc-leather" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${LEATHER_TOP}"/><stop offset="0.3" stop-color="${LEATHER}"/><stop offset="1" stop-color="${LEATHER_LOW}"/></linearGradient><linearGradient id="sc-plum" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color.plum}"/><stop offset="1" stop-color="${color.plumLow}"/></linearGradient></defs>`;
 
-/** Little pictures for the labels, on a card 120 wide and 62 high. */
 const SCENES: Readonly<Record<string, readonly [sky: string, picture: string]>> = {
   sun: [ORANGE, circ(60, 36, 19, YELLOW) + path('M0 44H120V62H0Z', BLUE) + line('M42 52H78', CREAM, 5)],
   peaks: [SKY, path('M0 62L36 18L56 42L80 10L120 62Z', BLUE) + path('M26 30L36 18L46 32ZM68 25L80 10L92 26Z', CREAM)],
@@ -49,20 +47,17 @@ const SCENES: Readonly<Record<string, readonly [sky: string, picture: string]>> 
   pyramids: [ORANGE, circ(24, 17, 9, YELLOW) + path('M34 62L72 12L110 62Z', TAN) + path('M4 62L30 32L56 62Z', CREAM)],
 };
 
-/** A luggage label, centred on 0,0, 120 by 92 units. */
 export function label(n: number): string {
   const { city, scene } = trip(n);
   const [sky, picture] = SCENES[scene] ?? [ORANGE, ''];
   return `<g transform="translate(-60 -46)">${rect(-4, -1, 128, 98, 12, 'rgb(10 2 14 / 0.4)') + rect(-4, -4, 128, 98, 12, color.label) + rect(0, 0, 120, 62, 8, sky) + picture}<text x="60" y="84" text-anchor="middle" font-size="${city.length > 9 ? 17 : 21}" font-weight="900" fill="${color.glowInk}">${city}</text></g>`;
 }
 
-/** Tray, lid, handle, shell, lining and pockets. */
 export function drawBack(box: Case, v: View, n: number, W: number, H: number): string {
   const { c, pad, gx, gy, shell, tray, lid } = v;
   const { x, y, w, h } = shell;
   const mid = x + w / 2;
   let s = SHADE;
-  // a wooden tray for what is still to pack
   s +=
     rect(tray.x, tray.y + 6, tray.w, tray.h, 24, mix(color.woodLow, color.shadow, 0.4)) +
     rect(tray.x, tray.y, tray.w, tray.h, 24, color.woodLow) +
@@ -76,7 +71,6 @@ export function drawBack(box: Case, v: View, n: number, W: number, H: number): s
       path(shape(0, 1), 'url(#sc-leather)') +
       path(shape(9, 10), color.plumLow) +
       line(shape(14, 15), color.dim, 2, 'stroke-dasharray="5 6" opacity="0.7"');
-    // labels from the last trips, held by a strap
     const lh = Math.min(lid * 0.66, 70);
     const room = w - 2 * k - 40;
     const count = Math.max(0, Math.min(n - 1, 4, Math.floor(room / (lh * 1.42))));
@@ -92,28 +86,24 @@ export function drawBack(box: Case, v: View, n: number, W: number, H: number): s
       rect(mid - 9, sy - 2, 18, Math.max(5, lid * 0.08) + 4, 4, YELLOW);
     s += `<g class="sc-openlid" style="transform-origin:${mid}px ${y + 8}px">${inner}</g>`;
   }
-  // handle under the front edge
   const grip = v.handle;
   s += line(
     `M${mid - c * 0.75} ${y + h}v${grip * 0.4}q0 ${grip * 0.45} ${grip * 0.6} ${grip * 0.45}h${c * 1.5 - grip * 1.2}q${grip * 0.6} 0 ${grip * 0.6} ${-grip * 0.45}v${-grip * 0.4}`,
     LEATHER_EDGE,
     Math.max(6, c * 0.14),
   );
-  // the shell
   s +=
     rect(x, y + 7, w, h, pad + 10, 'rgb(10 2 14 / 0.5)') +
     rect(x, y + 5, w, h, pad + 8, LEATHER_EDGE) +
     rect(x, y, w, h, pad + 8, 'url(#sc-leather)') +
     rect(x + pad + 4, y + 1.5, w - 2 * pad - 8, 2, 1, color.woodLight) +
     stitched(x + 4.5, y + 4.5, w - 9, h - 9, pad + 4, color.stick);
-  // plum lining, one soft sunk square for each space
   s += rect(gx - 5, gy - 5, box.w * c + 10, box.h * c + 10, 12, 'url(#sc-plum)');
   for (let b = 0; b < box.h; b++)
     for (let a = 0; a < box.w; a++) {
       const px = gx + a * c;
       const py = gy + b * c;
       if (at(box.grid, b * box.w + a) === -2)
-        // a sewn-in leather pocket
         s +=
           rect(px + 2, py + 2, c - 4, c - 4, c * 0.2, LEATHER_EDGE) +
           rect(px + 2, py + 2, c - 4, c - 8, c * 0.2, LEATHER) +
@@ -133,7 +123,6 @@ export function drawBack(box: Case, v: View, n: number, W: number, H: number): s
   return `<svg width="${W}" height="${H}" aria-hidden="true">${s}<g class="sc-spot"></g></svg>`;
 }
 
-/** The lid once it is shut, with its two clasps open and this trip's label waiting. */
 export function drawLid(v: View, n: number): string {
   const { c, shell, pad } = v;
   const { w, h } = shell;

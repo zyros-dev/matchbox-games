@@ -1,8 +1,6 @@
-/** Runs a generator in a worker, so that the game stays smooth while the next level is made. */
 import type { Generator } from './generator.ts';
 
 export interface Background<L> {
-  /** Rejects when no worker can run. */
   readonly make: (level: number) => Promise<L>;
 }
 
@@ -16,7 +14,6 @@ interface Waiting<L> {
   readonly reject: (reason: Error) => void;
 }
 
-/** The page's side. The worker is src/games/<id>/worker.ts and starts with the first level asked for. */
 export class LevelWorker<L> implements Background<L> {
   private readonly id: string;
   private worker: Worker | null = null;
@@ -50,7 +47,6 @@ export class LevelWorker<L> implements Background<L> {
   }
 }
 
-/** The worker's side: all that a worker.ts has to call. */
 export function serve(generator: Generator<unknown>): void {
   addEventListener('message', ({ data: n }: MessageEvent<number>) => {
     postMessage({ n, level: generator.make(n) });

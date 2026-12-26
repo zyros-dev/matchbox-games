@@ -1,4 +1,3 @@
-/** Puts the tray, the string, the tags, the stamps and their shelf where the layout says. */
 import { at } from '../../lib/util.ts';
 import type { Layout } from './layout.ts';
 
@@ -6,7 +5,6 @@ export function put(e: HTMLElement, x: number, y: number, w: number, h: number):
   Object.assign(e.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
 }
 
-/** The string the tags hang from. */
 function strings(l: Layout, width: number): string {
   const knots = l.tags.map((t) => ({ x: t.x + l.tagW / 2, y: t.y }));
   const start = at(knots, 0);

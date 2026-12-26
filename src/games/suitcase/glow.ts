@@ -1,4 +1,3 @@
-/** The light on the squares a held thing would fill, or a red mark where it may not go. */
 import { color, LIQUIDS } from '../../theme.ts';
 import type { View } from './layout.ts';
 import type { Cell } from './rules.ts';

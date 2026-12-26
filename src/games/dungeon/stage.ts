@@ -1,11 +1,9 @@
-/** The moving picture: where everybody stands, what falls, what flies and what waits for its moment. */
 import { land } from '../../feel/motion.ts';
 import { color } from '../../theme.ts';
 import { at, calmMotion } from '../../lib/util.ts';
 import { corner, marks } from './scene.ts';
 import { health, type Plan, type Pos, type Room } from './rules.ts';
 
-/** How a piece gets to a new tile. */
 export type Way = 'hop' | 'slide' | 'warp';
 
 const SPRING = 'cubic-bezier(0.3, 1.5, 0.5, 1)';
@@ -32,12 +30,10 @@ export class Stage {
     return this.part(m === 'hero' ? '#dn-hero' : `#dn-m${m}`);
   }
 
-  /** The inner group that reactions move, so the place of the sprite stays. */
   body(m: number | 'hero'): SVGElement {
     return this.who(m).querySelector<SVGElement>('.react') ?? this.who(m);
   }
 
-  /** Do something later. `hurry` does all of it at once, so a tap never waits. */
   later(ms: number, run: () => void): void {
     if (calmMotion()) {
       run();
@@ -63,7 +59,6 @@ export class Stage {
       if (a.effect?.getTiming().iterations !== Infinity) a.finish();
   }
 
-  /** Forget everything still waiting, for a new room. */
   drop(): void {
     for (const w of this.waiting) window.clearTimeout(w.id);
     this.waiting = [];
@@ -132,7 +127,6 @@ export class Stage {
     }
   }
 
-  /** Put everybody where the position says, travelling there from where they were. */
   pose(s: Pos, way: Way = 'hop', delay = 0): void {
     const room = this.room;
     const col = (i: number): number => i % room.w;
@@ -155,7 +149,6 @@ export class Stage {
       const g = this.who(m);
       const key = `m${m}`;
       const alive = at(s.hp, m) > 0;
-      // Whoever falls slides to the tile first, then drops.
       this.place(key, g, p, way === 'hop' && !alive ? 'slide' : way, delay);
       this.face(g, col(s.h) < col(p));
       const died = !alive && !this.gone.has(key);
@@ -212,7 +205,6 @@ export class Stage {
     g.querySelector('.face')?.setAttribute('transform', left ? 'translate(100 0) scale(-1 1)' : '');
   }
 
-  /** Move toward a tile and spring back. */
   lunge(m: number | 'hero', from: number, to: number, far: number, delay = 0): void {
     const [a, b] = corner(this.room, from);
     const [c, d] = corner(this.room, to);
@@ -234,7 +226,6 @@ export class Stage {
     );
   }
 
-  /** Something that flies from one tile to another and is gone. */
   shoot(from: number, to: number, art: string, time: number): void {
     if (calmMotion()) return;
     const [a, b] = corner(this.room, from);
@@ -252,7 +243,6 @@ export class Stage {
     };
   }
 
-  /** A flame that bursts up on a tile, or a ring around it. */
   flash(tile: number, art: string): void {
     if (calmMotion()) return;
     const [x, y] = corner(this.room, tile);
@@ -285,13 +275,11 @@ export class Stage {
     if (fresh) for (const l of [layer, top]) this.play(l, [{ opacity: 0 }, { opacity: 1 }], 220);
   }
 
-  /** The red tiles light up as they are struck. */
   strike(): void {
     for (const t of this.part('.marks').querySelectorAll('.hot'))
       this.play(t, [{ fill: '#ff5468' }, { fill: '#ffd0a0', offset: 0.35 }, { fill: '#ff5468' }], 300);
   }
 
-  /** The torches burn down and the room closes in around the hero. */
   light(left: number, turns: number, down: boolean): void {
     const part = Math.max(0, left) / turns;
     const out = left <= 0 || down;

@@ -4,13 +4,10 @@ import { hapticSwitch } from '../feel/haptics.ts';
 interface ButtonOptions {
   readonly id: string;
   readonly label: string;
-  /** Show an icon in place of the words. The label is still read aloud. */
   readonly icon?: Icon;
-  /** `main` is amber, one per screen. `bare` has no face. */
   readonly look?: 'main' | 'plain' | 'bare';
 }
 
-/** A raised button that sinks when pressed. */
 export function button({ id, label, icon: name, look = 'plain' }: ButtonOptions): string {
   const words = name ? ` aria-label="${label}"` : '';
   return `<button id="${id}" type="button" class="btn ${look}${name ? ' square' : ''}"${words}>${name ? icon(name) : label}${hapticSwitch()}</button>`;

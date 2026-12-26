@@ -1,7 +1,3 @@
-/**
- * The save lives under `liquid-sort`. People are playing: never rename the key or a field.
- * `quiet`, `hid`, `set` and `met` were added later and may be missing.
- */
 import { isRecord } from '../../lib/util.ts';
 import { build } from './levels.ts';
 import { plainSetup, uncover, type Board, type Recipe, type Setup } from './rules.ts';
@@ -18,9 +14,7 @@ export interface Save {
   snd: boolean;
   quiet: boolean;
   hid: number[];
-  /** The rules of this level. Saves from before the special bottles have none, and are played plain. */
   set: Setup;
-  /** Special rules that have been explained. */
   met: string[];
 }
 
@@ -73,7 +67,6 @@ export function fresh(level: number, max: number): Save {
   };
 }
 
-/** Read a save of any age. A damaged board restarts its level but keeps the progress. */
 export function parse(v: unknown): Save {
   if (!isRecord(v) || !isCount(v['level']) || v['level'] < 1) return fresh(1, 1);
   const level = v['level'];

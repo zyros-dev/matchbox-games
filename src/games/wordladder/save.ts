@@ -1,4 +1,3 @@
-/** The position: the ladder so far and the ladders to undo to. Same shape as the first version. */
 import { isRecord } from '../../lib/util.ts';
 import type { Level } from './levels.ts';
 import { isWord } from './rules.ts';
@@ -8,7 +7,6 @@ export interface State {
   past: string[][];
 }
 
-/** How many undo steps are saved. */
 export const KEPT = 40;
 
 const oneApart = (a: string, b: string): boolean =>
@@ -27,7 +25,6 @@ function ladder(v: unknown, puzzle: Level): v is string[] {
   );
 }
 
-/** Saved positions are unknown until checked. Null means start the level again. */
 export function read(v: unknown, puzzle: Level): State | null {
   if (!isRecord(v)) return null;
   const { rungs, past } = v;

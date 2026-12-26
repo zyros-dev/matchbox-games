@@ -65,12 +65,10 @@ void test('damaged saves give null', () => {
 const sorted = (list: readonly (number | string)[]): string => list.map(String).sort().join();
 const values = (pos: Position): number[] => pos.marbles.map((m) => m.v);
 
-/** The name of a level with the order of everything taken out. */
 function nameOf({ marbles, ops, wanted }: Level): string {
   return [sorted(marbles.map((m) => m.v)), sorted(ops), sorted(wanted)].join(';');
 }
 
-/** The chance that random legal play lights every tag: any stamp in hand on any two marbles it fits, all alike. */
 function chance(pos: Position, wanted: readonly number[], known: Map<string, number>): number {
   if (!pos.ops.length) return isWon(pos, wanted) ? 1 : 0;
   const key = `${sorted(values(pos))};${sorted(pos.ops)}`;
@@ -100,7 +98,6 @@ void test('the stored difficulty of the first levels is the measure', () => {
   });
 });
 
-/** Levels 61 to 160, and some from far beyond. */
 const SOME = [...Array.from({ length: 100 }, (_, i) => 61 + i), 777, 2001, 12345, 1000003];
 
 void test('levels made on the phone are solved by the rules, rated right and all different', () => {

@@ -1,4 +1,3 @@
-/** Line icons, drawn around 0,0 in a 28 unit box. */
 const PATHS = {
   undo: 'M-3 -8L-10 -1L-3 6M-10 -1H4a6.5 6.5 0 010 13H-1',
   hint: 'M-4 7H4M-2.5 11H2.5M-4 3c0-3.5-4-4.5-4-9a8 8 0 0116 0c0 4.500-4 5.500-4 9',

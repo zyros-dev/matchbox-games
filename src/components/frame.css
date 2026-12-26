@@ -6,7 +6,6 @@ body {
   overflow: hidden;
   overscroll-behavior: none;
 }
-/* The menu page paints the same background behind this one, up to the edges of the screen. */
 :root:not(.inside) body {
   background: radial-gradient(130% 78% at 50% 39%, var(--dusk), var(--night) 45%, var(--deep)) var(--night);
 }
@@ -42,7 +41,6 @@ h1 {
   min-height: 0;
   margin-top: 8px;
 }
-/* A long press must not select text or open the iPhone's menu. */
 #stage {
   user-select: none;
   -webkit-user-select: none;
@@ -58,7 +56,6 @@ footer {
   display: flex;
   justify-content: center;
   gap: 18px;
-  /* The iPhone already leaves room below for its bar. */
   padding: 8px 12px max(8px, 26px - env(safe-area-inset-bottom));
 }
 .word {
@@ -272,7 +269,6 @@ footer {
   grid-template-columns: 1fr;
 }
 
-/* Things on the board that can be tapped or dragged */
 .piece {
   position: relative;
   display: block;

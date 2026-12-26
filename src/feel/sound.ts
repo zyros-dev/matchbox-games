@@ -1,4 +1,3 @@
-/** Sound. Sounds are made here, so there are no audio files to load. */
 let audio: AudioContext | null = null;
 let noise: AudioBuffer | null = null;
 let quiet = false;
@@ -27,7 +26,6 @@ export interface Tone {
   readonly wave?: OscillatorType;
 }
 
-/** Building block for a game's own sounds. Keep them short and quiet. */
 export function tone({ from, to = from, length, loud = 0.1, wait = 0, wave = 'sine' }: Tone): void {
   const c = context();
   if (!c) return;
@@ -45,7 +43,6 @@ export function tone({ from, to = from, length, loud = 0.1, wait = 0, wave = 'si
   osc.stop(start + length);
 }
 
-/** Filtered noise: water, sliding, paper. */
 export function rush(length: number, from: number, to: number, loud: number, wait = 0): void {
   const c = context();
   if (!c) return;
@@ -89,11 +86,9 @@ export const sound = {
   no: () => {
     tone({ from: 190, to: 140, length: 0.12, loud: 0.12, wave: 'triangle' });
   },
-  /** The pitch rises as the bottle fills, like a real one. */
   pour: (seconds: number, fill: number) => {
     rush(seconds, 480 + fill * 260, 760 + fill * 420, 0.32, 0.18);
   },
-  /** Each bottle finished on a level sounds one note higher. */
   cork: (nth: number) => {
     tone({ from: 640, to: 170, length: 0.09, loud: 0.2 });
     const base = SCALE[Math.min(nth, SCALE.length - 1)] ?? 523;
@@ -101,7 +96,6 @@ export const sound = {
       tone({ from: base * ratio, length: 0.42, loud: 0.06, wait: 0.08 + i * 0.06 });
     });
   },
-  /** Something heavy lands in its place. */
   place: () => {
     tone({ from: 320, to: 130, length: 0.09, loud: 0.2 });
     tone({ from: 900, to: 500, length: 0.04, loud: 0.05, wave: 'triangle' });
@@ -109,7 +103,6 @@ export const sound = {
   slide: (seconds = 0.16) => {
     rush(Math.max(seconds, 0.12), 380, 620, 0.16);
   },
-  /** One note of a rising scale, for the nth step of something. */
   note: (nth: number) => {
     const from = SCALE[Math.min(nth, SCALE.length - 1)] ?? 523;
     tone({ from, length: 0.22, loud: 0.07 });
@@ -119,7 +112,6 @@ export const sound = {
     tone({ from: 392, to: 330, length: 0.25, loud: 0.08 });
     tone({ from: 262, to: 196, length: 0.4, loud: 0.09, wait: 0.2 });
   },
-  /** Two notes slide into one. */
   mix: () => {
     tone({ from: 440, to: 660, length: 0.32, loud: 0.07 });
     tone({ from: 880, to: 660, length: 0.32, loud: 0.05 });

@@ -1,21 +1,15 @@
-/** Pick the number of shelves that gives the biggest bottles in the space there is. */
 import { glassHeight, WIDTH } from './geometry.ts';
 
 export interface Layout {
   readonly scale: number;
-  /** Bottom center of each bottle, in pixels inside the area. */
   readonly spots: readonly { readonly x: number; readonly y: number }[];
-  /** Top edge of each shelf. */
   readonly shelves: readonly number[];
 }
 
-/** Most free space over a bottle for lifting and corks, and under it for the shelf, in pixels. */
 const OVER = 22;
 const UNDER = 34;
-/** On short screens they shrink to this part of the row. */
 const TIGHT = 0.2;
 
-/** `caps` is the size of each bottle, in order. */
 export function arrange(caps: readonly number[], width: number, height: number): Layout {
   const count = caps.length;
   const tallest = glassHeight(Math.max(...caps));

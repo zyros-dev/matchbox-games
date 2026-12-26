@@ -1,7 +1,3 @@
-/**
- * A board is a string, one letter per space: `.` empty, `#` stone, `L` lamp, `W` dish, or a plant. Each plant must get
- * exactly its light and water, and everything from the shelf has to go in.
- */
 import { at } from '../../lib/util.ts';
 import type { Level } from './levels.ts';
 
@@ -31,11 +27,9 @@ export const isPlant = (c: string): c is PlantCode => (PLANT_CODES as readonly s
 export const plantOf = (c: string): Plant | null => (isPlant(c) ? PLANTS[c] : null);
 export const nameOf = (c: string): string => (c === 'L' ? 'Lamp' : c === 'W' ? 'Water dish' : (plantOf(c)?.name ?? ''));
 
-/** Light passes over these. */
 export const isFlat = (c: string): boolean => c === '.' || c === 'W' || c === 'm';
 export const wets = (c: string): boolean => c === 'W' || c === 'b';
 
-/** For every space, the spaces going up, right, down and left from it. */
 export type Rays = readonly (readonly (readonly number[])[])[];
 
 export const DIRECTIONS = [
@@ -57,7 +51,6 @@ export function raysOf(w: number, h: number): Rays {
   });
 }
 
-/** Light `l` and water `v` that are sure, and the most there could be (`L`, `V`) while some spaces are `?`. */
 export interface Reach {
   readonly l: number;
   readonly L: number;
@@ -106,15 +99,12 @@ export function glad(board: readonly string[], rays: Rays, i: number): boolean {
 
 export const raysFor = (level: Level): Rays => raysOf(level.w, level.b.length / level.w);
 
-/** The rooted things plus what the player placed. */
 export const boardOf = (level: Level, put: readonly string[]): string[] =>
   Array.from(level.b).map((c, i) => (c === '.' ? at(put, i) : c));
 
-/** What the shelf can hold on this level, in shelf order. */
 export const kindsOf = (level: Level): string[] =>
   ['L', 'W', ...PLANT_CODES].filter((k) => Array.from(level.s).some((c, i) => c === k && level.b[i] === '.'));
 
-/** How many of each kind are still on the shelf. */
 export function shelfLeft(level: Level, put: readonly string[]): Map<string, number> {
   const left = new Map<string, number>(kindsOf(level).map((k) => [k, 0]));
   Array.from(level.s).forEach((c, i) => {
@@ -125,9 +115,7 @@ export function shelfLeft(level: Level, put: readonly string[]): Map<string, num
 }
 
 export interface Count {
-  /** Plants that have exactly what they want. */
   readonly happy: number;
-  /** Plants in the jar and on the shelf. */
   readonly total: number;
   readonly won: boolean;
 }
@@ -147,7 +135,6 @@ export function count(level: Level, put: readonly string[]): Count {
   return { happy, total, won: happy === total && [...left.values()].every((n) => !n) };
 }
 
-/** Something from the shelf (`i` null) or from a space. */
 export interface From {
   readonly k: string;
   readonly i: number | null;
@@ -155,7 +142,6 @@ export interface From {
 
 export type Outcome = 'same' | 'fixed' | 'moved';
 
-/** Move to a space, or back to the shelf (`to` null). Whatever stands there changes places. */
 export function move(
   level: Level,
   put: readonly string[],

@@ -1,4 +1,3 @@
-/** Where everything stands, in stage pixels. Short wide screens put the shelves side by side. */
 import type { Level } from './rules.ts';
 import { at } from '../../lib/util.ts';
 
@@ -16,25 +15,18 @@ export interface Box extends Spot {
 
 export interface Layout {
   readonly board: Box;
-  /** The space each shelf's books stand in. */
   readonly bays: readonly Box[];
-  /** Height of a tag, and how small its words may get. */
   readonly tag: number;
-  /** Height below a shelf's books for the plank and tags. */
   readonly under: number;
-  /** Width of a book's place and height of the tallest book. */
   readonly w: number;
   readonly room: number;
   readonly tall: number;
   readonly lift: number;
-  /** Where each place stands: left and top of its box. */
   readonly places: readonly Spot[];
-  /** Height free above the board. */
   readonly over: number;
 }
 
 export function arrangeShelves(level: Level, width: number, height: number): Layout {
-  // The board's foot and shadow need a little room below it.
   const free = height - 6;
   const count = level.shelves.length;
   const most = Math.max(...level.shelves.map((s) => s.size));
@@ -42,7 +34,6 @@ export function arrangeShelves(level: Level, width: number, height: number): Lay
   const rows = Math.ceil(count / cols);
   const margin = width < 340 ? 6 : 12;
   const short = height < 300;
-  // With very little height the tags cover the planks, so the books keep it.
   const tiny = height < 280 && cols === 1;
   const pad = tiny ? 3 : width < 340 || short ? 5 : 9;
   const gap = tiny ? 2 : short ? 3 : 8;
@@ -58,7 +49,6 @@ export function arrangeShelves(level: Level, width: number, height: number): Lay
   const tall = room - lamp;
   if (tall < w * 1.4) w = Math.max(28, Math.floor(tall / 1.4));
   const lift = room > 100 ? 16 : 8;
-  // Wide enough for two tags side by side, even under a short shelf.
   const bay = Math.min(share, Math.max(most * w + 20, 262));
 
   const boardW = cols * bay + (cols - 1) * gap + 2 * pad;

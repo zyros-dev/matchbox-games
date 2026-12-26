@@ -1,12 +1,7 @@
-/** The things, the levels and the trips. The data is kept exactly as it was: see the test. */
-
 export interface Thing {
   readonly name: string;
-  /** Rows of squares, X filled. */
   readonly cells: string;
-  /** Plural name. */
   readonly many?: true;
-  /** Drawn as this thing, seen in a mirror. */
   readonly mirror?: string;
 }
 
@@ -47,17 +42,12 @@ export function thing(id: string): Thing {
 export const UPRIGHT: readonly string[] = ['cactus', 'teapot', 'hat'];
 export const WET: readonly string[] = ['umbrella', 'shorts'];
 export const DRY: readonly string[] = ['passport', 'map', 'camera', 'radio'];
-/** The level where each special rule begins. */
 export const FROM = { upright: 11, hinge: 18, wet: 26 } as const;
 
 interface Packed {
-  /** Rows of the case: . lining, # sewn-in pocket. */
   readonly b: string;
-  /** Hinge column. */
   readonly h?: number;
-  /** How hard it measured. It set the order. */
   readonly e: number;
-  /** thing:start turn,solution turn,x,y */
   readonly p: string;
 }
 
@@ -304,7 +294,6 @@ export interface Level {
   }[];
 }
 
-/** Level n, counted from 1. */
 export function level(n: number): Level {
   const l = LEVELS[n - 1];
   if (!l) throw new RangeError(`No level ${n}`);
@@ -319,7 +308,6 @@ export function level(n: number): Level {
   };
 }
 
-/** The city and the kind of picture on its label. */
 export function trip(n: number): { readonly city: string; readonly scene: string } {
   const s = TRIPS[n - 1] ?? '';
   const k = s.lastIndexOf(' ');

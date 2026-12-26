@@ -87,3 +87,6 @@
 
 ## [2026-12-26] lint | Unused code and old pages
 - Checked for unused files, exports and styles: one unused export, removed. Index, README and [[building-a-game]] still described stored levels: corrected.
+
+## [2026-12-26] update | No comments in the code
+- Owner: comments and doc comments fill the context for no reason. All 1326 removed (94,000 characters), and the lint check refuses new ones. What only comments knew is in [[code-notes]].

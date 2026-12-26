@@ -1,7 +1,3 @@
-/**
- * Where everything stands. `across` runs over the lanes and `along` is the travel direction: down on tall stages,
- * right on wide ones. All in stage pixels.
- */
 import { at } from '../../lib/util.ts';
 import type { Yard } from './rules.ts';
 
@@ -11,27 +7,17 @@ export interface Layout {
   readonly width: number;
   readonly height: number;
   readonly wide: boolean;
-  /** The basic size: one toy block. */
   readonly unit: number;
-  /** Between lanes and between rows. */
   readonly gapAcross: number;
   readonly gapAlong: number;
-  /** Between carriages on the siding. */
   readonly gapCar: number;
-  /** The point of a row and lane. */
   readonly node: (row: number, lane: number) => Point;
-  /** Carriage number `i` waiting on the siding. */
   readonly parked: (i: number) => Point;
-  /** A point on the siding line, `d` behind the front carriage. Negative is ahead of it. */
   readonly siding: (d: number) => Point;
-  /** SVG path from the front carriage, round the loop and down to the first row. */
   readonly lead: string;
-  /** SVG path of the siding under the carriages. */
   readonly yardTrack: string;
   readonly edge: (row: number, from: number, to: number) => string;
-  /** Position and heading in degrees, a part `t` of the way along an edge. */
   readonly onEdge: (row: number, from: number, to: number, t: number) => readonly [number, number, number];
-  /** The heading of an edge as it leaves its switch. */
   readonly angle: (dir: number) => number;
 }
 
@@ -47,7 +33,6 @@ export function measure(yard: Yard, width: number, height: number): Layout {
   const lo = at(used, 0);
   const hi = at(used, used.length - 1);
   const L = hi - lo;
-  // Free room kept at the edges.
   const C1 = C - 16;
   const A1 = A - 10;
   const u = Math.min(C1 / (L + 1.12), A1 / (depth + 2.58), 84);
@@ -69,7 +54,6 @@ export function measure(yard: Yard, width: number, height: number): Layout {
   const P = (c: number, a: number): string => p(c, a).join(' ');
   const back = qa + turnR * 2;
   const bend = Math.min(u * 0.45, first - back);
-  // The front carriage swings round the end of the siding and comes back to the entrance.
   const lead =
     `M${P(c0, qa)}C${P(c0 - turnR * 1.35, qa)} ${P(c0 - turnR * 1.35, back)} ${P(c0, back)}` +
     (ce - bend > c0

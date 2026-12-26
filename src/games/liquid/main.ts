@@ -1,4 +1,3 @@
-/** Liquid sort: connects the rules, the save and the picture. */
 import { button, setToggle, toggle } from '../../components/button.ts';
 import { setQuiet, sound } from '../../feel/sound.ts';
 import { buzz, hapticSwitch } from '../../feel/haptics.ts';
@@ -149,7 +148,6 @@ class Game {
     this.store();
   }
 
-  /** Special rules on this level. */
   private twists(): Twist[] {
     const { set, hid } = this.save;
     const here: Record<Twist, boolean> = {
@@ -162,14 +160,12 @@ class Game {
     return (Object.keys(LESSONS) as Twist[]).filter((t) => here[t]);
   }
 
-  /** Explain special rules the first time they appear. */
   private teach(): void {
     const unknown = this.twists().filter((t) => !this.save.met.includes(t));
     ui.learn.hidden = !unknown.length;
     ui.lessons.innerHTML = unknown.map((t) => lesson(...LESSONS[t])).join('');
   }
 
-  /** The player has read them. */
   learned(): void {
     this.save.met = [...new Set([...this.save.met, ...this.twists()])];
     ui.learn.hidden = true;
@@ -194,7 +190,6 @@ class Game {
     ui.message.textContent = text;
   }
 
-  /** Bring the picture in line with the save. */
   private show(): void {
     const { T, hid, sym, set } = this.save;
     this.stage.show(set, T, hid, sym);
@@ -297,7 +292,6 @@ class Game {
     buzz(20);
   }
 
-  /** Say why a special bottle did not answer. */
   private why(i: number): void {
     const { T, set } = this.save;
     const lock = set.locks[i] ?? null;
@@ -347,7 +341,6 @@ class Game {
     });
   }
 
-  /** A pour has finished on screen. Others may still be running. */
   private landed(from: number, to: number, finished: boolean): void {
     const { T, hid, sym, extra, set } = this.save;
     this.stage.settle(from, at(T, from), hid[from] ?? 0, sym);
@@ -486,7 +479,6 @@ async function start(): Promise<void> {
   const board = byId('board', HTMLElement);
   const game = new Game(await Stage.open(board, byId('sky', HTMLCanvasElement)));
 
-  // Bottles answer to the touch itself, not to its release. Keyboards still send a click.
   const tapped = (e: Event): void => {
     const tube = e.target instanceof Element ? e.target.closest<HTMLElement>('.tube') : null;
     if (tube) game.tap(Number(tube.dataset['i']));
@@ -495,7 +487,6 @@ async function start(): Promise<void> {
     if (e.button === 0) tapped(e);
   });
   ui.tubes.addEventListener('click', (e) => {
-    // The unseen switch sends its own click after the touch.
     if (e.detail === 0 && !(e.target instanceof HTMLInputElement)) tapped(e);
   });
 

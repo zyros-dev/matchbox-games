@@ -21,13 +21,11 @@ interface Burst {
   readonly life: number;
   readonly size: number;
   readonly gravity?: number;
-  /** Direction in radians, and how wide it spreads. Up is -PI/2. */
   readonly aim?: number;
   readonly spread?: number;
   readonly look?: 'ember' | 'drop' | 'match';
 }
 
-/** Embers, droplets and flying matches. */
 export class Particles {
   readonly view = new Container();
   private bits: Bit[] = [];

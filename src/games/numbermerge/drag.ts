@@ -1,4 +1,3 @@
-/** A marble can be tapped or dragged onto another. A short touch without movement is a tap. */
 import { buzz } from '../../feel/haptics.ts';
 import { sound } from '../../feel/sound.ts';
 import { isKeyPress } from '../../feel/touch.ts';
@@ -8,16 +7,11 @@ interface Hooks {
   readonly busy: () => boolean;
   readonly node: (id: number) => HTMLElement | null;
   readonly tap: (id: number) => void;
-  /** A drag has begun. */
   readonly lift: (id: number) => void;
-  /** The marble a dragged one would land on. */
   readonly under: (id: number, dx: number, dy: number) => number | null;
-  /** The dragged marble is over another one, or none. */
   readonly hover: (id: number, goal: number | null) => void;
-  /** The stamp in use can join these two. */
   readonly fits: (id: number, goal: number) => boolean;
   readonly join: (from: number, to: number, starts?: readonly DOMRect[]) => void;
-  /** Let go over nothing. */
   readonly back: () => void;
 }
 
@@ -97,7 +91,6 @@ export function dragging(stage: HTMLElement, hooks: Hooks): void {
       hooks.join(id, goal, [seen, other.getBoundingClientRect()]);
       return;
     }
-    // A move that is not allowed glides home and says why.
     if (!calmMotion()) me.animate([{ transform: moved }, { transform: 'none' }], { duration: 220, easing: 'ease-out' });
     if (dropped && goal !== null) hooks.join(id, goal);
     else hooks.back();
@@ -105,7 +98,6 @@ export function dragging(stage: HTMLElement, hooks: Hooks): void {
   stage.addEventListener('pointerup', end);
   stage.addEventListener('pointercancel', end);
 
-  // Keyboards only: touches are handled above.
   stage.addEventListener('click', (e) => {
     const target = marbleAt(e);
     if (target && isKeyPress(e)) hooks.tap(Number(target.dataset['id']));

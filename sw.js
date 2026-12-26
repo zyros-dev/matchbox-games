@@ -2,7 +2,7 @@
 const FILES = {
   "index.html": "7eeff5c0b734",
   "assets/menu.css": "0e3d896aed8b",
-  "assets/menu.js": "b6fdfe6c0d70",
+  "assets/menu.js": "3438ae521ace",
   "assets/nunito-latin-800-normal.woff2": "c67319f41da5",
   "assets/nunito-latin-900-normal.woff2": "0b8fd77cb2bc",
   "games/liquid.html": "d5fbadad9e5b",
@@ -11,15 +11,15 @@ const FILES = {
   "manifest.webmanifest": "58148385db54",
   "icon-192.png": "a8a16a62796c",
   "assets/ants.css": "ac967cc0f2c8",
-  "assets/ants.js": "f9755b3d7137",
+  "assets/ants.js": "b4e325a9cdcc",
   "assets/bookshelf.css": "45591b608c6d",
-  "assets/bookshelf.js": "8bc7c655a0a1",
+  "assets/bookshelf.js": "4a5a043ce599",
   "assets/dungeon.css": "8e7f0087ed51",
   "assets/dungeon.js": "16ae105f9cd3",
   "assets/island.css": "fc7a847b8b10",
-  "assets/island.js": "099398dc5d5a",
+  "assets/island.js": "452f22a4290b",
   "assets/knots.css": "af0902a6a0e2",
-  "assets/knots.js": "e183e156e65b",
+  "assets/knots.js": "4fdffea2ea27",
   "assets/lettergarden.css": "fbcfe7205e17",
   "assets/lettergarden.js": "c80439f052dd",
   "assets/lightbeam.css": "26c04b1f6f6c",
@@ -27,17 +27,17 @@ const FILES = {
   "assets/numbermerge.css": "fcfa39c4fa25",
   "assets/numbermerge.js": "52a4d0cf9aa8",
   "assets/parking.css": "6918c10b7052",
-  "assets/parking.js": "9fc0cb7c8bbe",
+  "assets/parking.js": "662f7b5f8960",
   "assets/seating.css": "3cfd13e6af56",
-  "assets/seating.js": "58f76329f0ab",
+  "assets/seating.js": "83103c112b4a",
   "assets/suitcase.css": "1668dd0bc698",
-  "assets/suitcase.js": "24bd1d71b7a4",
+  "assets/suitcase.js": "e5bd7868bc04",
   "assets/terrarium.css": "6fb66a687dfc",
-  "assets/terrarium.js": "81daf38926c7",
+  "assets/terrarium.js": "a472a7bd1903",
   "assets/trainyard.css": "b2e230a7bcb0",
   "assets/trainyard.js": "84245f16bf76",
   "assets/wordladder.css": "baf276fa1a14",
-  "assets/wordladder.js": "117e77f3a857",
+  "assets/wordladder.js": "d3cc2ce303fc",
   "assets/knots-worker.js": "6eacdd498684",
   "assets/numbermerge-worker.js": "703beae0ec66",
   "games/ants.html": "d91b36b4ce2f",
@@ -55,10 +55,7 @@ const FILES = {
   "games/trainyard.html": "fcd6eb0b79d3",
   "games/wordladder.html": "2d04622b4451"
 };
-/* Built by tools/build.mjs into sw.js. FILES maps each file to a hash of its contents. */
 /* global FILES */
-// Games open from the copy on the phone, with no waiting for the network. A new release is fetched in the background,
-// one changed file at a time, and used only when every file has arrived intact.
 const STORE = 'matchbox-files';
 const FONTS = 'matchbox-fonts';
 const root = new URL('./', self.location.href);
@@ -74,7 +71,6 @@ async function keep(cache, path) {
   const response = await fetch(key(path), { cache: 'no-store' });
   if (!response.ok) throw new Error(`${path}: ${response.status}`);
   const data = await response.arrayBuffer();
-  // Right after a release the server can still send an old file. Give up and try again next visit.
   if ((await hashOf(data)) !== FILES[path]) throw new Error(`${path} is not the new version yet`);
   await cache.put(
     key(path),
@@ -102,7 +98,7 @@ self.addEventListener('activate', (e) => {
       const current = new Set(Object.keys(FILES).map(key));
       const cache = await caches.open(STORE);
       for (const request of await cache.keys()) if (!current.has(request.url)) await cache.delete(request);
-      await caches.delete('matchbox'); // the store used before December 2026
+      await caches.delete('matchbox');
       await self.clients.claim();
     })(),
   );

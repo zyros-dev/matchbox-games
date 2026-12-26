@@ -1,4 +1,3 @@
-/** The light, painted on a canvas so it can travel along its path. */
 import { color } from '../../theme.ts';
 import { BEAMS, markPath } from './art.ts';
 import { DX, DY, type Color, type Segment, type Trace } from './rules.ts';
@@ -12,9 +11,7 @@ interface Ray {
   readonly dy: number;
   readonly length: number;
   readonly end: Segment['end'];
-  /** Another color runs along the same way, so both are drawn thinner and side by side. */
   readonly shared: boolean;
-  /** When it starts to grow, and how long it takes. */
   from: number;
   time: number;
 }
@@ -28,7 +25,6 @@ export class Beam {
   private old: Ray[] = [];
   private oldAt = 0;
   private frame = 0;
-  /** Pixels for one board unit, and the margin around the board in units. */
   private scale = 1;
   private margin = 0;
 
@@ -46,10 +42,6 @@ export class Beam {
     this.run();
   }
 
-  /**
-   * Show the light of a trace. Parts that were there before stay. New parts grow from where the change is, `step`
-   * milliseconds for each cell. Returns for every cell how long the light takes to reach it.
-   */
   show(result: Trace, w: number, step: number): Map<number, number> {
     const now = performance.now();
     const edge = (s: Segment): string => {
@@ -131,7 +123,6 @@ export class Beam {
       const beam = BEAMS[r.c];
       const x = r.x + r.dx * r.length * p;
       const y = r.y + r.dy * r.length * p;
-      // The bright head of a part that is still travelling, or a spot where it stops.
       if (p < 1 || r.end) {
         const radius = p < 1 ? 26 : 19;
         const spot = pen.createRadialGradient(x, y, 0, x, y, radius);
@@ -162,7 +153,6 @@ export class Beam {
       });
   }
 
-  /** Wide soft glow first, then the colored body, then the bright middle. One stroke per color, so joints stay even. */
   private layers(rays: readonly (readonly [Ray, number])[], alpha: number): void {
     const { pen } = this;
     if (!pen) return;

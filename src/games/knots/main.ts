@@ -1,4 +1,3 @@
-/** Page and input. A clock runs only while something on the board moves. */
 import { Frame, type Lesson, type Rules } from '../../components/frame.ts';
 import { piece } from '../../components/piece.ts';
 import { feel } from '../../feel/feel.ts';
@@ -37,7 +36,6 @@ const LESSONS: readonly Lesson[] = [
   { id: 'short', title: 'Short ropes', text: 'A short rope only reaches nearby holes.', art: ART.short, from: 9 },
 ];
 
-/** As long as an end takes to glide. */
 const GLIDE = 280;
 
 const plural = (n: number, word: string): string => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -69,8 +67,6 @@ function knots(frame: () => Frame, levels: LevelSource<Level>): Rules {
     });
   };
 
-  /* ---------- State on screen ---------- */
-
   const show = (): void => {
     const contacts = board.measure(pos).pairs;
     const free = board.free(pos);
@@ -100,9 +96,6 @@ function knots(frame: () => Frame, levels: LevelSource<Level>): Rules {
     scene.kick();
   };
 
-  /* ---------- Moves ---------- */
-
-  /** The ropes that have just come free light up, one note higher each. */
   const celebrate = (moved: number): void => {
     const free = board.free(pos);
     const fresh = free.map((_, i) => i).filter((i) => at(free, i) && !at(wasFree, i));
@@ -117,7 +110,6 @@ function knots(frame: () => Frame, levels: LevelSource<Level>): Rules {
           scene.swing(i, 70);
           const end = at(pos, 2 * i);
           feel.finish(button(end), nth, frame().sparks, [draw.ropeColor(i), ...EMBERS]);
-          // the free rope hums, a step higher than the last one
           const note = 196 * 2 ** (nth / 6);
           tone({ from: note, to: note * 1.5, length: 0.55, loud: 0.07, wait: 0.05 });
           tone({ from: note * 2, to: note * 3, length: 0.55, loud: 0.02, wait: 0.05 });
@@ -138,7 +130,7 @@ function knots(frame: () => Frame, levels: LevelSource<Level>): Rules {
     hint = null;
     frame().say('');
     const won = !board.measure(pos).pairs;
-    frame().save({ p: pos.slice(), h: past.slice() }); // the state first, then the show
+    frame().save({ p: pos.slice(), h: past.slice() });
     scene.travel(e, from);
     feel.place(button(to));
     select(null);
@@ -147,7 +139,6 @@ function knots(frame: () => Frame, levels: LevelSource<Level>): Rules {
     const n = past.length;
     const best = board.level.m;
     frame().win(n <= best ? `${plural(n, 'move')}, the fewest possible` : `${n} moves. It can be done in ${best}.`);
-    // the last free ropes still get their light, though the level is over
     board.level.r.forEach((_, i) => {
       scene.flash(i, GLIDE + i * 70);
     });
@@ -210,7 +201,6 @@ function knots(frame: () => Frame, levels: LevelSource<Level>): Rules {
     select(null);
   };
 
-  /** The next moves to a win from here. */
   const ahead = (): Move => {
     if (!plan.length) plan = route(board, pos, past);
     return at(plan, 0);
@@ -223,8 +213,6 @@ function knots(frame: () => Frame, levels: LevelSource<Level>): Rules {
     feel.pick(button(move[1]));
     frame().say('Move this end to the lit hole.');
   };
-
-  /* ---------- Pointer ---------- */
 
   const listen = (stage: HTMLElement): void => {
     animatePresses('.hole');
@@ -277,7 +265,6 @@ function knots(frame: () => Frame, levels: LevelSource<Level>): Rules {
     stage.addEventListener('pointermove', (ev) => {
       if (ev.pointerId !== drag?.id) return;
       if (!drag.point && Math.hypot(ev.clientX - drag.x, ev.clientY - drag.y) < 8) return;
-      // the loose end follows the finger as far as the rope allows
       const raw = point(ev);
       const other = hole(at(pos, drag.end ^ 1));
       const d = dist(raw, other);
@@ -337,7 +324,6 @@ function knots(frame: () => Frame, levels: LevelSource<Level>): Rules {
     stage.addEventListener('pointercancel', drop);
     stage.addEventListener('lostpointercapture', drop);
     stage.addEventListener('click', (e) => {
-      // keyboards and screen readers; touches were answered on pointerdown
       if (!isKeyPress(e) || !(e.target instanceof Element)) return;
       const c = e.target.closest<HTMLElement>('.hole')?.dataset['c'];
       if (c !== undefined) tapHole(Number(c));

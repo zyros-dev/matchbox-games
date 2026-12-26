@@ -1,4 +1,3 @@
-/** [map, tiles in order, target, best score found, a solution (cell numbers in base 36), share of simple greedy games that win] */
 type Row = readonly [string, string, number, number, string, number];
 
 const ROWS: readonly Row[] = [

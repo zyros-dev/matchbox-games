@@ -1,4 +1,3 @@
-/** Word ladder: the page and the input. A wooden ladder, each word a row of tiles on a rung, the goal on a lit sign. */
 import { Frame, type Rules } from '../../components/frame.ts';
 import { FixedLevels } from '../../levels/supply.ts';
 import { piece } from '../../components/piece.ts';
@@ -27,7 +26,6 @@ const up = (word: string): string => word.toUpperCase();
 const steps = (n: number): string => (n === 1 ? '1 step' : `${n} steps`);
 const nestLevel = 1 + LEVELS.findIndex((l) => l.nests.length > 0);
 
-/** Where everything goes, in stage pixels. */
 function measure(width: number, height: number, puzzle: Level) {
   const n = puzzle.target.length;
   const side = width > height * 1.55;
@@ -75,7 +73,6 @@ function measure(width: number, height: number, puzzle: Level) {
 
 type Box = ReturnType<typeof measure>;
 
-/** Half the width of the ladder at height `y`: it leans away, so it narrows toward the top. */
 const half = (box: Box, y: number): number =>
   (box.n * box.pitch) / 2 + box.climbW + 4 + 10 * Math.min(1, Math.max(0, y / box.zoneH));
 
@@ -87,7 +84,6 @@ function wordLadder(frame: () => Frame): Rules {
   let box = measure(360, 500, puzzle);
   let picked = -1;
   let tip: { rung?: number; word?: string; key?: string } | null = null;
-  /** Where each rung was drawn last, to let the ladder slide. */
   let tops: number[] = [];
   let climberAt: { x: number; y: number } | null = null;
   let listening = false;
@@ -97,7 +93,6 @@ function wordLadder(frame: () => Frame): Rules {
   const tiles = (): HTMLElement[] => [...frame().stage.querySelectorAll<HTMLElement>('.wl-tile')];
   const state = (): State => ({ rungs, past: past.slice(-KEPT) });
 
-  /** Show which tile is picked and which hint is showing, without drawing the ladder again. */
   const mark = (): void => {
     tiles().forEach((tile, i) => {
       tile.classList.toggle('picked', i === picked);
@@ -141,7 +136,6 @@ function wordLadder(frame: () => Frame): Rules {
     frame().sub(`${steps(rungs.length - 1)}, shortest ${solver.best}`);
   };
 
-  /** Draw the rungs and the words on them. With `moved`, they slide from where they were. */
   const draw = (moved = false): void => {
     const layer = find('.wl-rungs');
     if (!layer) return;
@@ -156,7 +150,6 @@ function wordLadder(frame: () => Frame): Rules {
       return `<div class="wl-rung ${over}" data-move="${i}" style="left:${cx - w / 2}px;width:${w}px;top:${y}px;height:${bar}px"></div>`;
     };
     let html = '';
-    // Empty rungs above: the way up.
     for (let k = 1; top - k * step + pastH >= under - 4; k++) {
       next[last + k] = top - k * step;
       html += rung(last + k, top - k * step + pastH, 'bare');
@@ -240,7 +233,6 @@ function wordLadder(frame: () => Frame): Rules {
       const d = `M${x(signTop + signH / 2)} ${signTop + signH / 2}L${x(zoneH)} ${zoneH - 3}`;
       return `<path d="${d}" class="wl-rail-edge"/><path d="${d}" class="wl-rail"/><path d="${d}" class="wl-rail-light"/>`;
     };
-    // A narrow stage cannot hold ten keys in a row, so it gets three rows of nine in alphabetical order.
     const rows = keysW / 10 < 28 ? ['abcdefghi', 'jklmnopqr', 'stuvwxyz'] : ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
     const keyW = keysW / at(rows, 0).length;
     const keys = rows
@@ -294,7 +286,6 @@ function wordLadder(frame: () => Frame): Rules {
     frame().say(`Choose a letter to replace the ${up(word()[i] ?? '')}.`);
   };
 
-  /** The refused word shakes and drops off the ladder. */
   const fallOff = (wrong: string, i: number): void => {
     const row = find('.wl-now');
     if (!row || calmMotion()) return;
@@ -411,7 +402,6 @@ function wordLadder(frame: () => Frame): Rules {
     frame().say(`Back down to ${up(word())}.`);
   };
 
-  /** The climber jumps up to the sign. */
   const finish = (): void => {
     const e = find('.wl-climber');
     const sign = find('.wl-sign');
@@ -424,7 +414,6 @@ function wordLadder(frame: () => Frame): Rules {
     for (const goal of sign.children) goal.classList.add('lit');
     if (!e || !climberAt || calmMotion()) return;
     const rise = box.signTop + box.signH - climberAt.y - e.offsetHeight;
-    // Beside the sign where there is room, on its corner where there is not.
     const over = Math.min(sign.offsetLeft + sign.offsetWidth + 2, box.zoneW - e.offsetWidth) - climberAt.x;
     e.animate(
       [
@@ -449,7 +438,6 @@ function wordLadder(frame: () => Frame): Rules {
     feel.drop();
   };
 
-  /** First press points at the letter to change, the second at the key to use. */
   const hint = (): void => {
     const w = word();
     const next = solver.nextWord(w);
@@ -521,14 +509,12 @@ function wordLadder(frame: () => Frame): Rules {
       picked = -1;
       tip = null;
       const { stage } = frame();
-      // The line under the title changes the height of the stage, so it must be there before anything is measured.
       tally();
       build();
       if (!listening) {
         listening = true;
         onTap(stage, '.wl-key, .wl-tile, .wl-past', tapped);
         animatePresses('.wl-key, .wl-tile');
-        // A real keyboard also works: letters, arrows to choose a letter, Backspace to undo.
         addEventListener('keydown', (e) => {
           if (frame().over || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.veil:not([hidden])'))
             return;

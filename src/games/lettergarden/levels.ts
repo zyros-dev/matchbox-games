@@ -1,7 +1,3 @@
-/**
- * Each level: [letters, words in the bed as word + row + column + direction (a = across, d = down), other words that
- * are accepted]. Copied from the first version: saved positions depend on the order.
- */
 export const LEVELS: readonly (readonly [string, string, string])[] = [
   ['ape', 'ape10a pea02d', ''],
   ['tea', 'tea20a ate01d eat00a', 'eta tae'],

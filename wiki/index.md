@@ -10,6 +10,7 @@
 ## Concepts
 - [[mobile-app-playbook]]: what holds for any phone app we make. Start here for a new app
 - [[building-a-game]]: folders, the frame, an example and the checks. Start here to build or move a game
+- [[code-notes]]: what must never change, level formats, phone quirks, tools. The code has no comments
 - [[style-guide]]: how to draw in the Ember look
 - [[juice-guide]]: why and how the games react, and the shared `feel` calls
 - [[art-direction]]: the Ember look the owner picked, and what was rejected

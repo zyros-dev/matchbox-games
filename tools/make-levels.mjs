@@ -1,6 +1,3 @@
-// Choose a seed for each level: node tools/make-levels.mjs [levels]
-// Many random boards can be won by pouring without thinking. This plays each candidate that way, counts the wins, and
-// keeps the board whose count is closest to the plan. Changing a published seed changes that level for players.
 import { writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
@@ -9,7 +6,6 @@ import { isWon, pour, solve, usefulMoves } from '../src/games/liquid/rules.ts';
 
 const GAMES = 60;
 
-/** Wins out of GAMES for a player who makes any pour that isn't pointless, matching colors when there is a match. */
 function luck({ setup, board }, random) {
   let wins = 0;
   for (let g = 0; g < GAMES; g++) {

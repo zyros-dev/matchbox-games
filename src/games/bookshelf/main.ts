@@ -1,4 +1,3 @@
-/** Bookshelf: page and input. Swap books until every shelf does what its brass tag says. */
 import { Frame, type Rules as Game } from '../../components/frame.ts';
 import { FixedLevels } from '../../levels/supply.ts';
 import { feel } from '../../feel/feel.ts';
@@ -16,7 +15,6 @@ import { best } from './solver.ts';
 import { fit, scene } from './view.ts';
 import './bookshelf.css';
 
-/** A line for levels that bring no rule card of their own. */
 const NEWS: Readonly<Record<number, string>> = {
   1: 'Tap two books to swap them.',
   2: 'Each swap counts, so plan them.',
@@ -43,7 +41,6 @@ function bookshelf(frame: () => Frame): Game {
   let geo: Layout;
   let books: HTMLElement[] = [];
   let tags: HTMLElement[][] = [];
-  /** The lamp, the shine over the books and the plank of each shelf. */
   let lights: HTMLElement[][] = [];
   let drag: Drag | null = null;
   let listening = false;
@@ -58,7 +55,6 @@ function bookshelf(frame: () => Frame): Game {
     for (const e of books) e.classList.remove('hint', 'bad', 'aim');
   };
 
-  /** Lamps, tags and the flame. */
   const light = (): void => {
     lv.shelves.forEach((s, i) => {
       const here = booksOn(lv, order, s);
@@ -79,12 +75,10 @@ function bookshelf(frame: () => Frame): Game {
       ?.classList.toggle('up', lit === lv.shelves.length);
   };
 
-  /** The line under the title. It takes room from the stage, so it is written before the stage is measured. */
   const count = (): void => {
     frame().sub(left() ? `${swaps(left())} left` : 'No swaps left');
   };
 
-  /** Books and counters where the current order says. */
   const show = (): void => {
     order.forEach((id, p) => {
       const e = at(books, id);
@@ -120,10 +114,6 @@ function bookshelf(frame: () => Frame): Game {
     light();
   };
 
-  /**
-   * Trade the books in two places. The position is saved at once, then the books fly. `from` is where the first one
-   * is when it was dragged there.
-   */
   const trade = ([a, b]: Swap, from?: Spot): void => {
     const was = litShelves();
     const first = bookAt(a);
@@ -177,7 +167,6 @@ function bookshelf(frame: () => Frame): Game {
     trade([a, b], from);
   };
 
-  /** Say why a book cannot move, if it can't. */
   const locked = (p: number): boolean => {
     if (at(lv.books, at(order, p)).fixed) {
       feel.refuse(bookAt(p));
@@ -230,7 +219,6 @@ function bookshelf(frame: () => Frame): Game {
     frame().say(rule.id === 'only' ? rule.full : rule.why);
   };
 
-  /** The place under a point of the screen, or -1. */
   const placeAt = (cx: number, cy: number): number => {
     const r = frame().stage.getBoundingClientRect();
     const x = cx - r.x;
@@ -298,7 +286,6 @@ function bookshelf(frame: () => Frame): Game {
     };
     stage.addEventListener('pointerup', release);
     stage.addEventListener('pointercancel', release);
-    // Keyboards and screen readers.
     stage.addEventListener('click', (e) => {
       const book = e.target instanceof Element ? e.target.closest<HTMLElement>('.bk') : null;
       if (book && isKeyPress(e)) tap(order.indexOf(Number(book.dataset['b'])));

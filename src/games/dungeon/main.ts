@@ -1,4 +1,3 @@
-/** One-room dungeon: connects the rules, the save and the picture. */
 import { Frame, type Rules } from '../../components/frame.ts';
 import { FixedLevels } from '../../levels/supply.ts';
 import { feel } from '../../feel/feel.ts';
@@ -34,7 +33,6 @@ import './dungeon.css';
 function dungeon(frame: () => Frame): Rules {
   let at0: Position = begin(1);
   let stage: Stage | null = null;
-  /** The item in your hand, and the move the hint points at. */
   let held: Item | null = null;
   let tip: Move | null = null;
   let solved: Solved | null = null;
@@ -61,7 +59,6 @@ function dungeon(frame: () => Frame): Rules {
     return room.wall[i] ? 'pillar' : room.pit[i] ? 'pit' : 'floor';
   };
 
-  /** Rings for what can be tapped, and dots where you can step. */
   const choices = (): void => {
     const { room } = at0;
     const s = now();
@@ -84,7 +81,6 @@ function dungeon(frame: () => Frame): Rules {
     show().part('.dots').innerHTML = dots;
   };
 
-  /** Turns, torches, buttons and progress. */
   const status = (): void => {
     const s = now();
     const { room, turns, moves } = at0;
@@ -115,7 +111,6 @@ function dungeon(frame: () => Frame): Rules {
       );
   };
 
-  /** Jump to the real position, without any waiting. */
   const settle = (): void => {
     show().hurry();
     const s = now();
@@ -160,7 +155,7 @@ function dungeon(frame: () => Frame): Rules {
     held = tip = null;
     past.push(n);
     moves.push(a);
-    frame().save(record()); // the state first, then the show
+    frame().save(record());
     frame().say('');
     scene.part('.pick').innerHTML = '';
     scene.part('.dots').innerHTML = '';
@@ -254,7 +249,6 @@ function dungeon(frame: () => Frame): Rules {
     status();
   };
 
-  /** A swipe steps, or uses the item in your hand, that way. */
   const swipe = (d: number): void => {
     if (frame().over) return;
     show().hurry();
@@ -354,7 +348,6 @@ function dungeon(frame: () => Frame): Rules {
         frame().say(NUDGE[level] ?? '');
         if (!calmMotion()) drop();
       }
-      // A save from just before the last blow landed.
       if (cleared(now())) {
         const scene = stage;
         scene.later(0, () => {
@@ -383,7 +376,6 @@ function dungeon(frame: () => Frame): Rules {
     },
   };
 
-  /** Everybody drops into the room at the start. */
   function drop(): void {
     const scene = show();
     const all = [scene.body('hero'), ...at0.room.kinds.map((_, m) => scene.body(m))];

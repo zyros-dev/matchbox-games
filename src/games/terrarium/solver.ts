@@ -1,4 +1,3 @@
-/** Looks for ways to finish a board, for hints and tests. */
 import { at } from '../../lib/util.ts';
 import type { Level } from './levels.ts';
 import { boardOf, isFlat, kindsOf, plantOf, raysOf, reach, shelfLeft, type From } from './rules.ts';
@@ -6,11 +5,9 @@ import { boardOf, isFlat, kindsOf, plantOf, raysOf, reach, shelfLeft, type From 
 export interface Found {
   readonly out: readonly string[];
   readonly nodes: number;
-  /** False when the search ran out of tries before it could be sure. */
   readonly done: boolean;
 }
 
-/** Every way (up to max) to finish a board: `start` holds rooted and placed things, `shelf` what is left. */
 export function solveBoard(start: string, w: number, shelf: readonly string[], max = 1, budget = 2e5): Found {
   const n = start.length;
   const rays = raysOf(w, n / w);
@@ -64,11 +61,9 @@ export function solveBoard(start: string, w: number, shelf: readonly string[], m
 export interface Hint {
   readonly from: From;
   readonly to: number;
-  /** `works`: a full solution keeps everything placed. `dead`: there is none. `unsure`: the search gave up. */
   readonly kind: 'works' | 'dead' | 'unsure';
 }
 
-/** Follow a solution that keeps what is placed. If there is none, fix one thing toward the known solution. */
 export function hint(level: Level, put: readonly string[]): Hint | null {
   const left = shelfLeft(level, put);
   const kinds = kindsOf(level);

@@ -10,7 +10,6 @@
   align-items: stretch;
 }
 
-/* The night sea, a board of its own */
 .island .sea {
   position: relative;
   flex: 1;
@@ -41,7 +40,6 @@
   border-radius: 40%;
 }
 
-/* Numbers on the spaces */
 .island-mark text {
   font:
     900 27px Nunito,
@@ -110,7 +108,6 @@
   color: #ffb3bd;
 }
 
-/* The wooden tray */
 .island .tray {
   display: flex;
   flex-direction: column;
@@ -202,7 +199,6 @@
   overflow: hidden auto;
 }
 
-/* Little room */
 .island.low {
   gap: 9px;
   padding-bottom: 4px;

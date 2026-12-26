@@ -1,7 +1,3 @@
-/**
- * The 48 levels, exactly as the first version had them. A level is "swaps allowed,fewest needed|rules=books|...".
- * A book is color, height 1 to 5, number (0 = none), and * if it is chained.
- */
 import { at } from '../../lib/util.ts';
 import { colorOf, readRules, type Book, type Level, type Shelf } from './rules.ts';
 
@@ -70,5 +66,4 @@ export function readLevel(text: string): Level {
   return { swaps, min, shelves, books };
 }
 
-/** Levels count from 1. */
 export const level = (n: number): Level => readLevel(at(LEVELS, n - 1));

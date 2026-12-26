@@ -1,12 +1,7 @@
-/**
- * One gesture: a tap adds or removes a petal, a swipe plants the word when the finger lifts. A tap on the middle of the
- * flower tries the tapped letters. The finger is followed on the stage; the buttons over it are for keyboards.
- */
 import { piece } from '../../components/piece.ts';
 import * as art from './art.ts';
 import type { Layout } from './layout.ts';
 
-/** Buttons over the petals and the middle, for keyboards and screen readers. */
 export function hits(box: Layout, letters: readonly string[]): string {
   const size = Math.max(44, art.wheelSize(box.S, letters.length).r * 1.7);
   const out = letters.map((ch, i) => {
@@ -32,21 +27,16 @@ export function hits(box: Layout, letters: readonly string[]): string {
 
 export interface Gestures {
   readonly size: () => Layout;
-  /** How many petals there are, and where the letter of one is. */
   readonly letters: () => number;
   readonly spot: (place: number) => readonly [number, number];
   readonly picked: () => readonly number[];
   readonly busy: () => boolean;
   readonly start: () => void;
   readonly pick: (place: number) => void;
-  /** Keep only the first `length` picked letters. */
   readonly trim: (length: number) => void;
   readonly plant: () => void;
-  /** The letter on a petal. */
   readonly letter: (place: number) => string;
-  /** A touch away from the flower. */
   readonly square: (x: number, y: number) => void;
-  /** Where the finger is while it holds the vine, or null when it lifts. Also redraws. */
   readonly finger: (point: readonly [number, number] | null) => void;
 }
 
@@ -70,10 +60,6 @@ export function gestures(stage: HTMLElement, g: Gestures): void {
     }
     return best;
   };
-  /**
-   * While swiping, a petal counts on its letter and outward from there. A straight line between two petals passes
-   * closer to the middle than that, so it never picks up the petal in between.
-   */
   const over = (x: number, y: number): number => {
     const { S, cx, cy } = g.size();
     const close = near(x, y, S * 0.09);
@@ -112,14 +98,13 @@ export function gestures(stage: HTMLElement, g: Gestures): void {
     if (e.pointerId !== drag?.id) return;
     const [x, y] = place(e);
     const [lx, ly] = drag.last;
-    // Fast swipes skip pixels, so check the points in between.
     const steps = Math.ceil(Math.hypot(x - lx, y - ly) / 6);
     for (let k = 1; k <= steps; k++) {
       const i = over(lx + ((x - lx) * k) / steps, ly + ((y - ly) * k) / steps);
       const picked = g.picked();
       if (i < 0 || i === picked.at(-1)) continue;
       if (i === picked.at(-2)) {
-        g.trim(picked.length - 1); // sliding back takes a letter off
+        g.trim(picked.length - 1);
         drag.swiping = true;
       } else if (!picked.includes(i)) {
         g.pick(i);
@@ -133,7 +118,6 @@ export function gestures(stage: HTMLElement, g: Gestures): void {
   stage.addEventListener('pointerup', (e) => {
     if (e.pointerId !== drag?.id) return;
     const [x, y] = place(e);
-    // A finger that stops a little short of the last petal still picks it.
     const i = near(x, y, g.size().S * 0.13);
     if (i >= 0 && !g.picked().includes(i) && g.picked().length) {
       g.pick(i);
@@ -152,7 +136,6 @@ export function gestures(stage: HTMLElement, g: Gestures): void {
     g.trim(0);
   });
 
-  // Keyboards and screen readers press the buttons over the drawing.
   stage.addEventListener('click', (e) => {
     if (e.detail !== 0 || !(e.target instanceof HTMLButtonElement)) return;
     const { i, hub } = e.target.dataset;
@@ -164,7 +147,6 @@ export function gestures(stage: HTMLElement, g: Gestures): void {
     }
   });
 
-  // A keyboard works too, but nothing needs it.
   addEventListener('keydown', (e) => {
     if (g.busy() || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.veil:not([hidden])')) return;
     if (e.key === 'Backspace') g.trim(Math.max(0, g.picked().length - 1));
