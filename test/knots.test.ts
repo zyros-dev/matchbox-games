@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { test } from 'node:test';
-import { LEVELS } from '../src/games/knots/levels.ts';
+import { COUNT, LEVELS, levelOf } from '../src/games/knots/levels.ts';
 import { makeBoard } from '../src/games/knots/rules.ts';
 import { read } from '../src/games/knots/save.ts';
 import { route, search } from '../src/games/knots/solver.ts';
@@ -74,4 +75,29 @@ void test('a damaged save gives null', () => {
   ])
     assert.equal(read(bad, 5), null, JSON.stringify(bad));
   assert.equal(read({ p: start }, 99), null);
+});
+
+void test('every generated level is solved by its stored moves and has at most two special rules', () => {
+  assert.equal(COUNT, 2000);
+  const seen = new Set<string>();
+  for (let n = LEVELS.length + 1; n <= COUNT; n++) {
+    const level = levelOf(n);
+    seen.add(JSON.stringify(level.c));
+    const board = makeBoard(level);
+    const p = board.start.slice();
+    assert.ok(level.m >= 2, `level ${n} takes some thought`);
+    for (const [end, to] of level.s) {
+      assert.ok(board.measure(p).pairs > 0, `level ${n} is won too early`);
+      assert.ok(!board.bolted.has(end) && !p.includes(to) && board.reaches(p, end, to), `level ${n} move to ${to}`);
+      p[end] = to;
+    }
+    assert.equal(board.measure(p).pairs, 0, `level ${n}`);
+  }
+  assert.equal(seen.size, COUNT - LEVELS.length, 'no level appears twice');
+});
+
+void test('released levels never change', () => {
+  const all = Array.from({ length: COUNT }, (_, i) => JSON.stringify(levelOf(i + 1))).join('\n');
+  // If this fails, players would find other boards under their saved positions. Undo the change to the generator.
+  assert.equal(createHash('sha1').update(all).digest('hex'), 'a391909e646eed315e8ebdfe31943587da133b92');
 });

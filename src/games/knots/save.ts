@@ -1,6 +1,6 @@
 /** The saved position: `p` is the hole of every rope end, `h` the moves taken as [end, hole it left]. */
 import { at, isRecord } from '../../lib/util.ts';
-import { LEVELS } from './levels.ts';
+import { COUNT, levelOf } from './levels.ts';
 import { makeBoard, type Move } from './rules.ts';
 
 export interface State {
@@ -10,8 +10,8 @@ export interface State {
 
 /** Saved positions are unknown until checked. Null means start the level again. */
 export function read(v: unknown, level: number): State | null {
-  const L = LEVELS[level - 1];
-  if (!L || !isRecord(v)) return null;
+  if (level > COUNT || !isRecord(v)) return null;
+  const L = levelOf(level);
   const board = makeBoard(L);
   const hole = (c: unknown): c is number => typeof c === 'number' && Number.isInteger(c) && c >= 0 && c < L.c.length;
   const move = (m: unknown): m is Move => {

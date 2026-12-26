@@ -26,3 +26,4 @@ See [[good-puzzles]] and [[game-feel-rules]].
 ## Lessons
 - Measure difficulty by letting a careless player loose on the level and counting wins. See [[liquid-sort]].
 - One or two special rules per level at most (owner). Teach a rule alone before combining it.
+- After the first 50 or so levels, mix easy ones in with hard ones (owner). Difficulty that only climbs stops being fun. See [[generated-levels]].

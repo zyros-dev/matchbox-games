@@ -1,4 +1,5 @@
 /** The menu. Games open in a frame over it, by the part of the address after #. */
+import { ENDLESS, share } from '../../lib/endless.ts';
 import { matchbox } from '../../components/matchbox.ts';
 import { animatePresses } from '../../feel/touch.ts';
 import { setQuiet, sound } from '../../feel/sound.ts';
@@ -41,8 +42,10 @@ function lastPlayed(): string | null {
 
 function box(game: Entry, last: string | null): string {
   const won = progress(game.id)?.won ?? 0;
-  const note = won ? `${won} of ${game.levels}` : `${game.levels} levels`;
-  const picture = matchbox({ sleeve: game.sleeve, art: ART[game.id], part: Math.min(1, won / game.levels) });
+  // "12 of 2000" would only look far away.
+  const all = game.levels >= ENDLESS;
+  const note = won ? (all ? `${won} solved` : `${won} of ${game.levels}`) : `${game.levels} levels`;
+  const picture = matchbox({ sleeve: game.sleeve, art: ART[game.id], part: share(won, game.levels) });
   return `<a class="box${last === game.id ? ' last' : ''}" href="#${game.id}">${picture}<span class="name">${game.name}</span><span class="note">${note}</span></a>`;
 }
 

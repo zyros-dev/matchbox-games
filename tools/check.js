@@ -52,6 +52,7 @@ const win = async ([level, state]) => {
     bad = [],
     browser = await chromium.launch();
   let levels = 0,
+    played = 0,
     carried = 0;
   const jobs = [
     async () => bad.push(...(await touches(id, browser))),
@@ -73,8 +74,10 @@ const win = async ([level, state]) => {
     async () => {
       const g = await open(id, { browser });
       levels = await g.page.evaluate(() => window.matchbox.levels);
-      for (let i = 1; i <= levels; i++) {
+      // Generated levels are proved by the tests. Here every 40th is played.
+      for (let i = 1; i <= levels; i += i < 60 || levels < 200 ? 1 : 40) {
         const r = await g.page.evaluate(win, [i, null]);
+        played++;
         if (r.e) bad.push(`level ${i}: ${r.e}`);
         if (r.ms > 600) bad.push(`level ${i}: slow to start, ${r.ms | 0} ms`);
       }
@@ -101,7 +104,7 @@ const win = async ([level, state]) => {
     id,
     bad.length
       ? 'FAIL\n  ' + bad.slice(0, 25).join('\n  ')
-      : `OK: ${levels} levels won, ${carried} old saves carried on, fits every screen, all touches answered`,
+      : `OK: ${levels} levels, ${played} played and won, ${carried} old saves carried on, fits every screen, all touches answered`,
   );
   process.exit(bad.length ? 1 : 0);
 })();

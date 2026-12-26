@@ -68,3 +68,7 @@
 ## [2026-12-26] update | Ticks during a drag
 - The owner felt no tick when dropping a dragged piece, and wants one at the pick-up and one at the drop. The guess that a drag ticks at the end was wrong. Moving the unseen switch past the finger makes it tick during the drag. Rewrote [[juice-guide]], split `src/feel/haptics.ts` from touch.ts
 - The owner also wants about 2000 generated levels for each game, new rules arriving as fast as now, an endless feeling after that, and a progress bar on a curved scale
+
+## [2026-12-26] update | Knots has 2000 levels
+- The owner wants about 2000 generated levels in each game, from one seed (42), with an internal difficulty rating and ups and downs. The first levels keep their steady climb
+- Knots is the first and the example: [[generated-levels]]. Curved progress bars. The other 14 games still have 40 to 60 levels

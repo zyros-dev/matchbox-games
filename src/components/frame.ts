@@ -3,11 +3,12 @@
  * and saving. A game only fills the stage. Saves keep the format of the first version: see wiki/concepts/saves.md.
  */
 import { time } from '../theme.ts';
-import { at, byId, calmMotion, isRecord, readJson, writeText } from '../lib/util.ts';
+import { at, byId, calmMotion, readJson, writeText } from '../lib/util.ts';
 import { button, setToggle, toggle } from './button.ts';
 import { setQuiet, sound } from '../feel/sound.ts';
 import { buzz } from '../feel/haptics.ts';
 import type { Icon } from './icons.ts';
+import { readSave, type Save } from './save.ts';
 import { matchProgress, setMatch } from './match-progress.ts';
 import { Sparks } from '../feel/sparks.ts';
 import { animatePresses } from '../feel/touch.ts';
@@ -59,47 +60,10 @@ export interface Rules {
   readonly solve: () => void | Promise<void>;
 }
 
-interface Save {
-  level: number;
-  max: number;
-  won: number[];
-  state: unknown;
-  snd: boolean;
-  seen: boolean;
-  quiet: boolean;
-  met: string[];
-  opts: Record<string, boolean>;
-  [older: string]: unknown;
-}
-
 const WIN = ['Solved!', 'Lovely!', 'Well done!', 'Bright!', 'Perfect!'] as const;
+/** Locked levels shown in the level list. */
+const AHEAD = 5;
 const inside = window.parent !== window;
-
-const isLevel = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 1;
-
-export function readSave(v: unknown, levels: number): Save {
-  const old = isRecord(v) ? v : {};
-  const level = Math.min(isLevel(old['level']) ? old['level'] : 1, levels);
-  const max = Math.min(Math.max(isLevel(old['max']) ? old['max'] : 1, level), levels);
-  const won = Array.isArray(old['won']) ? old['won'].filter(isLevel) : [];
-  const met = Array.isArray(old['met']) ? old['met'].filter((m) => typeof m === 'string') : [];
-  const opts = isRecord(old['opts'])
-    ? Object.fromEntries(Object.entries(old['opts']).map(([k, on]) => [k, on === true]))
-    : {};
-  const quiet = old['quiet'] === true;
-  return {
-    ...old,
-    level,
-    max,
-    won,
-    state: old['state'] ?? null,
-    snd: !quiet,
-    seen: old['seen'] === true,
-    quiet,
-    met,
-    opts,
-  };
-}
 
 function page(rules: Rules): string {
   const tools = rules.tools.map((t) =>
@@ -373,7 +337,7 @@ export class Frame {
 
   private grid(): void {
     const { data, rules } = this;
-    byId('grid', HTMLElement).innerHTML = Array.from({ length: rules.levels }, (_, i) => {
+    byId('grid', HTMLElement).innerHTML = Array.from({ length: Math.min(rules.levels, data.max + AHEAD) }, (_, i) => {
       const n = i + 1;
       const won = data.won.includes(n) ? ' won' : '';
       const here = n === data.level ? ' aria-current="true"' : '';
