@@ -11,6 +11,7 @@ export interface GameInfo {
   readonly id: string;
   readonly name: string;
   readonly sleeve: string;
+  readonly kind?: 'run';
 }
 
 export interface Game {

@@ -8,6 +8,7 @@ import type { GameInfo } from './game.ts';
 import type { Icon } from './icons.ts';
 import { readSave, type Save } from './save.ts';
 import { matchProgress, setMatch } from './match-progress.ts';
+import { floatWord, fontsReady, onPress, press, showCard } from './page.ts';
 import { Sparks } from '../feel/sparks.ts';
 import { animatePresses } from '../feel/touch.ts';
 import './frame.css';
@@ -104,8 +105,6 @@ function page(rules: Rules): string {
   </div></div>`;
 }
 
-const press = (id: string): HTMLButtonElement => byId(id, HTMLButtonElement);
-
 export class Frame {
   readonly stage: HTMLElement;
   readonly sparks: Sparks;
@@ -134,10 +133,7 @@ export class Frame {
       return frame;
     });
     frame = new Frame(rules);
-    await Promise.race([
-      Promise.all([document.fonts.load('900 20px Nunito'), document.fonts.load('800 20px Nunito')]),
-      new Promise((resolve) => setTimeout(resolve, 2500)),
-    ]);
+    await fontsReady();
     await frame.begin();
     return frame;
   }
@@ -177,17 +173,8 @@ export class Frame {
   }
 
   praise(over: Element, text: string): void {
-    if (calmMotion()) return;
     const box = over.getBoundingClientRect();
-    const word = document.createElement('span');
-    word.className = 'word';
-    word.textContent = text;
-    word.style.left = `${Math.min(Math.max(box.x + box.width / 2, 70), innerWidth - 70)}px`;
-    word.style.top = `${Math.max(box.y - 34, 8)}px`;
-    word.addEventListener('animationend', () => {
-      word.remove();
-    });
-    document.body.append(word);
+    floatWord(text, box.x + box.width / 2, box.y - 34);
   }
 
   win(text = ''): void {
@@ -223,15 +210,10 @@ export class Frame {
   private reveal(id: string, wait: number): void {
     this.card = window.setTimeout(
       () => {
-        this.show(id, true);
+        showCard(id, true);
       },
       calmMotion() ? 0 : wait,
     );
-  }
-
-  private show(id: string | null, focus = false): void {
-    for (const veil of document.querySelectorAll<HTMLElement>('.veil')) veil.hidden = veil.id !== id;
-    if (id !== null && focus) document.querySelector<HTMLElement>(`#${id} .card`)?.focus({ preventScroll: true });
   }
 
   private store(): void {
@@ -243,7 +225,7 @@ export class Frame {
     const { levels } = this.rules;
     const turn = ++this.opened;
     window.clearTimeout(this.card);
-    this.show(null);
+    showCard(null);
     if (!levels.ready(level)) {
       this.done = true;
       this.say('Making the level...');
@@ -298,13 +280,13 @@ export class Frame {
     this.lessons = lessons;
     const [first] = lessons;
     if (!first) {
-      this.show(null);
+      showCard(null);
       return;
     }
     byId('lesson-art', HTMLElement).innerHTML = first.art ?? '';
     byId('rule', HTMLElement).textContent = first.title;
     byId('about', HTMLElement).textContent = first.text;
-    this.show('learn', true);
+    showCard('learn', true);
   }
 
   private words(): void {
@@ -329,21 +311,15 @@ export class Frame {
         return `<button type="button" class="btn${won}" data-n="${n}"${n > data.max ? ' disabled' : ''}${here}>${n}</button>`;
       },
     ).join('');
-    this.show('levels', true);
+    showCard('levels', true);
     document.querySelector('#grid [aria-current]')?.scrollIntoView({ block: 'center' });
   }
 
   private connect(): void {
     const { data, rules } = this;
-    const on = (id: string, act: () => void): void => {
-      press(id).addEventListener('click', () => {
-        sound.tick();
-        buzz(6);
-        act();
-      });
-    };
+    const on = onPress;
     const close = (): void => {
-      this.show(null);
+      showCard(null);
     };
     animatePresses('.btn');
     on('home', () => {
@@ -357,16 +333,16 @@ export class Frame {
       });
     on('more', () => {
       this.words();
-      this.show('options', true);
+      showCard('options', true);
     });
     on('close', close);
     on('prev', () => {
       void this.go(data.level - 1);
-      this.show('options');
+      showCard('options');
     });
     on('fwd', () => {
       void this.go(data.level + 1);
-      this.show('options');
+      showCard('options');
     });
     on('restart', () => {
       void this.go(data.level);

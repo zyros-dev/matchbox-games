@@ -1,0 +1,75 @@
+.run {
+  display: block;
+  padding: 0;
+}
+.run #stage,
+.run #pad {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+}
+.run #stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.run #pad,
+.run #pad .tick {
+  touch-action: none;
+}
+.run header {
+  gap: 0;
+  padding: calc(env(safe-area-inset-top) + 12px) 60px 0;
+  pointer-events: none;
+}
+.run header .btn {
+  top: calc(env(safe-area-inset-top) + 10px);
+  pointer-events: auto;
+}
+.run header #more {
+  left: auto;
+  right: 8px;
+}
+.run #score {
+  font-size: 46px;
+  text-shadow: 0 3px 0 var(--plum-edge);
+}
+.run #sub {
+  margin: 0;
+  color: var(--cream);
+}
+.run #msg {
+  position: absolute;
+  inset: auto 0 calc(env(safe-area-inset-bottom) + 12vh);
+  height: auto;
+  font-size: 22px;
+  font-weight: 900;
+  text-shadow: 0 2px 0 var(--plum-edge);
+  pointer-events: none;
+}
+#end .card {
+  padding-bottom: 32px;
+  text-align: center;
+}
+#end h2 {
+  color: var(--glow-top);
+  font-size: 32px;
+}
+#total {
+  font-size: 64px;
+  font-weight: 900;
+  line-height: 1.15;
+}
+#record {
+  color: var(--dim);
+  font-size: 18px;
+}
+#end .btn {
+  width: 100%;
+  margin-top: 18px;
+}
+@media (max-height: 430px) {
+  .run #score {
+    font-size: 32px;
+  }
+}

@@ -35,7 +35,8 @@ export class Procedural<L> implements Generator<L> {
   }
 
   wanted(level: number): number {
-    return 3 + heat(level, this.recipe.first) * 4;
+    const { first } = this.recipe;
+    return level > first ? 3 + heat(level, first) * 4 : 1 + (4.5 * level) / first;
   }
 
   best(level: number): Rated<L> {

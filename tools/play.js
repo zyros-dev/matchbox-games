@@ -69,7 +69,11 @@ exports.open = async (id, o = {}) => {
   if (old) {
     await page.evaluate(() => (document.getElementById('k-help').hidden = true));
     if (level > 1) await page.evaluate((n) => Kit.test.go(n), level);
-  } else if (!save) await page.evaluate(([n, s]) => window.matchbox.go(n, s), [level, state]);
+  } else if (!save)
+    await page.evaluate(
+      ([n, s]) => (window.matchbox.run ? (document.getElementById('learn').hidden = true) : window.matchbox.go(n, s)),
+      [level, state],
+    );
   return {
     page,
     errors,
@@ -89,6 +93,11 @@ exports.finish = async () => {
 };
 
 exports.oldStates = async (id, browser) => {
+  try {
+    execFileSync('git', ['-C', ROOT, 'cat-file', '-e', `${OLD}:games/${id}.html`], { stdio: 'ignore' });
+  } catch {
+    return {};
+  }
   const dir = path.join(ROOT, 'node_modules/.cache'),
     file = path.join(dir, `old-${id}.json`);
   if (fs.existsSync(file)) return JSON.parse(fs.readFileSync(file, 'utf8'));
