@@ -1,0 +1,162 @@
+#stage {
+  touch-action: none;
+}
+#stage > svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.bf-cell {
+  position: absolute;
+  touch-action: none;
+  border-radius: 24%;
+}
+.bf-edge {
+  fill: var(--plum-edge);
+}
+.bf-board {
+  fill: var(--plum-low);
+}
+.bf-tile {
+  fill: #2a0d25;
+  stroke: rgb(255 181 154 / 0.14);
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: fill 0.18s;
+}
+.bf-tile.lit {
+  stroke: rgb(255 210 87 / 0.45);
+}
+.bf-tile.new {
+  animation: bf-catch 0.32s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+@keyframes bf-catch {
+  40% {
+    scale: 1.13;
+    filter: brightness(1.6);
+  }
+}
+.bf-pit {
+  fill: var(--deep);
+}
+.bf-floor {
+  fill: var(--night);
+}
+.bf-dot {
+  fill: rgb(255 181 154 / 0.4);
+}
+.bf-start {
+  fill: none;
+  stroke: var(--cream);
+  stroke-width: 3;
+  opacity: 0.55;
+}
+.bf-trail path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bf-a {
+  stroke: rgb(255 122 34 / 0.24);
+  stroke-width: calc(var(--c) * 0.56);
+}
+.bf-b {
+  stroke: #ff7a22;
+  stroke-width: calc(var(--c) * 0.27);
+}
+.bf-c {
+  stroke: #ffd257;
+  stroke-width: calc(var(--c) * 0.14);
+}
+.bf-d {
+  stroke: #fff3cf;
+  stroke-width: max(2px, calc(var(--c) * 0.05));
+  stroke-dasharray: 1 9;
+}
+.bf-run {
+  stroke: #fff;
+  stroke-width: calc(var(--c) * 0.2);
+  stroke-dasharray: 12 200;
+  stroke-dashoffset: 12;
+  opacity: 0;
+}
+.done .bf-run {
+  animation: bf-run 0.7s ease-in-out;
+}
+@keyframes bf-run {
+  0% {
+    stroke-dashoffset: 12;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: -100;
+    opacity: 1;
+  }
+}
+.bf-spark {
+  transition: translate 0.07s linear;
+}
+.bf-flame {
+  animation: bf-flicker 0.5s ease-in-out infinite alternate;
+}
+.bf-ray {
+  animation: bf-crackle 0.42s steps(2) infinite;
+}
+.bf-ray:nth-child(2n) {
+  animation-delay: 0.14s;
+}
+.bf-ray:nth-child(3n) {
+  animation-delay: 0.27s;
+}
+@keyframes bf-flicker {
+  to {
+    transform: scale(0.92, 1.1) rotate(3deg);
+  }
+}
+@keyframes bf-crackle {
+  50% {
+    opacity: 0;
+  }
+}
+.bf-candle .bf-lit {
+  display: none;
+}
+.bf-candle.lit .bf-lit {
+  display: inline;
+}
+.bf-hint path {
+  fill: none;
+  stroke: var(--cream);
+  stroke-width: calc(var(--c) * 0.08);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 2 9;
+}
+.bf-next {
+  fill: var(--cream);
+  stroke: var(--glow);
+  stroke-width: 3;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bf-next 0.9s ease-in-out infinite alternate;
+}
+@keyframes bf-next {
+  to {
+    scale: 1.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bf-tile.new,
+  .bf-flame,
+  .bf-ray,
+  .bf-next,
+  .done .bf-run {
+    animation: none;
+  }
+  .bf-spark {
+    transition: none;
+  }
+}
