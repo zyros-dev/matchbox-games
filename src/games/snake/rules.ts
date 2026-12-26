@@ -11,8 +11,8 @@ export const GOLD_FROM = 4;
 export const STONES_FROM = 12;
 export const HOLES_FROM = 20;
 
-const SLOWEST_STEP = 0.23;
-const FASTEST_STEP = 0.125;
+const SLOWEST_STEP = 0.155;
+const FASTEST_STEP = 0.095;
 const QUICKER = 0.0026;
 const GOLD_EVERY = 5;
 const STONE_EVERY = 3;

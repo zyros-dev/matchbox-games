@@ -2,9 +2,9 @@ import type { Rng } from '../../lib/rng.ts';
 import { GAP, PART_ANGLE, PARTS, SOLID, SPIKE, deal, firstFloor, type Floor } from './deal.ts';
 
 export const DROP = 3;
-export const BOUNCE = 9;
-export const GRAVITY = 30;
-export const FASTEST = 15;
+export const BOUNCE = 10.8;
+export const GRAVITY = 43;
+export const FASTEST = 20;
 export const FIRE_AFTER = 3;
 export const EDGE = 0.07;
 export const AHEAD = 7;

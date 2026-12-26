@@ -9,8 +9,8 @@ export const UNEVEN_FROM = 22;
 export const GROW_AT = 3;
 export const GROWTH = 7;
 
-const SLOWEST = 112;
-const FASTEST = 235;
+const SLOWEST = 170;
+const FASTEST = 275;
 const QUICKER = 3;
 const EASY_DROPS = 4;
 const EASY_SNAP = 12;

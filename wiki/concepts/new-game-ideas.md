@@ -64,7 +64,7 @@ All eleven are built, on the branch `new-games`.
 
 - The quick games do not go at the top of the menu.
 - Ball run: steer freely with the finger, not in three slots. The first ball looked rough. Judge 3D at three times sharpness, close up.
-- "Too slow on startup": not yet clear whether loading or the first seconds of a run.
+- Runs started too slowly. Quick games must be brisk from the first second: the starting speeds went up by about half.
 
 ## Open questions
 
