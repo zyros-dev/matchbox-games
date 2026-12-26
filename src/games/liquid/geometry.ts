@@ -1,0 +1,115 @@
+/** Shape of the bottle and where liquid settles in it at any angle. Units are bottle units, y down. */
+import { at } from '../../util.ts';
+import { CAP } from './rules.ts';
+
+export type Point = readonly [x: number, y: number];
+
+export const WIDTH = 76;
+export const HEIGHT = 165;
+export const OUTER = 'M25 9V21C25 35 4 35 4 58V141Q4 165 28 165H48Q72 165 72 141V58C72 35 51 35 51 21V9';
+export const INNER = 'M29 12V22C29 38 9 38 9 59V140Q9 160 29 160H47Q67 160 67 140V59C67 38 47 38 47 22V12Z';
+/** Lip corners the liquid leaves from. */
+export const LIP = { left: [23, 7], right: [53, 7] } as const;
+
+function insideOutline(): Point[] {
+  const half: Point[] = [[29, 12]];
+  const curve = (steps: number, f: (t: number) => Point): void => {
+    for (let i = 0; i <= steps; i++) half.push(f(i / steps));
+  };
+  curve(10, (t) => {
+    const u = 1 - t;
+    return [
+      29 * u ** 3 + 3 * 29 * u * u * t + 3 * 9 * u * t * t + 9 * t ** 3,
+      22 * u ** 3 + 3 * 38 * u * u * t + 3 * 38 * u * t * t + 59 * t ** 3,
+    ];
+  });
+  curve(8, (t) => {
+    const u = 1 - t;
+    return [9 * u * u + 2 * 9 * u * t + 29 * t * t, 140 * u * u + 2 * 160 * u * t + 160 * t * t];
+  });
+  return [...half, ...half.map(([x, y]): Point => [WIDTH - x, y]).reverse()];
+}
+export const INSIDE: readonly Point[] = insideOutline();
+
+function areaOf(shape: readonly Point[]): number {
+  let sum = 0;
+  shape.forEach(([x, y], i) => {
+    const [a, b] = at(shape, (i + 1) % shape.length);
+    sum += x * b - a * y;
+  });
+  return Math.abs(sum) / 2;
+}
+
+/** Height of a point once the bottle is turned by `angle` (clockwise, radians). */
+const drop = ([x, y]: Point, angle: number): number => x * Math.sin(angle) + y * Math.cos(angle);
+
+/** The part of a shape that lies lower than `line`. With side -1, the part above it. */
+export function cut(shape: readonly Point[], angle: number, line: number, side: 1 | -1 = 1): Point[] {
+  const out: Point[] = [];
+  shape.forEach((p, i) => {
+    const q = at(shape, (i + 1) % shape.length);
+    const a = (drop(p, angle) - line) * side;
+    const b = (drop(q, angle) - line) * side;
+    if (a >= 0) out.push(p);
+    if (a * b < 0) {
+      const t = a / (a - b);
+      out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
+    }
+  });
+  return out;
+}
+
+/** Four units fill the bottle to just under its shoulders. */
+const UNIT = areaOf(cut(INSIDE, 0, 58)) / CAP;
+
+/** The height the surface settles at for a volume in units. */
+export function surface(angle: number, volume: number): number {
+  let low = -260;
+  let high = 260;
+  for (let i = 0; i < 22; i++) {
+    const mid = (low + high) / 2;
+    if (areaOf(cut(INSIDE, angle, mid)) > volume * UNIT) low = mid;
+    else high = mid;
+  }
+  return (low + high) / 2;
+}
+
+/** The two ends of a level line across the inside. */
+export function chord(angle: number, line: number): { x0: number; x1: number } | null {
+  let x0 = Infinity;
+  let x1 = -Infinity;
+  INSIDE.forEach((p, i) => {
+    const q = at(INSIDE, (i + 1) % INSIDE.length);
+    const a = drop(p, angle) - line;
+    const b = drop(q, angle) - line;
+    if (a * b > 0 || a === b) return;
+    const t = a / (a - b);
+    const x = p[0] + (q[0] - p[0]) * t;
+    const y = p[1] + (q[1] - p[1]) * t;
+    const across = x * Math.cos(angle) - y * Math.sin(angle);
+    x0 = Math.min(x0, across);
+    x1 = Math.max(x1, across);
+  });
+  return x1 > x0 ? { x0, x1 } : null;
+}
+
+const STEP = 0.05;
+let spillTable: number[] | null = null;
+
+/** How far to tip a bottle (clockwise) so this volume just reaches its lip. */
+export function spillAngle(volume: number): number {
+  spillTable ??= Array.from({ length: CAP / STEP + 1 }, (_, i) => {
+    const v = Math.max(i * STEP, 0.03);
+    let low = 0;
+    let high = 1.9;
+    for (let k = 0; k < 16; k++) {
+      const mid = (low + high) / 2;
+      if (surface(mid, v) > drop([47, 13], mid)) low = mid;
+      else high = mid;
+    }
+    return (low + high) / 2;
+  });
+  const place = Math.min(Math.max(volume, 0), CAP) / STEP;
+  const i = Math.min(Math.floor(place), spillTable.length - 2);
+  return at(spillTable, i) + (at(spillTable, i + 1) - at(spillTable, i)) * (place - i);
+}

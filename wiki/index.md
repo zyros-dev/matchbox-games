@@ -5,11 +5,11 @@
 
 ## Entities
 - [[kit]]: the frame shared by 15 games, and its lessons
-- [[liquid-sort]]: the first game, and the trial piece for the new look
+- [[liquid-sort]]: the first game, and the first in TypeScript and the Ember look
 - [[matchbox]]: the collection, what is in it, what was cut and why
 
 ## Concepts
-- [[art-direction]]: the look, still open, and what was rejected
+- [[art-direction]]: the Ember look the owner picked, and what was rejected
 - [[flow-and-difficulty]]: how levels should rise
 - [[game-feel-rules]]: bounce, feedback and vibration limits
 - [[good-puzzles]]: the test a game must pass to stay

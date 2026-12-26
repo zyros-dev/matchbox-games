@@ -2,15 +2,24 @@
   "name": "matchbox-games",
   "private": true,
   "scripts": {
+    "build": "node tools/build.mjs",
+    "types": "tsc",
     "lint": "eslint .",
+    "test": "node --test test/*.test.ts",
     "format": "prettier --write .",
-    "check": "eslint . && prettier --check ."
+    "check": "npm run types && npm run lint && prettier --check . && npm test && node tools/build.mjs --check"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@fontsource/nunito": "^6.0.0",
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
     "eslint-plugin-html": "^8.2.1",
     "globals": "^17.15.1",
-    "prettier": "^3.10.3"
+    "pixi.js": "^8.24.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.77.0"
   }
 }

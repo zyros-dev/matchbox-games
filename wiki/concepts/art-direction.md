@@ -4,26 +4,37 @@ created: 2026-12-26
 updated: 2026-12-26
 type: concept
 tags: [art, brand, preference, menu]
-sources: [raw/transcripts/owner-feedback-2026-12-26.md, raw/transcripts/owner-feedback-2026-12-26-b.md]
-confidence: medium
+sources: [raw/assets/ember-design-sheet.png, raw/transcripts/owner-feedback-2026-12-26.md, raw/transcripts/owner-feedback-2026-12-26-b.md]
+confidence: high
 ---
 
 # Art direction
 
-**Status: open.** Two attempts were rejected. Do not restyle a game until the owner picks a direction.
+**Status: decided.** The owner picked design sheet A, "Ember", and asked for it on the menu and [[liquid-sort]] only. The other games keep their old look until the owner has judged these two.
 
-## What the owner said
+The sheet: `raw/assets/ember-design-sheet.png`. In code: `src/theme.ts` for values, `src/components/` for parts.
+
+## Ember
+- A quiet, dark plum room. The pieces are the only bright things in it. Amber is for the one main button, picked pieces and praise.
+- Nunito 800 and 900, sentence case.
+- Raised buttons with a darker foot that sink when pressed. Round corners everywhere.
+- Wooden shelves hold things: bottles in the game, matchboxes in the menu.
+- The match is the progress bar. Its flame moves along as parts of a level are finished.
+- Matchboxes have a cream label with a picture, and a striking strip that shows progress. They slide open when tapped.
+
+## What the owner said on the way
 - The first live art was too plain. Wants bold pieces, bounce and little interface, a tiny bit busier than a minimal puzzle app. Flat games can stay flat.
-- Keep the matchboxes. No sharp corners.
-- Mockup 1 copied reference apps too directly: the menu cards, the round white buttons, the checkered board in a dark frame.
-- Mockup 2, seven sheets (clay, jelly, cut paper, ink cartoon, old print, painted wood, firelight): did not like any. No reason given yet.
+- Keep the matchboxes. No sharp corners. Do not copy reference apps.
+- Rejected: a mockup too close to a reference app, seven texture sheets, and 3D, flat and character sheets ("all of them are terrible").
+- "Less words more design sheets."
 
 ## Lessons
-- When the owner shows another app, take the quality they like (detail, energy, contrast), not its parts. Do not reuse its layout, controls, boards or characters.
-- The seven sheets were one drawing with seven texture effects. Agent's guess: a style has to change shapes, palette and composition, and the apps the owner likes use clean surfaces and few colors, with no texture.
+- A design sheet shows the parts: colors, lettering, button states, icons, pieces in each state, panels. A finished screen is not a design sheet.
+- Three sheets with the same parts and different colors, type and shapes got an answer in one round. Many rough styles did not.
+- Measure the screenshots the owner likes (palette, contrast, amount of detail) before drawing. Take the quality, not the parts.
+- Polish one picture until it holds up at full size before making variations.
 
-## Holds for any style
-- Round corners. Nothing thinner than about 3 px.
-- At most three tools on screen. Restart, sound and options go in a menu.
+## Holds for every game
+- Nothing thinner than about 3 px. At most four tools on screen. Restart, sound and levels go in the options card.
 
 Motion is in [[game-feel-rules]]. Tools are in [[tech-stack]].

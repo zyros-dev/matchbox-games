@@ -19,3 +19,7 @@
 ## [2026-12-26] update | Art direction reopened, shared components
 - The owner rejected the mockup in raw/assets/direction-2026-12-26.png and seven style sheets. Updated art-direction and index
 - Added shared components to tech-stack
+
+## [2026-12-26] update | Ember chosen, menu and Liquid sort rebuilt
+- The owner picked design sheet A. Added raw/assets/ember-design-sheet.png. Rewrote art-direction
+- Menu and Liquid sort moved to TypeScript. Updated tech-stack, liquid-sort, index

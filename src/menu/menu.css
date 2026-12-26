@@ -1,0 +1,159 @@
+@import '../components/ember.css';
+
+body {
+  min-height: 100vh;
+  background: var(--night);
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(130% 78% at 50% 39%, var(--dusk), var(--night) 45%, var(--deep));
+}
+main {
+  overflow-x: clip;
+  max-width: 460px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 26px) max(18px, env(safe-area-inset-right))
+    calc(env(safe-area-inset-bottom) + 40px) max(18px, env(safe-area-inset-left));
+}
+a {
+  color: inherit;
+  text-decoration: none;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+h1 {
+  font-size: 40px;
+  letter-spacing: -0.01em;
+}
+#sum {
+  color: var(--dim);
+  font-size: 17px;
+}
+h2 {
+  margin: 34px 2px 16px;
+  font-size: 20px;
+}
+.name {
+  display: block;
+  font-weight: 900;
+  line-height: 1.15;
+}
+.note {
+  display: block;
+  color: var(--dim);
+  font-size: 14px;
+}
+
+/* The first game stands on its own shelf */
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: 154px 1fr;
+  gap: 48px;
+  align-items: center;
+  margin-top: 24px;
+}
+.hero .matchbox {
+  margin-bottom: -1px;
+  transform-origin: 50% 100%;
+}
+.hero .drawer {
+  transform: translateX(22%);
+}
+.hero.open .drawer {
+  transform: translateX(32%);
+}
+.hero .name {
+  font-size: 25px;
+}
+.hero .note {
+  font-size: 17px;
+}
+.hero .btn {
+  height: 54px;
+  margin-top: 14px;
+  padding: 0;
+}
+.hero:active .btn {
+  transform: translateY(5px) scale(0.97);
+  box-shadow: 0 0 0 var(--edge);
+}
+.trio {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.trio + .trio {
+  margin-top: 26px;
+}
+.box {
+  position: relative;
+  transition: transform 0.35s cubic-bezier(0.3, 2, 0.5, 1);
+}
+.trio .box {
+  padding: 0 9px;
+  text-align: center;
+}
+.trio .name {
+  margin-top: 28px;
+  font-size: 15px;
+}
+.trio .shelf {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: -1;
+}
+.trio .matchbox,
+.hero .matchbox {
+  transition: transform 0.35s cubic-bezier(0.3, 2, 0.5, 1);
+}
+.trio .matchbox {
+  transform-origin: 50% 100%;
+}
+.box:active .matchbox {
+  transform: scale(1.05, 0.92);
+  transition-duration: 0.06s;
+}
+.box.last:not(.open) .drawer {
+  transform: translateX(15%);
+}
+.box.open {
+  z-index: 2;
+}
+.trio .box.open .matchbox {
+  transform: translateY(-9px) rotate(-3deg);
+}
+#play {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  animation: appear 0.22s;
+}
+body.in {
+  overflow: hidden;
+}
+body.in main {
+  visibility: hidden;
+}
+@media (max-width: 345px) {
+  .hero {
+    grid-template-columns: 112px 1fr;
+    gap: 34px;
+  }
+  .hero .name {
+    font-size: 20px;
+  }
+  .trio .name {
+    font-size: 13px;
+  }
+}
