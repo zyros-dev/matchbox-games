@@ -15,7 +15,8 @@ The owner wants classic, thinking puzzles.
 A game stays if:
 1. its rule fits in one sentence;
 2. every level needs a real decision, with a tempting wrong choice;
-3. a wrong move teaches something.
+3. a wrong move teaches something;
+4. the player looks and moves things, and hardly reads. Night train was cut because solving it meant reading clues (owner). A clue should be a picture or two or three words.
 
 ## Lesson
 We checked that levels could be won, not that they were worth solving. Repair bench passed every check and testers scored it 7 of 10 for fun. Testers used hints on hard levels, so their fun scores say little. Trust the owner's play and ask testers where they had to stop and think.

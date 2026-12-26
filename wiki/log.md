@@ -75,3 +75,6 @@
 
 ## [2026-12-26] update | Seating plan: the guests fit
 - Feedback from the owner: hard to scroll in the list of guests. Portraits blocked the swipe, and nearly every level scrolled. Now levels 1 to 12 fit at 320 x 630 and the rest scroll from anywhere: [[style-guide]]
+
+## [2026-12-26] update | Night train removed
+- The owner found it boring and beyond saving: it was reading, not playing. 15 games are left with [[liquid-sort]]. Added to the test in [[good-puzzles]]

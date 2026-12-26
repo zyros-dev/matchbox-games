@@ -14,13 +14,14 @@ A collection of single-player puzzle games for phones, live at https://zyros-dev
 
 ## Games in the menu
 - Sorting and logic: [[liquid-sort]], Bookshelf, Parking jam, Knots, Train yard, Light beam
-- Clues and placing: Suitcase, Terrarium, Seating plan, Night train
+- Clues and placing: Suitcase, Terrarium, Seating plan
 - Words and numbers: Word ladder, Letter garden, Number merge
 - Strategy: One-room dungeon, Island builder, Ant colony
 
 ## Cut on 26 December 2026
 - Repair bench, Odd one out, Emoji phrases: agreed with the owner.
 - Tea shop, Pocket golf, Tiny aquarium: the agent's call. Tea shop was filling gauges, golf was aiming, and the aquarium repeated Terrarium. The last two never went live.
+- Night train: the owner's call after playing it. It was mostly reading, and that is not fun.
 
 Saves for cut games stay on players' phones, so a game can come back. The reasons are in [[good-puzzles]].
 
@@ -39,7 +40,6 @@ Each has to change how the player thinks, with two special rules on a level at m
 | Knots | A post no rope may cross. A rope that must end on top |
 | Letter garden | A thorn petal that must start or end a word. A petal that wilts after a few words |
 | Light beam | A crystal that needs light from two sides. A shutter that opens while its crystal is lit |
-| Night train | A passenger who swaps cabins. A sleeper who is only right in the dark |
 | Number merge | A cracked marble that must be used soon. A tag that wants a color |
 | Parking jam | Taxis that leave in order. Cars that only roll forward |
 | Seating plan | Two guests who swap at dessert. A host who copies a neighbor's wish |

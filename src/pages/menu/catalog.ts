@@ -26,7 +26,6 @@ export const GROUPS: readonly { readonly title: string; readonly games: readonly
       { id: 'knots', name: 'Knots', sleeve: BLUE, levels: 2000 },
       { id: 'trainyard', name: 'Train yard', sleeve: VIOLET, levels: 48 },
       { id: 'lightbeam', name: 'Light beam', sleeve: RED, levels: 48 },
-      { id: 'nighttrain', name: 'Night train', sleeve: AMBER, levels: 40 },
     ],
   },
   {

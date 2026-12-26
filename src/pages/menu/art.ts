@@ -93,18 +93,6 @@ export const ART = {
     block(28, 63, 40, 12, B, 6) +
     ball(12, 26, 11, R) +
     shape('M84 8l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z', A),
-  nighttrain:
-    ball(76, 21, 11, A) +
-    block(4, 38, 78, 32, D, 9) +
-    shape('M74 38q18 2 20 20 0 12-8 12H74z', D) +
-    [12, 31, 50].map((x) => flat(x, 46, 13, 12, '#ffd257', 4)).join('') +
-    shape('M71 46h6q7 3 8 12H71z', '#ffd257') +
-    flat(4, 62, 86, 3, V, 1.5) +
-    dot(20, 73, 5, V) +
-    dot(66, 73, 5, V) +
-    line('M8 82h84', wood, 4) +
-    dot(20, 18, 2, V) +
-    dot(44, 24, 2, V),
   suitcase:
     line('M37 28v-9q0-6 6-6h14q6 0 6 6v9', D, 6) +
     block(12, 27, 76, 50, R, 11) +
