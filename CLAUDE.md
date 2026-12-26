@@ -6,6 +6,8 @@ Phone puzzle games in plain HTML, CSS and JavaScript, live on GitHub Pages from 
 
 The project wiki is in `wiki/` (`WIKI_PATH=wiki`). Before other work, read `wiki/SCHEMA.md`, `wiki/index.md` and the end of `wiki/log.md`, then the pages the task needs. The `llm-wiki` skill in `.claude/skills/` says how to maintain it. After a decision, a lesson or feedback from the owner, update the page and the log in the same commit.
 
+Give every subagent the same instruction: read the wiki pages for its task first, and report what it learned so it can be added.
+
 ## Rules that must hold
 
 - People are playing. Everything on `main` must work: test in a browser first, keep unfinished work on a branch.

@@ -11,3 +11,7 @@
 ## [2026-12-26] ingest | Owner feedback, game-feel, difficulty-design and puzzle skills
 - Added raw/transcripts/owner-feedback-2026-12-26.md
 - Created matchbox, kit, liquid-sort, art-direction, game-feel-rules, good-puzzles, flow-and-difficulty, saves, publishing
+
+## [2026-12-26] ingest | Owner feedback, second part, and the first design mockup
+- Added raw/transcripts/owner-feedback-2026-12-26-b.md, raw/assets/direction-2026-12-26.png
+- Rewrote art-direction. Created tech-stack. Updated index
