@@ -1,0 +1,71 @@
+@import '../../components/frame.css';
+
+#board {
+  position: absolute;
+  margin: 0;
+}
+#board > svg,
+#board > canvas {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+}
+#board > svg {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#board > .piece {
+  position: absolute;
+  border-radius: 22%;
+}
+@media (max-height: 430px) and (orientation: landscape) {
+  #stage #board {
+    margin: 0;
+  }
+}
+
+.turn {
+  transform-box: view-box;
+  transform-origin: 50px 50px;
+  transition: transform 0.34s cubic-bezier(0.3, 1.9, 0.5, 1);
+}
+.chain {
+  transition: stroke-dashoffset 0.34s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.gem .on {
+  opacity: 0;
+  transition: opacity 0.18s;
+}
+.gem .glint {
+  opacity: 0.35;
+}
+.gem.lit .on,
+.gem.lit .glint {
+  opacity: 1;
+}
+.batty .up {
+  display: none;
+}
+.batty.awake .up {
+  display: block;
+}
+.batty.awake .asleep {
+  display: none;
+}
+.lampflame .flame {
+  position: static;
+  transform-box: fill-box;
+}
+.ring {
+  fill: none;
+  stroke: var(--glow);
+  stroke-width: 10;
+  animation: ring 0.55s ease-in-out infinite alternate;
+}
+@keyframes ring {
+  from {
+    stroke-width: 7;
+    stroke-opacity: 0.7;
+  }
+}
