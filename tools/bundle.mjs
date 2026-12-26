@@ -23,7 +23,7 @@ const solid = (g) =>
     readFileSync(`${root}src/games/${g}/${f}`, 'utf8').includes('three/scene.ts'),
   );
 
-const page = (info) => `<!doctype html>
+const page = (info, shared) => `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -32,7 +32,7 @@ const page = (info) => `<!doctype html>
     <meta name="theme-color" content="#2c0f30" />
     <link rel="icon" href="../icon-192.png" />
     <link rel="stylesheet" href="../assets/${info.id}.css" />
-    <script type="module" src="../assets/${info.id}.js"></script>
+${shared.map((f) => `    <link rel="modulepreload" href="../${f}" />\n`).join('')}    <script type="module" src="../assets/${info.id}.js"></script>
   </head>
   <body></body>
 </html>
@@ -73,11 +73,12 @@ export async function bundle(names) {
     ...(flat.length ? await compile(entries(flat), false) : []),
     ...(in3d.length ? await compile(entries(in3d), true) : []),
   ]);
+  const shared = [...files.keys()].filter((f) => f.startsWith('assets/shared-'));
   for (const [name, contents] of files)
     if (name.endsWith('.css')) files.set(name, Buffer.concat([Buffer.from(cssVariables()), contents]));
   for (const n of names.filter((n) => n !== 'menu')) {
     const { info } = await import(`../src/games/${n}/info.ts`);
-    files.set(`games/${n}.html`, Buffer.from(page(info)));
+    files.set(`games/${n}.html`, Buffer.from(page(info, in3d.includes(n) ? shared : [])));
   }
   return files;
 }

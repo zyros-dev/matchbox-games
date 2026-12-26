@@ -24,6 +24,7 @@ export class Stage3D {
     const sun = new DirectionalLight('#ffe2c4', 2.4);
     sun.position.set(3, 10, 6);
     this.scene.add(new AmbientLight('#c79bd0', 1.5), sun);
+    this.renderer.debug.checkShaderErrors = false;
     stage.replaceChildren(this.renderer.domElement);
   }
 

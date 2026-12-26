@@ -233,9 +233,21 @@ frame.addEventListener('load', () => {
 
 route();
 
+const isTestPage = location.pathname.includes('/try/');
+
+async function loadAhead(): Promise<void> {
+  for (const { info } of ALL) {
+    const page = await fetch(`games/${info.id}.html`).then((r) => r.text());
+    const files = [...page.matchAll(/"\.\.\/(assets\/[^"]+)"/g)].flatMap(([, file]) => file ?? []);
+    await Promise.all(files.map((file) => fetch(file).then((r) => r.arrayBuffer())));
+  }
+}
+
+if (isTestPage) window.setTimeout(() => void loadAhead().catch(() => undefined), 800);
+
 if ('storage' in navigator) void navigator.storage.persist().catch(() => false);
 
-if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !location.pathname.includes('/try/')) {
+if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !isTestPage) {
   const workers = navigator.serviceWorker;
   setTimeout(() => {
     void workers.register('sw.js', { updateViaCache: 'none' }).catch(() => undefined);
