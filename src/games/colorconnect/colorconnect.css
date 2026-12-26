@@ -1,0 +1,112 @@
+.cc-board {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  padding: 6px;
+  border-radius: 24px;
+  background: linear-gradient(var(--plum), var(--plum-low));
+  box-shadow:
+    0 6px 0 var(--plum-edge),
+    0 14px 26px rgb(10 2 14 / 0.45),
+    inset 0 2px 0 rgb(255 230 214 / 0.18);
+  box-sizing: border-box;
+  touch-action: none;
+}
+.cc-board svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.cc-squares {
+  position: absolute;
+  inset: 6px;
+  display: grid;
+}
+.cc-squares .piece {
+  border: 0;
+  padding: 0;
+  background: none;
+  min-width: 0;
+  min-height: 0;
+  touch-action: none;
+}
+.cc-sunk {
+  fill: var(--shadow);
+  opacity: 0.45;
+}
+.cc-tint {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.cc-cell.full .cc-tint {
+  opacity: 0.24;
+}
+.cc-cell.missing .cc-sunk {
+  fill: var(--glow);
+  opacity: 0.3;
+  animation: cc-missing 0.9s ease-in-out 3;
+}
+@keyframes cc-missing {
+  50% {
+    opacity: 0.6;
+  }
+}
+.cc-line path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke-width 0.35s cubic-bezier(0.3, 2.4, 0.5, 1);
+}
+.cc-foot {
+  stroke-width: 36;
+  translate: 0 7px;
+}
+.cc-body {
+  stroke-width: 36;
+}
+.cc-gloss {
+  stroke-width: 9;
+  opacity: 0.55;
+  translate: -3px -8px;
+}
+.cc-line .cc-knob {
+  stroke-width: 52;
+  opacity: 0.9;
+}
+.cc-line.done .cc-foot,
+.cc-line.done .cc-body {
+  stroke-width: 46;
+}
+.cc-line.done .cc-gloss {
+  stroke-width: 12;
+}
+.cc-line.drawn path {
+  stroke-dasharray: 1 1;
+  animation: cc-draw 0.5s ease-out both;
+}
+@keyframes cc-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.cc-finger {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.cc-finger.on {
+  opacity: 0.3;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cc-line path,
+  .cc-line.drawn path,
+  .cc-cell.missing .cc-sunk {
+    transition: none;
+    animation: none;
+  }
+}
