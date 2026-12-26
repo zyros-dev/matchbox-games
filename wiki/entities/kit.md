@@ -4,7 +4,7 @@ created: 2026-12-26
 updated: 2026-12-26
 type: entity
 tags: [kit, ui, lesson]
-sources: [kit.js, tools/BRIEF.md]
+sources: [kit.js]
 ---
 
 # The kit

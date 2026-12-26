@@ -35,3 +35,8 @@
 
 ## [2026-12-26] update | Four new rules in Liquid sort
 - Odd sizes, locks, mixing and one-way bottles, and measured difficulty. Updated liquid-sort and flow-and-difficulty
+
+## [2026-12-26] update | Guides for all games, tidy folders
+- The owner likes Liquid sort and wants the other 15 games in the same look, a tidy repo with shared components, one shared way to make things tactile, and guides for style and juice
+- Created style-guide, juice-guide, building-a-game. Updated tech-stack, art-direction, game-feel-rules, index
+- Moved code into src/lib, src/feel, src/pixi, src/pages. Added the shared frame, `feel` and `piece`

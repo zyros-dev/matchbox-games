@@ -1,11 +1,11 @@
 /** Liquid sort: connects the rules, the save and the picture. */
 import { button, setToggle, toggle } from '../../components/button.ts';
-import { buzz, setQuiet, sound } from '../../components/feedback.ts';
-import { lesson, recipe } from '../../components/lesson.ts';
+import { buzz, setQuiet, sound } from '../../feel/sound.ts';
+import { lesson, recipe } from './lesson.ts';
 import { matchProgress, setMatch } from '../../components/match-progress.ts';
-import { animatePresses, hapticSwitch } from '../../components/touch.ts';
+import { animatePresses, hapticSwitch } from '../../feel/touch.ts';
 import { LIQUIDS, time } from '../../theme.ts';
-import { at, byId, calmMotion, readJson, writeText } from '../../util.ts';
+import { at, byId, calmMotion, readJson, writeText } from '../../lib/util.ts';
 import {
   canPick,
   flow,

@@ -1,5 +1,5 @@
 /** Liquid sort rules. No drawing here. A tube is a list of color numbers, bottom first. */
-import { at } from '../../util.ts';
+import { at } from '../../lib/util.ts';
 
 /** Units in a normal bottle. */
 export const CAP = 4;

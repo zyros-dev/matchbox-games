@@ -1,7 +1,7 @@
 /** A short explanation, shown the first time a special rule appears. */
-import { LIQUIDS } from '../theme.ts';
-import { at } from '../util.ts';
-import type { Recipe } from '../games/liquid/rules.ts';
+import { LIQUIDS } from '../../theme.ts';
+import { at } from '../../lib/util.ts';
+import type { Recipe } from './rules.ts';
 
 const dot = (color: number): string => `<i class="drop" style="--drop:${at(LIQUIDS, color).hex}"></i>`;
 

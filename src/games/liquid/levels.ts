@@ -2,7 +2,7 @@
  * Levels. Each one is made from a plan (which rules, how many colors) and a seed.
  * `tools/make-levels.mjs` tries many seeds per level and keeps the one with the right amount of trouble in seeds.ts.
  */
-import { at } from '../../util.ts';
+import { at } from '../../lib/util.ts';
 import { CAP, solve, type Board, type Recipe, type Setup } from './rules.ts';
 import { SEEDS } from './seeds.ts';
 

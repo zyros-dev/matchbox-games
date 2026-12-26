@@ -11,6 +11,24 @@ export function hapticSwitch(): string {
   return '<input class="tick" type="checkbox" switch tabindex="-1" aria-hidden="true" autocomplete="off" />';
 }
 
+/**
+ * Answer to a touch at once, not when the finger lifts. Keyboards and screen readers still work.
+ * Use it for pieces that are only tapped. Pieces that are also dragged need their own pointer handling.
+ */
+export function onTap(area: HTMLElement, selector: string, act: (target: HTMLElement) => void): void {
+  const run = (e: Event): void => {
+    const target = e.target instanceof Element ? e.target.closest<HTMLElement>(selector) : null;
+    if (target && area.contains(target) && !target.matches(':disabled')) act(target);
+  };
+  area.addEventListener('pointerdown', (e) => {
+    if (e.button === 0) run(e);
+  });
+  area.addEventListener('click', (e) => {
+    // The unseen switch sends its own click after the touch.
+    if (e.detail === 0 && !(e.target instanceof HTMLInputElement)) run(e);
+  });
+}
+
 /** Animate presses on everything that matches, now and later. */
 export function animatePresses(selector: string): void {
   let release: (() => void) | null = null;

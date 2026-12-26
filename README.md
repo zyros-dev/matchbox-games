@@ -10,14 +10,15 @@ then open http://localhost:8000. Progress is saved in the browser.
 
 ## Files
 
-- `src/`: TypeScript for the menu, Liquid sort and the shared components. `src/menu/catalog.ts` lists the games.
-- `assets/`: built from `src/` by `npm run build`, and committed because the site is served from this branch.
-- `games/<id>.html`: one page per game.
-- `kit.js`, `kit.css`: the frame the games share (level picker, saving, win screen, sound). Liquid sort does not use it.
-- `tools/BRIEF.md`: how to make a new game.
-- `tools/check.js`: wins every level of a game automatically and checks that it fits different screens. Needs Playwright: `node tools/check.js knots`. It does not cover Liquid sort.
-- `CLAUDE.md`, `wiki/`: notes for the coding agent on decisions, art direction and lessons.
-- `.claude/skills/`: third-party skills the agent uses, each with its license and origin.
+- `src/components/`: shared parts of the page, such as the frame around a game, buttons, pieces and icons.
+- `src/feel/`: shared reactions: movement, sound, sparks and touch. Every button and piece uses them.
+- `src/games/<id>/`: one folder per game. `src/pages/menu/`: the menu. `catalog.ts` there lists the games.
+- `src/theme.ts`: every color and time. `src/lib/`: small tools. `src/pixi/`: drawing helpers for Liquid sort.
+- `games/<id>.html`: the page of each game. Games that have not moved to `src/` yet are complete in this file and use `kit.js` and `kit.css`.
+- `assets/`, `sw.js`: built by `npm run build`, and committed because the site is served from this branch.
+- `tools/check.js`: wins every level of a game and checks screens and old saves: `node tools/check.js knots`. Needs Playwright.
+- `wiki/`: guides and decisions. Start with `building-a-game`, `style-guide` and `juice-guide` in `wiki/concepts/`.
+- `CLAUDE.md`, `.claude/skills/`: notes and third-party skills for the coding agent.
 
 ## Code checks
 

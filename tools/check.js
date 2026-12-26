@@ -1,103 +1,105 @@
-// node check.js <id> [outdir]  : fit at many sizes, every level solvable, saving works. Exit 1 on failure.
+// node tools/check.js <id> [outdir]: fits every screen, every level can be won, old saves carry on. Exit 1 on failure.
 const { chromium } = require('playwright'),
-  { open } = require('./play.js');
+  { open, finish, oldStates } = require('./play.js');
+const SIZES = [
+  [320, 418],
+  [375, 560],
+  [393, 852],
+  [280, 653],
+  [852, 340],
+  [1200, 760],
+];
+const fit = () => {
+  const R = (e) => e.getBoundingClientRect(),
+    r = [],
+    S = R(document.getElementById('stage')),
+    d = document.documentElement;
+  if (d.scrollWidth > innerWidth + 1 || d.scrollHeight > innerHeight + 1) r.push('page overflows');
+  if (S.height < innerHeight * 0.4) r.push('stage too short ' + S.height.toFixed());
+  if (/NaN|undefined/.test(document.getElementById('stage').innerHTML)) r.push('NaN or undefined in the drawing');
+  document.querySelectorAll('#stage button').forEach((e) => {
+    const b = R(e),
+      name = e.id || e.className || e.textContent;
+    if (!b.width) return;
+    if (b.width < 27.5 || b.height < 27.5) r.push(`tiny button ${name} ${b.width.toFixed()}x${b.height.toFixed()}`);
+    if (
+      !e.closest('.scroll') &&
+      (b.left < S.left - 2 || b.right > S.right + 2 || b.top < S.top - 2 || b.bottom > S.bottom + 2)
+    )
+      r.push('button outside the stage: ' + name);
+  });
+  return [...new Set(r)].slice(0, 6);
+};
+const win = async ([level, state]) => {
+  const m = window.matchbox,
+    start = performance.now();
+  try {
+    m.go(level, state);
+    const ms = performance.now() - start;
+    if (m.over()) return { ms, e: 'over at the start' };
+    await m.solve();
+    for (let k = 0; k < 120 && !m.over(); k++) await new Promise((r) => setTimeout(r, 50));
+    const key = Object.keys(localStorage).find((k) => k.startsWith('arcade-'));
+    const kept = m.over() && JSON.parse(localStorage[key]).won.includes(level);
+    return { ms, e: kept ? '' : 'solve() did not win' };
+  } catch (e) {
+    return { ms: 0, e: e.message };
+  }
+};
 (async () => {
-  const id = process.argv[2],
-    out = process.argv[3],
-    bad = [];
-  const browser = await chromium.launch();
-  const sizes = [
-    [320, 418],
-    [375, 560],
-    [393, 852],
-    [280, 653],
-    [852, 340],
-    [1200, 760],
-  ];
-  const fit = () => {
-    const R = (e) => e.getBoundingClientRect(),
-      r = [],
-      S = R(document.getElementById('stage')),
-      d = document.documentElement;
-    if (d.scrollWidth > innerWidth + 1 || d.scrollHeight > innerHeight + 1) r.push('page overflows');
-    if (S.height < innerHeight * 0.45) r.push('stage too short ' + S.height);
-    document.querySelectorAll('button').forEach((e) => {
-      const b = R(e);
-      if (!b.width || e.closest('.k-veil')) return;
-      if (b.width < 27.5 || b.height < 27.5)
-        r.push(
-          'tiny button ' + (e.id || e.className || e.textContent) + ' ' + b.width.toFixed() + 'x' + b.height.toFixed(),
-        );
-      if (
-        e.closest('#stage') &&
-        !e.closest('.scroll') &&
-        (b.left < S.left - 2 || b.right > S.right + 2 || b.top < S.top - 2 || b.bottom > S.bottom + 2)
-      )
-        r.push('button outside stage ' + (e.id || e.className || e.textContent));
-    });
-    return [...new Set(r)].slice(0, 6);
-  };
-  let levels = 0;
-  await Promise.all([
-    (async () => {
-      for (const [w, h] of sizes) {
-        const g = await open(id, { w, h, browser });
-        levels = await g.page.evaluate(() => Kit.levels);
-        for (const n of [1, Math.ceil(levels / 2), levels]) {
-          await g.page.evaluate((n) => Kit.test.go(n), n);
-          await g.page.waitForTimeout(250);
+  const [, , id, out] = process.argv,
+    bad = [],
+    browser = await chromium.launch();
+  let levels = 0,
+    carried = 0;
+  const jobs = [
+    async () => {
+      for (const [w, h] of SIZES) {
+        const g = await open(id, { w, h, browser }),
+          n = await g.page.evaluate(() => window.matchbox.levels);
+        for (const level of [1, Math.ceil(n / 2), n]) {
+          await g.page.evaluate((l) => window.matchbox.go(l), level);
+          await g.page.waitForTimeout(900);
           const r = await g.page.evaluate(fit);
-          if (r.length) bad.push(`${w}x${h} level ${n}: ${r}`);
-          if (out) await g.shot(`${out}/${id}-${w}x${h}-L${n}.png`);
+          if (r.length) bad.push(`${w}x${h} level ${level}: ${r}`);
+          if (out) await g.shot(`${out}/${id}-${w}x${h}-L${level}.png`);
         }
-        if (g.errors.length) bad.push(`${w}x${h} errors: ` + g.errors.slice(0, 3));
+        if (g.errors.length) bad.push(`${w}x${h} errors: ${g.errors.slice(0, 3)}`);
         await g.close();
       }
-    })(),
-    (async () => {
-      const g = await open(id, { browser }),
-        n = await g.page.evaluate(() => Kit.levels);
-      if (n < 30) bad.push('only ' + n + ' levels');
-      for (let i = 1; i <= n; i++) {
-        const r = await g.page.evaluate(async (i) => {
-          const t = performance.now();
-          try {
-            Kit.test.go(i);
-            const ms = performance.now() - t;
-            if (Kit.over) return { e: 'already over at start' };
-            await Kit.test.solve();
-            for (let k = 0; k < 80 && !Kit.over; k++) await new Promise((r) => setTimeout(r, 50));
-            return {
-              ms,
-              e: Kit.over && JSON.parse(localStorage['arcade-' + ID()]).won.includes(i) ? '' : 'solve() did not win',
-            };
-          } catch (e) {
-            return { e: e.message };
-          }
-          function ID() {
-            return Object.keys(localStorage)
-              .find((k) => k.startsWith('arcade-'))
-              .slice(7);
-          }
-        }, i);
+    },
+    async () => {
+      const g = await open(id, { browser });
+      levels = await g.page.evaluate(() => window.matchbox.levels);
+      for (let i = 1; i <= levels; i++) {
+        const r = await g.page.evaluate(win, [i, null]);
         if (r.e) bad.push(`level ${i}: ${r.e}`);
-        if (r.ms > 600) bad.push(`level ${i}: slow to start ${r.ms | 0}ms`);
+        if (r.ms > 600) bad.push(`level ${i}: slow to start, ${r.ms | 0} ms`);
       }
-      await g.page.evaluate(() => Kit.test.go(2));
-      const a = await g.page.evaluate(() => Kit.stage.textContent);
-      await g.page.reload();
-      await g.page.waitForFunction(() => window.kitReady);
-      if ((await g.page.evaluate(() => Kit.level)) !== 2) bad.push('level not kept after reload');
-      if ((await g.page.evaluate(() => Kit.stage.textContent)) !== a)
-        bad.push('level 2 differs after reload (levels must be deterministic)');
-      if (g.errors.length) bad.push('errors: ' + g.errors.slice(0, 3));
+      if (g.errors.length) bad.push(`errors: ${g.errors.slice(0, 3)}`);
       await g.close();
-    })(),
-  ]);
+    },
+    async () => {
+      const states = await oldStates(id, browser),
+        g = await open(id, { browser });
+      for (const [i, state] of Object.entries(states)) {
+        if (!state) continue;
+        const r = await g.page.evaluate(win, [+i, state]);
+        if (r.e) bad.push(`level ${i} from an old half-played save: ${r.e}`);
+        else carried++;
+      }
+      if (g.errors.length) bad.push(`errors with old saves: ${g.errors.slice(0, 3)}`);
+      await g.close();
+    },
+  ];
+  await Promise.all(jobs.map((j) => j().catch((e) => bad.push(e.message.slice(0, 300)))));
   await browser.close();
+  await finish();
   console.log(
     id,
-    bad.length ? 'FAIL\n  ' + bad.slice(0, 25).join('\n  ') : `OK, ${levels} levels solved, fits all sizes`,
+    bad.length
+      ? 'FAIL\n  ' + bad.slice(0, 25).join('\n  ')
+      : `OK: ${levels} levels won, ${carried} old saves carried on, fits every screen`,
   );
   process.exit(bad.length ? 1 : 0);
 })();

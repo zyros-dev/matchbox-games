@@ -1,4 +1,4 @@
-/* Shared frame: top bar, level picker, tools, win/lose cards, saving, sound. See tools/BRIEF.md */
+/* Shared frame: top bar, level picker, tools, win/lose cards, saving, sound. */
 {
   const $ = (i) => document.getElementById(i),
     E = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');

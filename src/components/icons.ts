@@ -7,6 +7,10 @@ const PATHS = {
   restart: 'M8 0a8 8 0 11-2.500 -5.800L9 -3M9 -9V-3H3',
   home: 'M-9 0L0 -8L9 0M-6 -2V8H6V-2',
   back: 'M4 -8L-4 0L4 8',
+  check: 'M-9 1L-3 7L9 -6',
+  rotate: 'M-8 0a8 8 0 0113 -6.200L8 -3M8 -9V-3H2M8 1a8 8 0 01-8 7',
+  clear: 'M-7 -7L7 7M7 -7L-7 7',
+  wait: 'M0 -9a9 9 0 100 18a9 9 0 000 -18M0 -5V0L4 2',
   next: 'M-4 -8L4 0L-4 8',
 } as const;
 

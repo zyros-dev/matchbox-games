@@ -23,7 +23,7 @@ function context(): AudioContext | null {
   }
 }
 
-interface Tone {
+export interface Tone {
   readonly from: number;
   readonly to?: number;
   readonly length: number;
@@ -32,7 +32,8 @@ interface Tone {
   readonly wave?: OscillatorType;
 }
 
-function tone({ from, to = from, length, loud = 0.1, wait = 0, wave = 'sine' }: Tone): void {
+/** Building block for a game's own sounds. Keep them short and quiet. */
+export function tone({ from, to = from, length, loud = 0.1, wait = 0, wave = 'sine' }: Tone): void {
   const c = context();
   if (!c) return;
   const start = c.currentTime + wait;
@@ -49,7 +50,8 @@ function tone({ from, to = from, length, loud = 0.1, wait = 0, wave = 'sine' }: 
   osc.stop(start + length);
 }
 
-function rush(length: number, from: number, to: number, loud: number, wait = 0): void {
+/** Filtered noise: water, sliding, paper. */
+export function rush(length: number, from: number, to: number, loud: number, wait = 0): void {
   const c = context();
   if (!c) return;
   if (!noise) {
@@ -103,6 +105,24 @@ export const sound = {
     [1, 1.25, 1.5].forEach((ratio, i) => {
       tone({ from: base * ratio, length: 0.42, loud: 0.06, wait: 0.08 + i * 0.06 });
     });
+  },
+  /** Something heavy lands in its place. */
+  place: () => {
+    tone({ from: 320, to: 130, length: 0.09, loud: 0.2 });
+    tone({ from: 900, to: 500, length: 0.04, loud: 0.05, wave: 'triangle' });
+  },
+  slide: (seconds = 0.16) => {
+    rush(Math.max(seconds, 0.12), 380, 620, 0.16);
+  },
+  /** One note of a rising scale, for the nth step of something. */
+  note: (nth: number) => {
+    const from = SCALE[Math.min(nth, SCALE.length - 1)] ?? 523;
+    tone({ from, length: 0.22, loud: 0.07 });
+    tone({ from: from * 2, length: 0.12, loud: 0.02 });
+  },
+  lose: () => {
+    tone({ from: 392, to: 330, length: 0.25, loud: 0.08 });
+    tone({ from: 262, to: 196, length: 0.4, loud: 0.09, wait: 0.2 });
   },
   /** Two notes slide into one. */
   mix: () => {

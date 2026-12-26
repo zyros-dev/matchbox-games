@@ -1,52 +1,11 @@
-@import '../../components/ember.css';
+@import '../../components/frame.css';
 
-html,
-body {
-  height: 100%;
-  overflow: hidden;
-  overscroll-behavior: none;
-}
-/* The menu page paints the same background behind this one, up to the edges of the screen. */
-:root:not(.inside) body {
-  background: radial-gradient(130% 78% at 50% 39%, var(--dusk), var(--night) 45%, var(--deep)) var(--night);
-}
 #sky {
   position: fixed;
   inset: 0;
   z-index: 2;
   display: block;
   pointer-events: none;
-}
-main {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-}
-header {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 14px;
-  padding: 44px 60px 0;
-}
-header .btn {
-  position: absolute;
-  left: 8px;
-  top: 14px;
-}
-header .match {
-  width: min(100%, 210px);
-}
-h1 {
-  font-size: 25px;
-}
-#board {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  margin-top: 8px;
 }
 #shelves .shelf {
   position: fixed;
@@ -58,132 +17,6 @@ h1 {
   border-radius: 20px;
   z-index: 3;
 }
-#msg {
-  height: 24px;
-  color: var(--cream);
-  text-align: center;
-  font-size: 16px;
-}
-footer {
-  display: flex;
-  justify-content: center;
-  gap: 18px;
-  padding: 8px 12px 26px;
-}
-.word {
-  position: fixed;
-  z-index: 4;
-  color: var(--glow-top);
-  font-size: 30px;
-  font-weight: 900;
-  text-shadow:
-    0 3px 0 var(--glow-edge),
-    0 6px 12px rgb(10 2 14 / 0.6);
-  pointer-events: none;
-  white-space: nowrap;
-  animation: word 1.05s cubic-bezier(0.25, 1.4, 0.5, 1) both;
-}
-@keyframes word {
-  0% {
-    transform: translate(-50%, 24px) scale(0.3) rotate(-8deg);
-    opacity: 0;
-  }
-  28% {
-    transform: translate(-50%, 0) scale(1.12) rotate(-4deg);
-    opacity: 1;
-  }
-  72% {
-    transform: translate(-50%, -8px) scale(1) rotate(-4deg);
-    opacity: 1;
-  }
-  100% {
-    transform: translate(-50%, -34px) scale(0.96) rotate(-4deg);
-    opacity: 0;
-  }
-}
-#win .card {
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  text-align: center;
-  padding-bottom: 32px;
-}
-#win h2 {
-  color: var(--glow-top);
-  font-size: 42px;
-}
-#win p {
-  font-size: 18px;
-}
-#win .btn {
-  width: 100%;
-  margin-top: 16px;
-}
-#options h2 {
-  margin-bottom: 8px;
-  font-size: 26px;
-}
-#options .card {
-  padding-bottom: 32px;
-}
-.levels {
-  display: grid;
-  grid-template-columns: 62px 1fr 62px;
-  align-items: center;
-  margin: 4px 0 12px;
-  text-align: center;
-  font-size: 21px;
-}
-.pair {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-top: 14px;
-}
-.pair .btn {
-  padding: 0;
-  font-size: 19px;
-}
-.pair .btn:not(.main) {
-  --face: linear-gradient(#824061, #64304e);
-}
-.levels .btn {
-  --face: linear-gradient(#824061, #64304e);
-}
-@media (max-height: 620px) {
-  header {
-    gap: 8px;
-    padding-top: 32px;
-  }
-  header .btn {
-    top: 6px;
-  }
-  h1 {
-    font-size: 20px;
-  }
-  .btn {
-    height: 50px;
-  }
-  footer {
-    padding-bottom: 16px;
-  }
-}
-@media (max-height: 430px) and (orientation: landscape) {
-  header {
-    padding-top: 28px;
-  }
-  footer {
-    position: fixed;
-    right: 0;
-    bottom: 0;
-    flex-direction: column;
-    gap: 14px;
-  }
-  #board {
-    margin: 0 84px;
-  }
-}
-
 #recipes {
   display: flex;
   gap: 18px;
@@ -206,22 +39,4 @@ footer {
   height: 20px;
   border-radius: 50%;
   background: radial-gradient(circle at 36% 28%, rgb(255 255 255 / 0.55), transparent 34%) var(--drop);
-}
-.lesson + .lesson {
-  margin-top: 18px;
-}
-.lesson h2 {
-  color: var(--glow-top);
-  font-size: 28px;
-}
-.lesson p {
-  margin-top: 6px;
-  font-size: 18px;
-}
-#learn .btn {
-  width: 100%;
-  margin-top: 22px;
-}
-#learn .card {
-  padding-bottom: 32px;
 }

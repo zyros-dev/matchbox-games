@@ -17,7 +17,7 @@ import {
 } from '../src/games/liquid/rules.ts';
 import { parse } from '../src/games/liquid/save.ts';
 import { SEEDS } from '../src/games/liquid/seeds.ts';
-import { at } from '../src/util.ts';
+import { at } from '../src/lib/util.ts';
 
 const setup = (n: number, more: Partial<Setup> = {}): Setup => ({ ...plainSetup(n), ...more });
 

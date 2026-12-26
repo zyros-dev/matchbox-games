@@ -1,5 +1,5 @@
 /** Shape of the bottles and where liquid settles in them at any angle. Units are bottle units, y down. */
-import { at } from '../../util.ts';
+import { at } from '../../lib/util.ts';
 import { CAP } from './rules.ts';
 
 export type Point = readonly [x: number, y: number];

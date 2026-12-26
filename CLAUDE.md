@@ -12,7 +12,7 @@ Give every subagent the same instruction: read the wiki pages for its task first
 
 - People are playing. Everything on `main` must work: test in a browser first, keep unfinished work on a branch.
 - Never rename a saved-progress key or change its format. See `wiki/concepts/saves.md`.
-- The menu and Liquid sort are TypeScript in `src/`. Edit there, run `npm run build` and commit `assets/`. The other games are still single HTML files. See `wiki/concepts/tech-stack.md`.
+- The menu and Liquid sort are TypeScript in `src/`. Edit there, run `npm run build` and commit `assets/`. Games move there one by one: see `wiki/concepts/building-a-game.md`. Use the shared parts in `src/components/` and the shared reactions in `src/feel/`. Never draw a second version of something that is already there.
 - `npm run check` must pass.
 - The repo is public. Keep personal details out of it, the wiki included.
 

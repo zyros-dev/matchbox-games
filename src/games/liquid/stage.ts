@@ -1,9 +1,9 @@
 /** Draws the board with PixiJS and plays the pours. It knows nothing about winning or saving. */
 import { Application, Container, Graphics } from 'pixi.js';
-import { Bottle, bottleArt, type BottleArt, type Unit } from '../../components/bottle.ts';
-import { Particles } from '../../components/particles.ts';
+import { Bottle, bottleArt, type BottleArt, type Unit } from './bottle.ts';
+import { Particles } from '../../pixi/particles.ts';
 import { LIQUIDS, time } from '../../theme.ts';
-import { at, calmMotion, mix } from '../../util.ts';
+import { at, calmMotion, mix } from '../../lib/util.ts';
 import { LIP, WIDTH } from './geometry.ts';
 import { arrange } from './layout.ts';
 import type { Board, Setup } from './rules.ts';

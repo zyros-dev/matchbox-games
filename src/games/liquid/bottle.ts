@@ -1,10 +1,10 @@
 import { Container, Graphics, Sprite, type Texture } from 'pixi.js';
-import { cut, glassFor, LIP, WIDTH, type Glass } from '../games/liquid/geometry.ts';
-import { color, LIQUIDS, spring } from '../theme.ts';
-import { at, mix } from '../util.ts';
-import { markPicture, questionPicture } from './marks.ts';
-import { Spring } from './spring.ts';
-import { across, PICTURE_SCALE, picture } from './textures.ts';
+import { cut, glassFor, LIP, WIDTH, type Glass } from './geometry.ts';
+import { color, LIQUIDS, spring } from '../../theme.ts';
+import { at, mix } from '../../lib/util.ts';
+import { markPicture, questionPicture } from '../../pixi/marks.ts';
+import { Spring } from '../../lib/spring.ts';
+import { across, PICTURE_SCALE, picture } from '../../pixi/textures.ts';
 
 const PAD = 26;
 

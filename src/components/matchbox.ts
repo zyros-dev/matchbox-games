@@ -1,4 +1,4 @@
-import { mix } from '../util.ts';
+import { mix } from '../lib/util.ts';
 
 interface MatchboxOptions {
   readonly sleeve: string;

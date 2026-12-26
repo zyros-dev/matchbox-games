@@ -2,7 +2,7 @@
  * The save lives under `liquid-sort`. People are playing: never rename the key or a field.
  * `quiet`, `hid`, `set` and `met` were added later and may be missing.
  */
-import { isRecord } from '../../util.ts';
+import { isRecord } from '../../lib/util.ts';
 import { build } from './levels.ts';
 import { plainSetup, uncover, type Board, type Recipe, type Setup } from './rules.ts';
 

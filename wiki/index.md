@@ -1,7 +1,7 @@
 # Wiki Index
 
 > Content catalog. Read this first to find the pages a task needs.
-> Last updated: 2026-12-26 | Total pages: 10
+> Last updated: 2026-12-26 | Total pages: 13
 
 ## Entities
 - [[kit]]: the frame shared by 15 games, and its lessons
@@ -9,6 +9,9 @@
 - [[matchbox]]: the collection, what is in it, what was cut and why
 
 ## Concepts
+- [[building-a-game]]: folders, the frame, an example and the checks. Start here to build or move a game
+- [[style-guide]]: how to draw in the Ember look
+- [[juice-guide]]: why and how the games react, and the shared `feel` calls
 - [[art-direction]]: the Ember look the owner picked, and what was rejected
 - [[flow-and-difficulty]]: how levels should rise
 - [[game-feel-rules]]: bounce, feedback and vibration limits

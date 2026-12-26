@@ -1,8 +1,8 @@
 /** The menu. Games open in a frame over it, by the part of the address after #. */
-import { matchbox } from '../components/matchbox.ts';
-import { animatePresses } from '../components/touch.ts';
-import { buzz, setQuiet, sound } from '../components/feedback.ts';
-import { byId, calmMotion, isRecord, readJson, writeText } from '../util.ts';
+import { matchbox } from '../../components/matchbox.ts';
+import { animatePresses } from '../../feel/touch.ts';
+import { buzz, setQuiet, sound } from '../../feel/sound.ts';
+import { byId, calmMotion, isRecord, readJson, writeText } from '../../lib/util.ts';
 import { ART } from './art.ts';
 import { ALL, GROUPS, LIQUID, type Entry } from './catalog.ts';
 import './menu.css';
@@ -152,9 +152,10 @@ addEventListener('message', (e: MessageEvent<unknown>) => {
 
 // Older games bring their own background. Match the strips around the notch to it.
 frame.addEventListener('load', () => {
-  if (open === 'liquid' || !open) return;
+  const root = frame.contentDocument?.documentElement;
   const page = frame.contentDocument?.body;
-  if (page) frame.style.background = getComputedStyle(page).backgroundColor;
+  if (open && page && !root?.classList.contains('inside'))
+    frame.style.background = getComputedStyle(page).backgroundColor;
 });
 
 route();

@@ -1,5 +1,5 @@
 /** Label pictures for the matchboxes, on a 100 x 90 label. Round shapes, a light top edge, no outlines. */
-import { mix } from '../util.ts';
+import { mix } from '../../lib/util.ts';
 
 const R = '#e5304c';
 const A = '#ffae1a';
