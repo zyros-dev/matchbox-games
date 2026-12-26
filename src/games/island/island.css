@@ -1,0 +1,247 @@
+.island {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  padding: 0 12px 6px;
+}
+.island.wide {
+  flex-direction: row;
+  align-items: stretch;
+}
+
+/* The night sea, a board of its own */
+.island .sea {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: 30px;
+  overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 35%, #175361, #0e3643 55%, #09232f);
+  box-shadow:
+    inset 0 3px 8px rgb(10 2 14 / 0.55),
+    0 0 0 4px var(--plum-low),
+    0 8px 0 2px var(--plum-edge);
+}
+.island .map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.island .waves {
+  fill: none;
+  stroke: #3b8c94;
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+.island .spot {
+  position: absolute;
+  border-radius: 40%;
+}
+
+/* Numbers on the spaces */
+.island-mark text {
+  font:
+    900 27px Nunito,
+    sans-serif;
+  text-anchor: middle;
+  fill: var(--glow-ink);
+}
+.island-mark .badge rect {
+  fill: var(--label);
+  stroke: var(--plum-edge);
+  stroke-width: 3;
+}
+.island-mark .minus rect {
+  fill: var(--plum-edge);
+  stroke: #ff6b7d;
+}
+.island-mark .minus text {
+  fill: #ffb3bd;
+}
+.island-mark .zero {
+  fill: var(--cream);
+  font-size: 22px;
+  opacity: 0.45;
+}
+.island-mark .ring {
+  fill: rgb(255 174 26 / 0.3);
+  stroke: var(--glow);
+  stroke-width: 7;
+}
+.island .ripple {
+  fill: none;
+  stroke: #c5fff4;
+  stroke-width: 4;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: island-ripple 0.55s ease-out both;
+}
+@keyframes island-ripple {
+  from {
+    scale: 0.3;
+  }
+  to {
+    scale: 1.5;
+    opacity: 0;
+  }
+}
+
+.island-fly {
+  position: fixed;
+  z-index: 4;
+  margin: -16px 0 0 -22px;
+  width: 44px;
+  height: 32px;
+  border-radius: 16px;
+  background: var(--label);
+  box-shadow: 0 4px 0 var(--plum-edge);
+  color: var(--glow-ink);
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 32px;
+  text-align: center;
+  pointer-events: none;
+}
+.island-fly.minus {
+  background: var(--plum-edge);
+  color: #ffb3bd;
+}
+
+/* The wooden tray */
+.island .tray {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 10px 8px;
+  border-radius: 22px;
+  background: linear-gradient(var(--wood), #6b2f3d);
+  box-shadow:
+    inset 0 2px 1px -1px var(--wood-light),
+    inset 0 -5px 0 var(--wood-low),
+    0 10px 14px rgb(10 2 14 / 0.45);
+}
+.island.wide .tray {
+  width: 224px;
+  align-self: center;
+  max-height: 100%;
+}
+.island .card-row {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  height: 80px;
+}
+.island .now {
+  display: grid;
+  height: 77px;
+}
+.island .now svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.island .now.ready svg {
+  filter: drop-shadow(0 0 7px rgb(255 174 26 / 0.85));
+}
+.island .words b {
+  display: block;
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.island .words p {
+  font-size: 15px;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.island .queue {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 3px 3px 5px;
+  border-radius: 14px;
+  background: rgb(10 2 14 / 0.4);
+  height: 54px;
+  flex: none;
+}
+.island .queue:empty {
+  visibility: hidden;
+}
+.island .queue::-webkit-scrollbar {
+  display: none;
+}
+.island .coming {
+  flex: 0 0 38px;
+  height: 46px;
+  border-radius: 10px;
+}
+.island .coming.read {
+  background: rgb(255 230 214 / 0.2);
+  box-shadow: inset 0 0 0 2px var(--cream);
+}
+
+.island.wide .card-row {
+  height: auto;
+  min-height: 80px;
+  grid-template-columns: 50px minmax(0, 1fr);
+}
+.island.wide .now {
+  height: 62px;
+}
+.island.wide .queue {
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-content: start;
+  height: auto;
+  min-height: 54px;
+  overflow: hidden auto;
+}
+
+/* Little room */
+.island.low {
+  gap: 9px;
+  padding-bottom: 4px;
+}
+.island.low .sea {
+  border-radius: 20px;
+}
+.island.low .tray {
+  gap: 3px;
+  padding: 4px 7px 7px;
+  border-radius: 16px;
+}
+.island.low .card-row {
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 7px;
+  height: 50px;
+  min-height: 0;
+}
+.island.low .now {
+  height: 43px;
+}
+.island.low .words b {
+  font-size: 14px;
+  line-height: 1.1;
+}
+.island.low .words p {
+  font-size: 13px;
+  line-height: 1.1;
+}
+.island.low .queue {
+  height: 36px;
+  min-height: 0;
+  padding: 2px;
+}
+.island.low .coming {
+  flex-basis: 28px;
+  height: 32px;
+}
+.island.low.wide .queue {
+  height: auto;
+  min-height: 36px;
+}
