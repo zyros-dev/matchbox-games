@@ -28,6 +28,6 @@ Used in [[liquid-sort]] and [[kit]]. Looks are in [[art-direction]].
 
 ## Touch on iPhone
 The owner plays on an iPhone and noticed at once that taps gave no feedback.
-- Websites can't vibrate an iPhone. Flipping a real switch gives a small tick, so `hapticSwitch` in `src/components/touch.ts` lays an unseen one over each control. Not confirmed on a phone yet.
+- Websites can't vibrate an iPhone. Flipping a real switch gives a small tick, so `hapticSwitch` in `src/components/touch.ts` lays an unseen one over each control. The owner felt it on their iPhone on 26 December 2026. Use it on every game's controls and pieces. It ticks once, as the finger lifts, and only for real taps.
 - Never put it on something that scrolls: a switch may hold on to the touch.
 - Do not rely on `:active` for presses. Safari can skip it on quick taps. Use `animatePresses`.

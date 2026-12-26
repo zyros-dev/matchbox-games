@@ -26,3 +26,6 @@
 
 ## [2026-12-26] update | Loading speed and touch
 - The owner found pages slow on 5G and felt no touch feedback. Updated publishing, game-feel-rules, tech-stack
+
+## [2026-12-26] update | iPhone tick confirmed
+- The owner confirmed the hidden switch works. Updated game-feel-rules
