@@ -1,5 +1,5 @@
 /** The place cards: who the guest is and what they ask for, with a tick or a cross. */
-import { hapticSwitch } from '../../feel/touch.ts';
+import { hapticSwitch } from '../../feel/haptics.ts';
 import { at } from '../../lib/util.ts';
 import { face, mark } from './art.ts';
 import { RULE, mood, rulesOf, status, words, type Level, type Status } from './rules.ts';

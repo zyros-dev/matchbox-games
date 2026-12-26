@@ -1,15 +1,10 @@
-/** Sound and touch feedback. Sounds are made here, so there are no audio files to load. */
+/** Sound. Sounds are made here, so there are no audio files to load. */
 let audio: AudioContext | null = null;
 let noise: AudioBuffer | null = null;
 let quiet = false;
 
 export function setQuiet(value: boolean): void {
   quiet = value;
-}
-
-export function buzz(ms: number): void {
-  // iPhone browsers have no vibration, so this only reaches Android.
-  if ('vibrate' in navigator) navigator.vibrate(ms);
 }
 
 function context(): AudioContext | null {

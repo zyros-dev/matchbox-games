@@ -5,7 +5,8 @@
 import { time } from '../theme.ts';
 import { at, byId, calmMotion, isRecord, readJson, writeText } from '../lib/util.ts';
 import { button, setToggle, toggle } from './button.ts';
-import { buzz, setQuiet, sound } from '../feel/sound.ts';
+import { setQuiet, sound } from '../feel/sound.ts';
+import { buzz } from '../feel/haptics.ts';
 import type { Icon } from './icons.ts';
 import { matchProgress, setMatch } from './match-progress.ts';
 import { Sparks } from '../feel/sparks.ts';

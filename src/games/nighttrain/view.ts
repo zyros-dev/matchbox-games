@@ -1,5 +1,5 @@
 /** Sizes and markup for the carriage, the trolley and the slip. Strings only; main.ts puts them in the page. */
-import { hapticSwitch } from '../../feel/touch.ts';
+import { hapticSwitch } from '../../feel/haptics.ts';
 import { piece } from '../../components/piece.ts';
 import { color } from '../../theme.ts';
 import { at, mix } from '../../lib/util.ts';

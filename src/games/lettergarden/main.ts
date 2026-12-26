@@ -1,7 +1,8 @@
 import { Frame, type Rules } from '../../components/frame.ts';
 import { feel } from '../../feel/feel.ts';
 import { arrive, pop, shake } from '../../feel/motion.ts';
-import { buzz, sound } from '../../feel/sound.ts';
+import { sound } from '../../feel/sound.ts';
+import { buzz } from '../../feel/haptics.ts';
 import { at, calmMotion } from '../../lib/util.ts';
 import { rng } from '../../lib/rng.ts';
 import * as art from './art.ts';

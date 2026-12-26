@@ -4,7 +4,8 @@
  */
 import { calmMotion } from '../lib/util.ts';
 import { land, pop, shake } from './motion.ts';
-import { buzz, sound } from './sound.ts';
+import { sound } from './sound.ts';
+import { buzz, landing } from './haptics.ts';
 import type { Sparks } from './sparks.ts';
 
 type Piece = HTMLElement | SVGElement;
@@ -15,6 +16,10 @@ export const feel = {
     pop(piece, 1.08);
     sound.pick();
     buzz(8);
+  },
+  /** A dragged piece passes over a place where it can land. Call it once for each new place. */
+  over: (): void => {
+    landing();
   },
   /** A piece is put back without a move. */
   drop: (): void => {

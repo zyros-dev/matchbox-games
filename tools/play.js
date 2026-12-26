@@ -58,7 +58,8 @@ async function serve(id) {
 
 exports.open = async (id, o = {}) => {
   const { w = 375, h = 560, level = 1, state = null, save, old = false, sharp = 1, browser } = o;
-  site ??= serve(id);
+  if (site && site.id !== id) await exports.finish(); // the server only bundles one game
+  site ??= Object.assign(serve(id), { id });
   const { url, stop } = await site;
   const b = browser || (await chromium.launch()),
     c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, deviceScaleFactor: sharp }),

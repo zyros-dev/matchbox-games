@@ -100,7 +100,10 @@ export function listen(stage: HTMLElement, hands: Hands): Input {
     drag.ghost.style.left = `${e.clientX - z / 2}px`;
     drag.ghost.style.top = `${e.clientY - z * 0.85}px`;
     const u = under(e.clientX, e.clientY - z * 0.3);
-    hands.seats().forEach((b, i) => b.classList.toggle('over', i === u));
+    hands.seats().forEach((b, i) => {
+      if (i === u && !b.classList.contains('over')) feel.over();
+      b.classList.toggle('over', i === u);
+    });
   });
 
   stage.addEventListener('pointerup', (e) => {

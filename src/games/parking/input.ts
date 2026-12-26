@@ -102,7 +102,9 @@ export function controls(board: Board): Controls {
     // A free taxi can be pulled out through its gate.
     const lo = c.gate?.low && exits(L, i, a) ? a - 1.6 : a;
     const hi = c.gate && !c.gate.low && exits(L, i, b) ? b + 1.6 : b;
+    const before = Math.round(d.at);
     d.at = Math.max(lo, Math.min(hi, want));
+    if (Math.round(d.at) !== before) feel.over(); // one more square
     board.put(i, d.at);
     const side = want < lo - 0.07 ? -1 : want > hi + 0.07 ? 1 : 0;
     if (side && side !== d.bumped) {

@@ -1,7 +1,8 @@
 /** The menu. Games open in a frame over it, by the part of the address after #. */
 import { matchbox } from '../../components/matchbox.ts';
 import { animatePresses } from '../../feel/touch.ts';
-import { buzz, setQuiet, sound } from '../../feel/sound.ts';
+import { setQuiet, sound } from '../../feel/sound.ts';
+import { buzz } from '../../feel/haptics.ts';
 import { byId, calmMotion, isRecord, readJson, writeText } from '../../lib/util.ts';
 import { ART } from './art.ts';
 import { ALL, GROUPS, LIQUID, type Entry } from './catalog.ts';

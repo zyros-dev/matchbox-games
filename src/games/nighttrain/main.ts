@@ -2,7 +2,8 @@
 import { Frame, type Rules } from '../../components/frame.ts';
 import { feel } from '../../feel/feel.ts';
 import { glideFrom, pop } from '../../feel/motion.ts';
-import { buzz, rush, sound, tone } from '../../feel/sound.ts';
+import { rush, sound, tone } from '../../feel/sound.ts';
+import { buzz } from '../../feel/haptics.ts';
 import { EMBERS } from '../../feel/sparks.ts';
 import { tickIfItFits } from '../../feel/touch.ts';
 import { at, calmMotion } from '../../lib/util.ts';

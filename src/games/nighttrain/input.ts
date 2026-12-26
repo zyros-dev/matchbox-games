@@ -85,6 +85,7 @@ export function listen(area: HTMLElement, game: Game): Input {
     drag.ghost.style.left = `${e.clientX}px`;
     drag.ghost.style.top = `${e.clientY}px`;
     const over = slotAt(e.clientX, e.clientY);
+    if (over && !over.classList.contains('over')) feel.over();
     area.querySelectorAll('.slot').forEach((slot) => slot.classList.toggle('over', slot === over));
   });
   area.addEventListener('pointerup', (e) => {

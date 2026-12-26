@@ -1,4 +1,4 @@
-import { hapticSwitch } from '../feel/touch.ts';
+import { hapticSwitch } from '../feel/haptics.ts';
 
 interface PieceOptions {
   /** Read aloud: what it is and where. */

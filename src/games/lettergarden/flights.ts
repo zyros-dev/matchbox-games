@@ -1,5 +1,6 @@
 /** Movement that is only this game's: letters flying to the bed, bees flying to the comb and the first finger. */
-import { buzz, sound } from '../../feel/sound.ts';
+import { sound } from '../../feel/sound.ts';
+import { buzz } from '../../feel/haptics.ts';
 import { calmMotion } from '../../lib/util.ts';
 import * as art from './art.ts';
 import type { Layout } from './layout.ts';

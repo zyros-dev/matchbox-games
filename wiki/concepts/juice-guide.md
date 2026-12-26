@@ -45,11 +45,13 @@ The reaction grows with the event. If everything celebrates, nothing does.
 
 ## Touch on phones
 - iPhone sites can't vibrate. A hidden switch over a control gives one small tick as the finger lifts. The owner felt it and wants it everywhere. `button()` and `piece()` include it.
-- One property, on by default: `button()` and `piece()` answer every touch, with the switch on iPhone and a short vibration on Android. The differences live only in `src/feel/touch.ts`. A game decides nothing, and `tools/check.js` fails if a piece is silent. The owner asked for this.
-- Dragged pieces have it too, and should tick once at the drop. An earlier rule said to leave it out there. That was a guess, and wrong. How it works, from Safari's source (`CheckboxSwitch.cpp`):
+- One property, on by default: `button()` and `piece()` answer every touch, and `buzz()` and `feel` do the rest. The differences between phones live only in `src/feel/haptics.ts`. A game decides nothing, and `tools/check.js` fails if a piece is silent. The owner asked for this.
+- A drag gives one tick at the pick-up and one at the drop (owner). Call `feel.over()` when the piece comes over a place where it can land. Android buzzes at the drop itself. An iPhone ticks there when the finger slows down.
+- How the iPhone tick works, from Safari's source (`CheckboxSwitch.cpp`) and the owner's phone:
   - The touch must start on the switch. Make the switch as large as the area that counts as a tap, and let nothing drawn on top take the touch (`pointer-events: none`).
-  - The tick comes when the finger lifts, wherever it is by then, if the switch is still in the page. `touch.ts` keeps a switch whose piece was redrawn.
-  - The switch then sends a click with `detail` 0, like a keyboard. Use `isKeyPress(e)` or one touch counts twice.
+  - A tap ticks when the finger lifts, if the switch is still in the page. A drag does not tick when the finger lifts. The owner tried it.
+  - During a drag, after 200 ms, it ticks each time the finger crosses the middle of the switch. `haptics.ts` moves the unseen switch past the finger, so it ticks when we want.
+  - The switch sends a click with `detail` 0 after every touch, like a keyboard. Use `isKeyPress(e)` or one touch counts twice.
   - A switch blocks scrolling. In a list that can scroll, call `tickIfItFits(list)`. If tapping there matters, leave a small switch on part of each row, like the portraits in Seating plan.
   - A tick started by code (`label.click()`) no longer works in new versions of iOS.
 - Safari skips `:active` on quick taps. `.btn` uses a class for its pressed look instead.

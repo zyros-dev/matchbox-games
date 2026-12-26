@@ -338,7 +338,10 @@ function suitcase(frame: () => Frame): Rules {
     if (!g) return;
     const where = best ? [best.x, best.y] : d.bad ? [nx, ny] : null;
     glow(g, v, where ? cellsAt(id(d.i), r, where[0] ?? 0, where[1] ?? 0) : [], !!best);
-    if (changed && best) tone({ from: 880, length: 0.04, loud: 0.025 });
+    if (changed && best) {
+      tone({ from: 880, length: 0.04, loud: 0.025 });
+      feel.over();
+    }
   };
 
   const move = (e: PointerEvent): void => {

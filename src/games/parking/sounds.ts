@@ -1,5 +1,6 @@
 /** The game's own sounds. */
-import { buzz, tone } from '../../feel/sound.ts';
+import { tone } from '../../feel/sound.ts';
+import { buzz } from '../../feel/haptics.ts';
 
 /** A soft knock of one car against another. */
 export const knock = (): void => {

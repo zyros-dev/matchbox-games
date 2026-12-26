@@ -1,5 +1,5 @@
 import { icon, type Icon } from './icons.ts';
-import { hapticSwitch } from '../feel/touch.ts';
+import { hapticSwitch } from '../feel/haptics.ts';
 
 interface ButtonOptions {
   readonly id: string;

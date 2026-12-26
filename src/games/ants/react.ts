@@ -2,7 +2,8 @@
 import type { Frame } from '../../components/frame.ts';
 import { feel } from '../../feel/feel.ts';
 import { pop } from '../../feel/motion.ts';
-import { buzz, sound } from '../../feel/sound.ts';
+import { sound } from '../../feel/sound.ts';
+import { buzz } from '../../feel/haptics.ts';
 import { EMBERS } from '../../feel/sparks.ts';
 import { at } from '../../lib/util.ts';
 import { color } from '../../theme.ts';

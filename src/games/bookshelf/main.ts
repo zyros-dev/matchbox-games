@@ -264,8 +264,13 @@ function bookshelf(frame: () => Frame): Game {
       }
       drag.book.style.translate = `${dx}px ${dy}px`;
       const over = placeAt(e.clientX, e.clientY);
-      for (const b of books) b.classList.remove('aim');
-      if (over >= 0 && over !== drag.p && !at(lv.books, at(order, over)).fixed) bookAt(over).classList.add('aim');
+      const aimed = books.find((b) => b.classList.contains('aim'));
+      aimed?.classList.remove('aim');
+      if (over >= 0 && over !== drag.p && !at(lv.books, at(order, over)).fixed) {
+        const book = bookAt(over);
+        book.classList.add('aim');
+        if (book !== aimed) feel.over();
+      }
     });
     const release = (e: PointerEvent): void => {
       if (drag?.id !== e.pointerId) return;

@@ -157,7 +157,7 @@ export function read(v: unknown, level: number): State | null {
 - Test drags with real touch events (CDP `Input.dispatchTouchEvent`).
 - Canvas games can use `feel` through unseen `piece()` buttons.
 - Replacing the `innerHTML` of a piece also removes its switch. Add `hapticSwitch()` again. `tools/check.js` reports a silent piece.
-- Text selection, the long-press menu and the tick are handled in the shared frame and `src/feel/touch.ts`. Never write code for one kind of phone in a game.
+- Text selection, the long-press menu and the tick are handled in the shared frame and `src/feel/haptics.ts`. Never write code for one kind of phone in a game.
 - `check.js` measures buttons only. For a board that is dragged on, look at the cell size on 320x418 yourself.
 
 ## Rules for a move from the old version

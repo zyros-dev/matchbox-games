@@ -1,4 +1,5 @@
 /** Taps and drags on the stage. A short touch without movement is a tap. */
+import { feel } from '../../feel/feel.ts';
 import { isKeyPress } from '../../feel/touch.ts';
 import { thing } from './art.ts';
 import type { From } from './rules.ts';
@@ -73,7 +74,9 @@ export function listen(stage: HTMLElement, hands: Hands): Input {
     const over = hands.under(e.clientX, e.clientY);
     for (const spot of stage.querySelectorAll<HTMLElement>('.spot')) {
       const i = Number(spot.dataset['i']);
-      spot.classList.toggle('over', i === over && hands.open(i));
+      const here = i === over && hands.open(i);
+      if (here && !spot.classList.contains('over')) feel.over();
+      spot.classList.toggle('over', here);
     }
   });
   const up = (e: PointerEvent): void => {

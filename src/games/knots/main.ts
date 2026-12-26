@@ -286,7 +286,10 @@ function knots(frame: () => Frame): Rules {
       drag.point = p;
       const end = drag.end;
       const over = nearest(raw, 12, (c) => c === pos[end] || (endAt(c) < 0 && board.reaches(pos, end, c)));
-      if (over !== drag.over && over >= 0 && over !== pos[end]) tone({ from: 880, length: 0.05, loud: 0.03 });
+      if (over !== drag.over && over >= 0 && over !== pos[end]) {
+        tone({ from: 880, length: 0.05, loud: 0.03 });
+        feel.over();
+      }
       drag.over = over;
       scene.kick();
     });

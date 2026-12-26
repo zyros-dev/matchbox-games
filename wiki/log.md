@@ -64,3 +64,7 @@
 ## [2026-12-26] update | One shared touch property, live
 - The owner asked for phone differences to be wrapped once, so nobody has to think about them. `button()` and `piece()` answer every touch, and `tools/check.js` fails if a piece is silent. Styles against long presses moved into the shared frame
 - Updated mobile-app-playbook, juice-guide, building-a-game, publishing, matchbox. The owner is now playing through the games
+
+## [2026-12-26] update | Ticks during a drag
+- The owner felt no tick when dropping a dragged piece, and wants one at the pick-up and one at the drop. The guess that a drag ticks at the end was wrong. Moving the unseen switch past the finger makes it tick during the drag. Rewrote [[juice-guide]], split `src/feel/haptics.ts` from touch.ts
+- The owner also wants about 2000 generated levels for each game, new rules arriving as fast as now, an endless feeling after that, and a progress bar on a curved scale

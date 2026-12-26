@@ -6,7 +6,8 @@ import { feel } from '../../feel/feel.ts';
 import { arrive, pop, shake } from '../../feel/motion.ts';
 import { sound } from '../../feel/sound.ts';
 import { EMBERS } from '../../feel/sparks.ts';
-import { hapticSwitch, onTap } from '../../feel/touch.ts';
+import { onTap } from '../../feel/touch.ts';
+import { hapticSwitch } from '../../feel/haptics.ts';
 import { at } from '../../lib/util.ts';
 import { dragging } from './drag.ts';
 import { flip, MEET, pull } from './effects.ts';
@@ -313,6 +314,7 @@ function numbermerge(frame: () => Frame): Game {
       },
       under: (id, dx, dy) => (pos.ops.length ? under(id, dx, dy) : null),
       hover: (id, goal) => {
+        if (goal !== null) feel.over();
         const mine = marble(id);
         const near = goal === null ? undefined : marble(goal);
         if (!near || !mine || !kind) {

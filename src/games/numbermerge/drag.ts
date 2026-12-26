@@ -1,4 +1,5 @@
 /** A marble can be tapped or dragged onto another. A short touch without movement is a tap. */
+import { buzz } from '../../feel/haptics.ts';
 import { sound } from '../../feel/sound.ts';
 import { isKeyPress } from '../../feel/touch.ts';
 import { calmMotion } from '../../lib/util.ts';
@@ -64,6 +65,7 @@ export function dragging(stage: HTMLElement, hooks: Hooks): void {
       hooks.lift(drag.id);
       me.classList.add('dragging');
       sound.pick();
+      buzz(8);
     }
     me.style.transform = `translate(${dx}px, ${dy}px)`;
     const goal = hooks.under(drag.id, dx, dy);

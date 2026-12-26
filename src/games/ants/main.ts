@@ -1,8 +1,8 @@
 /** Ant colony: connects the rules, the save and the picture. */
 import { Frame, type Rules } from '../../components/frame.ts';
 import { arrive, pop, shake } from '../../feel/motion.ts';
-import { buzz, sound } from '../../feel/sound.ts';
-import { hapticSwitch } from '../../feel/touch.ts';
+import { sound } from '../../feel/sound.ts';
+import { buzz, hapticSwitch } from '../../feel/haptics.ts';
 import { at, calmMotion } from '../../lib/util.ts';
 import { color } from '../../theme.ts';
 import { Board } from './board.ts';
