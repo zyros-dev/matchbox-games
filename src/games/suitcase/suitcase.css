@@ -1,0 +1,106 @@
+.sc-board {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  isolation: isolate;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+.sc-back,
+.sc-back svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.sc-thing {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.sc-art {
+  display: block;
+  filter: drop-shadow(0 -1.5px 0 rgb(255 255 255 / 0.35)) drop-shadow(0 var(--high) 0 var(--foot))
+    drop-shadow(0 var(--high) 4px rgb(10 2 14 / 0.4));
+}
+.sc-thing.held {
+  z-index: 3;
+}
+.sc-thing.held .sc-art {
+  filter: drop-shadow(0 -1.5px 0 rgb(255 255 255 / 0.45)) drop-shadow(0 6px 0 var(--foot))
+    drop-shadow(0 18px 10px rgb(10 2 14 / 0.55));
+}
+.sc-badge {
+  position: absolute;
+  filter: drop-shadow(0 2px 0 rgb(10 2 14 / 0.6));
+}
+.sc-thing.flying {
+  z-index: 2;
+}
+.sc-spot rect {
+  animation: sc-glow 0.18s ease-out;
+}
+.sc-spot {
+  filter: drop-shadow(0 0 7px var(--glow));
+}
+.sc-spot.no {
+  filter: none;
+}
+@keyframes sc-glow {
+  from {
+    opacity: 0.2;
+  }
+}
+.sc-openlid {
+  transition:
+    transform 0.2s ease-in,
+    opacity 0.15s 0.08s;
+}
+.closing .sc-openlid {
+  transform: scaleY(0);
+  opacity: 0;
+}
+.sc-lid {
+  position: absolute;
+  z-index: 4;
+  transform-origin: 50% 0;
+  pointer-events: none;
+  animation: sc-shut 0.34s 0.14s cubic-bezier(0.4, 0, 0.6, 1) both;
+}
+.sc-lid.still {
+  animation: none;
+}
+@keyframes sc-shut {
+  from {
+    transform: scaleY(0);
+  }
+  76% {
+    transform: scaleY(1.05);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+.sc-clasp {
+  transform: translateY(-14px) scaleY(0.6);
+  transition: transform 0.22s cubic-bezier(0.3, 2.4, 0.5, 1);
+}
+.sc-clasp.snapped {
+  transform: none;
+}
+.sc-label {
+  opacity: 0;
+  scale: 1.8;
+  transition:
+    scale 0.3s cubic-bezier(0.3, 1.8, 0.5, 1),
+    opacity 0.12s;
+}
+.sc-label.on {
+  opacity: 1;
+  scale: 1;
+}
