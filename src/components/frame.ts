@@ -61,8 +61,9 @@ export interface Rules {
 }
 
 const WIN = ['Solved!', 'Lovely!', 'Well done!', 'Bright!', 'Perfect!'] as const;
-/** Locked levels shown in the level list. */
+/** Locked levels shown in the level list, and how many before them. */
 const AHEAD = 5;
+const BACK = 200;
 const inside = window.parent !== window;
 
 function page(rules: Rules): string {
@@ -337,12 +338,17 @@ export class Frame {
 
   private grid(): void {
     const { data, rules } = this;
-    byId('grid', HTMLElement).innerHTML = Array.from({ length: Math.min(rules.levels, data.max + AHEAD) }, (_, i) => {
-      const n = i + 1;
-      const won = data.won.includes(n) ? ' won' : '';
-      const here = n === data.level ? ' aria-current="true"' : '';
-      return `<button type="button" class="btn${won}" data-n="${n}"${n > data.max ? ' disabled' : ''}${here}>${n}</button>`;
-    }).join('');
+    const start = Math.max(0, data.max - BACK);
+    byId('grid', HTMLElement).innerHTML = Array.from(
+      { length: Math.min(rules.levels, data.max + AHEAD) - start },
+      (_, k) => {
+        const i = start + k;
+        const n = i + 1;
+        const won = data.won.includes(n) ? ' won' : '';
+        const here = n === data.level ? ' aria-current="true"' : '';
+        return `<button type="button" class="btn${won}" data-n="${n}"${n > data.max ? ' disabled' : ''}${here}>${n}</button>`;
+      },
+    ).join('');
     this.show('levels', true);
     document.querySelector('#grid [aria-current]')?.scrollIntoView({ block: 'center' });
   }

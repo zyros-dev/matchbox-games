@@ -22,7 +22,7 @@ export const GROUPS: readonly { readonly title: string; readonly games: readonly
       { id: 'liquid', name: 'Liquid sort', sleeve: RED, levels: 0 },
       { id: 'bookshelf', name: 'Bookshelf', sleeve: TEAL, levels: 48 },
       { id: 'parking', name: 'Parking jam', sleeve: AMBER, levels: 60 },
-      { id: 'knots', name: 'Knots', sleeve: BLUE, levels: 2000 },
+      { id: 'knots', name: 'Knots', sleeve: BLUE, levels: 0 },
       { id: 'trainyard', name: 'Train yard', sleeve: VIOLET, levels: 48 },
       { id: 'lightbeam', name: 'Light beam', sleeve: RED, levels: 48 },
     ],
@@ -40,7 +40,7 @@ export const GROUPS: readonly { readonly title: string; readonly games: readonly
     games: [
       { id: 'wordladder', name: 'Word ladder', sleeve: AMBER, levels: 52 },
       { id: 'lettergarden', name: 'Letter garden', sleeve: TEAL, levels: 60 },
-      { id: 'numbermerge', name: 'Number merge', sleeve: VIOLET, levels: 2000 },
+      { id: 'numbermerge', name: 'Number merge', sleeve: VIOLET, levels: 0 },
     ],
   },
   {

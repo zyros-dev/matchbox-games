@@ -47,6 +47,9 @@ const win = async ([level, state]) => {
     return { ms: 0, e: e.message };
   }
 };
+/** Levels made ahead. */
+const MADE = 2000;
+
 (async () => {
   const [, , id, out] = process.argv,
     bad = [],
@@ -59,8 +62,8 @@ const win = async ([level, state]) => {
     async () => {
       for (const [w, h] of SIZES) {
         const g = await open(id, { w, h, browser }),
-          n = await g.page.evaluate(() => window.matchbox.levels);
-        for (const level of [1, Math.ceil(n / 2), n]) {
+          n = Math.min(MADE, await g.page.evaluate(() => window.matchbox.levels));
+        for (const level of [1, Math.ceil(n / 2), n, ...(n < MADE ? [] : [3456])]) {
           await g.page.evaluate((l) => window.matchbox.go(l), level);
           await g.page.waitForTimeout(900);
           const r = await g.page.evaluate(fit);
@@ -75,7 +78,11 @@ const win = async ([level, state]) => {
       const g = await open(id, { browser });
       levels = await g.page.evaluate(() => window.matchbox.levels);
       // Generated levels are proved by the tests. Here every 40th is played.
-      for (let i = 1; i <= levels; i += i < 60 || levels < 200 ? 1 : 40) {
+      const list = Array.from({ length: Math.min(MADE, levels) }, (_, i) => i + 1).filter(
+        (i) => i <= 60 || levels < 200 || i % 40 === 0,
+      );
+      if (levels > MADE) list.push(MADE + 1, 3456, 5678, 12345); // they never end
+      for (const i of list) {
         const r = await g.page.evaluate(win, [i, null]);
         played++;
         if (r.e) bad.push(`level ${i}: ${r.e}`);

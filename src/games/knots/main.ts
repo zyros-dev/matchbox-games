@@ -8,7 +8,7 @@ import { animatePresses, isKeyPress } from '../../feel/touch.ts';
 import { at } from '../../lib/util.ts';
 import { ART } from './art.ts';
 import * as draw from './draw.ts';
-import { COUNT, levelOf } from './levels.ts';
+import { levelOf } from './levels.ts';
 import { dist, makeBoard, toSegment, type Board, type Move, type Point } from './rules.ts';
 import { read } from './save.ts';
 import { Scene, type Drag } from './scene.ts';
@@ -344,7 +344,7 @@ function knots(frame: () => Frame): Rules {
   return {
     id: 'knots',
     title: 'Knots',
-    levels: COUNT,
+    levels: Infinity,
     lessons: LESSONS,
     tools: [
       { id: 'undo', label: 'Undo', icon: 'undo', act: undo },

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readSave } from '../src/components/save.ts';
-import { ENDLESS, heat, share } from '../src/lib/endless.ts';
+import { again, ENDLESS, heat, share } from '../src/lib/endless.ts';
 
 void test('the bar always grows, and early levels already show', () => {
   for (let n = 1; n <= ENDLESS; n++) assert.ok(share(n, ENDLESS) > share(n - 1, ENDLESS));
@@ -33,4 +33,12 @@ void test('a player who finished the old last level goes on with the next', () =
   assert.equal(readSave(save, 48).level, 48);
   assert.equal(readSave(save, 48).max, 48);
   assert.equal(readSave({ level: 48, max: 48, won: [47] }, ENDLESS).max, 48);
+});
+
+void test('after the checked levels every one of them comes back, turned another way', () => {
+  for (const level of [1, 48, 49, 2000]) assert.deepEqual(again(level, 48, 1952), { from: level, round: 0 });
+  const second = Array.from({ length: 1952 }, (_, i) => again(2001 + i, 48, 1952));
+  assert.ok(second.every((x) => x.round === 1 && x.from > 48 && x.from <= 2000));
+  assert.equal(new Set(second.map((x) => x.from)).size, 1952);
+  assert.equal(again(2001 + 1952, 48, 1952).round, 2);
 });

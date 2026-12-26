@@ -4,13 +4,32 @@
  */
 import { at } from './util.ts';
 
-/** How many levels a game with generated levels has. */
+/** How many levels are made and checked ahead. After them a game goes on without end: see `again`. */
 export const ENDLESS = 2000;
 
 /** Every generated level in every game comes from this number, the level and which try it was. */
 const SEED = 42;
 
 export const seedOf = (level: number, attempt: number): number => SEED + level * 7919 + attempt * 104729;
+
+export interface Again {
+  /** The checked level to build. */
+  readonly from: number;
+  /** 0 the first time. Then 1, 2, 3 and so on: turn or mirror the level by it, so that it looks new. */
+  readonly round: number;
+}
+
+/**
+ * Any level, without end. After the last checked level the generated ones come back in another order, each time around
+ * with another `round`. `first` is how many levels come before the generated ones, `made` how many those are.
+ */
+export function again(level: number, first: number, made: number): Again {
+  const n = level - first - 1;
+  if (n < made) return { from: level, round: 0 };
+  const round = Math.floor(n / made);
+  // In steps of ten, so that easy and hard ones keep their rhythm.
+  return { from: first + 1 + ((n + round * 730) % made), round };
+}
 
 /** Up to a hard level every three or four levels, then straight down to an easy one. Each ends hard and starts easy. */
 const WAVES = [

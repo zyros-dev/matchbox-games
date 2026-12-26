@@ -30,6 +30,12 @@ The owner wants about 2000 levels in each game, made by code. New rules keep arr
 - Knots takes about five minutes for all levels on four cores, once, not on the phone.
 - What helped: a quick rating with 8 games before the full one, solving only boards that already have the right rating, and `tools/knots-fast.mjs`, which updates only the rope that moved (twice as fast, same answers as the game's solver). Profile first.
 
+## No last level
+- The owner wants no cap. 2000 levels are made and checked ahead. After them `again(level, FIRST, made)` in `src/lib/endless.ts` brings the generated ones back in another order, with a `round` number.
+- `levelOf` turns the level by its round, without changing the puzzle: Knots mirrors the board, Number merge moves the marbles. The stored solution has to turn with it. Mirror one-way things too.
+- So the phone never searches, and no player meets an unchecked level. `levels: Infinity` for the frame, and a saved position has no upper limit for its level.
+- The test proves the turned levels as well, a few rounds of them.
+
 ## Rules
 - Never change `planOf`, `lay`, `heat` or `seedOf` after release. Every level would change under the players. A checksum in the test guards this. For something new, add a new range of levels.
 - Whole numbers only in `lay`. `Math.sqrt` is safe. `hypot`, `sin`, `pow` and `log` can differ between phones, and then the stored solution would not fit.

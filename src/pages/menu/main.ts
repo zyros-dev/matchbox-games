@@ -42,14 +42,6 @@ function lastPlayed(): string | null {
   }
 }
 
-function noteOf(game: Entry): string {
-  const p = progress(game.id);
-  const won = p?.won ?? 0;
-  // "12 of 2000" would only look far away.
-  if (game.levels === 0 || game.levels >= ENDLESS) return won ? `${won} solved` : 'Endless';
-  return won ? `${won} of ${game.levels}` : `${game.levels} levels`;
-}
-
 const drawing = (game: Entry): string =>
   matchbox({
     sleeve: game.sleeve,
@@ -62,7 +54,7 @@ const STAR =
 
 function box(game: Entry, last: string | null, starred: boolean): string {
   const mark = `<button class="star" type="button" data-id="${game.id}" aria-pressed="${starred}" aria-label="${game.name} is a favorite">${STAR}</button>`;
-  return `<div class="cell"><a class="box${last === game.id ? ' last' : ''}" href="#${game.id}">${drawing(game)}<span class="name">${game.name}</span><span class="note">${noteOf(game)}</span></a>${mark}</div>`;
+  return `<div class="cell"><a class="box${last === game.id ? ' last' : ''}" href="#${game.id}">${drawing(game)}<span class="name">${game.name}</span><span class="note">${progress(game.id)?.won ?? 0} solved</span></a>${mark}</div>`;
 }
 
 const main = byId('menu', HTMLElement);

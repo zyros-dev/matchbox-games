@@ -14,7 +14,6 @@ import { flip, MEET, pull } from './effects.ts';
 import { LESSONS, NAME, TIP, topic } from './words.ts';
 import { glass, marbleArt, marbleColor, signArt } from './art.ts';
 import { arrange, places, weight, type Layout, type Spot } from './layout.ts';
-import { COUNT } from './levels.ts';
 import { furnish, put } from './scene.ts';
 import {
   calc,
@@ -365,7 +364,7 @@ function numbermerge(frame: () => Frame): Game {
   return {
     id: 'numbermerge',
     title: 'Number merge',
-    levels: COUNT,
+    levels: Infinity,
     lessons: LESSONS,
     tools: [
       { id: 'undo', label: 'Undo', icon: 'undo', act: undo },

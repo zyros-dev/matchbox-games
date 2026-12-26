@@ -3,11 +3,11 @@
  * f: ends on iron plates. m: fewest moves, proved by search. s: one such solution, [end, hole].
  * Rope i has ends 2i and 2i+1. The data is the same as in the first version: do not change it.
  */
-import { ENDLESS, seedOf } from '../../lib/endless.ts';
+import { again, seedOf } from '../../lib/endless.ts';
 import { at } from '../../lib/util.ts';
 import { MADE } from './endless.ts';
 import { FIRST, lay, planOf } from './generate.ts';
-import type { Level, Move } from './rules.ts';
+import type { Level, Move, Point } from './rules.ts';
 
 // prettier-ignore
 export const LEVELS: readonly Level[] = [
@@ -63,11 +63,14 @@ export const LEVELS: readonly Level[] = [
 
 const MORE = MADE.split('\n');
 
-export const COUNT = Math.min(ENDLESS, FIRST + MORE.length);
+/** Levels that were made and checked ahead. */
+export const COUNT = FIRST + MORE.length;
 
-/** The first levels are stored whole. The rest are laid out from seed 42 and their number, and come with their shortest solution. */
-export function levelOf(level: number): Level {
-  if (level <= FIRST) return at(LEVELS, level - 1);
+/** The first levels are stored whole. The rest are laid out from seed 42 and their number, and come with their shortest
+ * solution. There is no last level: after the checked ones they come back mirrored. */
+export function levelOf(any: number): Level {
+  if (any <= FIRST) return at(LEVELS, any - 1);
+  const { from: level, round } = again(any, FIRST, MORE.length);
   const [attempt = '', moves = ''] = at(MORE, level - FIRST - 1).split(' ');
   const layout = lay(planOf(level), seedOf(level, parseInt(attempt, 36)));
   if (!layout) throw new Error(`Knots level ${level} cannot be laid out`);
@@ -75,5 +78,7 @@ export function levelOf(level: number): Level {
     parseInt(moves.charAt(2 * i), 36),
     parseInt(moves.charAt(2 * i + 1), 36),
   ]);
-  return { ...layout, m: s.length, s };
+  // Later rounds mirror the board: left to right, top to bottom, both.
+  const c = layout.c.map(([x, y]): Point => [round & 1 ? 100 - x : x, round & 2 ? 120 - y : y]);
+  return { ...layout, c, m: s.length, s };
 }

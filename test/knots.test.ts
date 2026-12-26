@@ -80,9 +80,10 @@ void test('a damaged save gives null', () => {
 void test('every generated level is solved by its stored moves and has at most two special rules', () => {
   assert.equal(COUNT, 2000);
   const seen = new Set<string>();
-  for (let n = LEVELS.length + 1; n <= COUNT; n++) {
+  // Three rounds more: these boards are mirrored.
+  for (let n = LEVELS.length + 1; n <= COUNT + 3 * (COUNT - LEVELS.length); n++) {
     const level = levelOf(n);
-    seen.add(JSON.stringify(level.c));
+    if (n <= COUNT) seen.add(JSON.stringify(level.c));
     const board = makeBoard(level);
     const p = board.start.slice();
     assert.ok(level.m >= 2, `level ${n} takes some thought`);

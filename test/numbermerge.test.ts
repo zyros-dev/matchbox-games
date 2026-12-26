@@ -144,7 +144,7 @@ void test('a save on a generated level reads back', () => {
     const saved = read(JSON.parse(JSON.stringify({ m: [move], k: '' })), n);
     assert.deepEqual(saved?.m, [move], `level ${n}`);
   }
-  assert.equal(read({ m: [], k: '' }, COUNT + 1), null);
+  assert.deepEqual(sorted(values(level(COUNT + 1))), sorted(values(level(LEVELS.length + 1 + 730))));
 });
 
 void test('released levels never change', () => {

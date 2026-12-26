@@ -1,6 +1,5 @@
 /** The saved position: the merges made and the stamp in use. The shape is the first version's, do not change it. */
 import { isRecord } from '../../lib/util.ts';
-import { COUNT } from './levels.ts';
 import { isOp, level, merge, type Move, type Op, type Position } from './rules.ts';
 
 export interface State {
@@ -21,7 +20,7 @@ export interface Saved extends State {
 
 /** Saved positions are unknown until checked. Null means start the level again. */
 export function read(v: unknown, n: number): Saved | null {
-  if (n > COUNT || !isRecord(v)) return null;
+  if (!isRecord(v)) return null;
   const { m, k } = v;
   if (!Array.isArray(m) || !m.every(isMove) || !(k === undefined || k === '' || isOp(k))) return null;
   let position: Position = level(n);
