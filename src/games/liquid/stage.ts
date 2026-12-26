@@ -4,15 +4,16 @@ import { Bottle, bottleArt, type BottleArt, type Unit } from '../../components/b
 import { Particles } from '../../components/particles.ts';
 import { LIQUIDS, time } from '../../theme.ts';
 import { at, calmMotion, mix } from '../../util.ts';
-import { HEIGHT, LIP, spillAngle, WIDTH } from './geometry.ts';
+import { LIP, WIDTH } from './geometry.ts';
 import { arrange } from './layout.ts';
-import type { Board } from './rules.ts';
+import type { Board, Setup } from './rules.ts';
 
 interface Pour {
   readonly from: Bottle;
   readonly to: Bottle;
   readonly amount: number;
   readonly color: number;
+  readonly made: number | null;
   readonly start: number;
   readonly turn: 1 | -1;
   readonly dx: number;
@@ -26,6 +27,8 @@ export interface PourOrder {
   readonly to: number;
   readonly amount: number;
   readonly color: number;
+  /** The color that appears when the pour mixes. */
+  readonly made: number | null;
   readonly done: () => void;
 }
 
@@ -74,14 +77,24 @@ export class Stage {
     if (!this.app.ticker.started) this.app.ticker.start();
   }
 
-  show(board: Board, hidden: readonly number[], marks: boolean): void {
-    while (this.bottles.length > board.length) {
+  show(setup: Setup, board: Board, hidden: readonly number[], marks: boolean): void {
+    const kinds = board.map((_, i) => ({
+      cap: at(setup.caps, i),
+      valve: at(setup.valves, i),
+      lock: setup.locks[i] ?? null,
+    }));
+    // Keep the bottles that are still right, from the first one on.
+    const same = this.bottles.findIndex(({ kind }, i) => {
+      const k = kinds[i];
+      return k?.cap !== kind.cap || k.valve !== kind.valve || k.lock !== kind.lock;
+    });
+    while (this.bottles.length > (same < 0 ? board.length : same)) {
       const extra = this.bottles.pop();
       extra?.pool.destroy();
       extra?.view.destroy({ children: true });
     }
     while (this.bottles.length < board.length) {
-      const bottle = new Bottle(this.art);
+      const bottle = new Bottle(this.art, at(kinds, this.bottles.length));
       this.bottles.push(bottle);
       this.pools.addChild(bottle.pool);
       this.glass.addChild(bottle.view);
@@ -120,14 +133,18 @@ export class Stage {
   /** Place everything again. Returns the box of each bottle and the shelf heights, in screen pixels. */
   layout(): { boxes: DOMRectReadOnly[]; shelves: number[] } {
     const area = this.area.getBoundingClientRect();
-    const plan = arrange(this.bottles.length, area.width, area.height);
+    const plan = arrange(
+      this.bottles.map((b) => b.kind.cap),
+      area.width,
+      area.height,
+    );
     this.scale = plan.scale;
     const boxes = plan.spots.map((spot, i) => {
       const x = area.left + spot.x;
       const y = area.top + spot.y;
       at(this.bottles, i).place(x, y, plan.scale);
       const w = WIDTH * plan.scale;
-      const h = HEIGHT * plan.scale;
+      const h = at(this.bottles, i).glass.height * plan.scale;
       return new DOMRectReadOnly(x - w / 2, y - h, w, h);
     });
     this.wake();
@@ -181,11 +198,11 @@ export class Stage {
     for (const p of [...this.pours]) if (!b || p.from === b || p.to === b) this.finish(p, true);
   }
 
-  pour({ from, to, amount, color, done }: PourOrder): void {
+  pour({ from, to, amount, color, made, done }: PourOrder): void {
     const a = at(this.bottles, from);
     const b = at(this.bottles, to);
     a.pick.target = 0;
-    b.gainColor = color;
+    b.gainColor = made ?? color;
     if (calmMotion()) {
       a.pick.settle(0);
       a.lift.settle(0);
@@ -203,10 +220,11 @@ export class Stage {
       to: b,
       amount,
       color,
+      made,
       turn,
       start: a.units.length,
       dx: (b.view.x - a.view.x) / this.scale + WIDTH / 2 - lip + turn * 3,
-      dy: (b.view.y - a.view.y) / this.scale - 23,
+      dy: (b.view.y - a.view.y) / this.scale + a.glass.height - b.glass.height - (b.kind.valve ? 40 : 23),
       done,
       age: 0,
     });
@@ -226,7 +244,7 @@ export class Stage {
     b.corkUp.target = 0;
     b.squash.speed = 5;
     const { x, y } = b.view;
-    const tall = HEIGHT * this.scale;
+    const tall = b.glass.height * this.scale;
     const colors = [at(LIQUIDS, b.units.at(-1)?.color ?? 0).hex, ...EMBERS];
     this.particles.burst({
       x,
@@ -256,6 +274,52 @@ export class Stage {
         other.squash.speed += 1.3;
         other.slosh.speed += other.view.x > x ? 1.5 : -1.5;
       }
+    });
+    this.wake();
+  }
+
+  /** Colors met and became a new one. */
+  mixed(index: number, color: number): void {
+    if (calmMotion()) return;
+    const b = at(this.bottles, index);
+    const hex = at(LIQUIDS, color).hex;
+    b.squash.speed = 4.5;
+    b.slosh.speed += 1.6;
+    this.particles.burst({
+      x: b.view.x,
+      y: b.surfaceAt(),
+      count: 18,
+      colors: [mix(hex, '#ffffff', 0.35), hex],
+      speed: 210 * this.scale,
+      life: 0.9,
+      size: 9 * this.scale,
+      gravity: 180,
+      spread: 2.4,
+    });
+    this.wake();
+  }
+
+  /** Show which locks are off. With `play`, one that opens now flies off. */
+  setLocks(open: readonly boolean[], play = false): void {
+    this.bottles.forEach((b, i) => {
+      const off = (open[i] ?? true) ? 1 : 0;
+      if (b.kind.lock === null || b.lockOff.target === off) return;
+      if (!play || off === 0 || calmMotion()) {
+        b.lockOff.settle(off);
+        return;
+      }
+      b.lockOff.target = 1;
+      b.squash.speed = 4;
+      this.particles.burst({
+        x: b.view.x,
+        y: b.view.y - b.glass.height * this.scale,
+        count: 14,
+        colors: [at(LIQUIDS, b.kind.lock).hex, ...EMBERS],
+        speed: 240,
+        life: 0.9,
+        size: 7,
+        gravity: 300,
+      });
     });
     this.wake();
   }
@@ -307,7 +371,7 @@ export class Stage {
     const { from, to } = p;
     from.view.zIndex = 0;
     from.tilt = from.dx = from.dy = 0;
-    from.drained = to.gained = 0;
+    from.drained = to.gained = to.drained = 0;
     from.lift.settle(0);
     if (!now) {
       from.squash.speed = 2.6;
@@ -347,8 +411,10 @@ export class Stage {
     from.dx = p.dx * near;
     from.dy = p.dy * near - Math.sin(near * Math.PI) * 12;
     from.drained = moved;
-    to.gained = moved;
-    const tip = spillAngle(p.start - moved);
+    // Each unit poured turns one unit already there into the new color too.
+    to.gained = p.made === null ? moved : moved * 2;
+    to.drained = p.made === null ? 0 : moved;
+    const tip = from.glass.spillAngle(p.start - moved);
     from.tilt = turn * tip * (back > 0 ? near : reach ** 1.6);
     if (moved <= 0) return;
     if (back === 0) {

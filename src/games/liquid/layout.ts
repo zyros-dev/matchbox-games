@@ -1,5 +1,5 @@
 /** Pick the number of shelves that gives the biggest bottles in the space there is. */
-import { HEIGHT, WIDTH } from './geometry.ts';
+import { glassHeight, WIDTH } from './geometry.ts';
 
 export interface Layout {
   readonly scale: number;
@@ -15,14 +15,17 @@ const UNDER = 34;
 /** On short screens they shrink to this part of the row. */
 const TIGHT = 0.2;
 
-export function arrange(count: number, width: number, height: number): Layout {
+/** `caps` is the size of each bottle, in order. */
+export function arrange(caps: readonly number[], width: number, height: number): Layout {
+  const count = caps.length;
+  const tallest = glassHeight(Math.max(...caps));
   let rows = 1;
   let scale = 0;
   for (let r = 1; r <= 3; r++) {
     const per = Math.ceil(count / r);
     const s = Math.min(
       (width - 28) / (per * (WIDTH + 9)),
-      Math.max(height / r - OVER - UNDER, (height / r) * (1 - TIGHT * 2)) / HEIGHT,
+      Math.max(height / r - OVER - UNDER, (height / r) * (1 - TIGHT * 2)) / tallest,
       1.12,
     );
     if (s > scale * 1.04) {
@@ -33,7 +36,7 @@ export function arrange(count: number, width: number, height: number): Layout {
   scale = Math.max(scale, 0.2);
   const spots: { x: number; y: number }[] = [];
   const shelves: number[] = [];
-  const rowHeight = Math.min(height / rows, HEIGHT * scale + OVER + UNDER + 46);
+  const rowHeight = Math.min(height / rows, tallest * scale + OVER + UNDER + 46);
   const first = (height - rowHeight * rows) / 2;
   let left = count;
   for (let r = 0; r < rows; r++) {

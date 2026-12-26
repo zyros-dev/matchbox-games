@@ -22,3 +22,7 @@ Condensed from the `difficulty-design` and `puzzle` skills.
 We hold players with good puzzles and satisfying feedback. We do not use timers, streak pressure, ads or paid currency (agent's proposal, not yet discussed with the owner).
 
 See [[good-puzzles]] and [[game-feel-rules]].
+
+## Lessons
+- Measure difficulty by letting a careless player loose on the level and counting wins. See [[liquid-sort]].
+- One or two special rules per level at most (owner). Teach a rule alone before combining it.

@@ -32,3 +32,6 @@
 
 ## [2026-12-26] update | Thinner glass, deeper mechanics wanted
 - Updated art-direction and liquid-sort with the owner's feedback
+
+## [2026-12-26] update | Four new rules in Liquid sort
+- Odd sizes, locks, mixing and one-way bottles, and measured difficulty. Updated liquid-sort and flow-and-difficulty

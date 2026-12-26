@@ -1,5 +1,5 @@
 import { Container, Graphics, Sprite, type Texture } from 'pixi.js';
-import { chord, cut, HEIGHT, INNER, INSIDE, LIP, OUTER, surface, WIDTH } from '../games/liquid/geometry.ts';
+import { cut, glassFor, LIP, WIDTH, type Glass } from '../games/liquid/geometry.ts';
 import { color, LIQUIDS, spring } from '../theme.ts';
 import { at, mix } from '../util.ts';
 import { markPicture, questionPicture } from './marks.ts';
@@ -8,23 +8,30 @@ import { across, PICTURE_SCALE, picture } from './textures.ts';
 
 const PAD = 26;
 
-export interface BottleArt {
+/** Pictures that depend on the size of the bottle. */
+interface GlassArt {
   readonly back: Texture;
   readonly shade: Texture;
   readonly front: Texture;
   readonly outline: Texture;
   readonly glow: Texture;
+}
+
+export interface BottleArt {
+  readonly sizes: Map<number, GlassArt>;
+  readonly locks: Map<number, Texture>;
+  readonly funnel: Texture;
   readonly cork: Texture;
   readonly pool: Texture;
   readonly question: Texture;
   readonly marks: readonly Texture[];
 }
 
-/** Draw the bottle parts. Call once, after the font has loaded. */
-export function bottleArt(): BottleArt {
-  const outer = new Path2D(OUTER);
-  const closed = new Path2D(OUTER + 'z');
-  const inner = new Path2D(INNER);
+function glassArt(glass: Glass): GlassArt {
+  const HEIGHT = glass.height;
+  const outer = new Path2D(glass.outer);
+  const closed = new Path2D(glass.outer + 'z');
+  const inner = new Path2D(glass.inner);
   const line = (c: CanvasRenderingContext2D, d: string, style: string, width: number): void => {
     c.strokeStyle = style;
     c.lineWidth = width;
@@ -43,7 +50,7 @@ export function bottleArt(): BottleArt {
       c.strokeStyle = 'rgba(255,217,208,.2)';
       c.lineWidth = 1.6;
       c.beginPath();
-      c.ellipse(38, 152, 23, 4.6, 0, 0, 7);
+      c.ellipse(38, HEIGHT - 13, 23, 4.6, 0, 0, 7);
       c.stroke();
     }),
     shade: picture(WIDTH, HEIGHT, PAD, (c) => {
@@ -65,15 +72,15 @@ export function bottleArt(): BottleArt {
         [1, 'rgba(255,217,208,.09)'],
       ]);
       c.fill(closed);
-      const glass = c.createLinearGradient(4, 9, 72, 165);
-      glass.addColorStop(0, 'rgba(255,227,208,.95)');
-      glass.addColorStop(0.35, 'rgba(233,167,181,.6)');
-      glass.addColorStop(0.7, 'rgba(183,122,156,.55)');
-      glass.addColorStop(1, 'rgba(255,217,196,.85)');
-      c.strokeStyle = glass;
+      const edge = c.createLinearGradient(4, 9, 72, HEIGHT);
+      edge.addColorStop(0, 'rgba(255,227,208,.95)');
+      edge.addColorStop(0.35, 'rgba(233,167,181,.6)');
+      edge.addColorStop(0.7, 'rgba(183,122,156,.55)');
+      edge.addColorStop(1, 'rgba(255,217,196,.85)');
+      c.strokeStyle = edge;
       c.lineWidth = 1.7;
       c.stroke(outer);
-      line(c, 'M12.5 66V122', 'rgba(255,255,255,.26)', 2.8);
+      line(c, `M12.5 66V${HEIGHT - 43}`, 'rgba(255,255,255,.26)', 2.8);
       line(c, 'M13.5 51Q15.5 44 22 39.5', 'rgba(255,255,255,.5)', 2.4);
       lip(
         c,
@@ -106,6 +113,70 @@ export function bottleArt(): BottleArt {
       c.shadowBlur = 24;
       c.globalAlpha = 0.35;
       c.fill(closed);
+    }),
+  };
+}
+
+/** Wax over the lip and a tag in the color that opens it. */
+function lockPicture(liquid: number): Texture {
+  const hex = at(LIQUIDS, liquid).hex;
+  const dark = mix(hex, '#200018', 0.45);
+  return picture(WIDTH, 110, 14, (c) => {
+    c.fillStyle = dark;
+    c.fill(
+      new Path2D(
+        'M20 -5Q20-11 26-11H50Q56-11 56-5V12Q56 17 53 17T50 13V11H44V20Q44 25 41 25T38 20V12H31V15Q31 19 28 19T25 15V11H20Z',
+      ),
+    );
+    c.fillStyle = hex;
+    c.fill(
+      new Path2D(
+        'M20 -6Q20-12 26-12H50Q56-12 56-6V9Q56 13 53.5 13T51 9H43.500V17Q43.500 21 41 21T38.500 17V9H30.500V12Q30.500 15 28 15T25.500 12V9H20Z',
+      ),
+    );
+    c.strokeStyle = 'rgba(255,255,255,.45)';
+    c.lineWidth = 2;
+    c.stroke(new Path2D('M26 -8.500H40'));
+    c.strokeStyle = '#efc08a';
+    c.lineWidth = 2;
+    c.stroke(new Path2D('M27 18Q28 42 38 62M49 18Q48 42 38 62'));
+    const disc = (y: number, r: number, style: string): void => {
+      c.fillStyle = style;
+      c.beginPath();
+      c.arc(38, y, r, 0, 7);
+      c.fill();
+    };
+    disc(80, 21, 'rgba(10,2,14,.4)');
+    disc(78, 21, '#b97d4d');
+    disc(77, 20.5, '#ffe6d0');
+    disc(77, 16, hex);
+    c.fillStyle = 'rgba(40,6,34,.85)';
+    c.fill(new Path2D('M38 67.500a5.500 5.500 0 013 10l1.700 8.500h-9.400l1.700-8.500a5.500 5.500 0 013-10z'));
+  });
+}
+
+/** Draw the shared parts. Call once, after the font has loaded. */
+export function bottleArt(): BottleArt {
+  return {
+    sizes: new Map(),
+    locks: new Map(),
+    funnel: picture(WIDTH, 40, 24, (c) => {
+      c.fillStyle = '#7d4a22';
+      c.fill(new Path2D('M11 -13H65L49 9V18H27V9Z'));
+      c.fillStyle = across(c, 11, 65, [
+        [0, '#c98a3e'],
+        [0.3, '#ffd98a'],
+        [0.6, '#e2a24a'],
+        [1, '#9a5f28'],
+      ]);
+      c.fill(new Path2D('M11 -15H65L48.500 7V16H27.500V7Z'));
+      c.fillStyle = '#5a3314';
+      c.beginPath();
+      c.ellipse(38, -15, 27, 5, 0, 0, 7);
+      c.fill();
+      c.strokeStyle = '#ffe3a6';
+      c.lineWidth = 2;
+      c.stroke();
     }),
     cork: picture(24, 27, 2, (c) => {
       c.fillStyle = across(c, 1, 23, [
@@ -148,6 +219,19 @@ const FACE = LIQUIDS.map((l) => l.hex);
 const TOP = LIQUIDS.map((l) => mix(l.hex, '#ffffff', 0.42));
 const EDGE = LIQUIDS.map((l) => mix(l.hex, '#ffffff', 0.25));
 
+function cached<T>(store: Map<number, T>, key: number, make: () => T): T {
+  let value = store.get(key);
+  if (value === undefined) store.set(key, (value = make()));
+  return value;
+}
+
+/** What kind of bottle this is. It never changes during a level. */
+export interface BottleKind {
+  readonly cap: number;
+  readonly valve: boolean;
+  readonly lock: number | null;
+}
+
 function part(texture: Texture, pad = PAD): Sprite {
   const s = new Sprite(texture);
   s.scale.set(PICTURE_SCALE);
@@ -167,6 +251,10 @@ export class Bottle {
   readonly shake = new Spring({ k: 900, d: 16 });
   readonly pick = new Spring(spring.lift);
   readonly corkUp = new Spring(spring.pop, 1);
+  /** 0 while locked, 1 once the lock has flown off. */
+  readonly lockOff = new Spring({ k: 60, d: 12 });
+  readonly kind: BottleKind;
+  readonly glass: Glass;
   units: readonly Unit[] = [];
   /** Units gone from the top while pouring out. */
   drained = 0;
@@ -188,21 +276,35 @@ export class Bottle {
   private readonly glow: Sprite;
   private readonly cork: Sprite;
   private readonly shade: Sprite;
+  private readonly funnel: Sprite | null;
+  private readonly lock: Sprite | null;
   private readonly labels: Sprite[] = [];
   private readonly art: BottleArt;
   private clock = 0;
   private home = { x: 0, y: 0, scale: 1 };
 
-  constructor(art: BottleArt) {
+  constructor(art: BottleArt, kind: BottleKind) {
     this.art = art;
+    this.kind = kind;
+    this.glass = glassFor(kind.cap);
+    const size = cached(art.sizes, kind.cap, () => glassArt(this.glass));
+    const { lock } = kind;
+    this.lock =
+      lock === null
+        ? null
+        : part(
+            cached(art.locks, lock, () => lockPicture(lock)),
+            14,
+          );
+    this.funnel = kind.valve ? part(art.funnel, 24) : null;
     this.pool = new Sprite(art.pool);
     this.pool.anchor.set(0.5);
-    this.outline = part(art.outline);
-    this.glow = part(art.glow);
-    this.shade = part(art.shade);
+    this.outline = part(size.outline);
+    this.glow = part(size.glow);
+    this.shade = part(size.shade);
     this.cork = part(art.cork, 2);
     const labels = new Container();
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < kind.cap; i++) {
       const s = new Sprite(art.question);
       s.anchor.set(0.5);
       s.scale.set(PICTURE_SCALE * 0.95);
@@ -211,14 +313,16 @@ export class Bottle {
     }
     this.body.addChild(
       this.glow,
-      part(art.back),
+      part(size.back),
       this.liquid,
       this.shade,
       labels,
-      part(art.front),
+      part(size.front),
       this.cork,
       this.outline,
     );
+    if (this.funnel) this.body.addChild(this.funnel);
+    if (this.lock) this.body.addChild(this.lock);
     this.view.addChild(this.body);
   }
 
@@ -230,18 +334,22 @@ export class Bottle {
   lipAt(): { x: number; y: number } {
     const [px, py] = LIP[this.lipSide];
     const { x, y, scale } = this.home;
-    return { x: x + (px + this.dx - WIDTH / 2) * scale, y: y + (py + this.dy - HEIGHT) * scale };
+    return { x: x + (px + this.dx - WIDTH / 2) * scale, y: y + (py + this.dy - this.glass.height) * scale };
   }
 
   /** Screen height of the liquid surface. */
   surfaceAt(): number {
-    return this.home.y + (surface(0, this.units.length - this.drained + this.gained) - HEIGHT) * this.home.scale;
+    return (
+      this.home.y +
+      (this.glass.surface(0, this.units.length - this.drained + this.gained) - this.glass.height) * this.home.scale
+    );
   }
 
   step(dt: number): boolean {
     this.clock += dt;
     let busy = this.hinted;
-    for (const s of [this.lift, this.squash, this.slosh, this.shake, this.pick, this.corkUp]) busy = s.step(dt) || busy;
+    for (const s of [this.lift, this.squash, this.slosh, this.shake, this.pick, this.corkUp, this.lockOff])
+      busy = s.step(dt) || busy;
     this.draw();
     return busy;
   }
@@ -250,7 +358,7 @@ export class Bottle {
     const { x, y, scale } = this.home;
     const q = this.squash.value;
     const pulse = this.hinted ? 0.62 + 0.38 * Math.sin(this.clock * 6) : 0;
-    this.view.pivot.set(WIDTH / 2, HEIGHT);
+    this.view.pivot.set(WIDTH / 2, this.glass.height);
     this.view.position.set(x + this.shake.value * scale, y - this.lift.value * scale);
     this.view.scale.set(scale * (1 + q * 0.5 + pulse * 0.012), scale * (1 - q));
     const [px, py] = LIP[this.lipSide];
@@ -265,6 +373,15 @@ export class Bottle {
     this.cork.visible = this.corked;
     this.cork.position.set(24, -16 - this.corkUp.value * 46);
     this.cork.alpha = Math.min(1, 3.5 - Math.abs(this.corkUp.value) * 3);
+    if (this.funnel) this.funnel.visible = !this.corked;
+    if (this.lock) {
+      const off = this.lockOff.value;
+      this.lock.visible = off < 0.97;
+      this.lock.alpha = 1 - off;
+      this.lock.position.set(-14 + off * 26, -14 - off * 60);
+      this.lock.rotation = off * 0.7;
+      this.liquid.tint = mix('#94809c', '#ffffff', Math.min(1, Math.max(0, off)));
+    }
     this.drawLiquid();
     const lit = top ?? (this.gained > 0 ? { color: this.gainColor, hidden: false } : null);
     this.pool.position.set(x + 5 * scale, y + 7);
@@ -310,8 +427,8 @@ export class Bottle {
     const joins: { line: number; band: Band }[] = [];
     for (const band of bands) {
       volume += band.amount;
-      const next = surface(angle, volume);
-      const shape = cut(cut(INSIDE, angle, next), angle, line, -1);
+      const next = this.glass.surface(angle, volume);
+      const shape = cut(cut(this.glass.inside, angle, next), angle, line, -1);
       if (shape.length > 2) g.poly(shape.flat(), true).fill(band.hidden ? color.hidden : at(FACE, band.color));
       if (line < 400) joins.push({ line, band });
       line = next;
@@ -331,7 +448,7 @@ export class Bottle {
 
   /** A level surface seen slightly from above. */
   private oval(angle: number, line: number, depth: number, fill: string, rim: string | null): void {
-    const ends = chord(angle, line);
+    const ends = this.glass.chord(angle, line);
     if (!ends) return;
     const rx = (ends.x1 - ends.x0) / 2;
     const ry = Math.min(depth, rx * 0.2) * Math.max(0.35, Math.cos(angle));
@@ -357,7 +474,7 @@ export class Bottle {
       s.visible = show && u !== undefined && i < left - 0.5 && (u.hidden || this.showMarks);
       if (!s.visible || !u) return;
       s.texture = u.hidden ? this.art.question : at(this.art.marks, u.color);
-      s.position.set(WIDTH / 2, surface(0, i + 0.5) + 2);
+      s.position.set(WIDTH / 2, this.glass.surface(0, i + 0.5) + 2);
     });
   }
 }

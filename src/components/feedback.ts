@@ -104,6 +104,17 @@ export const sound = {
       tone({ from: base * ratio, length: 0.42, loud: 0.06, wait: 0.08 + i * 0.06 });
     });
   },
+  /** Two notes slide into one. */
+  mix: () => {
+    tone({ from: 440, to: 660, length: 0.32, loud: 0.07 });
+    tone({ from: 880, to: 660, length: 0.32, loud: 0.05 });
+    tone({ from: 1320, length: 0.3, loud: 0.03, wait: 0.22 });
+  },
+  unlock: () => {
+    tone({ from: 1900, length: 0.05, loud: 0.06, wait: 0.12, wave: 'triangle' });
+    tone({ from: 760, to: 210, length: 0.1, loud: 0.16, wait: 0.2 });
+    tone({ from: 1175, length: 0.35, loud: 0.05, wait: 0.26 });
+  },
   win: () => {
     [523, 659, 784, 1047, 1319].forEach((from, i) => {
       tone({ from, length: 0.7, loud: 0.075, wait: 0.1 + i * 0.09 });
