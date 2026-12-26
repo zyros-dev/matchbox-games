@@ -119,3 +119,15 @@ void test('a good player lasts, a careless one does not', () => {
   assert.equal(play(3, 1, 120).crash, null);
   assert.ok(play(3, 0, 120).crash);
 });
+
+void test('a key plays the lowest tile of its lane and a wrong key ends the run', () => {
+  const world = new World(rng(4));
+  const first = at(world.front(), 0);
+  assert.equal(world.strike(first.lane, 1)?.tile, first);
+  const wrong = new World(rng(4));
+  wrong.strike(first.lane, 1);
+  while (wrong.bottom(at(wrong.front(), 0)) < 50) wrong.step(1 / 120);
+  const lane = at(wrong.front(), 0).lane;
+  assert.equal(wrong.strike((lane + 1) % LANES, 1), null);
+  assert.equal(wrong.crash?.kind, 'empty');
+});

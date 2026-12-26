@@ -28,7 +28,7 @@ const sixty = (): Crate => {
   const crate = fresh();
   for (let i = 0; i < 60; i++) {
     const kind = i % 5;
-    crate.add(kind, 30 + ((i * 67) % 300), 480 - Math.floor(i / 6) * 40);
+    crate.add(kind, 30 + ((i * 67) % 250), 430 - Math.floor(i / 6) * 40);
   }
   return crate;
 };
@@ -48,8 +48,8 @@ void test('two equal fruits become the next one and score', () => {
 void test('points are triangular numbers and two watermelons vanish', () => {
   assert.deepEqual([1, 2, 3, 10].map(pointsFor), [1, 3, 6, 55]);
   const crate = fresh();
-  crate.add(LAST, 90, FLOOR - 80);
-  crate.add(LAST, 248, FLOOR - 80);
+  crate.add(LAST, 80, FLOOR - 80);
+  crate.add(LAST, 230, FLOOR - 80);
   wait(crate, 0.5);
   assert.equal(crate.fruits.length, 0);
   assert.equal(crate.gained, pointsFor(LAST + 1));
@@ -84,7 +84,7 @@ void test('the same seed and play give the same run', () => {
 
 void test('fruit resting above the line ends the run after a warning', () => {
   const crate = fresh();
-  for (let i = 0; i < 12; i++) crate.add(i % 2 ? 7 : 6, 180, FLOOR - 40 - i * 90).vy = 0;
+  for (let i = 0; i < 12; i++) crate.add(i % 2 ? 7 : 6, WIDTH / 2, FLOOR - 40 - i * 90).vy = 0;
   let warned = 0;
   for (let t = 0; t < 20 && !crate.lost; t += DT) {
     crate.step(DT);
@@ -98,7 +98,7 @@ void test('fruit resting above the line ends the run after a warning', () => {
 void test('a kept crate comes back with the same fruit in hand', () => {
   const crate = fresh(5);
   for (let i = 0; i < 9; i++) {
-    crate.point(40 + i * 35);
+    crate.point(30 + i * 30);
     crate.drop();
     wait(crate, 0.6);
   }
@@ -106,6 +106,13 @@ void test('a kept crate comes back with the same fruit in hand', () => {
   back.begin(rng(5), JSON.parse(JSON.stringify(crate.keep())));
   assert.deepEqual([back.drops, back.hand, back.next], [crate.drops, crate.hand, crate.next]);
   assert.equal(back.fruits.length, crate.fruits.length);
+});
+
+void test('fruit kept in the older, bigger crate moves inside', () => {
+  const crate = new Crate();
+  crate.begin(rng(5), { drops: 1, aim: 350, fruits: [[3, 330, 474, 0, 0, 0, 0, 2, 0]] });
+  const [kept] = crate.fruits;
+  assert.ok(kept && kept.x <= WIDTH - kept.r && kept.y <= FLOOR - kept.r);
 });
 
 void test('a broken save is refused', () => {

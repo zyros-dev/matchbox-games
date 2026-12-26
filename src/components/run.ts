@@ -281,10 +281,22 @@ export class Run {
         if (going()) touch.up?.(at);
       },
       swipe: (way) => {
-        if (document.querySelector('.veil:not([hidden])')) return;
         this.wake();
         if (going()) touch.swipe?.(way);
       },
+      glide: (way) => {
+        if (way && touch.glide) this.wake();
+        touch.glide?.(way);
+      },
+      lane: (lane, held) => {
+        if (!touch.lane || (held && !this.wake())) return;
+        if (going()) touch.lane(lane, held);
+      },
+      ...(touch.drop && {
+        drop: () => {
+          if (this.wake()) touch.drop?.();
+        },
+      }),
     });
     animatePresses('.btn');
     onPress('home', () => {

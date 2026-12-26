@@ -200,6 +200,7 @@ function oneLine(frame: () => Frame, levels: LevelSource<Level>): Rules {
         press,
         over,
         end: commit,
+        head: end,
       });
       frame().stage.dataset['stuck'] = '';
       if (n <= 2 && line.length === 1)

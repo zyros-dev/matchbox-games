@@ -134,6 +134,12 @@ export class World {
     return null;
   }
 
+  strike(lane: number, finger: number): Hit | null {
+    const [next] = this.front();
+    const y = next ? this.bottom(next) - 1 : 0;
+    return y > 0 ? this.tap(lane, y, finger) : null;
+  }
+
   lift(finger: number): void {
     for (const tile of this.tiles) if (tile.finger === finger) tile.finger = null;
   }

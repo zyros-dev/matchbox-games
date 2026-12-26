@@ -6,7 +6,15 @@ export interface Hands {
   readonly press: (cell: number) => boolean;
   readonly over: (cell: number, sideways: boolean) => void;
   readonly end: () => void;
+  readonly head: () => number;
 }
+
+const KEYS: Readonly<Record<string, readonly [number, number]>> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+};
 
 interface Grip {
   readonly pointer: number;
@@ -51,6 +59,18 @@ export function listen(stage: HTMLElement, hands: Hands): () => void {
   stage.addEventListener('click', (e) => {
     const cell = e.target instanceof Element ? e.target.closest<HTMLElement>('.bf-cell')?.dataset['i'] : undefined;
     if (cell !== undefined && isKeyPress(e) && hands.press(Number(cell))) hands.end();
+  });
+
+  addEventListener('keydown', (e) => {
+    const step = KEYS[e.key];
+    if (!step || grip || document.querySelector('.veil:not([hidden])')) return;
+    e.preventDefault();
+    const view = hands.view();
+    const { x, y } = view.onScreen(hands.head());
+    const spot = view.under(x + step[0] * view.size, y + step[1] * view.size);
+    if (!spot) return;
+    hands.over(spot.cell, view.sideways(step[0], step[1]));
+    hands.end();
   });
 
   return () => {

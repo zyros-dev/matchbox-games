@@ -12,6 +12,7 @@ const CARRY = 0.35;
 const FASTEST_CARRY = 3;
 const STILL_AFTER = 80;
 const NOISES = 6;
+const KEY_TURN = 3.4;
 
 function play({ kind, points }: Happening): void {
   if (kind === 'pass') {
@@ -33,6 +34,7 @@ function ember(run: () => Run): RunGame {
   let view: View | null = null;
   let speed = 0;
   let moved = 0;
+  let glide = 0;
   const bot = new Bot();
   const noises: Happening[] = [];
   const shown = (): View => (view ??= new View(run().stage));
@@ -71,6 +73,10 @@ function ember(run: () => Run): RunGame {
         if (performance.now() - moved > STILL_AFTER) return;
         tower.fling(Math.max(-FASTEST_CARRY, Math.min(FASTEST_CARRY, speed * CARRY)));
       },
+      glide: (way) => {
+        glide = way;
+        tower.fling(0);
+      },
     },
     begin: (random) => {
       tower = new Tower(random);
@@ -79,6 +85,7 @@ function ember(run: () => Run): RunGame {
       shown().reset();
     },
     step: (dt) => {
+      if (glide) tower.turn(glide * KEY_TURN * dt);
       tower.step(dt);
       for (const happening of tower.happenings) handle(happening);
       tower.happenings.length = 0;

@@ -34,12 +34,12 @@ interface Shelf {
 export const SHELVES: readonly Shelf[] = [
   {
     title: 'Sorting and logic',
-    games: [liquid, bookshelf, parking, knots, trainyard, lightbeam, arrows, mazepaint, blockfill],
+    games: [liquid, bookshelf, parking, knots, trainyard, lightbeam, arrows, mazepaint, blockfill, fruit],
   },
   { title: 'Clues and placing', games: [suitcase, terrarium, seating, nonogram, colorconnect] },
   { title: 'Words and numbers', games: [wordladder, lettergarden, numbermerge] },
   { title: 'Strategy', games: [dungeon, island, ants] },
-  { title: 'Quick games', games: [tower, ballrun, bounce, snake, tiles, fruit] },
+  { title: 'Quick games', games: [tower, ballrun, bounce, snake, tiles] },
 ];
 
 export const ALL: readonly Game[] = SHELVES.flatMap((s) => s.games);

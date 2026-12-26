@@ -5,11 +5,16 @@ export interface Point {
 
 export type Way = 'left' | 'right' | 'up' | 'down';
 
+export type Glide = -1 | 0 | 1;
+
 export interface Touch {
   readonly down?: (at: Point) => void;
   readonly move?: (at: Point, by: Point) => void;
   readonly up?: (at: Point) => void;
   readonly swipe?: (way: Way) => void;
+  readonly glide?: (way: Glide) => void;
+  readonly lane?: (lane: number, held: boolean) => void;
+  readonly drop?: () => void;
 }
 
 const FAR = 22;
@@ -19,6 +24,20 @@ const KEYS: Readonly<Record<string, Way>> = {
   ArrowUp: 'up',
   ArrowDown: 'down',
 };
+
+const GLIDES: Readonly<Record<string, Glide>> = { ArrowLeft: -1, ArrowRight: 1 };
+const LANES: Readonly<Record<string, number>> = {
+  ArrowLeft: 0,
+  ArrowDown: 1,
+  ArrowUp: 2,
+  ArrowRight: 3,
+  d: 0,
+  f: 1,
+  j: 2,
+  k: 3,
+};
+
+const cardIsOpen = (): boolean => document.querySelector('.veil:not([hidden])') !== null;
 
 const wayOf = ({ x, y }: Point): Way => {
   if (Math.abs(x) > Math.abs(y)) return x > 0 ? 'right' : 'left';
@@ -58,14 +77,40 @@ export class Pad {
         this.pointer = null;
         touch.up?.(place(e));
       });
+    this.keys(area, touch);
+  }
+
+  private keys(area: HTMLElement, touch: Touch): void {
+    let gliding: Glide = 0;
+    const glide = (way: Glide): void => {
+      if (way === gliding) return;
+      gliding = way;
+      touch.glide?.(way);
+    };
     addEventListener('keydown', (e) => {
+      if (cardIsOpen() || e.ctrlKey || e.metaKey || e.altKey) return;
       const way = KEYS[e.key];
+      const lane = LANES[e.key.toLowerCase()] ?? LANES[e.key];
+      glide(GLIDES[e.key] ?? gliding);
+      if (lane !== undefined && !e.repeat) touch.lane?.(lane, true);
+      if (touch.drop && (e.key === ' ' || way === 'down')) {
+        if (!e.repeat) touch.drop();
+        return;
+      }
       const middle = { x: area.clientWidth / 2, y: area.clientHeight / 2 };
       if (way) touch.swipe?.(way);
       else if (e.key === ' ' && !e.repeat && !(e.target instanceof HTMLButtonElement)) {
         touch.down?.(middle);
         touch.up?.(middle);
       }
+    });
+    addEventListener('keyup', (e) => {
+      if (GLIDES[e.key] === gliding) glide(0);
+      const lane = LANES[e.key.toLowerCase()] ?? LANES[e.key];
+      if (lane !== undefined) touch.lane?.(lane, false);
+    });
+    addEventListener('blur', () => {
+      glide(0);
     });
   }
 }

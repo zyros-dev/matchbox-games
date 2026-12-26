@@ -14,7 +14,6 @@ const NEWS = [
 ] as const;
 const NEWS_ROWS = 14;
 const CARRY = 1.2;
-const KEYS: Readonly<Record<string, number>> = { ArrowLeft: -1, ArrowRight: 1 };
 
 function ballRun(run: () => Run): RunGame {
   const world = new World();
@@ -28,18 +27,6 @@ function ballRun(run: () => Run): RunGame {
 
   const drag = (pixels: number): void => {
     if (view) world.drag(pixels * view.perPixel * CARRY);
-  };
-
-  const listen = (): void => {
-    addEventListener('keydown', (e) => {
-      world.glide = KEYS[e.key] ?? world.glide;
-    });
-    addEventListener('keyup', (e) => {
-      if (KEYS[e.key] === world.glide) world.glide = 0;
-    });
-    addEventListener('blur', () => {
-      world.glide = 0;
-    });
   };
 
   const say = (text: string): void => {
@@ -79,8 +66,6 @@ function ballRun(run: () => Run): RunGame {
     else noise.crash();
   };
 
-  listen();
-
   return {
     info,
     firstTouchPlays: true,
@@ -91,6 +76,9 @@ function ballRun(run: () => Run): RunGame {
     touch: {
       move: (_, by) => {
         drag(by.x);
+      },
+      glide: (way) => {
+        world.glide = way;
       },
     },
     begin: (random) => {

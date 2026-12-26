@@ -2,8 +2,10 @@ import type { Rng } from '../../lib/rng.ts';
 import { at, isRecord } from '../../lib/util.ts';
 import { SLOTS, Solver, type Ball } from './physics.ts';
 
-export const WIDTH = 360;
-export const FLOOR = 500;
+export const WIDTH = 310;
+export const FLOOR = 450;
+const WIDEST = 360;
+const DEEPEST = 500;
 export const LINE = 76;
 export const HELD = 36;
 export const RADII = [13, 17, 22, 26, 31, 36, 42, 49, 57, 67, 80] as const;
@@ -158,9 +160,10 @@ export class Crate {
 
   private restore(state: State): void {
     this.drops = state.drops;
-    this.aim = state.aim;
+    this.aim = Math.min(state.aim, WIDTH);
     for (const [kind, x, y, vx, vy, angle, spin, age, above] of state.fruits) {
-      const fruit = this.add(kind, x, y);
+      const r = at(RADII, kind);
+      const fruit = this.add(kind, clamp(x, r, WIDTH - r), Math.min(y, FLOOR - r));
       Object.assign(fruit, { vx, vy, angle, spin, age, above });
     }
   }
@@ -265,7 +268,7 @@ const isNumber = (v: unknown): v is number => typeof v === 'number' && Number.is
 function isFruit(v: unknown): v is Saved {
   if (!Array.isArray(v) || v.length !== 9 || !v.every(isNumber)) return false;
   const [kind, x, y, vx, vy, , , age, above] = v as Saved;
-  const inside = x >= 0 && x <= WIDTH && y >= -FLOOR && y <= FLOOR;
+  const inside = x >= 0 && x <= WIDEST && y >= -DEEPEST && y <= DEEPEST;
   const calm = Math.abs(vx) < 5000 && Math.abs(vy) < 5000;
   return Number.isInteger(kind) && kind >= 0 && kind <= LAST && inside && calm && age >= 0 && above >= 0;
 }
@@ -274,7 +277,7 @@ export function readState(v: unknown): State | null {
   if (!isRecord(v)) return null;
   const { drops, aim, fruits } = v;
   if (!isNumber(drops) || !Number.isInteger(drops) || drops < 0 || drops > 100000) return null;
-  if (!isNumber(aim) || aim < 0 || aim > WIDTH) return null;
+  if (!isNumber(aim) || aim < 0 || aim > WIDEST) return null;
   if (!Array.isArray(fruits) || fruits.length >= SLOTS || !fruits.every(isFruit)) return null;
   return { drops, aim, fruits };
 }

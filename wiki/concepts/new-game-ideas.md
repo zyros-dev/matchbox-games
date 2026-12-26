@@ -65,6 +65,9 @@ All eleven are built, on the branch `new-games`.
 - The quick games do not go at the top of the menu.
 - Ball run: steer freely with the finger, not in three slots. The first ball looked rough. Judge 3D at three times sharpness, close up.
 - Runs started too slowly. Quick games must be brisk from the first second: the starting speeds went up by about half.
+- Fruit merge sits with the puzzles. The first crate was too big: average runs lasted over five minutes.
+- Arrow keys on a computer. `Pad` turns keys into `swipe`, `glide`, `lane` and `drop`; a game only says which it wants.
+- Ember drop: fragile floors, spikes and hiding spikes almost from the start. Four floors in one fall ignite the ball. Points of a fall are held until banked and lost on a second bounce on the same floor.
 
 ## Open questions
 

@@ -12,6 +12,8 @@ type Merge = Extract<Happening, { type: 'merge' }>;
 
 const CHEERS: Readonly<Record<number, string>> = { 8: 'Coconut!', 9: 'Melon!', 10: 'Watermelon!' };
 
+const KEY_AIM = 330;
+
 function fruit(run: () => Run): RunGame {
   const crate = new Crate();
   const bot = new Bot();
@@ -20,6 +22,7 @@ function fruit(run: () => Run): RunGame {
   let thud = 0;
   let worry = 0;
   let aiming = false;
+  let glide = 0;
 
   const board = (): View => (view ??= new View(run().stage));
 
@@ -87,6 +90,10 @@ function fruit(run: () => Run): RunGame {
         crate.point(board().worldX(x));
         release();
       },
+      glide: (way) => {
+        glide = way;
+      },
+      drop: release,
     },
     begin: (random, kept) => {
       crate.begin(random, kept);
@@ -101,6 +108,7 @@ function fruit(run: () => Run): RunGame {
         queued = false;
         if (crate.drop()) run().keep(crate.keep());
       }
+      if (glide) crate.point(crate.aim + glide * KEY_AIM * dt);
       crate.step(dt);
       if (crate.gained) run().add(crate.gained);
       crate.gained = 0;

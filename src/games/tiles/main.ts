@@ -11,6 +11,7 @@ import { World, type Hit } from './rules.ts';
 import { View } from './view.ts';
 
 const MAIN = -1;
+const KEY_FINGER = -10;
 const PAUSED_AFTER = 0.15;
 
 function tiles(run: () => Run): RunGame {
@@ -40,8 +41,11 @@ function tiles(run: () => Run): RunGame {
     if (run().over) return;
     const spot = seen().spot(at.x, at.y);
     if (!spot) return;
-    seen().press(spot.lane);
-    const hit = world.tap(spot.lane, spot.y, finger);
+    played(spot.lane, world.tap(spot.lane, spot.y, finger));
+  };
+
+  const played = (lane: number, hit: Hit | null): void => {
+    seen().press(lane);
     if (!hit) {
       crashed();
       return;
@@ -82,6 +86,11 @@ function tiles(run: () => Run): RunGame {
       },
       up: () => {
         world.lift(MAIN);
+      },
+      lane: (lane, held) => {
+        const finger = KEY_FINGER - lane;
+        if (held) played(lane, world.strike(lane, finger));
+        else world.lift(finger);
       },
     },
     begin: (random) => {
