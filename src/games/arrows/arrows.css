@@ -1,0 +1,97 @@
+.arrows-room {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.arrows-room.side {
+  flex-direction: row;
+}
+.arrows-matches {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  height: 28px;
+}
+.side .arrows-matches {
+  flex-direction: column;
+  align-items: center;
+  width: 34px;
+  height: auto;
+}
+.arrows-matches svg {
+  width: 14px;
+  height: 28px;
+  overflow: visible;
+}
+.side .arrows-matches svg {
+  width: 20px;
+  height: 40px;
+}
+.arrows-board svg {
+  display: block;
+  overflow: visible;
+}
+.arrows-board .arrow path {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.arrows-board .arrow-wood,
+.arrows-board .arrow-foot,
+.arrows-board .arrow-shine,
+.arrows-board .arrow-glow {
+  fill: none;
+}
+.arrows-board .arrow-foot {
+  stroke: #8a5436;
+  stroke-width: 25;
+  translate: 0 6px;
+}
+.arrows-board .arrow-wood {
+  stroke: var(--wood-tone);
+  stroke-width: 24;
+}
+.arrows-board .arrow-shine {
+  stroke: #fff2dc;
+  stroke-width: 6;
+  opacity: 0.55;
+  translate: 0 -6px;
+}
+.arrows-board .arrow-glow {
+  stroke: var(--glow);
+  stroke-width: 52;
+  opacity: 0;
+}
+.arrows-board .marked .arrow-wood {
+  stroke: #e8806f;
+}
+.arrows-board .marked .arrow-foot {
+  stroke: #8e2c3d;
+}
+.arrows-board .held .arrow-glow {
+  opacity: 0.55;
+}
+.arrows-board .hinted .arrow-glow {
+  opacity: 0.6;
+  animation: arrows-breathe 0.9s ease-in-out infinite alternate;
+}
+.arrows-board .ahead {
+  fill: none;
+  stroke: var(--glow);
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-dasharray: 2 26;
+}
+@keyframes arrows-breathe {
+  to {
+    opacity: 0.2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arrows-board .hinted .arrow-glow {
+    animation: none;
+  }
+}
