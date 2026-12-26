@@ -1,0 +1,185 @@
+/* The jar, its soil and the shelf. Colors of drawings live in art.ts and scene.ts. */
+#stage {
+  touch-action: none;
+}
+.defs {
+  position: absolute;
+}
+#stage > svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* Spaces in the jar and things on the shelf */
+.spot,
+.slot {
+  position: absolute;
+  touch-action: none;
+  border-radius: 24%;
+}
+.spot .tick {
+  border-radius: 24%;
+}
+.spot.movable .tick {
+  display: none;
+}
+.spot::before,
+.slot::before {
+  content: '';
+  position: absolute;
+  inset: 4%;
+  border-radius: 22%;
+  pointer-events: none;
+}
+.spot.ready::after {
+  content: '';
+  position: absolute;
+  inset: 39%;
+  border-radius: 50%;
+  background: rgb(255 230 214 / 0.55);
+}
+.spot.on::before,
+.slot.on::before,
+.spot.over::before {
+  border: 3px solid var(--glow);
+  background: rgb(255 174 26 / 0.22);
+  box-shadow: 0 0 14px rgb(255 174 26 / 0.65);
+}
+.spot.flash::before {
+  border: 3px solid var(--glow);
+  opacity: 0;
+  animation: flash 1.8s;
+}
+@keyframes flash {
+  12%,
+  75% {
+    opacity: 1;
+  }
+}
+.spot svg,
+.slot svg {
+  transition:
+    transform 0.3s cubic-bezier(0.3, 1.9, 0.5, 1),
+    opacity 0.2s;
+}
+.spot.on > svg,
+.slot.on > svg {
+  transform: translateY(-9%) scale(1.06);
+}
+.slot.pressed > svg,
+.spot.pressed > svg {
+  transform: scale(0.92);
+}
+.spot.lifted > svg,
+.slot.lifted > svg {
+  opacity: 0.3;
+}
+.slot b {
+  position: absolute;
+  right: -4px;
+  top: -2px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 4px;
+  border-radius: 11px;
+  background: var(--label);
+  box-shadow: 0 3px 0 var(--stick-low);
+  color: var(--glow-ink);
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 22px;
+  text-align: center;
+}
+.slot.none > svg,
+.slot.none b {
+  opacity: 0.25;
+}
+.ghost {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+}
+.ghost svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ghost.held svg {
+  transform: scale(1.14) rotate(-4deg);
+  filter: drop-shadow(0 12px 6px rgb(10 2 14 / 0.5));
+}
+/* The needs on the shelf are only a reminder: the badge covers the top */
+.ghost .tag {
+  display: none;
+}
+
+/* Plants: upright, drooping or in bloom */
+.plant,
+.leaf {
+  transform-origin: 0 0;
+}
+.leaf {
+  transition:
+    transform 0.55s cubic-bezier(0.3, 1.9, 0.5, 1) 0.24s,
+    filter 0.3s 0.24s;
+}
+.spot.sad .leaf {
+  transform: rotate(9deg) skewX(7deg) scale(1.05, 0.8);
+  filter: saturate(0.62) brightness(0.9);
+}
+.bloom {
+  transform: scale(0);
+  transform-box: fill-box;
+  transform-origin: 50% 70%;
+  transition: transform 0.5s cubic-bezier(0.3, 2.2, 0.5, 1) 0.1s;
+}
+.glad .bloom,
+#lesson-art .bloom {
+  transform: scale(1);
+}
+.glad .bloom {
+  transition-delay: 0.44s;
+}
+.pip {
+  animation: pip 0.45s cubic-bezier(0.3, 2.2, 0.5, 1) 0.24s backwards;
+}
+@keyframes pip {
+  from {
+    transform: scale(0);
+  }
+  60% {
+    transform: scale(1.5);
+  }
+}
+
+/* Moss spreads under a happy plant */
+.turf {
+  transform: scale(0);
+  transform-box: fill-box;
+  transform-origin: 50% 60%;
+  transition: transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) 0.28s;
+}
+.turf.on {
+  transform: scale(1);
+}
+
+/* The cork stands open until the jar is finished */
+.cork {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transform: translate(9%, -20%) rotate(8deg);
+  transition: transform 0.45s cubic-bezier(0.5, 1.9, 0.5, 1) 0.2s;
+}
+.halo {
+  opacity: 0;
+  transition: opacity 0.6s 0.45s;
+}
+.shut .cork {
+  transform: none;
+}
+.shut .halo {
+  opacity: 0.35;
+}
