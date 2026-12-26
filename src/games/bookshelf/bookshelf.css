@@ -89,14 +89,14 @@
 .tags {
   z-index: 2;
   display: flex;
-  justify-content: center;
+  justify-content: safe center;
   gap: 6px;
   font-size: 15px;
   font-weight: 900;
 }
 .piece.tag {
   display: flex;
-  flex: 0 1 auto;
+  flex: none;
   align-items: center;
   justify-content: center;
   gap: 5px;

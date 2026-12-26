@@ -93,3 +93,7 @@
 
 ## [2026-12-26] update | Endless levels in more games
 - Train yard, Seating plan, Light beam, Word ladder, Suitcase, Letter garden, One-room dungeon and Ant colony make their later levels on the phone. Lessons in [[generated-levels]].
+
+## [2026-12-26] update | Every game is endless
+- Bookshelf, Terrarium, Parking jam and Island builder joined: all 15 games make their later levels on the phone.
+- Known and accepted: hard Bookshelf levels often come out easier than wanted. `fast.ts` in Parking jam holds at most 20 vehicles.
