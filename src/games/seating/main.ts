@@ -1,5 +1,6 @@
 import { Frame, type Rules } from '../../components/frame.ts';
-import { FixedLevels } from '../../levels/supply.ts';
+import { LevelWorker } from '../../levels/background.ts';
+import { EndlessLevels, type LevelSource } from '../../levels/supply.ts';
 import { piece } from '../../components/piece.ts';
 import { feel } from '../../feel/feel.ts';
 import { arrive, pop, shake } from '../../feel/motion.ts';
@@ -8,6 +9,7 @@ import { EMBERS } from '../../feel/sparks.ts';
 import { tickIfItFits } from '../../feel/touch.ts';
 import { at, calmMotion } from '../../lib/util.ts';
 import { CANDLE, CUSHION, HALO, chair, face, mark } from './art.ts';
+import { generator } from './generate.ts';
 import { lessons } from './lessons.ts';
 import { COUNT, level as levelOf } from './levels.ts';
 import { GUEST, SHARED } from './notes.ts';
@@ -20,9 +22,9 @@ import { target } from './solver.ts';
 import { TAG, measure, roomFor, scenery, type Geo } from './table.ts';
 import './seating.css';
 
-function seating(frame: () => Frame): Rules {
+function seating(frame: () => Frame, levels: LevelSource<Level>): Rules {
   let n = 1;
-  let L: Level = levelOf(1);
+  let L: Level = levels.get(1);
   let chairs: number[] = [];
   let hist: number[][] = [];
   let sel = -1;
@@ -348,7 +350,7 @@ function seating(frame: () => Frame): Rules {
   return {
     id: 'seating',
     title: 'Seating plan',
-    levels: new FixedLevels(Array.from({ length: COUNT }, (_, i) => i + 1)),
+    levels,
     lessons: lessons(),
     tools: [
       { id: 'undo', label: 'Undo', icon: 'undo', act: undo },
@@ -359,7 +361,7 @@ function seating(frame: () => Frame): Rules {
       for (const t of timers) window.clearTimeout(t);
       timers.clear();
       n = level;
-      L = levelOf(level);
+      L = levels.get(level);
       sel = -1;
       const state = read(saved, L);
       chairs = state ? [...state.at] : fresh(L);
@@ -416,4 +418,6 @@ function seating(frame: () => Frame): Rules {
   };
 }
 
-void Frame.open(seating);
+const fixed = Array.from({ length: COUNT }, (_, i) => levelOf(i + 1));
+const levels = new EndlessLevels(fixed, generator, new LevelWorker<Level>('seating'));
+void Frame.open((frame) => seating(frame, levels));

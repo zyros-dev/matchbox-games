@@ -1,5 +1,6 @@
 import { Frame, type Rules } from '../../components/frame.ts';
-import { FixedLevels } from '../../levels/supply.ts';
+import { LevelWorker } from '../../levels/background.ts';
+import { EndlessLevels, type LevelSource } from '../../levels/supply.ts';
 import { feel } from '../../feel/feel.ts';
 import { arrive, glideFrom, pop, shake } from '../../feel/motion.ts';
 import { sound } from '../../feel/sound.ts';
@@ -8,6 +9,7 @@ import { onTap } from '../../feel/touch.ts';
 import { at, calmMotion } from '../../lib/util.ts';
 import { paint } from './art.ts';
 import { board } from './board.ts';
+import { generator } from './generate.ts';
 import { lessons } from './lessons.ts';
 import { cruise, whereAt } from './motion.ts';
 import { measure, type Layout } from './layout.ts';
@@ -52,8 +54,8 @@ interface Trace {
   readonly color: string;
 }
 
-function trainyard(frame: () => Frame): Rules {
-  let yard: Yard = parse(1);
+function trainyard(frame: () => Frame, levels: LevelSource<string>): Rules {
+  let yard: Yard = parse(levels.get(1));
   let data: State = { bits: [], order: [], runs: 0, past: [] };
   let g: Layout;
   let lead: SVGPathElement;
@@ -430,7 +432,7 @@ function trainyard(frame: () => Frame): Rules {
   return {
     id: 'trainyard',
     title: 'Train yard',
-    levels: new FixedLevels(LEVELS),
+    levels,
     lessons: lessons(),
     tools: [
       {
@@ -465,7 +467,7 @@ function trainyard(frame: () => Frame): Rules {
       run?.done();
       run = null;
       clearMarks();
-      yard = parse(level);
+      yard = parse(levels.get(level));
       data = read(saved, yard) ?? { bits: freshBits(yard), order: freshOrder(yard), runs: 0, past: [] };
       if (!listening) listen();
       draw();
@@ -495,4 +497,5 @@ function trainyard(frame: () => Frame): Rules {
   };
 }
 
-void Frame.open(trainyard);
+const levels = new EndlessLevels(LEVELS, generator, new LevelWorker<string>('trainyard'));
+void Frame.open((frame) => trainyard(frame, levels));

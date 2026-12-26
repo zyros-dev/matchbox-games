@@ -4,7 +4,7 @@ import { LEVELS } from './levels.ts';
 import { bolted, flips, parse, type Switch, type Yard } from './rules.ts';
 
 export function lessons(): Lesson[] {
-  const all = LEVELS.map((_, i) => parse(i + 1));
+  const all = LEVELS.map(parse);
   const first = (has: (y: Yard) => boolean): number => all.findIndex(has) + 1;
   const sample = (kind: Switch['kind'], x: number): string => {
     const s: Switch = { id: 0, kind, row: 0, lane: 0, dirs: [0, 1], mate: null };

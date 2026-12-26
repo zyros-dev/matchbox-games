@@ -22,7 +22,7 @@ export const GROUPS: readonly { readonly title: string; readonly games: readonly
       { id: 'bookshelf', name: 'Bookshelf', sleeve: TEAL, levels: 48 },
       { id: 'parking', name: 'Parking jam', sleeve: AMBER, levels: 60 },
       { id: 'knots', name: 'Knots', sleeve: BLUE, levels: 0 },
-      { id: 'trainyard', name: 'Train yard', sleeve: VIOLET, levels: 48 },
+      { id: 'trainyard', name: 'Train yard', sleeve: VIOLET, levels: 0 },
       { id: 'lightbeam', name: 'Light beam', sleeve: RED, levels: 48 },
     ],
   },
@@ -31,7 +31,7 @@ export const GROUPS: readonly { readonly title: string; readonly games: readonly
     games: [
       { id: 'suitcase', name: 'Suitcase', sleeve: BLUE, levels: 48 },
       { id: 'terrarium', name: 'Terrarium', sleeve: GREEN, levels: 48 },
-      { id: 'seating', name: 'Seating plan', sleeve: RED, levels: 42 },
+      { id: 'seating', name: 'Seating plan', sleeve: RED, levels: 0 },
     ],
   },
   {

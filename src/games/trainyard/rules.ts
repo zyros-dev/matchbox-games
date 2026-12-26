@@ -1,5 +1,4 @@
 import { at } from '../../lib/util.ts';
-import { LEVELS } from './levels.ts';
 
 export type Kind = 'h' | 'f' | 'H' | 'F' | 'k' | 'j';
 
@@ -42,8 +41,8 @@ const dir = (c: string | undefined): number => {
   return d;
 };
 
-export function parse(level: number): Yard {
-  const [start = '', rows = '', ends = '', train = '', loose] = at(LEVELS, level - 1).split(' ');
+export function parse(code: string): Yard {
+  const [start = '', rows = '', ends = '', train = '', loose] = code.split(' ');
   const switches: Switch[] = [];
   const grid = rows.split('/').map((row, r) => {
     let open: Switch | null = null;
