@@ -16,7 +16,7 @@ then open http://localhost:8000. Progress is saved in the browser.
 - `src/theme.ts`: every color and time. `src/lib/`: small tools. `src/pixi/`: drawing helpers for Liquid sort.
 - `games/<id>.html`: the small page that loads each game.
 - `assets/`, `sw.js`: built by `npm run build`, and committed because the site is served from this branch.
-- `tools/check.js`: wins every level of a game and checks screens and old saves: `node tools/check.js knots`. Needs Playwright.
+- `tools/check.js`: wins every level of a game and checks screens, old saves and touch feedback: `node tools/check.js knots`. Needs Playwright.
 - `wiki/`: guides and decisions. Start with `building-a-game`, `style-guide` and `juice-guide` in `wiki/concepts/`.
 - `CLAUDE.md`, `.claude/skills/`: notes and third-party skills for the coding agent.
 

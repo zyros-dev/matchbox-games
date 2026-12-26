@@ -60,3 +60,7 @@
 - The owner felt no tick in Knots and wants one on nearly every tap. Causes: dragged pieces had none because of a guess in our guide, the Knots switches were smaller than the area that counts as a tap, and some pieces were redrawn before the finger lifted
 - Read Safari's source and rewrote the rules in [[juice-guide]]. Tested with a model of that code, waiting for the owner's phone
 - Also learned: an open app does not look for a new version until the menu is loaded again
+
+## [2026-12-26] update | One shared touch property, live
+- The owner asked for phone differences to be wrapped once, so nobody has to think about them. `button()` and `piece()` answer every touch, and `tools/check.js` fails if a piece is silent. Styles against long presses moved into the shared frame
+- Updated mobile-app-playbook, juice-guide, building-a-game, publishing, matchbox. The owner is now playing through the games

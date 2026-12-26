@@ -22,7 +22,10 @@ What we learned here that holds for any phone app or game made as a website, not
 Juice belongs in every app, not as a last step. Every touch gets an answer, bigger events get bigger answers, and nothing makes the user wait. The table of events and the rules are in [[juice-guide]]. They hold for buttons, lists and forms as well as games.
 
 ## iPhone facts
-- No vibration from a website. A hidden switch over a control gives one light tick. Confirmed on the owner's phone.
+- No vibration from a website. A hidden switch over a control gives one light tick. Confirmed on the owner's phone for taps. By Safari's source it also ticks at the end of a drag; not yet felt on a phone. Rules in [[juice-guide]].
+- Put differences between phones in one shared place, on by default, and let nothing else know about them (owner). Here: `src/feel/touch.ts` for touch, the frame for screen edges and long presses, `install.ts` for the home screen steps.
+- When a phone behaves oddly, read the browser's source before writing a rule. A guess about the tick cost 15 games their feedback.
+- An automatic check should tap and drag every kind of piece, as each kind of phone would, and fail if one is silent.
 - `:active` can be skipped on quick taps. Set a class on `pointerdown` instead.
 - Browser bars can't be hidden. Only an icon on the home screen gives a full screen.
 - That icon has its own storage: progress from the browser does not come along. Offer it early.

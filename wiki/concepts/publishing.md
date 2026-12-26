@@ -14,7 +14,7 @@ sources: [.github/workflows/check.yml, sw.js]
 
 Before a push to `main`: `npm run check`; `node tools/check.js <id>` for changed games; open each game from the menu, win a level and return; open saves from the live version (see [[saves]]). Unfinished work goes to a branch.
 
-Players see the saved copy first. A release appears by itself a few seconds later, or when they return to the menu.
+Players see the saved copy first. A release appears by itself a few seconds after the menu loads, or when they return to the menu from a game. An app that was only in the background does not look for one: close it fully and open it again. Checking on return was offered to the owner, not decided.
 
 ## Lessons
 - Give each agent its own branch or worktree from the start.

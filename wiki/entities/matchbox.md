@@ -48,6 +48,9 @@ Each has to change how the player thinks, with two special rules on a level at m
 | Train yard | A bridge each carriage raises or lowers. A turntable to wait on |
 | Word ladder | A letter that locks once it is right. A word the ladder must pass through |
 
+## Next for the code (not started)
+- Dragging: about ten games each have their own version of picking up, moving and dropping. Share one in `src/feel/`, once the owner has felt the tick after a drag.
+
 ## Ideas for other apps (owner, 26 December 2026, not started)
 The aim is something to open instead of doom scrolling, without ads. Matchbox stays the calm one. The owner is thinking about:
 - an idle game: ten seconds of tapping, then back hours later, with growth that feels exponential and resets

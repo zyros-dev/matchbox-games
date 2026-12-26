@@ -167,7 +167,7 @@ export function read(v: unknown, level: number): State | null {
 
 ## Checks
 1. `npx tsc && npx eslint src/games/<id> test/<id>.test.ts && npx prettier --check src/games/<id> test/<id>.test.ts && node --test test/<id>.test.ts`
-2. `node tools/check.js <id> <outdir>`: fits six screens, every level can be won, positions from old saves carry on. It bundles in memory. Do not run `npm run build` or commit `assets/` and `sw.js` on a game branch: they are built once when branches are joined.
+2. `node tools/check.js <id> <outdir>`: fits six screens, every level can be won, positions from old saves carry on, every kind of piece answers taps and drags (`tools/touch.js`). It bundles in memory. Do not run `npm run build` or commit `assets/` and `sw.js` on a game branch: they are built once when branches are joined.
 3. `node tools/side.js <id> <outdir>`: the same position before and after. The pieces must be in the same places.
 4. Play with real taps through `tools/play.js`: an early, a middle and a late level, without `solve()`. Try wrong moves, undo, hint, restart, reload and turning the phone. Look at the screenshots.
 
