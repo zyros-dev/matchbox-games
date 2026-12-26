@@ -61,7 +61,8 @@ exports.open = async (id, o = {}) => {
     errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => {
-    if (/error|warning/.test(m.type()) && !/Failed to load resource|ERR_|GPU stall/.test(m.text())) errors.push(m.text());
+    if (/error|warning/.test(m.type()) && !/Failed to load resource|ERR_|GPU stall/.test(m.text()))
+      errors.push(m.text());
   });
   if (save) await page.addInitScript(([k, v]) => (localStorage[k] ??= v), ['arcade-' + id, JSON.stringify(save)]);
   await page.goto(`${url}${old ? 'old/' : ''}games/${id}.html`, { waitUntil: 'domcontentloaded' });
