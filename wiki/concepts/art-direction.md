@@ -21,6 +21,7 @@ The sheet: `raw/assets/ember-design-sheet.png`. In code: `src/theme.ts` for valu
 - Wooden shelves hold things: bottles in the game, matchboxes in the menu.
 - The match is the progress bar. Its flame moves along as parts of a level are finished.
 - Matchboxes have a cream label with a picture, and a striking strip that shows progress. They slide open when tapped.
+- Glass is thin (1.7 units, liquid almost touching it) with two soft highlights. The owner found the first version too thick and too shiny, and the amount of bounce about right.
 
 ## What the owner said on the way
 - The first live art was too plain. Wants bold pieces, bounce and little interface, a tiny bit busier than a minimal puzzle app. Flat games can stay flat.

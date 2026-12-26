@@ -7,25 +7,26 @@ export type Point = readonly [x: number, y: number];
 export const WIDTH = 76;
 export const HEIGHT = 165;
 export const OUTER = 'M25 9V21C25 35 4 35 4 58V141Q4 165 28 165H48Q72 165 72 141V58C72 35 51 35 51 21V9';
-export const INNER = 'M29 12V22C29 38 9 38 9 59V140Q9 160 29 160H47Q67 160 67 140V59C67 38 47 38 47 22V12Z';
+export const INNER =
+  'M27.2 12V22C27.2 37 6.2 37 6.2 58.5V141Q6.2 162.8 28.2 162.8H47.8Q69.8 162.8 69.8 141V58.5C69.8 37 48.8 37 48.8 22V12Z';
 /** Lip corners the liquid leaves from. */
 export const LIP = { left: [23, 7], right: [53, 7] } as const;
 
 function insideOutline(): Point[] {
-  const half: Point[] = [[29, 12]];
+  const half: Point[] = [[27.2, 12]];
   const curve = (steps: number, f: (t: number) => Point): void => {
     for (let i = 0; i <= steps; i++) half.push(f(i / steps));
   };
   curve(10, (t) => {
     const u = 1 - t;
     return [
-      29 * u ** 3 + 3 * 29 * u * u * t + 3 * 9 * u * t * t + 9 * t ** 3,
-      22 * u ** 3 + 3 * 38 * u * u * t + 3 * 38 * u * t * t + 59 * t ** 3,
+      27.2 * u ** 3 + 3 * 27.2 * u * u * t + 3 * 6.2 * u * t * t + 6.2 * t ** 3,
+      22 * u ** 3 + 3 * 37 * u * u * t + 3 * 37 * u * t * t + 58.5 * t ** 3,
     ];
   });
   curve(8, (t) => {
     const u = 1 - t;
-    return [9 * u * u + 2 * 9 * u * t + 29 * t * t, 140 * u * u + 2 * 160 * u * t + 160 * t * t];
+    return [6.2 * u * u + 2 * 6.2 * u * t + 28.2 * t * t, 141 * u * u + 2 * 162.8 * u * t + 162.8 * t * t];
   });
   return [...half, ...half.map(([x, y]): Point => [WIDTH - x, y]).reverse()];
 }
@@ -104,7 +105,7 @@ export function spillAngle(volume: number): number {
     let high = 1.9;
     for (let k = 0; k < 16; k++) {
       const mid = (low + high) / 2;
-      if (surface(mid, v) > drop([47, 13], mid)) low = mid;
+      if (surface(mid, v) > drop([48.8, 13], mid)) low = mid;
       else high = mid;
     }
     return (low + high) / 2;

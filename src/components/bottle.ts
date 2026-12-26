@@ -47,22 +47,22 @@ export function bottleArt(): BottleArt {
       c.stroke();
     }),
     shade: picture(WIDTH, HEIGHT, PAD, (c) => {
-      c.fillStyle = across(c, 9, 67, [
-        [0, 'rgba(22,2,28,.5)'],
+      c.fillStyle = across(c, 6, 70, [
+        [0, 'rgba(22,2,28,.42)'],
         [0.16, 'rgba(22,2,28,.08)'],
-        [0.3, 'rgba(255,255,255,.15)'],
+        [0.3, 'rgba(255,255,255,.07)'],
         [0.46, 'rgba(255,255,255,0)'],
         [0.74, 'rgba(22,2,28,.1)'],
-        [1, 'rgba(22,2,28,.55)'],
+        [1, 'rgba(22,2,28,.45)'],
       ]);
       c.fill(inner);
     }),
     front: picture(WIDTH, HEIGHT, PAD, (c) => {
       c.fillStyle = across(c, 4, 72, [
-        [0, 'rgba(255,217,208,.2)'],
-        [0.3, 'rgba(255,217,208,.05)'],
+        [0, 'rgba(255,217,208,.11)'],
+        [0.3, 'rgba(255,217,208,.03)'],
         [0.75, 'rgba(255,217,208,.03)'],
-        [1, 'rgba(255,217,208,.17)'],
+        [1, 'rgba(255,217,208,.09)'],
       ]);
       c.fill(closed);
       const glass = c.createLinearGradient(4, 9, 72, 165);
@@ -71,24 +71,20 @@ export function bottleArt(): BottleArt {
       glass.addColorStop(0.7, 'rgba(183,122,156,.55)');
       glass.addColorStop(1, 'rgba(255,217,196,.85)');
       c.strokeStyle = glass;
-      c.lineWidth = 2.7;
+      c.lineWidth = 1.7;
       c.stroke(outer);
-      line(c, 'M16 151Q38 162 60 151', 'rgba(255,255,255,.2)', 3);
-      line(c, 'M15 62V132', 'rgba(255,255,255,.16)', 7);
-      line(c, 'M15 62V132', 'rgba(255,255,255,.42)', 3.6);
-      line(c, 'M15 141v3', 'rgba(255,255,255,.45)', 4);
-      line(c, 'M17 51Q19 44 26 39', 'rgba(255,255,255,.82)', 3.4);
-      line(c, 'M62.500 66V128', 'rgba(255,224,214,.28)', 2.4);
+      line(c, 'M12.5 66V122', 'rgba(255,255,255,.26)', 2.8);
+      line(c, 'M13.5 51Q15.5 44 22 39.5', 'rgba(255,255,255,.5)', 2.4);
       lip(
         c,
         across(c, 20, 56, [
           [0, '#8f5a78'],
-          [0.25, '#ffeadf'],
-          [0.5, '#c995a8'],
+          [0.25, '#ecc9c6'],
+          [0.55, '#bd899f'],
           [1, '#7c4a69'],
         ]),
       );
-      line(c, 'M25 6.300H36', 'rgba(255,255,255,.85)', 2);
+      line(c, 'M25 6.3H34', 'rgba(255,255,255,.5)', 1.5);
     }),
     outline: picture(WIDTH, HEIGHT, PAD, (c) => {
       c.strokeStyle = 'rgba(255,195,77,.3)';
@@ -98,7 +94,7 @@ export function bottleArt(): BottleArt {
       c.lineWidth = 7;
       c.stroke(outer);
       c.strokeStyle = color.glowTop;
-      c.lineWidth = 3.6;
+      c.lineWidth = 2.6;
       c.stroke(outer);
       lip(c, color.glowTop);
     }),

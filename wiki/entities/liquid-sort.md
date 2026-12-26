@@ -21,3 +21,6 @@ Levels are pinned by a test: a level number must always give the same board.
 
 ## Ideas for depth
 Magic Sort hides lower layers until they are uncovered. Its later levels use taller bottles. New rules should arrive one at a time, as in [[flow-and-difficulty]].
+
+## Feedback, 26 December 2026
+The owner: mechanics are not deep or creative enough. More colors is not a new puzzle. Proposed, not approved yet: chapters of about ten levels that each add a rule (odd sizes, locked corks, labeled bottles, mixing, ice, one-way bottles), and choosing levels that can't be beaten by pouring without thinking.

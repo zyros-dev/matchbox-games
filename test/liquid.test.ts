@@ -59,7 +59,7 @@ void test('liquid settles level and needs more tilt as it runs out', () => {
   assert.ok(Math.abs(surface(0, 4) - 58) < 0.1);
   assert.ok(surface(0, 1) > surface(0, 2));
   const across = chord(0, surface(0, 2));
-  assert.ok(across && Math.abs(across.x1 - across.x0 - 58) < 0.1);
+  assert.ok(across && Math.abs(across.x1 - across.x0 - 63.6) < 0.1);
   for (let v = 0.5; v <= 4; v += 0.5) assert.ok(spillAngle(v - 0.5) > spillAngle(v), `at ${v}`);
 });
 

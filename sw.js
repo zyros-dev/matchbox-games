@@ -7,7 +7,7 @@ const FILES = {
   "assets/nunito-latin-900-normal.woff2": "0b8fd77cb2bc",
   "games/liquid.html": "d5fbadad9e5b",
   "assets/liquid.css": "ed630ed405c8",
-  "assets/liquid.js": "252b4d381023",
+  "assets/liquid.js": "6e0a77a12154",
   "manifest.webmanifest": "58148385db54",
   "icon-192.png": "17a705a5f049",
   "kit.js": "aab11678afe8",

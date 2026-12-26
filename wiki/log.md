@@ -29,3 +29,6 @@
 
 ## [2026-12-26] update | iPhone tick confirmed
 - The owner confirmed the hidden switch works. Updated game-feel-rules
+
+## [2026-12-26] update | Thinner glass, deeper mechanics wanted
+- Updated art-direction and liquid-sort with the owner's feedback
