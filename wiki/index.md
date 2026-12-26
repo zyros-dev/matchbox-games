@@ -1,7 +1,7 @@
 # Wiki Index
 
 > Content catalog. Read this first to find the pages a task needs.
-> Last updated: 2026-12-26 | Total pages: 14
+> Last updated: 2026-12-26 | Total pages: 15
 
 ## Entities
 - [[liquid-sort]]: the first game, its special rules and how its levels are picked
@@ -18,6 +18,7 @@
 - [[flow-and-difficulty]]: how levels should rise
 - [[game-feel-rules]]: bounce, feedback and vibration limits
 - [[good-puzzles]]: the test a game must pass to stay
+- [[new-game-ideas]]: fast games and puzzles the owner wants or was offered, nothing started
 - [[publishing]]: what to check before `main` changes
 - [[saves]]: storage keys that must not change
 - [[tech-stack]]: TypeScript, PixiJS and the strict checks

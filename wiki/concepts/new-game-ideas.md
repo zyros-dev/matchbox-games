@@ -1,0 +1,66 @@
+---
+title: New game ideas
+created: 2026-12-26
+updated: 2026-12-26
+type: concept
+tags: [game, decision, preference]
+sources: []
+---
+
+# New game ideas
+
+Talked through with the owner on 26 December 2026. Nothing is started. Do not build any of it until the owner says so.
+
+## What the owner said
+
+- The first rule, no quick reflexes, is lifted. Fast games are the category that is missing.
+- The app is for a few idle minutes, in the car or instead of scrolling.
+- Fast games need few mechanics. The depth comes from getting good.
+- A fast game is a run, like a roguelike, not a list of levels. New things may appear the deeper a run goes.
+- No easy, medium and hard. Everyone plays the same game, so that scores can be compared.
+- Build many at once, rough but playable. The owner plays them all and says what stays.
+- Take the idea of a game, never its look or its levels.
+
+## Fast games the owner likes
+
+| Game | How it plays | Our version (suggested) |
+|---|---|---|
+| Tower | A block slides in, a tap drops it. What hangs over is cut off, so the next one is smaller | Stacked matchboxes. Perfect drops in a row grow the box back a little |
+| Ball run | Seen from behind, a ball rolls down a three-lane track in the sky, avoids blocks and gets faster. Boosters speed it up | An ember on a track of matchsticks. Boosters give more points but more speed |
+| Bouncing ball | A ball bounces down a round tower through gaps in the floors. Some parts have spikes | An ember. Falling through several floors at once smashes the next one |
+| Snake | The classic | Not worked out |
+| Piano tiles | Tap the dark tiles as they scroll down | Old classical tunes, free to use. Test the sound delay on phones first |
+| Fruit merge | Drop fruit, two of a kind merge into a larger one | Hard to balance: a computer player runs many games first, then the owner judges the feel |
+
+## Puzzles the owner likes
+
+| Game | How it plays | Notes |
+|---|---|---|
+| Arrows | Tap an arrow and it flies out, unless another one blocks it | Must be large enough to tap without zooming. Tap anywhere along the arrow. Harder by being more tangled, not smaller |
+| Maze paint | A ball rolls until it hits a wall and paints every square | One swipe a move |
+| Block fill | One line from one fixed start covers every square. Some squares are missing | A burning fuse |
+| Multicolor fill | Fill the whole grid with lines of several colors | |
+| Color connect | Join the dots of the same color | Close to multicolor fill |
+| Nonograms | Numbers beside a grid say which squares to fill | |
+
+## Suggested by Claude, not picked by the owner
+
+- Classics: Hopper (cross roads and rivers a tap at a time), Jumper (bounce up platforms), Flappy (one tap), Knife throw (matches into a spinning log), Zigzag (tap to turn on a narrow path), Brick breaker (one aimed shot, a stream of balls).
+- Games that ads promise and never deliver: Pull the pin, Crowd runner (gates that add or multiply), Hole (swallow things and grow), Survivors (you only move, it attacks by itself, an upgrade at each level, runs of about five minutes).
+- The owner once tapped an ad for a game like Vampire Survivors and got an idle game instead.
+- Possible line for a store page: the games from the ads, but real, and with no ads.
+- Claude's favorites: Survivors, Pull the pin, Hopper, Knife throw. Survivors is the largest job.
+
+## How they could be built (suggested)
+
+- What all fast games share: best score, restart in under a second, and a daily run that is the same for everyone and needs no server.
+- Test the batch on a private page, so that players never see unfinished games.
+- Three.js for the games in 3D: Ball run and Bouncing ball, perhaps Tower. No Unity or Godot.
+- A small physics library, probably Matter.js, for Fruit merge.
+
+## Open questions
+
+- Ball run: one lane at a swipe, or does the ball follow the finger? Can it jump?
+- Which of the suggested games does the owner want? They may add more.
+
+Related: [[matchbox]], [[good-puzzles]], [[building-a-game]].

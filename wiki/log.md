@@ -106,3 +106,6 @@
 
 ## [2026-12-26] idea | Fast games, more puzzles, app stores
 - Rough ideas from the owner, to be talked through. See [[matchbox]].
+
+## [2026-12-26] create | New game ideas
+- All ideas for new games moved from [[matchbox]] to [[new-game-ideas]], with the suggestions and the open questions.

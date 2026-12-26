@@ -58,18 +58,8 @@ Each has to change how the player thinks, with two special rules on a level at m
 - Tried and dropped on 26 December 2026: cutting the TypeScript from 30,000 lines to 10,000 with one engine for all games. Shared saves came out even. Shared search and rules for three games saved 4%, and made Bookshelf slower. The games have less in common than it looks. Do not start this again without a new idea.
 - How to check a rewrite: make the same random taps and drags in the old and the new build, and compare the saved state and the words on screen after each.
 
-## New games: rough ideas (owner, 26 December 2026, nothing started)
-The first rule, no quick reflexes, is lifted: fast games are the category that is missing. The app is for a few idle minutes, instead of scrolling.
-- Fast games the owner plays most: Snake, a ball run, a tower game, a bouncing ball.
-- How fast games should be: few mechanics, and the depth comes from getting good. A run, like a roguelike, not levels. New things appear the deeper a run goes. No easy, medium and hard: everyone plays the same game, so that scores can be compared.
-- Puzzles the owner likes: arrows that fly out unless another blocks them (must be large enough to tap without zooming), a ball that rolls to the wall and paints a maze, fruit merge, one line that fills a grid, nonograms, block fill, connecting colors.
-- Take the idea of a game, never its look or its levels.
-- Ball run: seen from behind, a ball rolls down a three-lane track in the sky, avoids blocks and gets faster. Boosters speed it up. Like Temple Run with a ball.
-- Tower: a block slides in, a tap drops it, and whatever hangs over the edge is cut off, so the next one is narrower.
-- Bouncing ball: a ball bounces down a round tower, and must fall through the gaps in each floor. Some parts of a floor have spikes.
-- Piano tiles: also wanted.
-- Multicolor fill: fill every square of a grid by drawing lines, with several colors. Block fill is the same with one line from one fixed start, on a grid with squares missing.
-- Open: how the ball run is steered and whether the ball jumps, and where the music for piano tiles comes from.
+## New games: rough ideas
+On [[new-game-ideas]]: fast games, more puzzles, the library for 3D and how they would be built. Nothing is started.
 
 ## App stores (talked about, not decided)
 - Capacitor around the same code, not a rewrite in Swift or Flutter. The website stays.
