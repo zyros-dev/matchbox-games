@@ -15,3 +15,11 @@ then open http://localhost:8000. Progress is saved in the browser.
 - `kit.js`, `kit.css`: the frame the games share (level picker, saving, win screen, sound). Liquid sort came first and has its own.
 - `tools/BRIEF.md`: how to make a new game.
 - `tools/check.js`: wins every level of a game automatically and checks that it fits different screens. Needs Playwright: `node tools/check.js knots`. It does not cover Liquid sort.
+
+## Code checks
+
+    npm ci
+    npm run check    # ESLint and Prettier
+    npm run format   # tidy everything
+
+Both also run on GitHub for every push and pull request.

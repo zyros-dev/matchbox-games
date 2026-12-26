@@ -1,0 +1,16 @@
+{
+  "name": "matchbox-games",
+  "private": true,
+  "scripts": {
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "check": "eslint . && prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-html": "^8.2.1",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3"
+  }
+}

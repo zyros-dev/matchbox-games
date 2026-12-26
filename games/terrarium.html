@@ -1,448 +1,1061 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Terrarium</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:wght@700&display=swap">
-<link rel="stylesheet" href="../kit.css">
-<style>
-/* Pink plaster wall, green glass jar, dark soil, lamp yellow, dish blue, clay pots. Light comes from the upper left. */
-:root{--bg:#f3a9b1;--panel:#134a3d;--ink:#fff4dc;--accent:#ffcb3d;--accent-ink:#3a2413;--font:"Averia Serif Libre",Georgia,serif;--soil:#4b2a22;--wood:#b7613b}
-body{font-weight:700;background:linear-gradient(112deg,var(--bg) 14%,#ffc4c4 14% 36%,var(--bg) 36% 42%,#ffc4c4 42% 64%,var(--bg) 64%)}
-#stage{touch-action:none}
-#stage>svg,#stage>div{position:absolute;left:0;top:0}
-.scene,.fx,.glass{width:100%;height:100%;pointer-events:none}
-.turf{transform:scale(0);transform-box:fill-box;transform-origin:50% 60%;transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
-.turf.on{transform:scale(1)}
-.fx g{animation:fade .3s}
-.spot,.slot{position:absolute;touch-action:none;border-radius:24%}
-.spot svg,.slot svg,.ghost svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.spot.ready::after{content:"";position:absolute;inset:37%;border-radius:50%;border:2px solid #ffe9b8;opacity:.75}
-.spot.over::after{inset:6%;border-radius:24%;border:3px solid var(--accent);opacity:1}
-.spot.on::before,.slot.on::before,.spot.flash::before{content:"";position:absolute;inset:3%;border-radius:24%;background:#ffcb3d55;border:3px solid var(--accent)}
-.spot.flash::before{animation:flash 1.5s forwards}
-.spot.on .piece,.slot.on .piece{transform:translateY(-5%)}
-.piece{transition:transform .15s;transform-origin:50% 75%}
-.spot.new .piece{animation:pop .28s cubic-bezier(.3,1.6,.5,1)}
-.leaf{transition:transform .5s cubic-bezier(.3,1.5,.5,1),filter .4s}
-.sad .leaf{transform:rotate(7deg) scale(1.04,.8);filter:saturate(.55) brightness(.94)}
-.bloom{transform:scale(0);transform-box:fill-box;transform-origin:50% 60%;transition:transform .45s .12s cubic-bezier(.3,1.7,.5,1)}
-.glad .bloom{transform:scale(1)}
-.slot b{position:absolute;right:0;top:3px;min-width:20px;height:20px;padding:0 4px;border-radius:10px;background:var(--panel);color:var(--ink);font-size:14px;line-height:20px;text-align:center}
-.slot.none{opacity:.28}
-.ghost{pointer-events:none;z-index:9}
-.card{inset:0;z-index:20;display:grid;place-items:center;background:#134a3dcc;border-radius:18px}
-.card>button{display:grid;grid-template-columns:104px minmax(0,150px);align-items:center;text-align:left;background:#fff4dc;color:#3a2413;border-radius:6px 6px 22px 22px;overflow:hidden;box-shadow:0 7px 0 #0a2f27;animation:pop .3s}
-.card i{align-self:stretch;min-height:128px;background:#f3a9b1;display:grid;place-items:center}
-.card i svg{width:92px;height:92px;overflow:visible}
-.card div{padding:12px}
-.card h3{margin:0 0 4px;font-size:22px;line-height:1.05}
-.card p{margin:0;font-size:15px;line-height:1.25}
-.card u{display:block;margin-top:8px;font-size:15px;text-underline-offset:3px}
-@keyframes fade{from{opacity:0}}
-@keyframes pop{from{transform:scale(.6)}}
-@keyframes flash{70%{opacity:1}to{opacity:0}}
-</style></head>
-<body><script src="../kit.js"></script><script>{
-// ---- rules -------------------------------------------------------------
-// A board is a string, one letter per space: . empty, # stone, L lamp, W dish, or a plant.
-const PLANTS={
-  f:{name:'Fern',light:1,water:1},
-  c:{name:'Cactus',light:2,water:0},
-  t:{name:'Toadstool',light:0,water:1,note:'It must stay out of every beam.'},
-  o:{name:'Orchid',light:2,water:1},
-  m:{name:'Moss',light:1,water:2,flat:true,note:'It is low, so light passes over it.'},
-  p:{name:'Pitcher plant',light:2,water:2},
-  b:{name:'Bromeliad',light:1,water:0,drips:true,note:'It waters the 4 spaces beside it.'},
-  s:{name:'Sundew',light:3,water:1},
-  g:{name:'Glowcap',light:0,water:2,glows:true,note:'It lights the 4 spaces beside it.'}
-};
-const isFlat=c=>c==='.'||c==='W'||c==='m';
-const wets=c=>c==='W'||c==='b';
-// neighbours[i] = four lists of spaces going up, right, down, left from i
-const raysOf=(w,h)=>Array.from({length:w*h},(_,i)=>{
-  const x=i%w,y=i/w|0;
-  return[[0,-1],[1,0],[0,1],[-1,0]].map(([dx,dy])=>{const r=[];for(let a=x+dx,b=y+dy;a>=0&&b>=0&&a<w&&b<h;a+=dx,b+=dy)r.push(b*w+a);return r});
-});
-// Light and water reaching space i. '?' means not decided yet, so the answer is a range.
-const reach=(b,rays,i)=>{
-  let l=0,L=0,v=0,V=0;
-  for(const r of rays[i]){
-    for(let k=0;k<r.length;k++){
-      const c=b[r[k]];
-      if(c==='?'){L++;break}
-      if(c==='L'||(c==='g'&&k===0)){l++;L++;break}
-      if(!isFlat(c))break;
-    }
-    if(r.length){const c=b[r[0]];if(c==='?')V++;else if(wets(c)){v++;V++}}
-  }
-  return{l,L,v,V};
-};
-// Every way (up to max) to finish a board: `start` holds rooted and already placed things, `shelf` what is left.
-const solveBoard=(start,w,shelf,max=1,budget=2e5)=>{
-  const n=start.length,rays=raysOf(w,n/w),b=[...start].map(c=>c==='.'?'?':c),free=[],left={},out=[];
-  let nodes=0;
-  for(const c of shelf)left[c]=(left[c]||0)+1;
-  const ok=i=>{const p=PLANTS[b[i]];if(!p)return true;const r=reach(b,rays,i);return r.l<=p.light&&r.L>=p.light&&r.v<=p.water&&r.V>=p.water};
-  const near=i=>{if(!ok(i))return false;for(const r of rays[i])for(let k=0;k<r.length;k++){if(!ok(r[k]))return false;if(b[r[k]]==='?'||!isFlat(b[r[k]]))break}return true};
-  for(let i=0;i<n;i++)if(b[i]==='?')free.push(i);
-  left['.']=free.length-shelf.length;
-  if(left['.']<0)return{out,nodes,done:true};
-  for(let i=0;i<n;i++)if(!ok(i))return{out,nodes,done:true};
-  const kinds=Object.keys(left);
-  const step=k=>{
-    if(++nodes>budget||out.length>=max)return;
-    if(k===free.length){out.push(b.join(''));return}
-    const i=free[k];
-    for(const c of kinds)if(left[c]){left[c]--;b[i]=c;if(near(i))step(k+1);left[c]++;b[i]='?'}
-  };
-  step(0);
-  return{out,nodes,done:nodes<=budget};
-};
-// ---- end rules -----------------------------------------------------------
-// Levels: width, rooted board, one full solution, difficulty. The shelf is whatever the solution adds.
-// Difficulty is the median number of tries a tinkering player needs (random swaps that keep improvements), measured on 81 runs.
-const LEVELS=[
-  [3,'....f....','...LfW...',5],
-  [3,'....f.f..','...Lf.fW.',17],
-  [3,'....f....','...Lf.fW.',23],
-  [3,'.#.....f.','.#.fL.Wf.',26],
-  [3,'.......c.','Wf..L..cL',26],
-  [4,'#.........c.','#...fW..L.cL',29],
-  [4,'......#....c','.....W#L.fLc',36],
-  [4,'....t..#....','Wf.Lt..#....',54],
-  [4,'..t.....#...','.Wt..f..#L..',39],
-  [4,'.c..#....#ft','.cLf#LWW.#ft',44],
-  [4,'......f....#..#.','c..LL.fW...#..#.',66],
-  [4,'f....o#.....#.#.','fW..Lo#....t#L#W',70],
-  [4,'#.##.o.ft.......','#L##WoLft..W....',81],
-  [4,'.#.f.......o.#t.','.#Wfc..LL..o.#tW',99],
-  [4,'....##o....t.f.#','..L.##o.t.WtWfL#',112],
-  [4,'...f..m.#t..#.#.','...fL.mW#tWm#.#L',106],
-  [4,'........ot.#...#','L.c.W.L.ot.#LW.#',137],
-  [4,'..c#....#m..#c..','.Lc#.Wm.#mWt#cL.',178],
-  [4,'.f..o....m.....#','Lft.oWW.Lm..fW.#',221],
-  [4,'.....t.#.c..##f.','oWL..tc#LcLf##fW',239],
-  [4,'f..t.p.......#..','fWWtLpL.oWf.L#..',300],
-  [5,'..c....t.....#.#..t.','L.cLf..tWWcL.#.#..tW',195],
-  [4,'..t.c......p##..','LctWc.fLLLWp##.W',329],
-  [4,'t.#...c.t......#','t.#.WLcLt.fW.cL#',418],
-  [4,'.....p.#f...#...','LWf.Lp.#fWt.#L..',566],
-  [4,'.f.c#.....m....#','WfLc#..LWtmWttb#',431],
-  [5,'...t#..m...#........','W.Wt#mbm.LL#...c...L',310],
-  [4,'##t.o.....t....#','##tboLcLWWt.LWf#',396],
-  [4,'....f........b##','.mb.fWLb.LWmtb##',504],
-  [5,'c..#..#.t..........m','cLc#..#.tt.bLWWL..Wm',569],
-  [5,'.....c..#b...t....#.','L.sWLcLL#b..Wt.Wff#.',677],
-  [5,'.#..bc#p......#..#..','L#W.bc#pWLLcLW#Wt#t.',815],
-  [5,'............#.o..tb.','LL.sL...WWfW#Lo.ftb.',969],
-  [5,'......b.#..#.f......','LoLWofbL#..#WfL.Wm.b',1066],
-  [5,'...#..s.......m.#.t.','.Lc#tLsLmWoWLWm.#.t.',1235],
-  [5,'......c.f#.##g......','cLfWtLc.f#W##gWo..WL',1714],
-  [5,'.m....#to...........','WmWL.L#toLcLoWLtb.t.',1047],
-  [5,'..#..c.............g#....','Lc#..cL.....fL..mWWg#W.mW',1084],
-  [5,'.g#....f..#.#.....#o.....','Wg#b.gWf.L#g#LW.WW#oL.pWL',1475],
-  [5,'m...#.#..#....#c.....c...','mWf.#W#L.#Lc.L#c.fWtLc.L.',1818],
-  [5,'.#.......s...f.t.......#.','W#o.LfLWWs...fLtb....fL#b',2272],
-  [5,'...#.c..t.#.........t....','LWm#LcLbt.#b.t.W..WWt...f',2318],
-  [5,'......#......c...........','cL..c.#Wt.LWmc.Lm...LWoLL',2606],
-  [5,'.............#.f..#...t.b','..f.LWpW.LLLm#cf.W#LWft.b',3560],
-  [5,'.#t...#..#.......g...p...','W#tcLm#W.#Wm..LmWg.bLpWLf',3812],
-  [5,'o.....#...............#.#','oWLf..#.b.L.s.L..WLcfW#b#',4021],
-  [5,'........s...#.#......c...','b..L.toLs..W#W#bLb.ttc.LW',4941],
-  [5,'...b.......#.#...m.....o.','Wt.btL.sL..#W#.c.mWfLcLoL',5180]
-].map(([w,b,s])=>({w,b,s}));
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Terrarium</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:wght@700&display=swap" />
+    <link rel="stylesheet" href="../kit.css" />
+    <style>
+      /* Pink plaster wall, green glass jar, dark soil, lamp yellow, dish blue, clay pots. Light comes from the upper left. */
+      :root {
+        --bg: #f3a9b1;
+        --panel: #134a3d;
+        --ink: #fff4dc;
+        --accent: #ffcb3d;
+        --accent-ink: #3a2413;
+        --font: 'Averia Serif Libre', Georgia, serif;
+        --soil: #4b2a22;
+        --wood: #b7613b;
+      }
+      body {
+        font-weight: 700;
+        background: linear-gradient(
+          112deg,
+          var(--bg) 14%,
+          #ffc4c4 14% 36%,
+          var(--bg) 36% 42%,
+          #ffc4c4 42% 64%,
+          var(--bg) 64%
+        );
+      }
+      #stage {
+        touch-action: none;
+      }
+      #stage > svg,
+      #stage > div {
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+      .scene,
+      .fx,
+      .glass {
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+      .turf {
+        transform: scale(0);
+        transform-box: fill-box;
+        transform-origin: 50% 60%;
+        transition: transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
+      }
+      .turf.on {
+        transform: scale(1);
+      }
+      .fx g {
+        animation: fade 0.3s;
+      }
+      .spot,
+      .slot {
+        position: absolute;
+        touch-action: none;
+        border-radius: 24%;
+      }
+      .spot svg,
+      .slot svg,
+      .ghost svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        pointer-events: none;
+      }
+      .spot.ready::after {
+        content: '';
+        position: absolute;
+        inset: 37%;
+        border-radius: 50%;
+        border: 2px solid #ffe9b8;
+        opacity: 0.75;
+      }
+      .spot.over::after {
+        inset: 6%;
+        border-radius: 24%;
+        border: 3px solid var(--accent);
+        opacity: 1;
+      }
+      .spot.on::before,
+      .slot.on::before,
+      .spot.flash::before {
+        content: '';
+        position: absolute;
+        inset: 3%;
+        border-radius: 24%;
+        background: #ffcb3d55;
+        border: 3px solid var(--accent);
+      }
+      .spot.flash::before {
+        animation: flash 1.5s forwards;
+      }
+      .spot.on .piece,
+      .slot.on .piece {
+        transform: translateY(-5%);
+      }
+      .piece {
+        transition: transform 0.15s;
+        transform-origin: 50% 75%;
+      }
+      .spot.new .piece {
+        animation: pop 0.28s cubic-bezier(0.3, 1.6, 0.5, 1);
+      }
+      .leaf {
+        transition:
+          transform 0.5s cubic-bezier(0.3, 1.5, 0.5, 1),
+          filter 0.4s;
+      }
+      .sad .leaf {
+        transform: rotate(7deg) scale(1.04, 0.8);
+        filter: saturate(0.55) brightness(0.94);
+      }
+      .bloom {
+        transform: scale(0);
+        transform-box: fill-box;
+        transform-origin: 50% 60%;
+        transition: transform 0.45s 0.12s cubic-bezier(0.3, 1.7, 0.5, 1);
+      }
+      .glad .bloom {
+        transform: scale(1);
+      }
+      .slot b {
+        position: absolute;
+        right: 0;
+        top: 3px;
+        min-width: 20px;
+        height: 20px;
+        padding: 0 4px;
+        border-radius: 10px;
+        background: var(--panel);
+        color: var(--ink);
+        font-size: 14px;
+        line-height: 20px;
+        text-align: center;
+      }
+      .slot.none {
+        opacity: 0.28;
+      }
+      .ghost {
+        pointer-events: none;
+        z-index: 9;
+      }
+      .card {
+        inset: 0;
+        z-index: 20;
+        display: grid;
+        place-items: center;
+        background: #134a3dcc;
+        border-radius: 18px;
+      }
+      .card > button {
+        display: grid;
+        grid-template-columns: 104px minmax(0, 150px);
+        align-items: center;
+        text-align: left;
+        background: #fff4dc;
+        color: #3a2413;
+        border-radius: 6px 6px 22px 22px;
+        overflow: hidden;
+        box-shadow: 0 7px 0 #0a2f27;
+        animation: pop 0.3s;
+      }
+      .card i {
+        align-self: stretch;
+        min-height: 128px;
+        background: #f3a9b1;
+        display: grid;
+        place-items: center;
+      }
+      .card i svg {
+        width: 92px;
+        height: 92px;
+        overflow: visible;
+      }
+      .card div {
+        padding: 12px;
+      }
+      .card h3 {
+        margin: 0 0 4px;
+        font-size: 22px;
+        line-height: 1.05;
+      }
+      .card p {
+        margin: 0;
+        font-size: 15px;
+        line-height: 1.25;
+      }
+      .card u {
+        display: block;
+        margin-top: 8px;
+        font-size: 15px;
+        text-underline-offset: 3px;
+      }
+      @keyframes fade {
+        from {
+          opacity: 0;
+        }
+      }
+      @keyframes pop {
+        from {
+          transform: scale(0.6);
+        }
+      }
+      @keyframes flash {
+        70% {
+          opacity: 1;
+        }
+        to {
+          opacity: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <script src="../kit.js"></script>
+    <script>
+      {
+        // ---- rules -------------------------------------------------------------
+        // A board is a string, one letter per space: . empty, # stone, L lamp, W dish, or a plant.
+        const PLANTS = {
+          f: { name: 'Fern', light: 1, water: 1 },
+          c: { name: 'Cactus', light: 2, water: 0 },
+          t: { name: 'Toadstool', light: 0, water: 1, note: 'It must stay out of every beam.' },
+          o: { name: 'Orchid', light: 2, water: 1 },
+          m: { name: 'Moss', light: 1, water: 2, flat: true, note: 'It is low, so light passes over it.' },
+          p: { name: 'Pitcher plant', light: 2, water: 2 },
+          b: { name: 'Bromeliad', light: 1, water: 0, drips: true, note: 'It waters the 4 spaces beside it.' },
+          s: { name: 'Sundew', light: 3, water: 1 },
+          g: { name: 'Glowcap', light: 0, water: 2, glows: true, note: 'It lights the 4 spaces beside it.' },
+        };
+        const isFlat = (c) => c === '.' || c === 'W' || c === 'm';
+        const wets = (c) => c === 'W' || c === 'b';
+        // neighbours[i] = four lists of spaces going up, right, down, left from i
+        const raysOf = (w, h) =>
+          Array.from({ length: w * h }, (_, i) => {
+            const x = i % w,
+              y = (i / w) | 0;
+            return [
+              [0, -1],
+              [1, 0],
+              [0, 1],
+              [-1, 0],
+            ].map(([dx, dy]) => {
+              const r = [];
+              for (let a = x + dx, b = y + dy; a >= 0 && b >= 0 && a < w && b < h; a += dx, b += dy) r.push(b * w + a);
+              return r;
+            });
+          });
+        // Light and water reaching space i. '?' means not decided yet, so the answer is a range.
+        const reach = (b, rays, i) => {
+          let l = 0,
+            L = 0,
+            v = 0,
+            V = 0;
+          for (const r of rays[i]) {
+            for (let k = 0; k < r.length; k++) {
+              const c = b[r[k]];
+              if (c === '?') {
+                L++;
+                break;
+              }
+              if (c === 'L' || (c === 'g' && k === 0)) {
+                l++;
+                L++;
+                break;
+              }
+              if (!isFlat(c)) break;
+            }
+            if (r.length) {
+              const c = b[r[0]];
+              if (c === '?') V++;
+              else if (wets(c)) {
+                v++;
+                V++;
+              }
+            }
+          }
+          return { l, L, v, V };
+        };
+        // Every way (up to max) to finish a board: `start` holds rooted and already placed things, `shelf` what is left.
+        const solveBoard = (start, w, shelf, max = 1, budget = 2e5) => {
+          const n = start.length,
+            rays = raysOf(w, n / w),
+            b = [...start].map((c) => (c === '.' ? '?' : c)),
+            free = [],
+            left = {},
+            out = [];
+          let nodes = 0;
+          for (const c of shelf) left[c] = (left[c] || 0) + 1;
+          const ok = (i) => {
+            const p = PLANTS[b[i]];
+            if (!p) return true;
+            const r = reach(b, rays, i);
+            return r.l <= p.light && r.L >= p.light && r.v <= p.water && r.V >= p.water;
+          };
+          const near = (i) => {
+            if (!ok(i)) return false;
+            for (const r of rays[i])
+              for (let k = 0; k < r.length; k++) {
+                if (!ok(r[k])) return false;
+                if (b[r[k]] === '?' || !isFlat(b[r[k]])) break;
+              }
+            return true;
+          };
+          for (let i = 0; i < n; i++) if (b[i] === '?') free.push(i);
+          left['.'] = free.length - shelf.length;
+          if (left['.'] < 0) return { out, nodes, done: true };
+          for (let i = 0; i < n; i++) if (!ok(i)) return { out, nodes, done: true };
+          const kinds = Object.keys(left);
+          const step = (k) => {
+            if (++nodes > budget || out.length >= max) return;
+            if (k === free.length) {
+              out.push(b.join(''));
+              return;
+            }
+            const i = free[k];
+            for (const c of kinds)
+              if (left[c]) {
+                left[c]--;
+                b[i] = c;
+                if (near(i)) step(k + 1);
+                left[c]++;
+                b[i] = '?';
+              }
+          };
+          step(0);
+          return { out, nodes, done: nodes <= budget };
+        };
+        // ---- end rules -----------------------------------------------------------
+        // Levels: width, rooted board, one full solution, difficulty. The shelf is whatever the solution adds.
+        // Difficulty is the median number of tries a tinkering player needs (random swaps that keep improvements), measured on 81 runs.
+        const LEVELS = [
+          [3, '....f....', '...LfW...', 5],
+          [3, '....f.f..', '...Lf.fW.', 17],
+          [3, '....f....', '...Lf.fW.', 23],
+          [3, '.#.....f.', '.#.fL.Wf.', 26],
+          [3, '.......c.', 'Wf..L..cL', 26],
+          [4, '#.........c.', '#...fW..L.cL', 29],
+          [4, '......#....c', '.....W#L.fLc', 36],
+          [4, '....t..#....', 'Wf.Lt..#....', 54],
+          [4, '..t.....#...', '.Wt..f..#L..', 39],
+          [4, '.c..#....#ft', '.cLf#LWW.#ft', 44],
+          [4, '......f....#..#.', 'c..LL.fW...#..#.', 66],
+          [4, 'f....o#.....#.#.', 'fW..Lo#....t#L#W', 70],
+          [4, '#.##.o.ft.......', '#L##WoLft..W....', 81],
+          [4, '.#.f.......o.#t.', '.#Wfc..LL..o.#tW', 99],
+          [4, '....##o....t.f.#', '..L.##o.t.WtWfL#', 112],
+          [4, '...f..m.#t..#.#.', '...fL.mW#tWm#.#L', 106],
+          [4, '........ot.#...#', 'L.c.W.L.ot.#LW.#', 137],
+          [4, '..c#....#m..#c..', '.Lc#.Wm.#mWt#cL.', 178],
+          [4, '.f..o....m.....#', 'Lft.oWW.Lm..fW.#', 221],
+          [4, '.....t.#.c..##f.', 'oWL..tc#LcLf##fW', 239],
+          [4, 'f..t.p.......#..', 'fWWtLpL.oWf.L#..', 300],
+          [5, '..c....t.....#.#..t.', 'L.cLf..tWWcL.#.#..tW', 195],
+          [4, '..t.c......p##..', 'LctWc.fLLLWp##.W', 329],
+          [4, 't.#...c.t......#', 't.#.WLcLt.fW.cL#', 418],
+          [4, '.....p.#f...#...', 'LWf.Lp.#fWt.#L..', 566],
+          [4, '.f.c#.....m....#', 'WfLc#..LWtmWttb#', 431],
+          [5, '...t#..m...#........', 'W.Wt#mbm.LL#...c...L', 310],
+          [4, '##t.o.....t....#', '##tboLcLWWt.LWf#', 396],
+          [4, '....f........b##', '.mb.fWLb.LWmtb##', 504],
+          [5, 'c..#..#.t..........m', 'cLc#..#.tt.bLWWL..Wm', 569],
+          [5, '.....c..#b...t....#.', 'L.sWLcLL#b..Wt.Wff#.', 677],
+          [5, '.#..bc#p......#..#..', 'L#W.bc#pWLLcLW#Wt#t.', 815],
+          [5, '............#.o..tb.', 'LL.sL...WWfW#Lo.ftb.', 969],
+          [5, '......b.#..#.f......', 'LoLWofbL#..#WfL.Wm.b', 1066],
+          [5, '...#..s.......m.#.t.', '.Lc#tLsLmWoWLWm.#.t.', 1235],
+          [5, '......c.f#.##g......', 'cLfWtLc.f#W##gWo..WL', 1714],
+          [5, '.m....#to...........', 'WmWL.L#toLcLoWLtb.t.', 1047],
+          [5, '..#..c.............g#....', 'Lc#..cL.....fL..mWWg#W.mW', 1084],
+          [5, '.g#....f..#.#.....#o.....', 'Wg#b.gWf.L#g#LW.WW#oL.pWL', 1475],
+          [5, 'm...#.#..#....#c.....c...', 'mWf.#W#L.#Lc.L#c.fWtLc.L.', 1818],
+          [5, '.#.......s...f.t.......#.', 'W#o.LfLWWs...fLtb....fL#b', 2272],
+          [5, '...#.c..t.#.........t....', 'LWm#LcLbt.#b.t.W..WWt...f', 2318],
+          [5, '......#......c...........', 'cL..c.#Wt.LWmc.Lm...LWoLL', 2606],
+          [5, '.............#.f..#...t.b', '..f.LWpW.LLLm#cf.W#LWft.b', 3560],
+          [5, '.#t...#..#.......g...p...', 'W#tcLm#W.#Wm..LmWg.bLpWLf', 3812],
+          [5, 'o.....#...............#.#', 'oWLf..#.b.L.s.L..WLcfW#b#', 4021],
+          [5, '........s...#.#......c...', 'b..L.toLs..W#W#bLb.ttc.LW', 4941],
+          [5, '...b.......#.#...m.....o.', 'Wt.btL.sL..#W#.c.mWfLcLoL', 5180],
+        ].map(([w, b, s]) => ({ w, b, s }));
 
-// ---- drawings ----------------------------------------------------------
-// Each plant is drawn upward from (0,0). "leaf" droops while the plant is unhappy, "bloom" opens when it is happy.
-const ell=(x,y,rx,ry,f,r=0)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" transform="rotate(${r} ${x} ${y})"/>`;
-const line=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-const fill=(d,c)=>`<path d="${d}" fill="${c}"/>`;
-const frond=(a,len,c)=>{
-  let s='';const bend=a*.012;
-  for(let k=1;k<=6;k++){const t=k/6.5,y=-len*t,x=bend*len*t*t*.5,z=9*(1-t*.75);s+=ell(x-z*.7,y-1,z,3,c,24)+ell(x+z*.7,y-1,z,3,c,-24)}
-  return`<g transform="rotate(${a})">${line(`M0 0Q0 ${-len*.6} ${bend*len*.5} ${-len}`,c,2.6)}${s}</g>`;
-};
-const flower=(x,y,r,c,mid)=>[0,72,144,216,288].map(a=>`<g transform="translate(${x} ${y}) rotate(${a})">${ell(0,-r*.62,r*.42,r*.6,c)}</g>`).join('')+`<circle cx="${x}" cy="${y}" r="${r*.32}" fill="${mid}"/>`;
-const pitcher=(x,h,a)=>`<g transform="translate(${x} 0) rotate(${a})">${fill(`M-3 0C-13 ${-h*.4} -11 ${-h*.8} -10 ${-h}H10C11 ${-h*.7} 9 ${-h*.3} 3 0Z`,'#6cb33f')}${fill(`M1 0C9 ${-h*.3} 11 ${-h*.7} 10 ${-h}H3C5 ${-h*.6} 4 ${-h*.3} 1 0Z`,'#478a34')}${line(`M-4 ${-h*.3}L-6 ${-h*.8}M1 ${-h*.35}V${-h*.8}`,'#b5304a',1.8)}${ell(0,-h,11,4.500,'#d63c57')}${ell(0,-h,7,2.200,'#5c1428')}<path d="M-9 ${-h-3}C-12 ${-h-17} 8 ${-h-20} 11 ${-h-6}Q2 ${-h-9} -9 ${-h-3}Z" fill="#8bcb52"/></g>`;
-const bell=(x,h,r)=>line(`M0 0Q${x*.9} ${-h*.3} ${x} ${-h}`,'#b9e9d8',4)+fill(`M${x-r} ${-h+2}C${x-r} ${-h-r*1.7} ${x+r} ${-h-r*1.700} ${x+r} ${-h+2}Q${x} ${-h+6} ${x-r} ${-h+2}Z`,'#2fb9a4')+fill(`M${x-r*.75} ${-h-1}C${x-r*.7} ${-h-r*1.2} ${x-r*.1} ${-h-r*1.300} ${x-r*.1} ${-h-r*1.200}Q${x-r*.5} ${-h-r*.6} ${x-r*.75} ${-h-1}Z`,'#a7ffe6');
-const ART={
-  f:()=>`<g class="leaf">${frond(-72,38,'#2f7a38')+frond(72,38,'#2a6d33')+frond(-44,48,'#3d9440')+frond(44,48,'#35853b')+frond(-17,54,'#57b04a')+frond(18,54,'#4aa343')}</g><g class="bloom">${line('M0 -2Q-3 -26 3 -34Q9 -40 12 -34Q13 -28 7 -29','#a8df5c',4)+line('M0 -2Q-9 -14 -12 -22Q-17 -28 -20 -22Q-20 -17 -15 -18','#a8df5c',3.500)}</g>`,
-  c:()=>`<g class="leaf">${line('M0 -4V-46','#3f8f55',24)+line('M0 -18H-22V-34','#3f8f55',11)+line('M0 -26H22V-42','#2f7848',11)+line('M-5 -4V-46','#66b56f',7)+line('M-23 -21V-34','#66b56f',3)+line('M4 -10v.1M4 -22v.1M4 -34v.1M4 -46v.1M-7 -12v.1M-7 -25v.1M-7 -38v.1M22 -34v.1','#f7f3cf',2.600)}</g><g class="bloom">${flower(0,-60,13,'#ff6f91','#ffd84a')+flower(22,-49,8,'#ff6f91','#ffd84a')}</g>`,
-  t:()=>`<g class="leaf">${fill('M-7 0C-5 -14 -6 -24 -5 -32H6C6 -22 6 -12 9 0Z','#f6e6c8')+fill('M2 0C4 -14 3 -24 3 -32H6C6 -22 6 -12 9 0Z','#d6bd95')+fill('M-31 -28C-29 -60 29 -62 31 -28Q0 -18 -31 -28Z','#e0452f')+fill('M10 -51C24 -47 30 -38 31 -28Q20 -24 8 -23Q22 -34 10 -51Z','#b52f24')+ell(-14,-38,6,4.500,'#fff1d8',-20)+ell(3,-46,5,3.500,'#fff1d8')+ell(17,-34,5,4,'#fff1d8',20)}</g><g class="bloom">${line('M-24 0V-9M23 0V-7','#f6e6c8',5)+fill('M-33 -8C-32 -20 -16 -20 -15 -8Z','#f0674a')+fill('M15 -6C16 -16 30 -16 31 -6Z','#f0674a')}</g>`,
-  o:()=>`<g class="leaf">${fill('M0 0C-10 -16 -34 -18 -40 -6C-28 -4 -14 2 0 0Z','#3f9a4e')+fill('M0 0C10 -14 32 -16 38 -3C26 -3 12 3 0 0Z','#2d7b40')+line('M0 -2C-6 -30 4 -56 24 -58','#7ba53c',3.500)}${ell(24,-55,4,6,'#b9d873')+ell(8,-51,4,6,'#b9d873')+ell(-2,-35,4,6,'#b9d873')}</g><g class="bloom">${flower(-4,-34,14,'#fff','#e0389a')+flower(8,-53,14,'#ffd3ea','#e0389a')+flower(27,-52,12,'#fff','#e0389a')}</g>`,
-  m:()=>`<g class="leaf">${ell(0,-3,37,9,'#4c8a2c')+ell(-20,-8,17,11,'#6eae35')+ell(18,-7,18,11,'#5c9a30')+ell(-1,-12,19,12,'#86c544')+line('M-24 -11v.1M-14 -14v.1M-4 -18v.1M6 -15v.1M15 -11v.1M24 -9v.1M-8 -9v.1M4 -7v.1','#bfe673',3)}</g><g class="bloom">${line('M-14 -14V-25M3 -18V-31M17 -13V-23','#d3a33a',2)+ell(-14,-27,3,4.500,'#ff9d5c')+ell(3,-33,3,4.500,'#ff9d5c')+ell(17,-25,3,4.500,'#ff9d5c')}</g>`,
-  p:()=>`<g class="leaf">${pitcher(-15,34,-14)+pitcher(15,36,13)+pitcher(0,48,0)}</g><g class="bloom">${line('M2 -2Q22 -14 30 -24','#5d9b38',3)+flower(31,-26,9,'#ffd24a','#c1392b')+flower(-30,-9,7,'#ffd24a','#c1392b')}</g>`,
-  b:()=>`<g class="leaf">${[[-78,40,'#2b7a5a'],[78,40,'#236a4e'],[-52,48,'#379a6c'],[52,48,'#2f8a60'],[-25,50,'#4bb37c'],[25,50,'#3fa46f']].map(([a,l,c])=>`<g transform="rotate(${a})">${fill(`M-6 0Q-9 ${-l*.6} 0 ${-l}Q9 ${-l*.6} 6 0Z`,c)}</g>`).join('')}${fill('M-13 -4Q0 -30 13 -4Q0 4 -13 -4Z','#1f6fae')+ell(0,-12,8,3.500,'#7fd0ff')}</g><g class="bloom">${fill('M0 -10L-14 -32L-5 -28L0 -48L6 -28L15 -32Z','#f2415a')+fill('M0 -10L6 -28L15 -32Z','#bd2747')}</g>`,
-  s:()=>`<g class="leaf">${[-80,-48,-17,16,46,78].map((a,k)=>{const l=[34,43,48,50,44,36][k];return`<g transform="rotate(${a})">${line(`M0 0V${-l+8}`,'#8cb83a',3.500)}${line(`M-9 ${-l-7}L9 ${-l+7}M9 ${-l-7}L-9 ${-l+7}M-11 ${-l}H11M0 ${-l-11}V${-l+9}`,'#d2334f',2)}${ell(0,-l,6,8,'#f08a3c')}</g>`}).join('')}</g><g class="bloom">${[-80,-48,-17,16,46,78].map((a,k)=>{const l=[34,43,48,50,44,36][k];return`<g transform="rotate(${a})">${[[-9,-7],[9,-7],[0,-12],[-11,1],[11,1]].map(([x,y])=>`<circle cx="${x}" cy="${y-l}" r="2.600" fill="#fff"/>`).join('')}</g>`}).join('')}</g>`,
-  g:()=>`<circle cy="-28" r="40" fill="#8dffdc" opacity=".28"/><g class="leaf">${bell(-19,24,10)+bell(20,28,11)+bell(-3,44,14)}</g><g class="bloom">${line('M-26 -48v.1M26 -50v.1M10 -62v.1M-14 -66v.1M34 -30v.1M-33 -30v.1','#d6fff2',4.500)}</g>`
-};
-const THING={
-  L:`<circle cx="50" cy="38" r="36" fill="#ffe27a" opacity=".35"/>${fill('M36 84Q50 76 64 84V90H36Z','#8a5a1c')+fill('M46 60H54V84H46Z','#c98a2b')+ell(50,90,18,4,'#6e4414')+fill('M38 60H62L58 68H42Z','#e2a63a')}<circle cx="50" cy="38" r="24" fill="#ffd84a"/><circle cx="46" cy="34" r="17" fill="#fff0a8"/><circle cx="41" cy="28" r="6" fill="#fff"/>`,
-  W:`${fill('M12 56Q14 86 50 86Q86 86 88 56Z','#e9e2cf')+fill('M50 86Q86 86 88 56H70Q68 80 50 86Z','#bdb39a')+ell(50,56,38,15,'#fffaf0')+ell(50,57,32,11,'#1d7fc4')+ell(46,55,25,7,'#4bb6f5')}${line('M34 54q6 -3 12 0M54 59q6 -3 12 0','#d8f3ff',2.500)}`,
-  '#':`${fill('M10 80L16 48L38 26L66 24L88 52L92 80Q50 92 10 80Z','#7d8f93')+fill('M16 48L38 26L66 24L58 46L30 54Z','#b9c8c6')+fill('M66 24L88 52L92 80Q78 86 64 86L58 46Z','#5d6e74')}${line('M30 54L26 74','#6b7c81',2)}`
-};
-const SUN='M0 -10L2.700 -6.500L7.100 -7.100L6.500 -2.700L10 0L6.500 2.700L7.100 7.100L2.700 6.500L0 10L-2.700 6.500L-7.100 7.100L-6.500 2.700L-10 0L-6.500 -2.700L-7.100 -7.100L-2.700 -6.500Z',DROP='M0 -10C4 -4 7.500 -1 7.500 3.500A7.500 6.500 0 01-7.500 3.500C-7.500 -1 -4 -4 0 -10Z';
-// The tag under a plant: hollow = still missing, filled = has it, red with a cross = too much, struck out = wants none
-const tag=(p,l,v,big=false)=>{
-  const one=(shape,color,need,got)=>{
-    if(!need&&!got)return[`<path d="${shape}" fill="none" stroke="#9fc2ae" stroke-width="1.600"/><path d="M-9 9L9 -9" stroke="#fff4dc" stroke-width="2.600" stroke-linecap="round"/>`];
-    return Array.from({length:Math.max(need,got)},(_,k)=>k>=need?`<path d="${shape}" fill="#ff5a45"/><path d="M-4 -4L4 4M4 -4L-4 4" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/>`:k<got?`<path d="${shape}" fill="${color}"/>`:`<path d="${shape}" fill="none" stroke="#fff4dc" stroke-width="2"/>`);
-  };
-  const pips=[...one(SUN,'#ffcb3d',p.light,l),...one(DROP,'#5cc3ff',p.water,v)],size=Math.min(big?31:23,100/pips.length),t=big?Math.max(25,size+3):25,w=pips.length*size+5,good=l===p.light&&v===p.water;
-  return`<rect x="${50-w/2}" y="${100-t}" width="${w}" height="${t}" rx="8" fill="${good?'#2c8a3f':'#0d352b'}" stroke="${good?'#a8e06a':'#0d352b'}" stroke-width="1.500"/>`+pips.map((s,k)=>`<g transform="translate(${50-w/2+2.500+size*(k+.5)} ${100-t/2}) scale(${size/22.500})">${s}</g>`).join('');
-};
-const POT=`${fill('M27 58H73L67 82H33Z','#d8653c')+fill('M58 58H73L67 82H55Z','#ab4528')+fill('M23 52H77V61H23Z','#ea7d50')+fill('M60 52H77V61H60Z','#bf5230')+ell(50,52,25,4,'#3a2019')}`;
-// A whole space: thing or plant. Potted plants can move, rooted ones stand straight in the soil.
-const draw=(c,rooted,l=0,v=0)=>{
-  if(!PLANTS[c])return`<svg class="piece" viewBox="0 0 100 100">${THING[c]}</svg>`;
-  return`<svg class="piece" viewBox="0 0 100 100">${rooted?ell(50,74,34,7,'#2f1812')+ell(48,72,28,5,'#6d4433'):POT}<g transform="translate(50 ${rooted?73:52}) scale(${rooted?1.080:.88})">${ART[c]()}</g><g class="tag">${tag(PLANTS[c],l,v)}</g></svg>`;
-};
-const nameOf=c=>c==='L'?'Lamp':c==='W'?'Water dish':PLANTS[c].name;
+        // ---- drawings ----------------------------------------------------------
+        // Each plant is drawn upward from (0,0). "leaf" droops while the plant is unhappy, "bloom" opens when it is happy.
+        const ell = (x, y, rx, ry, f, r = 0) =>
+          `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" transform="rotate(${r} ${x} ${y})"/>`;
+        const line = (d, c, w) =>
+          `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+        const fill = (d, c) => `<path d="${d}" fill="${c}"/>`;
+        const frond = (a, len, c) => {
+          let s = '';
+          const bend = a * 0.012;
+          for (let k = 1; k <= 6; k++) {
+            const t = k / 6.5,
+              y = -len * t,
+              x = bend * len * t * t * 0.5,
+              z = 9 * (1 - t * 0.75);
+            s += ell(x - z * 0.7, y - 1, z, 3, c, 24) + ell(x + z * 0.7, y - 1, z, 3, c, -24);
+          }
+          return `<g transform="rotate(${a})">${line(`M0 0Q0 ${-len * 0.6} ${bend * len * 0.5} ${-len}`, c, 2.6)}${s}</g>`;
+        };
+        const flower = (x, y, r, c, mid) =>
+          [0, 72, 144, 216, 288]
+            .map(
+              (a) => `<g transform="translate(${x} ${y}) rotate(${a})">${ell(0, -r * 0.62, r * 0.42, r * 0.6, c)}</g>`,
+            )
+            .join('') + `<circle cx="${x}" cy="${y}" r="${r * 0.32}" fill="${mid}"/>`;
+        const pitcher = (x, h, a) =>
+          `<g transform="translate(${x} 0) rotate(${a})">${fill(`M-3 0C-13 ${-h * 0.4} -11 ${-h * 0.8} -10 ${-h}H10C11 ${-h * 0.7} 9 ${-h * 0.3} 3 0Z`, '#6cb33f')}${fill(`M1 0C9 ${-h * 0.3} 11 ${-h * 0.7} 10 ${-h}H3C5 ${-h * 0.6} 4 ${-h * 0.3} 1 0Z`, '#478a34')}${line(`M-4 ${-h * 0.3}L-6 ${-h * 0.8}M1 ${-h * 0.35}V${-h * 0.8}`, '#b5304a', 1.8)}${ell(0, -h, 11, 4.5, '#d63c57')}${ell(0, -h, 7, 2.2, '#5c1428')}<path d="M-9 ${-h - 3}C-12 ${-h - 17} 8 ${-h - 20} 11 ${-h - 6}Q2 ${-h - 9} -9 ${-h - 3}Z" fill="#8bcb52"/></g>`;
+        const bell = (x, h, r) =>
+          line(`M0 0Q${x * 0.9} ${-h * 0.3} ${x} ${-h}`, '#b9e9d8', 4) +
+          fill(
+            `M${x - r} ${-h + 2}C${x - r} ${-h - r * 1.7} ${x + r} ${-h - r * 1.7} ${x + r} ${-h + 2}Q${x} ${-h + 6} ${x - r} ${-h + 2}Z`,
+            '#2fb9a4',
+          ) +
+          fill(
+            `M${x - r * 0.75} ${-h - 1}C${x - r * 0.7} ${-h - r * 1.2} ${x - r * 0.1} ${-h - r * 1.3} ${x - r * 0.1} ${-h - r * 1.2}Q${x - r * 0.5} ${-h - r * 0.6} ${x - r * 0.75} ${-h - 1}Z`,
+            '#a7ffe6',
+          );
+        const ART = {
+          f: () =>
+            `<g class="leaf">${frond(-72, 38, '#2f7a38') + frond(72, 38, '#2a6d33') + frond(-44, 48, '#3d9440') + frond(44, 48, '#35853b') + frond(-17, 54, '#57b04a') + frond(18, 54, '#4aa343')}</g><g class="bloom">${line('M0 -2Q-3 -26 3 -34Q9 -40 12 -34Q13 -28 7 -29', '#a8df5c', 4) + line('M0 -2Q-9 -14 -12 -22Q-17 -28 -20 -22Q-20 -17 -15 -18', '#a8df5c', 3.5)}</g>`,
+          c: () =>
+            `<g class="leaf">${line('M0 -4V-46', '#3f8f55', 24) + line('M0 -18H-22V-34', '#3f8f55', 11) + line('M0 -26H22V-42', '#2f7848', 11) + line('M-5 -4V-46', '#66b56f', 7) + line('M-23 -21V-34', '#66b56f', 3) + line('M4 -10v.1M4 -22v.1M4 -34v.1M4 -46v.1M-7 -12v.1M-7 -25v.1M-7 -38v.1M22 -34v.1', '#f7f3cf', 2.6)}</g><g class="bloom">${flower(0, -60, 13, '#ff6f91', '#ffd84a') + flower(22, -49, 8, '#ff6f91', '#ffd84a')}</g>`,
+          t: () =>
+            `<g class="leaf">${fill('M-7 0C-5 -14 -6 -24 -5 -32H6C6 -22 6 -12 9 0Z', '#f6e6c8') + fill('M2 0C4 -14 3 -24 3 -32H6C6 -22 6 -12 9 0Z', '#d6bd95') + fill('M-31 -28C-29 -60 29 -62 31 -28Q0 -18 -31 -28Z', '#e0452f') + fill('M10 -51C24 -47 30 -38 31 -28Q20 -24 8 -23Q22 -34 10 -51Z', '#b52f24') + ell(-14, -38, 6, 4.5, '#fff1d8', -20) + ell(3, -46, 5, 3.5, '#fff1d8') + ell(17, -34, 5, 4, '#fff1d8', 20)}</g><g class="bloom">${line('M-24 0V-9M23 0V-7', '#f6e6c8', 5) + fill('M-33 -8C-32 -20 -16 -20 -15 -8Z', '#f0674a') + fill('M15 -6C16 -16 30 -16 31 -6Z', '#f0674a')}</g>`,
+          o: () =>
+            `<g class="leaf">${fill('M0 0C-10 -16 -34 -18 -40 -6C-28 -4 -14 2 0 0Z', '#3f9a4e') + fill('M0 0C10 -14 32 -16 38 -3C26 -3 12 3 0 0Z', '#2d7b40') + line('M0 -2C-6 -30 4 -56 24 -58', '#7ba53c', 3.5)}${ell(24, -55, 4, 6, '#b9d873') + ell(8, -51, 4, 6, '#b9d873') + ell(-2, -35, 4, 6, '#b9d873')}</g><g class="bloom">${flower(-4, -34, 14, '#fff', '#e0389a') + flower(8, -53, 14, '#ffd3ea', '#e0389a') + flower(27, -52, 12, '#fff', '#e0389a')}</g>`,
+          m: () =>
+            `<g class="leaf">${ell(0, -3, 37, 9, '#4c8a2c') + ell(-20, -8, 17, 11, '#6eae35') + ell(18, -7, 18, 11, '#5c9a30') + ell(-1, -12, 19, 12, '#86c544') + line('M-24 -11v.1M-14 -14v.1M-4 -18v.1M6 -15v.1M15 -11v.1M24 -9v.1M-8 -9v.1M4 -7v.1', '#bfe673', 3)}</g><g class="bloom">${line('M-14 -14V-25M3 -18V-31M17 -13V-23', '#d3a33a', 2) + ell(-14, -27, 3, 4.5, '#ff9d5c') + ell(3, -33, 3, 4.5, '#ff9d5c') + ell(17, -25, 3, 4.5, '#ff9d5c')}</g>`,
+          p: () =>
+            `<g class="leaf">${pitcher(-15, 34, -14) + pitcher(15, 36, 13) + pitcher(0, 48, 0)}</g><g class="bloom">${line('M2 -2Q22 -14 30 -24', '#5d9b38', 3) + flower(31, -26, 9, '#ffd24a', '#c1392b') + flower(-30, -9, 7, '#ffd24a', '#c1392b')}</g>`,
+          b: () =>
+            `<g class="leaf">${[
+              [-78, 40, '#2b7a5a'],
+              [78, 40, '#236a4e'],
+              [-52, 48, '#379a6c'],
+              [52, 48, '#2f8a60'],
+              [-25, 50, '#4bb37c'],
+              [25, 50, '#3fa46f'],
+            ]
+              .map(
+                ([a, l, c]) =>
+                  `<g transform="rotate(${a})">${fill(`M-6 0Q-9 ${-l * 0.6} 0 ${-l}Q9 ${-l * 0.6} 6 0Z`, c)}</g>`,
+              )
+              .join(
+                '',
+              )}${fill('M-13 -4Q0 -30 13 -4Q0 4 -13 -4Z', '#1f6fae') + ell(0, -12, 8, 3.5, '#7fd0ff')}</g><g class="bloom">${fill('M0 -10L-14 -32L-5 -28L0 -48L6 -28L15 -32Z', '#f2415a') + fill('M0 -10L6 -28L15 -32Z', '#bd2747')}</g>`,
+          s: () =>
+            `<g class="leaf">${[-80, -48, -17, 16, 46, 78]
+              .map((a, k) => {
+                const l = [34, 43, 48, 50, 44, 36][k];
+                return `<g transform="rotate(${a})">${line(`M0 0V${-l + 8}`, '#8cb83a', 3.5)}${line(`M-9 ${-l - 7}L9 ${-l + 7}M9 ${-l - 7}L-9 ${-l + 7}M-11 ${-l}H11M0 ${-l - 11}V${-l + 9}`, '#d2334f', 2)}${ell(0, -l, 6, 8, '#f08a3c')}</g>`;
+              })
+              .join('')}</g><g class="bloom">${[-80, -48, -17, 16, 46, 78]
+              .map((a, k) => {
+                const l = [34, 43, 48, 50, 44, 36][k];
+                return `<g transform="rotate(${a})">${[
+                  [-9, -7],
+                  [9, -7],
+                  [0, -12],
+                  [-11, 1],
+                  [11, 1],
+                ]
+                  .map(([x, y]) => `<circle cx="${x}" cy="${y - l}" r="2.600" fill="#fff"/>`)
+                  .join('')}</g>`;
+              })
+              .join('')}</g>`,
+          g: () =>
+            `<circle cy="-28" r="40" fill="#8dffdc" opacity=".28"/><g class="leaf">${bell(-19, 24, 10) + bell(20, 28, 11) + bell(-3, 44, 14)}</g><g class="bloom">${line('M-26 -48v.1M26 -50v.1M10 -62v.1M-14 -66v.1M34 -30v.1M-33 -30v.1', '#d6fff2', 4.5)}</g>`,
+        };
+        const THING = {
+          L: `<circle cx="50" cy="38" r="36" fill="#ffe27a" opacity=".35"/>${fill('M36 84Q50 76 64 84V90H36Z', '#8a5a1c') + fill('M46 60H54V84H46Z', '#c98a2b') + ell(50, 90, 18, 4, '#6e4414') + fill('M38 60H62L58 68H42Z', '#e2a63a')}<circle cx="50" cy="38" r="24" fill="#ffd84a"/><circle cx="46" cy="34" r="17" fill="#fff0a8"/><circle cx="41" cy="28" r="6" fill="#fff"/>`,
+          W: `${fill('M12 56Q14 86 50 86Q86 86 88 56Z', '#e9e2cf') + fill('M50 86Q86 86 88 56H70Q68 80 50 86Z', '#bdb39a') + ell(50, 56, 38, 15, '#fffaf0') + ell(50, 57, 32, 11, '#1d7fc4') + ell(46, 55, 25, 7, '#4bb6f5')}${line('M34 54q6 -3 12 0M54 59q6 -3 12 0', '#d8f3ff', 2.5)}`,
+          '#': `${fill('M10 80L16 48L38 26L66 24L88 52L92 80Q50 92 10 80Z', '#7d8f93') + fill('M16 48L38 26L66 24L58 46L30 54Z', '#b9c8c6') + fill('M66 24L88 52L92 80Q78 86 64 86L58 46Z', '#5d6e74')}${line('M30 54L26 74', '#6b7c81', 2)}`,
+        };
+        const SUN =
+            'M0 -10L2.700 -6.500L7.100 -7.100L6.500 -2.700L10 0L6.500 2.700L7.100 7.100L2.700 6.500L0 10L-2.700 6.500L-7.100 7.100L-6.500 2.700L-10 0L-6.500 -2.700L-7.100 -7.100L-2.700 -6.500Z',
+          DROP = 'M0 -10C4 -4 7.500 -1 7.500 3.500A7.500 6.500 0 01-7.500 3.500C-7.500 -1 -4 -4 0 -10Z';
+        // The tag under a plant: hollow = still missing, filled = has it, red with a cross = too much, struck out = wants none
+        const tag = (p, l, v, big = false) => {
+          const one = (shape, color, need, got) => {
+            if (!need && !got)
+              return [
+                `<path d="${shape}" fill="none" stroke="#9fc2ae" stroke-width="1.600"/><path d="M-9 9L9 -9" stroke="#fff4dc" stroke-width="2.600" stroke-linecap="round"/>`,
+              ];
+            return Array.from({ length: Math.max(need, got) }, (_, k) =>
+              k >= need
+                ? `<path d="${shape}" fill="#ff5a45"/><path d="M-4 -4L4 4M4 -4L-4 4" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/>`
+                : k < got
+                  ? `<path d="${shape}" fill="${color}"/>`
+                  : `<path d="${shape}" fill="none" stroke="#fff4dc" stroke-width="2"/>`,
+            );
+          };
+          const pips = [...one(SUN, '#ffcb3d', p.light, l), ...one(DROP, '#5cc3ff', p.water, v)],
+            size = Math.min(big ? 31 : 23, 100 / pips.length),
+            t = big ? Math.max(25, size + 3) : 25,
+            w = pips.length * size + 5,
+            good = l === p.light && v === p.water;
+          return (
+            `<rect x="${50 - w / 2}" y="${100 - t}" width="${w}" height="${t}" rx="8" fill="${good ? '#2c8a3f' : '#0d352b'}" stroke="${good ? '#a8e06a' : '#0d352b'}" stroke-width="1.500"/>` +
+            pips
+              .map(
+                (s, k) =>
+                  `<g transform="translate(${50 - w / 2 + 2.5 + size * (k + 0.5)} ${100 - t / 2}) scale(${size / 22.5})">${s}</g>`,
+              )
+              .join('')
+          );
+        };
+        const POT = `${fill('M27 58H73L67 82H33Z', '#d8653c') + fill('M58 58H73L67 82H55Z', '#ab4528') + fill('M23 52H77V61H23Z', '#ea7d50') + fill('M60 52H77V61H60Z', '#bf5230') + ell(50, 52, 25, 4, '#3a2019')}`;
+        // A whole space: thing or plant. Potted plants can move, rooted ones stand straight in the soil.
+        const draw = (c, rooted, l = 0, v = 0) => {
+          if (!PLANTS[c]) return `<svg class="piece" viewBox="0 0 100 100">${THING[c]}</svg>`;
+          return `<svg class="piece" viewBox="0 0 100 100">${rooted ? ell(50, 74, 34, 7, '#2f1812') + ell(48, 72, 28, 5, '#6d4433') : POT}<g transform="translate(50 ${rooted ? 73 : 52}) scale(${rooted ? 1.08 : 0.88})">${ART[c]()}</g><g class="tag">${tag(PLANTS[c], l, v)}</g></svg>`;
+        };
+        const nameOf = (c) => (c === 'L' ? 'Lamp' : c === 'W' ? 'Water dish' : PLANTS[c].name);
 
-// ---- one level ---------------------------------------------------------
-let lv,rays,put,past,sel,geo,spots,slots,kinds,drag;
-const now=()=>[...lv.b].map((c,i)=>c==='.'?put[i]:c);              // rooted things plus what the player placed
-const left=()=>{const m={};for(const k of kinds)m[k]=0;[...lv.s].forEach((c,i)=>{if(c!=='.'&&lv.b[i]==='.')m[c]++});put.forEach(c=>{if(c!=='.')m[c]--});return m};
-const store=()=>Kit.save({put:put.join(''),past});
-const plantsAt=b=>b.map((c,i)=>PLANTS[c]?i:-1).filter(i=>i>=0);
-const glad=(b,i)=>{const p=PLANTS[b[i]],r=reach(b,rays,i);return r.l===p.light&&r.v===p.water};
+        // ---- one level ---------------------------------------------------------
+        let lv, rays, put, past, sel, geo, spots, slots, kinds, drag;
+        const now = () => [...lv.b].map((c, i) => (c === '.' ? put[i] : c)); // rooted things plus what the player placed
+        const left = () => {
+          const m = {};
+          for (const k of kinds) m[k] = 0;
+          [...lv.s].forEach((c, i) => {
+            if (c !== '.' && lv.b[i] === '.') m[c]++;
+          });
+          put.forEach((c) => {
+            if (c !== '.') m[c]--;
+          });
+          return m;
+        };
+        const store = () => Kit.save({ put: put.join(''), past });
+        const plantsAt = (b) => b.map((c, i) => (PLANTS[c] ? i : -1)).filter((i) => i >= 0);
+        const glad = (b, i) => {
+          const p = PLANTS[b[i]],
+            r = reach(b, rays, i);
+          return r.l === p.light && r.v === p.water;
+        };
 
-const firstSeen=c=>LEVELS.findIndex(l=>l.s.includes(c))+1;
-const start=(n,state)=>{
-  lv=LEVELS[n-1];rays=raysOf(lv.w,lv.b.length/lv.w);sel=null;drag=null;
-  kinds=['L','W',...Object.keys(PLANTS)].filter(k=>[...lv.s].some((c,i)=>c===k&&lv.b[i]==='.'));
-  put=[...(state?.put??'.'.repeat(lv.b.length))];past=state?.past??[];
-  layout();
-  if(!past.length){
-    const fresh=Object.keys(PLANTS).find(c=>n>1&&firstSeen(c)===n);
-    if(fresh)introduce(fresh);
-    if(n===1)Kit.say('Tap the lamp, then a space by the fern.');
-    if(n===3)Kit.say('Plants in clay pots can be moved.');
-    if(n===4)Kit.say('Stones block the light.');
-  }
-  refit();                                                           // the message line may have changed the stage height
-};
-const introduce=c=>{
-  const p=PLANTS[c],d=document.createElement('div');
-  d.className='card';
-  d.innerHTML=`<button><i>${draw(c,true,p.light,p.water).replace('piece','piece glad')}</i><div><h3>${Kit.esc(p.name)}</h3><p>Wants ${p.light||'no'} light and ${p.water||'no'} water. ${Kit.esc(p.note||'')}</p><u>Start</u></div></button>`;
-  d.onclick=()=>d.remove();
-  Kit.stage.append(d);
-};
+        const firstSeen = (c) => LEVELS.findIndex((l) => l.s.includes(c)) + 1;
+        const start = (n, state) => {
+          lv = LEVELS[n - 1];
+          rays = raysOf(lv.w, lv.b.length / lv.w);
+          sel = null;
+          drag = null;
+          kinds = ['L', 'W', ...Object.keys(PLANTS)].filter((k) =>
+            [...lv.s].some((c, i) => c === k && lv.b[i] === '.'),
+          );
+          put = [...(state?.put ?? '.'.repeat(lv.b.length))];
+          past = state?.past ?? [];
+          layout();
+          if (!past.length) {
+            const fresh = Object.keys(PLANTS).find((c) => n > 1 && firstSeen(c) === n);
+            if (fresh) introduce(fresh);
+            if (n === 1) Kit.say('Tap the lamp, then a space by the fern.');
+            if (n === 3) Kit.say('Plants in clay pots can be moved.');
+            if (n === 4) Kit.say('Stones block the light.');
+          }
+          refit(); // the message line may have changed the stage height
+        };
+        const introduce = (c) => {
+          const p = PLANTS[c],
+            d = document.createElement('div');
+          d.className = 'card';
+          d.innerHTML = `<button><i>${draw(c, true, p.light, p.water).replace('piece', 'piece glad')}</i><div><h3>${Kit.esc(p.name)}</h3><p>Wants ${p.light || 'no'} light and ${p.water || 'no'} water. ${Kit.esc(p.note || '')}</p><u>Start</u></div></button>`;
+          d.onclick = () => d.remove();
+          Kit.stage.append(d);
+        };
 
-const refit=()=>{if(geo.W!==Kit.stage.clientWidth||geo.H!==Kit.stage.clientHeight){const card=Kit.stage.querySelector('.card');layout();if(card)Kit.stage.append(card)}};
+        const refit = () => {
+          if (geo.W !== Kit.stage.clientWidth || geo.H !== Kit.stage.clientHeight) {
+            const card = Kit.stage.querySelector('.card');
+            layout();
+            if (card) Kit.stage.append(card);
+          }
+        };
 
-// Fit the jar and the shelf into the stage: shelf below or beside, whichever gives larger spaces.
-const layout=()=>{
-  const S=Kit.stage,W=S.clientWidth,H=S.clientHeight,w=lv.w,h=lv.b.length/w,n=kinds.length;
-  const fit=side=>{
-    const cols=Math.ceil(n/Math.max(1,Math.min(n,Math.floor((H-18)/58)))),sw=side?Math.min(84,(H-18)/Math.ceil(n/cols)):Math.min(84,(W-12)/n,Math.max(50,H*.17));
-    const aw=side?W-cols*sw-22:W,ah=side?H-12:H-sw-14,neck=Math.max(20,Math.min(64,ah*.1));
-    return{side,cols,sw,aw,ah,neck,cell:Math.min(100,(aw-26)/w,Math.max(Math.min(46,(ah-neck-10)/h),(ah-neck-10)/(h+.45)))};
-  };
-  const A=fit(false),B=fit(true),g=B.cell>A.cell*1.02?B:A,c=g.cell;
-  g.W=W;g.H=H;g.bw=c*w;g.bh=c*h;g.pad=Math.min(c*.35,(g.aw-g.bw)/2-2);
-  const span=g.side?g.bw+g.pad*2+20+g.cols*g.sw:0,x0=g.side?Math.max(0,(W-span)/2):0;
-  g.jx=g.side?x0+2:(W-g.bw)/2-g.pad;g.jw=g.bw+g.pad*2;g.bx=g.jx+g.pad;
-  g.jb=g.side?H-12:g.ah;                                            // where the jar stands
-  g.room=Math.min(g.ah-g.neck-10-g.bh,g.bh*.42);                    // air above the bed, filled with leaves
-  g.by=g.jb-10-g.bh;g.jt=g.by-g.room-g.neck;
-  geo=g;
-  S.innerHTML=scene()+'<svg class="fx"></svg><div class="spots"></div>'+glass()+'<div class="shelf"></div>';
-  const holder=S.querySelector('.spots'),shelf=S.querySelector('.shelf');
-  spots=[...lv.b].map((_,i)=>{
-    const b=document.createElement('button');b.className='spot';b.dataset.i=i;
-    b.style.cssText=`left:${g.bx+i%w*c}px;top:${g.by+(i/w|0)*c}px;width:${c}px;height:${c}px`;holder.append(b);return b;
-  });
-  const row=(W-n*g.sw)/2;
-  slots=kinds.map((k,j)=>{
-    const b=document.createElement('button');b.className='slot';b.dataset.k=k;
-    const x=g.side?g.jx+g.jw+14+j%g.cols*g.sw:row+j*g.sw,y=g.side?H-14-(Math.ceil(n/g.cols)-(j/g.cols|0))*g.sw:H-g.sw-8;
-    b.style.cssText=`left:${x}px;top:${y}px;width:${g.sw}px;height:${g.sw}px`;shelf.append(b);return b;
-  });
-  paint();
-};
-const scene=()=>{
-  const g=geo,c=g.cell,x=g.jx,r=x+g.jw,cx=x+g.jw/2,t=g.jt+g.neck,nk=g.jw*.3,rad=Math.min(c*.5,30);
-  g.body=`M${cx-nk} ${g.jt+g.neck*.5}V${t-g.neck*.25}C${cx-nk} ${t} ${x} ${t-2} ${x} ${t+rad}V${g.jb-rad}Q${x} ${g.jb} ${x+rad} ${g.jb}H${r-rad}Q${r} ${g.jb} ${r} ${g.jb-rad}V${t+rad}C${r} ${t-2} ${cx+nk} ${t} ${cx+nk} ${t-g.neck*.25}V${g.jt+g.neck*.5}Z`;
-  let s=`<svg class="scene"><defs><clipPath id="jar"><path d="${g.body}"/></clipPath></defs>`;
-  // shelf board
-  if(g.side)s+=`<rect y="${g.H-12}" width="${g.W}" height="12" rx="4" fill="#b7613b"/><rect y="${g.H-5}" width="${g.W}" height="5" rx="2" fill="#86402a"/>`;
-  if(g.side)for(let k=1;k<Math.ceil(kinds.length/g.cols);k++)s+=`<rect x="${r+12}" y="${g.H-15-k*g.sw}" width="${g.cols*g.sw+4}" height="7" rx="3" fill="#b7613b"/>`;
-  else s+=`<rect y="${g.jb-1}" width="${g.W}" height="${g.H-g.jb+1}" rx="12" fill="#86402a"/><rect y="${g.jb-1}" width="${g.W}" height="${g.H-g.jb-6}" rx="12" fill="#c9774b"/>`;
-  s+=`<ellipse cx="${cx+8}" cy="${g.jb}" rx="${g.jw/2+6}" ry="5" fill="#5c2a1c" opacity=".35"/><path d="${g.body}" fill="#d5f0dd"/><g clip-path="url(#jar)">`;
-  // leaves behind the bed
-  const rng=Kit.rng(900+Kit.level),tall=g.room+c*.35;
-  for(let k=0;k<13;k++){const lx=x+g.jw*(k+.5)/13,lh=tall*(.5+rng()*.6),a=(k-6)*5+rng()*14-7;s+=`<path transform="translate(${lx} ${g.by+6}) rotate(${a})" d="M0 0C${-c*.3} ${-lh*.4} ${-c*.12} ${-lh*.8} 0 ${-lh}C${c*.12} ${-lh*.8} ${c*.3} ${-lh*.4} 0 0Z" fill="${['#9ad69a','#7cc583','#5fb06c'][k%3]}"/>`}
-  s+=`<rect x="${x}" y="${g.by-c*.12}" width="${g.jw}" height="${g.H}" fill="#4b2a22"/><path d="M${x} ${g.by-c*.02}Q${x+g.jw*.25} ${g.by-c*.26} ${cx} ${g.by-c*.1}T${r} ${g.by-c*.08}V${g.by+3}H${x}Z" fill="#6fa83c"/>`;
-  // moss creeping up the inside of the glass
-  for(const side of[x,r])for(let y=g.by+c*.2;y<g.jb+c*.2;y+=c*.42)s+=`<ellipse cx="${side}" cy="${y}" rx="${g.pad*(.45+rng()*.45)}" ry="${c*(.22+rng()*.12)}" fill="${rng()<.5?'#4f8a33':'#6fa83c'}"/>`;
-  for(let i=0;i<lv.b.length;i++){
-    const X=g.bx+i%lv.w*c,Y=g.by+(i/lv.w|0)*c,m=c*.035;
-    s+=`<rect x="${X+m}" y="${Y+m}" width="${c-2*m}" height="${c-2*m}" rx="${c*.2}" fill="${(i%lv.w+(i/lv.w|0))%2?'#6b4030':'#754937'}"/>`;
-    s+=`<g class="turf"><rect x="${X+m}" y="${Y+m}" width="${c-2*m}" height="${c-2*m}" rx="${c*.3}" fill="#5f9f3e"/><path d="M${X+c*.12} ${Y+c*.3}q${c*.05} ${-c*.16} ${c*.1} 0M${X+c*.76} ${Y+c*.24}q${c*.05} ${-c*.16} ${c*.1} 0M${X+c*.8} ${Y+c*.62}q${c*.05} ${-c*.16} ${c*.1} 0" fill="none" stroke="#a6d65c" stroke-width="${c*.04}" stroke-linecap="round"/></g>`;
-  }
-  return s+'</g></svg>';
-};
-const glass=()=>{
-  const g=geo,cx=g.jx+g.jw/2,nk=g.jw*.3,n=g.neck,t=g.jt+n;
-  return`<svg class="glass"><path d="${g.body}" fill="none" stroke="#f2fff8" stroke-width="4"/><path d="M${g.jx+6} ${t+24}V${g.jb-g.bh*.45}" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".75"/><path d="M${g.jx+6} ${g.jb-g.bh*.36}v${g.bh*.07}" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".75"/><rect x="${cx-nk*.92}" y="${g.jt}" width="${nk*1.84}" height="${n*.62}" rx="${n*.16}" fill="#d59a5b"/><path d="M${cx+nk*.3} ${g.jt}H${cx+nk*.92-n*.16}q${n*.16} 0 ${n*.16} ${n*.16}v${n*.3}q0 ${n*.16} ${-n*.16} ${n*.16}H${cx+nk*.3}Z" fill="#a96d38"/><rect x="${cx-nk-5}" y="${g.jt+n*.44}" width="${nk*2+10}" height="${n*.24}" rx="${n*.12}" fill="#e9fbf1"/></svg>`;
-};
+        // Fit the jar and the shelf into the stage: shelf below or beside, whichever gives larger spaces.
+        const layout = () => {
+          const S = Kit.stage,
+            W = S.clientWidth,
+            H = S.clientHeight,
+            w = lv.w,
+            h = lv.b.length / w,
+            n = kinds.length;
+          const fit = (side) => {
+            const cols = Math.ceil(n / Math.max(1, Math.min(n, Math.floor((H - 18) / 58)))),
+              sw = side
+                ? Math.min(84, (H - 18) / Math.ceil(n / cols))
+                : Math.min(84, (W - 12) / n, Math.max(50, H * 0.17));
+            const aw = side ? W - cols * sw - 22 : W,
+              ah = side ? H - 12 : H - sw - 14,
+              neck = Math.max(20, Math.min(64, ah * 0.1));
+            return {
+              side,
+              cols,
+              sw,
+              aw,
+              ah,
+              neck,
+              cell: Math.min(
+                100,
+                (aw - 26) / w,
+                Math.max(Math.min(46, (ah - neck - 10) / h), (ah - neck - 10) / (h + 0.45)),
+              ),
+            };
+          };
+          const A = fit(false),
+            B = fit(true),
+            g = B.cell > A.cell * 1.02 ? B : A,
+            c = g.cell;
+          g.W = W;
+          g.H = H;
+          g.bw = c * w;
+          g.bh = c * h;
+          g.pad = Math.min(c * 0.35, (g.aw - g.bw) / 2 - 2);
+          const span = g.side ? g.bw + g.pad * 2 + 20 + g.cols * g.sw : 0,
+            x0 = g.side ? Math.max(0, (W - span) / 2) : 0;
+          g.jx = g.side ? x0 + 2 : (W - g.bw) / 2 - g.pad;
+          g.jw = g.bw + g.pad * 2;
+          g.bx = g.jx + g.pad;
+          g.jb = g.side ? H - 12 : g.ah; // where the jar stands
+          g.room = Math.min(g.ah - g.neck - 10 - g.bh, g.bh * 0.42); // air above the bed, filled with leaves
+          g.by = g.jb - 10 - g.bh;
+          g.jt = g.by - g.room - g.neck;
+          geo = g;
+          S.innerHTML =
+            scene() + '<svg class="fx"></svg><div class="spots"></div>' + glass() + '<div class="shelf"></div>';
+          const holder = S.querySelector('.spots'),
+            shelf = S.querySelector('.shelf');
+          spots = [...lv.b].map((_, i) => {
+            const b = document.createElement('button');
+            b.className = 'spot';
+            b.dataset.i = i;
+            b.style.cssText = `left:${g.bx + (i % w) * c}px;top:${g.by + ((i / w) | 0) * c}px;width:${c}px;height:${c}px`;
+            holder.append(b);
+            return b;
+          });
+          const row = (W - n * g.sw) / 2;
+          slots = kinds.map((k, j) => {
+            const b = document.createElement('button');
+            b.className = 'slot';
+            b.dataset.k = k;
+            const x = g.side ? g.jx + g.jw + 14 + (j % g.cols) * g.sw : row + j * g.sw,
+              y = g.side ? H - 14 - (Math.ceil(n / g.cols) - ((j / g.cols) | 0)) * g.sw : H - g.sw - 8;
+            b.style.cssText = `left:${x}px;top:${y}px;width:${g.sw}px;height:${g.sw}px`;
+            shelf.append(b);
+            return b;
+          });
+          paint();
+        };
+        const scene = () => {
+          const g = geo,
+            c = g.cell,
+            x = g.jx,
+            r = x + g.jw,
+            cx = x + g.jw / 2,
+            t = g.jt + g.neck,
+            nk = g.jw * 0.3,
+            rad = Math.min(c * 0.5, 30);
+          g.body = `M${cx - nk} ${g.jt + g.neck * 0.5}V${t - g.neck * 0.25}C${cx - nk} ${t} ${x} ${t - 2} ${x} ${t + rad}V${g.jb - rad}Q${x} ${g.jb} ${x + rad} ${g.jb}H${r - rad}Q${r} ${g.jb} ${r} ${g.jb - rad}V${t + rad}C${r} ${t - 2} ${cx + nk} ${t} ${cx + nk} ${t - g.neck * 0.25}V${g.jt + g.neck * 0.5}Z`;
+          let s = `<svg class="scene"><defs><clipPath id="jar"><path d="${g.body}"/></clipPath></defs>`;
+          // shelf board
+          if (g.side)
+            s += `<rect y="${g.H - 12}" width="${g.W}" height="12" rx="4" fill="#b7613b"/><rect y="${g.H - 5}" width="${g.W}" height="5" rx="2" fill="#86402a"/>`;
+          if (g.side)
+            for (let k = 1; k < Math.ceil(kinds.length / g.cols); k++)
+              s += `<rect x="${r + 12}" y="${g.H - 15 - k * g.sw}" width="${g.cols * g.sw + 4}" height="7" rx="3" fill="#b7613b"/>`;
+          else
+            s += `<rect y="${g.jb - 1}" width="${g.W}" height="${g.H - g.jb + 1}" rx="12" fill="#86402a"/><rect y="${g.jb - 1}" width="${g.W}" height="${g.H - g.jb - 6}" rx="12" fill="#c9774b"/>`;
+          s += `<ellipse cx="${cx + 8}" cy="${g.jb}" rx="${g.jw / 2 + 6}" ry="5" fill="#5c2a1c" opacity=".35"/><path d="${g.body}" fill="#d5f0dd"/><g clip-path="url(#jar)">`;
+          // leaves behind the bed
+          const rng = Kit.rng(900 + Kit.level),
+            tall = g.room + c * 0.35;
+          for (let k = 0; k < 13; k++) {
+            const lx = x + (g.jw * (k + 0.5)) / 13,
+              lh = tall * (0.5 + rng() * 0.6),
+              a = (k - 6) * 5 + rng() * 14 - 7;
+            s += `<path transform="translate(${lx} ${g.by + 6}) rotate(${a})" d="M0 0C${-c * 0.3} ${-lh * 0.4} ${-c * 0.12} ${-lh * 0.8} 0 ${-lh}C${c * 0.12} ${-lh * 0.8} ${c * 0.3} ${-lh * 0.4} 0 0Z" fill="${['#9ad69a', '#7cc583', '#5fb06c'][k % 3]}"/>`;
+          }
+          s += `<rect x="${x}" y="${g.by - c * 0.12}" width="${g.jw}" height="${g.H}" fill="#4b2a22"/><path d="M${x} ${g.by - c * 0.02}Q${x + g.jw * 0.25} ${g.by - c * 0.26} ${cx} ${g.by - c * 0.1}T${r} ${g.by - c * 0.08}V${g.by + 3}H${x}Z" fill="#6fa83c"/>`;
+          // moss creeping up the inside of the glass
+          for (const side of [x, r])
+            for (let y = g.by + c * 0.2; y < g.jb + c * 0.2; y += c * 0.42)
+              s += `<ellipse cx="${side}" cy="${y}" rx="${g.pad * (0.45 + rng() * 0.45)}" ry="${c * (0.22 + rng() * 0.12)}" fill="${rng() < 0.5 ? '#4f8a33' : '#6fa83c'}"/>`;
+          for (let i = 0; i < lv.b.length; i++) {
+            const X = g.bx + (i % lv.w) * c,
+              Y = g.by + ((i / lv.w) | 0) * c,
+              m = c * 0.035;
+            s += `<rect x="${X + m}" y="${Y + m}" width="${c - 2 * m}" height="${c - 2 * m}" rx="${c * 0.2}" fill="${((i % lv.w) + ((i / lv.w) | 0)) % 2 ? '#6b4030' : '#754937'}"/>`;
+            s += `<g class="turf"><rect x="${X + m}" y="${Y + m}" width="${c - 2 * m}" height="${c - 2 * m}" rx="${c * 0.3}" fill="#5f9f3e"/><path d="M${X + c * 0.12} ${Y + c * 0.3}q${c * 0.05} ${-c * 0.16} ${c * 0.1} 0M${X + c * 0.76} ${Y + c * 0.24}q${c * 0.05} ${-c * 0.16} ${c * 0.1} 0M${X + c * 0.8} ${Y + c * 0.62}q${c * 0.05} ${-c * 0.16} ${c * 0.1} 0" fill="none" stroke="#a6d65c" stroke-width="${c * 0.04}" stroke-linecap="round"/></g>`;
+          }
+          return s + '</g></svg>';
+        };
+        const glass = () => {
+          const g = geo,
+            cx = g.jx + g.jw / 2,
+            nk = g.jw * 0.3,
+            n = g.neck,
+            t = g.jt + n;
+          return `<svg class="glass"><path d="${g.body}" fill="none" stroke="#f2fff8" stroke-width="4"/><path d="M${g.jx + 6} ${t + 24}V${g.jb - g.bh * 0.45}" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".75"/><path d="M${g.jx + 6} ${g.jb - g.bh * 0.36}v${g.bh * 0.07}" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".75"/><rect x="${cx - nk * 0.92}" y="${g.jt}" width="${nk * 1.84}" height="${n * 0.62}" rx="${n * 0.16}" fill="#d59a5b"/><path d="M${cx + nk * 0.3} ${g.jt}H${cx + nk * 0.92 - n * 0.16}q${n * 0.16} 0 ${n * 0.16} ${n * 0.16}v${n * 0.3}q0 ${n * 0.16} ${-n * 0.16} ${n * 0.16}H${cx + nk * 0.3}Z" fill="#a96d38"/><rect x="${cx - nk - 5}" y="${g.jt + n * 0.44}" width="${nk * 2 + 10}" height="${n * 0.24}" rx="${n * 0.12}" fill="#e9fbf1"/></svg>`;
+        };
 
-const paint=(fresh=-1)=>{
-  const b=now(),L=left(),turf=Kit.stage.querySelectorAll('.turf');let happy=0;const all=plantsAt(b);
-  b.forEach((c,i)=>{
-    const e=spots[i];let cls='spot',r={l:0,v:0},ok=false;
-    if(PLANTS[c]){r=reach(b,rays,i);ok=glad(b,i);happy+=ok;cls+=ok?' glad':' sad'}
-    if(c==='.'&&sel)cls+=' ready';
-    if(sel?.i===i)cls+=' on';
-    if(i===fresh)cls+=' new';
-    e.className=cls;turf[i].classList.toggle('on',ok);
-    if(e.dataset.c!==c){e.dataset.c=c;e.innerHTML=c==='.'?'':draw(c,lv.b[i]!=='.')}
-    if(PLANTS[c])e.querySelector('.tag').innerHTML=tag(PLANTS[c],r.l,r.v,geo.cell<54);
-    e.setAttribute('aria-label',`Row ${(i/lv.w|0)+1}, column ${i%lv.w+1}: `+(c==='.'?'empty':c==='#'?'stone':PLANTS[c]?`${nameOf(c)}, light ${r.l} of ${PLANTS[c].light}, water ${r.v} of ${PLANTS[c].water}`:nameOf(c)));
-  });
-  slots.forEach(e=>{
-    const k=e.dataset.k,n=L[k];e.className='slot'+(n?'':' none')+(sel?.k===k&&sel.i==null?' on':'');
-    if(!e.firstChild)e.innerHTML=draw(k,false)+'<b></b>';
-    e.lastChild.textContent=n;e.setAttribute('aria-label',`${nameOf(k)}, ${n} on the shelf`);
-  });
-  Kit.stage.querySelector('.fx').innerHTML=beams(b);
-  Kit.tool('undo').disabled=!past.length;
-  const total=all.length+[...lv.s].filter((c,i)=>PLANTS[c]&&lv.b[i]==='.').length-put.filter(c=>PLANTS[c]).length;
-  Kit.stat(`${happy} of ${total} happy`);
-  return happy===total&&Object.values(L).every(n=>!n);
-};
-// Light bands and water channels, so the player can see what reaches what.
-const beams=b=>{
-  const g=geo,c=g.cell,mid=i=>[g.bx+(i%lv.w+.5)*c,g.by+((i/lv.w|0)+.5)*c],dirs=[[0,-1],[1,0],[0,1],[-1,0]];let light='',wet='';
-  const bar=(i,d,len,wd,color,o)=>{const[x,y]=mid(i),[dx,dy]=dirs[d];return`<rect x="${Math.min(x,x+dx*len)-(dy?wd/2:0)}" y="${Math.min(y,y+dy*len)-(dx?wd/2:0)}" width="${dx?len:wd}" height="${dy?len:wd}" rx="${dx||dy?wd*.2:0}" fill="${color}" opacity="${o}"/>`};
-  b.forEach((ch,i)=>rays[i].forEach((r,d)=>{
-    if(ch==='L'){
-      let len=.5;
-      for(const j of r){if(isFlat(b[j]))len++;else{len+=PLANTS[b[j]]?.35:-.05;break}}
-      light+=bar(i,d,Math.min(len,r.length+.5)*c,c*.56,'#ffcf45',.4)+bar(i,d,Math.min(len,r.length+.5)*c,c*.24,'#fff0a0',.5);
-    }
-    if(ch==='g'&&r.length&&b[r[0]]!=='#')light+=bar(i,d,c*(PLANTS[b[r[0]]]?.8:1.2),c*.5,'#6ff0cd',.5);
-    if(wets(ch)&&r.length&&b[r[0]]!=='#'){
-      const[x,y]=mid(r[0]);
-      wet+=bar(i,d,c*.85,c*.2,'#3da9ec',.85)+`<ellipse cx="${x}" cy="${y+c*.06}" rx="${c*.36}" ry="${c*.26}" fill="#3da9ec" opacity=".6"/><path d="M${x-c*.2} ${y+c*.04}q${c*.1} ${-c*.06} ${c*.2} 0t${c*.2} 0" fill="none" stroke="#c9efff" stroke-width="${c*.03}" stroke-linecap="round" opacity=".8"/>`;
-    }
-  }));
-  return`<g>${light}${wet}</g>`;
-};
+        const paint = (fresh = -1) => {
+          const b = now(),
+            L = left(),
+            turf = Kit.stage.querySelectorAll('.turf');
+          let happy = 0;
+          const all = plantsAt(b);
+          b.forEach((c, i) => {
+            const e = spots[i];
+            let cls = 'spot',
+              r = { l: 0, v: 0 },
+              ok = false;
+            if (PLANTS[c]) {
+              r = reach(b, rays, i);
+              ok = glad(b, i);
+              happy += ok;
+              cls += ok ? ' glad' : ' sad';
+            }
+            if (c === '.' && sel) cls += ' ready';
+            if (sel?.i === i) cls += ' on';
+            if (i === fresh) cls += ' new';
+            e.className = cls;
+            turf[i].classList.toggle('on', ok);
+            if (e.dataset.c !== c) {
+              e.dataset.c = c;
+              e.innerHTML = c === '.' ? '' : draw(c, lv.b[i] !== '.');
+            }
+            if (PLANTS[c]) e.querySelector('.tag').innerHTML = tag(PLANTS[c], r.l, r.v, geo.cell < 54);
+            e.setAttribute(
+              'aria-label',
+              `Row ${((i / lv.w) | 0) + 1}, column ${(i % lv.w) + 1}: ` +
+                (c === '.'
+                  ? 'empty'
+                  : c === '#'
+                    ? 'stone'
+                    : PLANTS[c]
+                      ? `${nameOf(c)}, light ${r.l} of ${PLANTS[c].light}, water ${r.v} of ${PLANTS[c].water}`
+                      : nameOf(c)),
+            );
+          });
+          slots.forEach((e) => {
+            const k = e.dataset.k,
+              n = L[k];
+            e.className = 'slot' + (n ? '' : ' none') + (sel?.k === k && sel.i == null ? ' on' : '');
+            if (!e.firstChild) e.innerHTML = draw(k, false) + '<b></b>';
+            e.lastChild.textContent = n;
+            e.setAttribute('aria-label', `${nameOf(k)}, ${n} on the shelf`);
+          });
+          Kit.stage.querySelector('.fx').innerHTML = beams(b);
+          Kit.tool('undo').disabled = !past.length;
+          const total =
+            all.length +
+            [...lv.s].filter((c, i) => PLANTS[c] && lv.b[i] === '.').length -
+            put.filter((c) => PLANTS[c]).length;
+          Kit.stat(`${happy} of ${total} happy`);
+          return happy === total && Object.values(L).every((n) => !n);
+        };
+        // Light bands and water channels, so the player can see what reaches what.
+        const beams = (b) => {
+          const g = geo,
+            c = g.cell,
+            mid = (i) => [g.bx + ((i % lv.w) + 0.5) * c, g.by + (((i / lv.w) | 0) + 0.5) * c],
+            dirs = [
+              [0, -1],
+              [1, 0],
+              [0, 1],
+              [-1, 0],
+            ];
+          let light = '',
+            wet = '';
+          const bar = (i, d, len, wd, color, o) => {
+            const [x, y] = mid(i),
+              [dx, dy] = dirs[d];
+            return `<rect x="${Math.min(x, x + dx * len) - (dy ? wd / 2 : 0)}" y="${Math.min(y, y + dy * len) - (dx ? wd / 2 : 0)}" width="${dx ? len : wd}" height="${dy ? len : wd}" rx="${dx || dy ? wd * 0.2 : 0}" fill="${color}" opacity="${o}"/>`;
+          };
+          b.forEach((ch, i) =>
+            rays[i].forEach((r, d) => {
+              if (ch === 'L') {
+                let len = 0.5;
+                for (const j of r) {
+                  if (isFlat(b[j])) len++;
+                  else {
+                    len += PLANTS[b[j]] ? 0.35 : -0.05;
+                    break;
+                  }
+                }
+                light +=
+                  bar(i, d, Math.min(len, r.length + 0.5) * c, c * 0.56, '#ffcf45', 0.4) +
+                  bar(i, d, Math.min(len, r.length + 0.5) * c, c * 0.24, '#fff0a0', 0.5);
+              }
+              if (ch === 'g' && r.length && b[r[0]] !== '#')
+                light += bar(i, d, c * (PLANTS[b[r[0]]] ? 0.8 : 1.2), c * 0.5, '#6ff0cd', 0.5);
+              if (wets(ch) && r.length && b[r[0]] !== '#') {
+                const [x, y] = mid(r[0]);
+                wet +=
+                  bar(i, d, c * 0.85, c * 0.2, '#3da9ec', 0.85) +
+                  `<ellipse cx="${x}" cy="${y + c * 0.06}" rx="${c * 0.36}" ry="${c * 0.26}" fill="#3da9ec" opacity=".6"/><path d="M${x - c * 0.2} ${y + c * 0.04}q${c * 0.1} ${-c * 0.06} ${c * 0.2} 0t${c * 0.2} 0" fill="none" stroke="#c9efff" stroke-width="${c * 0.03}" stroke-linecap="round" opacity=".8"/>`;
+              }
+            }),
+          );
+          return `<g>${light}${wet}</g>`;
+        };
 
-// ---- moves -------------------------------------------------------------
-const after=(at,sound=440)=>{
-  store();Kit.beep(sound,.1);
-  if(paint(at)){
-    sel=null;const rest=[...Kit.stage.querySelectorAll('.turf')];
-    rest.forEach((t,i)=>{t.style.transitionDelay=(i%lv.w+(i/lv.w|0))*45+'ms';t.classList.add('on')});
-    const n=plantsAt(now()).length;
-    Kit.win(`${n===1?'The fern is':'All '+n+' plants are'} healthy after ${past.length} ${past.length===1?'move':'moves'}.`);
-  }else{
-    const L=left();
-    if(Object.values(L).every(n=>!n))Kit.say('Some plants still need a change.');
-    else{const b=now();const rest=kinds.filter(k=>L[k]);if(plantsAt(b).every(i=>glad(b,i))&&!rest.some(k=>PLANTS[k]))Kit.say('Everything on the shelf has to go in.')}
-  }
-};
-const record=()=>past.push(put.join(''));
-// from: {k} off the shelf, or {i,k} from a space. to: a space, or null for the shelf.
-const move=(from,to)=>{
-  if(from.i===to||(to==null&&from.i==null))return paint();
-  if(to!=null&&lv.b[to]!=='.'){sel=null;paint();return Kit.say(lv.b[to]==='#'?'A stone is in the way.':`The ${nameOf(lv.b[to]).toLowerCase()} is rooted there.`)}
-  record();Kit.say('');
-  const other=to==null?'.':put[to];
-  if(from.i!=null)put[from.i]=other;
-  if(to!=null)put[to]=from.k;
-  sel=to!=null&&from.i==null&&left()[from.k]?{k:from.k}:null;
-  after(to??-1,to==null?330:440);
-};
-const describe=(c,i)=>{
-  if(c==='#')return'Stones block the light.';
-  if(c==='L')return'A lamp lights its row and column.';
-  if(c==='W')return'A dish waters the 4 spaces beside it.';
-  const p=PLANTS[c];
-  if(p.note&&i==null)return p.note;
-  if(i!=null){const r=reach(now(),rays,i);return`${p.name}: ${r.l} of ${p.light} light, ${r.v} of ${p.water} water`}
-  return`${p.name}: ${p.light} light, ${p.water} water`;
-};
-const tapSlot=k=>{
-  if(!left()[k])return Kit.say(`No ${nameOf(k).toLowerCase()} left on the shelf.`);
-  sel=sel&&sel.k===k&&sel.i==null?null:{k};Kit.say(sel?describe(k):'');paint();
-};
-const tapSpot=i=>{
-  const c=now()[i];
-  if(c==='.'){
-    if(sel)return move(sel,i);
-    const only=kinds.filter(k=>left()[k]);
-    return only.length===1?move({k:only[0]},i):Kit.say(only.length?'Choose something from the shelf first.':'Tap a pot, lamp or dish to move it.');
-  }
-  if(lv.b[i]!=='.'){sel=null;paint();return Kit.say(describe(c,i))}
-  if(sel?.i===i)return move(sel,null);
-  sel={i,k:c};Kit.say(PLANTS[c]?describe(c,i):'Tap a space, or tap again to remove it.');paint();
-};
-const spotAt=(x,y)=>{const r=Kit.stage.getBoundingClientRect(),g=geo,a=Math.floor((x-r.left-g.bx)/g.cell),b=Math.floor((y-r.top-g.by)/g.cell);return a<0||b<0||a>=lv.w||b>=lv.b.length/lv.w?null:b*lv.w+a};
+        // ---- moves -------------------------------------------------------------
+        const after = (at, sound = 440) => {
+          store();
+          Kit.beep(sound, 0.1);
+          if (paint(at)) {
+            sel = null;
+            const rest = [...Kit.stage.querySelectorAll('.turf')];
+            rest.forEach((t, i) => {
+              t.style.transitionDelay = ((i % lv.w) + ((i / lv.w) | 0)) * 45 + 'ms';
+              t.classList.add('on');
+            });
+            const n = plantsAt(now()).length;
+            Kit.win(
+              `${n === 1 ? 'The fern is' : 'All ' + n + ' plants are'} healthy after ${past.length} ${past.length === 1 ? 'move' : 'moves'}.`,
+            );
+          } else {
+            const L = left();
+            if (Object.values(L).every((n) => !n)) Kit.say('Some plants still need a change.');
+            else {
+              const b = now();
+              const rest = kinds.filter((k) => L[k]);
+              if (plantsAt(b).every((i) => glad(b, i)) && !rest.some((k) => PLANTS[k]))
+                Kit.say('Everything on the shelf has to go in.');
+            }
+          }
+        };
+        const record = () => past.push(put.join(''));
+        // from: {k} off the shelf, or {i,k} from a space. to: a space, or null for the shelf.
+        const move = (from, to) => {
+          if (from.i === to || (to == null && from.i == null)) return paint();
+          if (to != null && lv.b[to] !== '.') {
+            sel = null;
+            paint();
+            return Kit.say(
+              lv.b[to] === '#' ? 'A stone is in the way.' : `The ${nameOf(lv.b[to]).toLowerCase()} is rooted there.`,
+            );
+          }
+          record();
+          Kit.say('');
+          const other = to == null ? '.' : put[to];
+          if (from.i != null) put[from.i] = other;
+          if (to != null) put[to] = from.k;
+          sel = to != null && from.i == null && left()[from.k] ? { k: from.k } : null;
+          after(to ?? -1, to == null ? 330 : 440);
+        };
+        const describe = (c, i) => {
+          if (c === '#') return 'Stones block the light.';
+          if (c === 'L') return 'A lamp lights its row and column.';
+          if (c === 'W') return 'A dish waters the 4 spaces beside it.';
+          const p = PLANTS[c];
+          if (p.note && i == null) return p.note;
+          if (i != null) {
+            const r = reach(now(), rays, i);
+            return `${p.name}: ${r.l} of ${p.light} light, ${r.v} of ${p.water} water`;
+          }
+          return `${p.name}: ${p.light} light, ${p.water} water`;
+        };
+        const tapSlot = (k) => {
+          if (!left()[k]) return Kit.say(`No ${nameOf(k).toLowerCase()} left on the shelf.`);
+          sel = sel && sel.k === k && sel.i == null ? null : { k };
+          Kit.say(sel ? describe(k) : '');
+          paint();
+        };
+        const tapSpot = (i) => {
+          const c = now()[i];
+          if (c === '.') {
+            if (sel) return move(sel, i);
+            const only = kinds.filter((k) => left()[k]);
+            return only.length === 1
+              ? move({ k: only[0] }, i)
+              : Kit.say(only.length ? 'Choose something from the shelf first.' : 'Tap a pot, lamp or dish to move it.');
+          }
+          if (lv.b[i] !== '.') {
+            sel = null;
+            paint();
+            return Kit.say(describe(c, i));
+          }
+          if (sel?.i === i) return move(sel, null);
+          sel = { i, k: c };
+          Kit.say(PLANTS[c] ? describe(c, i) : 'Tap a space, or tap again to remove it.');
+          paint();
+        };
+        const spotAt = (x, y) => {
+          const r = Kit.stage.getBoundingClientRect(),
+            g = geo,
+            a = Math.floor((x - r.left - g.bx) / g.cell),
+            b = Math.floor((y - r.top - g.by) / g.cell);
+          return a < 0 || b < 0 || a >= lv.w || b >= lv.b.length / lv.w ? null : b * lv.w + a;
+        };
 
-const listen=()=>{
-  const S=Kit.stage;
-  S.addEventListener('pointerdown',e=>{
-    if(Kit.over||drag||e.target.closest('.card'))return;
-    const slot=e.target.closest('.slot'),i=spotAt(e.clientX,e.clientY);
-    drag={id:e.pointerId,x:e.clientX,y:e.clientY,slot:slot?.dataset.k,i:slot?null:i,from:null};
-    if(slot&&left()[slot.dataset.k])drag.from={k:slot.dataset.k};
-    else if(!slot&&i!=null&&put[i]!=='.')drag.from={i,k:put[i]};
-    S.setPointerCapture(e.pointerId);
-  });
-  S.addEventListener('pointermove',e=>{
-    if(!drag||e.pointerId!==drag.id||!drag.from)return;
-    if(!drag.ghost){
-      if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<9)return;
-      sel=drag.from;paint();drag.ghost=document.createElement('div');drag.ghost.className='ghost';drag.ghost.innerHTML=draw(drag.from.k,false);
-      drag.ghost.style.width=drag.ghost.style.height=geo.cell+'px';S.append(drag.ghost);
-    }
-    const r=S.getBoundingClientRect(),c=geo.cell;
-    drag.ghost.style.transform=`translate(${e.clientX-r.left-c/2}px,${e.clientY-r.top-c*.8}px)`;
-    const at=spotAt(e.clientX,e.clientY);spots.forEach((s,i)=>s.classList.toggle('over',i===at&&lv.b[i]==='.'));
-  });
-  const end=e=>{
-    if(!drag||e.pointerId!==drag.id)return;
-    const d=drag;drag=null;d.ghost?.remove();
-    if(Kit.over)return;
-    if(d.ghost){sel=null;const at=spotAt(e.clientX,e.clientY);return e.type==='pointercancel'?paint():move(d.from,at)}
-    if(e.type==='pointercancel')return;
-    if(d.slot)tapSlot(d.slot);
-    else if(d.i!=null)tapSpot(d.i);
-    else if(sel?.i!=null&&e.clientY-S.getBoundingClientRect().top>geo.jb)move(sel,null);
-    else if(sel){sel=null;Kit.say('');paint()}
-  };
-  S.addEventListener('pointerup',end);S.addEventListener('pointercancel',end);
-  // keyboard and screen reader presses arrive as clicks without a pointer
-  S.addEventListener('click',e=>{if(e.detail||Kit.over)return;const b=e.target.closest('.spot,.slot');if(b)b.dataset.k?tapSlot(b.dataset.k):tapSpot(+b.dataset.i)});
-};
+        const listen = () => {
+          const S = Kit.stage;
+          S.addEventListener('pointerdown', (e) => {
+            if (Kit.over || drag || e.target.closest('.card')) return;
+            const slot = e.target.closest('.slot'),
+              i = spotAt(e.clientX, e.clientY);
+            drag = {
+              id: e.pointerId,
+              x: e.clientX,
+              y: e.clientY,
+              slot: slot?.dataset.k,
+              i: slot ? null : i,
+              from: null,
+            };
+            if (slot && left()[slot.dataset.k]) drag.from = { k: slot.dataset.k };
+            else if (!slot && i != null && put[i] !== '.') drag.from = { i, k: put[i] };
+            S.setPointerCapture(e.pointerId);
+          });
+          S.addEventListener('pointermove', (e) => {
+            if (!drag || e.pointerId !== drag.id || !drag.from) return;
+            if (!drag.ghost) {
+              if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 9) return;
+              sel = drag.from;
+              paint();
+              drag.ghost = document.createElement('div');
+              drag.ghost.className = 'ghost';
+              drag.ghost.innerHTML = draw(drag.from.k, false);
+              drag.ghost.style.width = drag.ghost.style.height = geo.cell + 'px';
+              S.append(drag.ghost);
+            }
+            const r = S.getBoundingClientRect(),
+              c = geo.cell;
+            drag.ghost.style.transform = `translate(${e.clientX - r.left - c / 2}px,${e.clientY - r.top - c * 0.8}px)`;
+            const at = spotAt(e.clientX, e.clientY);
+            spots.forEach((s, i) => s.classList.toggle('over', i === at && lv.b[i] === '.'));
+          });
+          const end = (e) => {
+            if (!drag || e.pointerId !== drag.id) return;
+            const d = drag;
+            drag = null;
+            d.ghost?.remove();
+            if (Kit.over) return;
+            if (d.ghost) {
+              sel = null;
+              const at = spotAt(e.clientX, e.clientY);
+              return e.type === 'pointercancel' ? paint() : move(d.from, at);
+            }
+            if (e.type === 'pointercancel') return;
+            if (d.slot) tapSlot(d.slot);
+            else if (d.i != null) tapSpot(d.i);
+            else if (sel?.i != null && e.clientY - S.getBoundingClientRect().top > geo.jb) move(sel, null);
+            else if (sel) {
+              sel = null;
+              Kit.say('');
+              paint();
+            }
+          };
+          S.addEventListener('pointerup', end);
+          S.addEventListener('pointercancel', end);
+          // keyboard and screen reader presses arrive as clicks without a pointer
+          S.addEventListener('click', (e) => {
+            if (e.detail || Kit.over) return;
+            const b = e.target.closest('.spot,.slot');
+            if (b) b.dataset.k ? tapSlot(b.dataset.k) : tapSpot(+b.dataset.i);
+          });
+        };
 
-const undo=()=>{if(!past.length)return;put=[...past.pop()];sel=null;Kit.say('');store();Kit.beep(330);paint()};
-const restart=()=>{if(put.every(c=>c==='.'))return;record();put=put.map(()=>'.');sel=null;Kit.say('The shelf is full again.');store();paint()};
-// Follow a full solution that keeps everything already placed. If there is none, fix one thing toward the known solution.
-const hint=()=>{
-  const L=left(),rest=kinds.flatMap(k=>Array(L[k]).fill(k)),r=solveBoard(now().join(''),lv.w,rest,1,25000),goal=r.out[0]??lv.s;
-  const order=kinds.flatMap(k=>[...goal].map((c,i)=>c===k&&lv.b[i]==='.'&&put[i]!==k?i:-1).filter(i=>i>=0));
-  const to=order[0];if(to==null)return;
-  const k=goal[to],i=put.findIndex((c,j)=>c===k&&goal[j]!==k),from=L[k]?{k}:{i,k};
-  move(from,to);if(Kit.over)return;
-  sel=null;paint();spots[to].classList.add('flash');
-  const name=nameOf(k).toLowerCase();
-  Kit.say(r.out.length?`The ${name} works here.`:r.done?`That was stuck. The ${name} works here.`:`Try the ${name} here.`);
-};
+        const undo = () => {
+          if (!past.length) return;
+          put = [...past.pop()];
+          sel = null;
+          Kit.say('');
+          store();
+          Kit.beep(330);
+          paint();
+        };
+        const restart = () => {
+          if (put.every((c) => c === '.')) return;
+          record();
+          put = put.map(() => '.');
+          sel = null;
+          Kit.say('The shelf is full again.');
+          store();
+          paint();
+        };
+        // Follow a full solution that keeps everything already placed. If there is none, fix one thing toward the known solution.
+        const hint = () => {
+          const L = left(),
+            rest = kinds.flatMap((k) => Array(L[k]).fill(k)),
+            r = solveBoard(now().join(''), lv.w, rest, 1, 25000),
+            goal = r.out[0] ?? lv.s;
+          const order = kinds.flatMap((k) =>
+            [...goal].map((c, i) => (c === k && lv.b[i] === '.' && put[i] !== k ? i : -1)).filter((i) => i >= 0),
+          );
+          const to = order[0];
+          if (to == null) return;
+          const k = goal[to],
+            i = put.findIndex((c, j) => c === k && goal[j] !== k),
+            from = L[k] ? { k } : { i, k };
+          move(from, to);
+          if (Kit.over) return;
+          sel = null;
+          paint();
+          spots[to].classList.add('flash');
+          const name = nameOf(k).toLowerCase();
+          Kit.say(
+            r.out.length
+              ? `The ${name} works here.`
+              : r.done
+                ? `That was stuck. The ${name} works here.`
+                : `Try the ${name} here.`,
+          );
+        };
 
-Kit.init({id:'terrarium',title:'Terrarium',levels:LEVELS.length,
-  how:['Put everything from the shelf into the jar. Each plant must get exactly the light and water on its tag.',
-    'A lamp shines along its row and column until something tall is in the way. A dish waters the 4 spaces beside it.',
-    'Tap something, then tap a space, or drag it.'],
-  tools:[{id:'undo',label:'Undo',on:undo},{id:'restart',label:'Restart',on:restart},{id:'hint',label:'Hint',on:hint}],
-  start(n,state){if(!this.ready){this.ready=true;listen()}start(n,state)},
-  resize(){if(!lv)return;drag=null;refit();if(Kit.over)Kit.stage.querySelectorAll('.turf').forEach(t=>t.classList.add('on'))},
-  solve(){
-    Kit.stage.querySelector('.card')?.remove();restart();sel=null;
-    [...lv.s].forEach((c,i)=>{if(c==='.'||lv.b[i]!=='.')return;if(!(sel&&sel.k===c))tapSlot(c);tapSpot(i)});
-  }
-});
-}</script></body></html>
+        Kit.init({
+          id: 'terrarium',
+          title: 'Terrarium',
+          levels: LEVELS.length,
+          how: [
+            'Put everything from the shelf into the jar. Each plant must get exactly the light and water on its tag.',
+            'A lamp shines along its row and column until something tall is in the way. A dish waters the 4 spaces beside it.',
+            'Tap something, then tap a space, or drag it.',
+          ],
+          tools: [
+            { id: 'undo', label: 'Undo', on: undo },
+            { id: 'restart', label: 'Restart', on: restart },
+            { id: 'hint', label: 'Hint', on: hint },
+          ],
+          start(n, state) {
+            if (!this.ready) {
+              this.ready = true;
+              listen();
+            }
+            start(n, state);
+          },
+          resize() {
+            if (!lv) return;
+            drag = null;
+            refit();
+            if (Kit.over) Kit.stage.querySelectorAll('.turf').forEach((t) => t.classList.add('on'));
+          },
+          solve() {
+            Kit.stage.querySelector('.card')?.remove();
+            restart();
+            sel = null;
+            [...lv.s].forEach((c, i) => {
+              if (c === '.' || lv.b[i] !== '.') return;
+              if (!(sel && sel.k === c)) tapSlot(c);
+              tapSpot(i);
+            });
+          },
+        });
+      }
+    </script>
+  </body>
+</html>

@@ -1,64 +1,260 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Word ladder</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&display=swap">
-<link rel="stylesheet" href="../kit.css">
-<style>
-/* A treehouse in a coral blossom tree. Light comes from the upper left. */
-:root{--bg:#17525c;--panel:#0d3640;--ink:#fff4d9;--accent:#ffc93c;--accent-ink:#3a1a24;--font:Grandstander,ui-rounded,"Trebuchet MS",sans-serif;
-  --sky:#93d8d3;--coral:#f2737f;--bark:#5b2d38;--wood:#c07a45;--wood-dark:#8a4c31;--board:#fff0cc;--board-edge:#d9b98a;--dark:#3a1a24}
-#stage{border-radius:20px;background:var(--bg)}
-#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
-#k-msg{white-space:nowrap} /* one line, so the stage never changes size during play */
-@media(max-width:310px){#k-msg{font-size:14px;padding:2px 6px}}
-#pupils{transition:transform .2s}
-.happy{display:none}
-.won .happy{display:block}
-.won .awake{display:none}
-.window{fill:#33202f;transition:fill .3s}
-.won .window{fill:#ffe27a}
-.won #raccoon{animation:hop .45s ease-out}
-@keyframes hop{40%{transform:translateY(-9px)}}
-.row{position:absolute;display:flex;justify-content:center;font-weight:800;line-height:1;color:var(--dark)}
-.row>*{display:grid;place-items:center;flex:none;padding-top:.12em}
-/* the sign with the target word */
-#sign{background:var(--accent);border-radius:7px;box-shadow:0 4px 0 #c98a1d,inset 0 2px 0 #ffe08a}
-/* rungs already climbed: one plank each */
-.past{background:var(--wood);color:#fff6e0;border-radius:6px;box-shadow:0 4px 0 var(--wood-dark),inset 0 2px 0 #d99660;touch-action:manipulation}
-.past.hint{outline:4px solid var(--accent)}
-/* the rung in play: a plank carrying letter boards */
-.now{background:var(--wood);border-radius:8px;box-shadow:0 5px 0 var(--wood-dark),inset 0 2px 0 #d99660;align-items:center}
-.tile span{display:grid;place-items:center;width:calc(100% - 4px);height:100%;padding-top:.12em;border-radius:9px;background:var(--board);box-shadow:0 4px 0 var(--board-edge);transition:transform .12s;position:relative}
-.tile{padding:0!important;font-weight:800;color:var(--dark)}
-.tile.ok span{background:var(--accent);box-shadow:0 4px 0 #c98a1d}
-.tile.ok span::after{content:"";position:absolute;left:28%;right:28%;bottom:9%;height:3px;border-radius:2px;background:var(--dark)}
-.tile.sel span{transform:translateY(-6px);background:#fff;box-shadow:0 0 0 4px var(--coral),0 10px 0 2px var(--dark)}
-.shake{animation:shake .32s}
-@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
-/* wasp nests: words that are out of bounds */
-#nests{position:absolute;display:flex;justify-content:center;gap:8px}
-.nest{display:flex;align-items:center;gap:5px;height:28px;padding:3px 12px 0 8px;border-radius:9px 9px 15px 15px;font-weight:800;font-size:15px;color:#33202f;
-  background:repeating-linear-gradient(#e6dccb 0 5px,#d3c4ae 5px 9px);box-shadow:0 3px 0 #9b8a78}
-.nest svg{width:22px;height:20px;margin-top:-4px}
-.nest s{text-decoration-thickness:2px}
-/* on a short stage the nests sit on the wall, left and right of the raccoon */
-#nests.onwall{gap:78px}
-#nests.onwall .nest{height:24px;padding-top:2px;font-size:14px}
-#nests.onwall .nest:only-child{margin-right:152px}
-/* letter keys */
-#keys{position:absolute;display:flex;flex-direction:column}
-#keys div{flex:1;min-height:0;display:flex;justify-content:center}
-.key{height:100%;padding:2px 1.5px 5px;font-weight:800;font-size:20px;line-height:1;color:var(--dark);touch-action:manipulation}
-.key span{display:grid;place-items:center;height:100%;padding-top:.12em;border-radius:8px;background:var(--board);box-shadow:0 3px 0 #06242b}
-.key:active span{transform:translateY(2px);box-shadow:0 1px 0 #06242b}
-.key.hint span{background:var(--accent);box-shadow:0 0 0 3px #fff}
-</style></head>
-<body><script src="../kit.js"></script><script>{
-/* ---------- levels: start word, target word, then any words blocked by wasp nests ----------
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Word ladder</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&display=swap" />
+    <link rel="stylesheet" href="../kit.css" />
+    <style>
+      /* A treehouse in a coral blossom tree. Light comes from the upper left. */
+      :root {
+        --bg: #17525c;
+        --panel: #0d3640;
+        --ink: #fff4d9;
+        --accent: #ffc93c;
+        --accent-ink: #3a1a24;
+        --font: Grandstander, ui-rounded, 'Trebuchet MS', sans-serif;
+        --sky: #93d8d3;
+        --coral: #f2737f;
+        --bark: #5b2d38;
+        --wood: #c07a45;
+        --wood-dark: #8a4c31;
+        --board: #fff0cc;
+        --board-edge: #d9b98a;
+        --dark: #3a1a24;
+      }
+      #stage {
+        border-radius: 20px;
+        background: var(--bg);
+      }
+      #scene {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      #k-msg {
+        white-space: nowrap;
+      } /* one line, so the stage never changes size during play */
+      @media (max-width: 310px) {
+        #k-msg {
+          font-size: 14px;
+          padding: 2px 6px;
+        }
+      }
+      #pupils {
+        transition: transform 0.2s;
+      }
+      .happy {
+        display: none;
+      }
+      .won .happy {
+        display: block;
+      }
+      .won .awake {
+        display: none;
+      }
+      .window {
+        fill: #33202f;
+        transition: fill 0.3s;
+      }
+      .won .window {
+        fill: #ffe27a;
+      }
+      .won #raccoon {
+        animation: hop 0.45s ease-out;
+      }
+      @keyframes hop {
+        40% {
+          transform: translateY(-9px);
+        }
+      }
+      .row {
+        position: absolute;
+        display: flex;
+        justify-content: center;
+        font-weight: 800;
+        line-height: 1;
+        color: var(--dark);
+      }
+      .row > * {
+        display: grid;
+        place-items: center;
+        flex: none;
+        padding-top: 0.12em;
+      }
+      /* the sign with the target word */
+      #sign {
+        background: var(--accent);
+        border-radius: 7px;
+        box-shadow:
+          0 4px 0 #c98a1d,
+          inset 0 2px 0 #ffe08a;
+      }
+      /* rungs already climbed: one plank each */
+      .past {
+        background: var(--wood);
+        color: #fff6e0;
+        border-radius: 6px;
+        box-shadow:
+          0 4px 0 var(--wood-dark),
+          inset 0 2px 0 #d99660;
+        touch-action: manipulation;
+      }
+      .past.hint {
+        outline: 4px solid var(--accent);
+      }
+      /* the rung in play: a plank carrying letter boards */
+      .now {
+        background: var(--wood);
+        border-radius: 8px;
+        box-shadow:
+          0 5px 0 var(--wood-dark),
+          inset 0 2px 0 #d99660;
+        align-items: center;
+      }
+      .tile span {
+        display: grid;
+        place-items: center;
+        width: calc(100% - 4px);
+        height: 100%;
+        padding-top: 0.12em;
+        border-radius: 9px;
+        background: var(--board);
+        box-shadow: 0 4px 0 var(--board-edge);
+        transition: transform 0.12s;
+        position: relative;
+      }
+      .tile {
+        padding: 0 !important;
+        font-weight: 800;
+        color: var(--dark);
+      }
+      .tile.ok span {
+        background: var(--accent);
+        box-shadow: 0 4px 0 #c98a1d;
+      }
+      .tile.ok span::after {
+        content: '';
+        position: absolute;
+        left: 28%;
+        right: 28%;
+        bottom: 9%;
+        height: 3px;
+        border-radius: 2px;
+        background: var(--dark);
+      }
+      .tile.sel span {
+        transform: translateY(-6px);
+        background: #fff;
+        box-shadow:
+          0 0 0 4px var(--coral),
+          0 10px 0 2px var(--dark);
+      }
+      .shake {
+        animation: shake 0.32s;
+      }
+      @keyframes shake {
+        20%,
+        60% {
+          transform: translateX(-7px);
+        }
+        40%,
+        80% {
+          transform: translateX(7px);
+        }
+      }
+      /* wasp nests: words that are out of bounds */
+      #nests {
+        position: absolute;
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+      }
+      .nest {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        height: 28px;
+        padding: 3px 12px 0 8px;
+        border-radius: 9px 9px 15px 15px;
+        font-weight: 800;
+        font-size: 15px;
+        color: #33202f;
+        background: repeating-linear-gradient(#e6dccb 0 5px, #d3c4ae 5px 9px);
+        box-shadow: 0 3px 0 #9b8a78;
+      }
+      .nest svg {
+        width: 22px;
+        height: 20px;
+        margin-top: -4px;
+      }
+      .nest s {
+        text-decoration-thickness: 2px;
+      }
+      /* on a short stage the nests sit on the wall, left and right of the raccoon */
+      #nests.onwall {
+        gap: 78px;
+      }
+      #nests.onwall .nest {
+        height: 24px;
+        padding-top: 2px;
+        font-size: 14px;
+      }
+      #nests.onwall .nest:only-child {
+        margin-right: 152px;
+      }
+      /* letter keys */
+      #keys {
+        position: absolute;
+        display: flex;
+        flex-direction: column;
+      }
+      #keys div {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        justify-content: center;
+      }
+      .key {
+        height: 100%;
+        padding: 2px 1.5px 5px;
+        font-weight: 800;
+        font-size: 20px;
+        line-height: 1;
+        color: var(--dark);
+        touch-action: manipulation;
+      }
+      .key span {
+        display: grid;
+        place-items: center;
+        height: 100%;
+        padding-top: 0.12em;
+        border-radius: 8px;
+        background: var(--board);
+        box-shadow: 0 3px 0 #06242b;
+      }
+      .key:active span {
+        transform: translateY(2px);
+        box-shadow: 0 1px 0 #06242b;
+      }
+      .key.hint span {
+        background: var(--accent);
+        box-shadow: 0 0 0 3px #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <script src="../kit.js"></script>
+    <script>
+      {
+        /* ---------- levels: start word, target word, then any words blocked by wasp nests ----------
    Ordered by a measured score: shortest ladder + log2(steps a simulated player needs, who
    prefers moves that match the target). The first 3-, 4- and 5-letter levels and the first
    nest are placed a little below the curve because each brings something new. */
-const LEVELS=`
+        const LEVELS = `
 rat cat
 pig pen
 hat cap
@@ -110,10 +306,13 @@ write story shore stone
 pine tree
 train truck tract
 beach shell
-small giant`.trim().split('\n').map(l=>l.split(' '));
+small giant`
+          .trim()
+          .split('\n')
+          .map((l) => l.split(' '));
 
-/* Words a hint may suggest and that every shortest ladder can be built from. */
-const COMMON=`
+        /* Words a hint may suggest and that every shortest ladder can be built from. */
+        const COMMON = `
 ace act add ado ads age ago aid aim air ale all amp and ant any ape apt arc are ark arm art ash ask ate awe axe aye bad bag ban bar bat bay bed bee
 beg bet bid big bin bit boa bob bog boo bop bow box boy bra bud bug bun bus but buy bye cab cad cam can cap car cat chi cod con cop cot cow cry cub
 cue cup cut dab dad dam day dew did die dig dim din dip doe dog dos dot dry dub due dug duo dye ear eat eel egg ego elf elk elm end era err eve eye
@@ -256,8 +455,8 @@ warns wasps waste watch water watts waved waves wears weary weave wedge weeds we
 whiff while whine whips white whole whoop whose widen wider widow width wield wills winds windy wines wings wiped wipes wired wires wiser witch witty
 wives woken woman women woods woody words works world worms worry worse worst worth would wound woven wraps wrath wreck wrist write wrong wrote yacht
 yards years yeast yells yield young yours youth zebra zoned zones`;
-/* Less common words that are also accepted. */
-const ALSO=`
+        /* Less common words that are also accepted. */
+        const ALSO = `
 aah aba abb aft aga aha ail ain ais ait ala alb alp ami ana ane arb asp auk avo awl baa bah bap bel ben bey bib bis biz bod brr bub bur caw cay cha
 cig cob cog coo coy coz cru cud cur dah dak dap daw deb den dey dis dit dob doc don dor dow dud duh dun eau ebb ecu eek eke ell els emo ems emu eon
 ere erg eta ewe fab fax fay fen fer feu fey fez fib fie fob fop gab gad gam gan gar gat git gnu goa gob hae hag hap haw hep hew hex hie hin hmm hob
@@ -395,162 +594,291 @@ wiles wilts wimps wimpy wince winch wined winks wiper wises wisps wispy wolfs wo
 wring writs wroth wrung wryer wryly xenon xerox xylem yabby yahoo yakka yanks yarns yawns yeahs yearn yelps yeses yikes yodel yogis yoked yokel yokes
 yolks youse yowls yucca yucky yummy zacks zaire zeros zests zilch zincs zippy zonal zooms`;
 
-const NOTES={
-  1:'Tap the R, then tap C on the keys.',
-  2:'Each step has to make a real word.',
-  3:'Yellow letters match the sign.',
-  6:'These words have four letters.',
-  15:'These words have five letters.'};
+        const NOTES = {
+          1: 'Tap the R, then tap C on the keys.',
+          2: 'Each step has to make a real word.',
+          3: 'Yellow letters match the sign.',
+          6: 'These words have four letters.',
+          15: 'These words have five letters.',
+        };
 
-const list=s=>s.trim().split(/\s+/);
-const common=new Set(list(COMMON)),known=new Set([...common,...list(ALSO)]);
-const swap=(w,i,c)=>w.slice(0,i)+c+w.slice(i+1);
-/* Words that differ in one letter share a pattern such as "c_ld". */
-const byPattern=new Map();
-for(const w of known)for(let i=0;i<w.length;i++){
-  const p=swap(w,i,'_');
-  byPattern.has(p)?byPattern.get(p).push(w):byPattern.set(p,[w]);
-}
-const neighbors=w=>[...w].flatMap((_,i)=>byPattern.get(swap(w,i,'_'))).filter(v=>v!==w);
-const up=w=>w.toUpperCase();
-const steps=n=>n===1?'1 step':n+' steps';
+        const list = (s) => s.trim().split(/\s+/);
+        const common = new Set(list(COMMON)),
+          known = new Set([...common, ...list(ALSO)]);
+        const swap = (w, i, c) => w.slice(0, i) + c + w.slice(i + 1);
+        /* Words that differ in one letter share a pattern such as "c_ld". */
+        const byPattern = new Map();
+        for (const w of known)
+          for (let i = 0; i < w.length; i++) {
+            const p = swap(w, i, '_');
+            byPattern.has(p) ? byPattern.get(p).push(w) : byPattern.set(p, [w]);
+          }
+        const neighbors = (w) => [...w].flatMap((_, i) => byPattern.get(swap(w, i, '_'))).filter((v) => v !== w);
+        const up = (w) => w.toUpperCase();
+        const steps = (n) => (n === 1 ? '1 step' : n + ' steps');
 
-let target,nests,rungs,past,sel,hinted,best,shownTop=[];
-const word=()=>rungs[rungs.length-1];
+        let target,
+          nests,
+          rungs,
+          past,
+          sel,
+          hinted,
+          best,
+          shownTop = [];
+        const word = () => rungs[rungs.length - 1];
 
-/* Distance to the target for every word that can reach it, using only words in `dict`. */
-function distances(dict){
-  const d=new Map([[target,0]]),queue=[target];
-  for(const w of queue)for(const v of neighbors(w)){
-    if(dict.has(v)&&!nests.includes(v)&&!d.has(v)){d.set(v,d.get(w)+1);queue.push(v)}
-  }
-  return d;
-}
-/* The next word on a shortest ladder from w, through common words when there is such a ladder. */
-function nextWord(w){
-  for(const dict of[common,known]){
-    const d=distances(dict);
-    let bestWord=null;
-    for(const v of neighbors(w))if(d.has(v)&&(!bestWord||d.get(v)<d.get(bestWord)))bestWord=v;
-    if(bestWord)return bestWord;
-  }
-}
+        /* Distance to the target for every word that can reach it, using only words in `dict`. */
+        function distances(dict) {
+          const d = new Map([[target, 0]]),
+            queue = [target];
+          for (const w of queue)
+            for (const v of neighbors(w)) {
+              if (dict.has(v) && !nests.includes(v) && !d.has(v)) {
+                d.set(v, d.get(w) + 1);
+                queue.push(v);
+              }
+            }
+          return d;
+        }
+        /* The next word on a shortest ladder from w, through common words when there is such a ladder. */
+        function nextWord(w) {
+          for (const dict of [common, known]) {
+            const d = distances(dict);
+            let bestWord = null;
+            for (const v of neighbors(w)) if (d.has(v) && (!bestWord || d.get(v) < d.get(bestWord))) bestWord = v;
+            if (bestWord) return bestWord;
+          }
+        }
 
-/* ---------- moves ---------- */
-const save=()=>Kit.save({rungs,past:past.slice(-40)});
-function change(next){past.push(rungs);rungs=next;sel=-1;hinted=null;save();draw(true)}
+        /* ---------- moves ---------- */
+        const save = () => Kit.save({ rungs, past: past.slice(-40) });
+        function change(next) {
+          past.push(rungs);
+          rungs = next;
+          sel = -1;
+          hinted = null;
+          save();
+          draw(true);
+        }
 
-function tapTile(i){
-  if(Kit.over)return;
-  if(sel===i)return; // tapping the chosen letter again keeps it, and any hint, as it is
-  sel=i;hinted=null;Kit.beep(420,.05);draw();
-  Kit.say(`Choose a letter to replace the ${up(word()[i])}.`);
-}
-function tapKey(c){
-  if(Kit.over)return;
-  if(sel<0){Kit.say('Tap a letter in the word first.');return shake()}
-  const v=swap(word(),sel,c);
-  if(v===word())return Kit.say(`That letter is already ${up(c)}.`);
-  if(nests.includes(v)){Kit.say(`${up(v)} has a wasp nest.`);return shake(c)}
-  if(!known.has(v)){Kit.say(`${up(v)} is not in the word list.`);return shake(c)}
-  const seen=rungs.indexOf(v);
-  if(seen>=0){change(rungs.slice(0,seen+1));return Kit.say(`Back down to ${up(v)}.`)}
-  Kit.say('');Kit.beep(440+rungs.length*40,.1);
-  change([...rungs,v]);
-  if(v===target)finish();
-}
-function climbDown(i){
-  if(Kit.over)return;
-  change(rungs.slice(0,i+1));Kit.beep(330,.1);
-  Kit.say(`Back down to ${up(word())}.`);
-}
-function finish(){
-  const n=rungs.length-1;
-  Kit.stage.classList.add('won');
-  Kit.win(`${up(rungs[0])} to ${up(target)} in ${steps(n)}. `+(n>best?`The shortest ladder takes ${best}.`:'No ladder is shorter.'),'You made it up!');
-}
-function undo(){
-  if(!past.length)return;
-  rungs=past.pop();sel=-1;hinted=null;save();Kit.say('');draw(true);
-}
-function restart(){if(rungs.length>1){change([rungs[0]]);Kit.say('')}}
+        function tapTile(i) {
+          if (Kit.over) return;
+          if (sel === i) return; // tapping the chosen letter again keeps it, and any hint, as it is
+          sel = i;
+          hinted = null;
+          Kit.beep(420, 0.05);
+          draw();
+          Kit.say(`Choose a letter to replace the ${up(word()[i])}.`);
+        }
+        function tapKey(c) {
+          if (Kit.over) return;
+          if (sel < 0) {
+            Kit.say('Tap a letter in the word first.');
+            return shake();
+          }
+          const v = swap(word(), sel, c);
+          if (v === word()) return Kit.say(`That letter is already ${up(c)}.`);
+          if (nests.includes(v)) {
+            Kit.say(`${up(v)} has a wasp nest.`);
+            return shake(c);
+          }
+          if (!known.has(v)) {
+            Kit.say(`${up(v)} is not in the word list.`);
+            return shake(c);
+          }
+          const seen = rungs.indexOf(v);
+          if (seen >= 0) {
+            change(rungs.slice(0, seen + 1));
+            return Kit.say(`Back down to ${up(v)}.`);
+          }
+          Kit.say('');
+          Kit.beep(440 + rungs.length * 40, 0.1);
+          change([...rungs, v]);
+          if (v === target) finish();
+        }
+        function climbDown(i) {
+          if (Kit.over) return;
+          change(rungs.slice(0, i + 1));
+          Kit.beep(330, 0.1);
+          Kit.say(`Back down to ${up(word())}.`);
+        }
+        function finish() {
+          const n = rungs.length - 1;
+          Kit.stage.classList.add('won');
+          Kit.win(
+            `${up(rungs[0])} to ${up(target)} in ${steps(n)}. ` +
+              (n > best ? `The shortest ladder takes ${best}.` : 'No ladder is shorter.'),
+            'You made it up!',
+          );
+        }
+        function undo() {
+          if (!past.length) return;
+          rungs = past.pop();
+          sel = -1;
+          hinted = null;
+          save();
+          Kit.say('');
+          draw(true);
+        }
+        function restart() {
+          if (rungs.length > 1) {
+            change([rungs[0]]);
+            Kit.say('');
+          }
+        }
 
-/* First press points at the letter to change, second press at the key to use. */
-function hint(){
-  const w=word(),v=nextWord(w),i=[...w].findIndex((c,k)=>c!==v[k]),rung=rungs.indexOf(v);
-  if(rung>=0){sel=-1;hinted={rung};draw();return Kit.say(`Go back down to ${up(v)}.`)}
-  if(hinted?.word===w&&sel===i){hinted.key=v[i];draw();return Kit.say(`Change ${up(w[i])} to ${up(v[i])} to make ${up(v)}.`)}
-  sel=i;hinted={word:w};draw();Kit.say(`Change the ${up(w[i])}. Hint again for more.`);
-}
+        /* First press points at the letter to change, second press at the key to use. */
+        function hint() {
+          const w = word(),
+            v = nextWord(w),
+            i = [...w].findIndex((c, k) => c !== v[k]),
+            rung = rungs.indexOf(v);
+          if (rung >= 0) {
+            sel = -1;
+            hinted = { rung };
+            draw();
+            return Kit.say(`Go back down to ${up(v)}.`);
+          }
+          if (hinted?.word === w && sel === i) {
+            hinted.key = v[i];
+            draw();
+            return Kit.say(`Change ${up(w[i])} to ${up(v[i])} to make ${up(v)}.`);
+          }
+          sel = i;
+          hinted = { word: w };
+          draw();
+          Kit.say(`Change the ${up(w[i])}. Hint again for more.`);
+        }
 
-/* ---------- drawing ---------- */
-const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-let box; // where everything goes, in stage pixels
+        /* ---------- drawing ---------- */
+        const reduced = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+        let box; // where everything goes, in stage pixels
 
-function measure(){
-  const W=Kit.stage.clientWidth,H=Kit.stage.clientHeight,n=target.length,side=W>H*1.55;
-  const keysW=side?Math.min(W*.53,480):Math.min(W-4,560),rowH=side?Math.min(62,(H-20)/3):Math.max(34,Math.min(56,H*.112)),keysH=rowH*3+2;
-  const z={w:side?W-keysW-8:W,h:side?H:H-keysH-4};                       // the part with the tree
-  const pitch=Math.min(66,(z.w-44)/n,z.h*.27),small=z.h<270,tall=Math.min(pitch,z.h*(small?.21:.25),58);
-  const signH=Math.round(tall*.92),pastH=Math.max(28,Math.min(38,z.h*.11));
-  const head=z.h<215?(nests.length?27:20):Math.min(210,z.h*(small?.23:.3));                            // room above the sign for the house
-  const under=head+signH+(small?8:nests.length?42:12);                           // highest place for the rung in play
-  const gap=small?3:8;                                                  // between rungs
-  box={W,H,side,small,gap,z,n,cx:z.w/2,pitch,tall,signH,pastH,head,under,keysW,keysH,rowH,ground:z.h-(side?14:6)};
-}
+        function measure() {
+          const W = Kit.stage.clientWidth,
+            H = Kit.stage.clientHeight,
+            n = target.length,
+            side = W > H * 1.55;
+          const keysW = side ? Math.min(W * 0.53, 480) : Math.min(W - 4, 560),
+            rowH = side ? Math.min(62, (H - 20) / 3) : Math.max(34, Math.min(56, H * 0.112)),
+            keysH = rowH * 3 + 2;
+          const z = { w: side ? W - keysW - 8 : W, h: side ? H : H - keysH - 4 }; // the part with the tree
+          const pitch = Math.min(66, (z.w - 44) / n, z.h * 0.27),
+            small = z.h < 270,
+            tall = Math.min(pitch, z.h * (small ? 0.21 : 0.25), 58);
+          const signH = Math.round(tall * 0.92),
+            pastH = Math.max(28, Math.min(38, z.h * 0.11));
+          const head = z.h < 215 ? (nests.length ? 27 : 20) : Math.min(210, z.h * (small ? 0.23 : 0.3)); // room above the sign for the house
+          const under = head + signH + (small ? 8 : nests.length ? 42 : 12); // highest place for the rung in play
+          const gap = small ? 3 : 8; // between rungs
+          box = {
+            W,
+            H,
+            side,
+            small,
+            gap,
+            z,
+            n,
+            cx: z.w / 2,
+            pitch,
+            tall,
+            signH,
+            pastH,
+            head,
+            under,
+            keysW,
+            keysH,
+            rowH,
+            ground: z.h - (side ? 14 : 6),
+          };
+        }
 
-function draw(moved){
-  const b=box,{cx,n,pitch}=b,w=word(),last=rungs.length-1;
-  const rowStyle=(top,h,extra)=>`left:${cx-(n*pitch+extra)/2}px;width:${n*pitch+extra}px;top:${top}px;height:${h}px;`;
-  const step=b.pastH+b.gap,first=b.tall+b.gap+3; // first: from the top of the rung in play to the next one down
-  const top=Math.max(b.under,b.ground-first-last*step);
-  let html='';const tops=[];
-  for(let i=last-1;i>=0;i--){
-    const y=top+first+(last-1-i)*step;
-    if(y+b.pastH>b.ground+3)break;
-    tops[i]=y;
-    html+=`<button class="row past ${hinted?.rung===i?'hint':''}" data-rung="${i}" aria-label="Climb back down to ${rungs[i]}" style="${rowStyle(y,b.pastH,26)}font-size:${b.pastH*.72}px">${[...rungs[i]].map(c=>`<span style="width:${pitch}px;height:100%">${up(c)}</span>`).join('')}</button>`;
-  }
-  tops[last]=top;
-  html+=`<div class="row now" data-rung="${last}" style="${rowStyle(top+b.tall*.16,b.tall*.7,30)}font-size:${b.tall*.7}px">${[...w].map((c,i)=>`<button class="tile ${c===target[i]?'ok':''} ${sel===i?'sel':''}" data-i="${i}" aria-pressed="${sel===i}" aria-label="Letter ${i+1}, ${c}${c===target[i]?', matches the sign':''}" style="width:${pitch}px;height:${b.tall}px"><span>${up(c)}</span></button>`).join('')}</div>`;
-  const layer=Kit.stage.querySelector('#rungs');
-  layer.innerHTML=html;
-  if(moved&&!reduced())layer.querySelectorAll('.row').forEach(e=>{
-    const i=+e.dataset.rung,from=shownTop[i];
-    if(from===undefined)e.animate([{transform:'translateY(-22px)',opacity:0},{transform:'none',opacity:1}],{duration:200,easing:'ease-out'});
-    else if(from!==tops[i])e.animate([{transform:`translateY(${from-tops[i]}px)`},{transform:'none'}],{duration:200,easing:'ease-out'});
-  });
-  shownTop=tops;
-  Kit.stage.querySelectorAll('.key').forEach(k=>k.classList.toggle('hint',hinted?.key===k.dataset.c));
-  // the raccoon looks at the letter in play
-  const look=sel<0?0:(sel-(n-1)/2)/n*7;
-  Kit.stage.querySelector('#pupils').style.transform=`translate(${look}px,1px)`;
-  Kit.tool('undo').disabled=!past.length;
-  Kit.tool('restart').disabled=rungs.length<2;
-  Kit.stat(innerWidth>=560&&innerHeight<=480?steps(last):`${steps(last)}, shortest ${best}`); // sideways, the level box is narrow
-}
+        function draw(moved) {
+          const b = box,
+            { cx, n, pitch } = b,
+            w = word(),
+            last = rungs.length - 1;
+          const rowStyle = (top, h, extra) =>
+            `left:${cx - (n * pitch + extra) / 2}px;width:${n * pitch + extra}px;top:${top}px;height:${h}px;`;
+          const step = b.pastH + b.gap,
+            first = b.tall + b.gap + 3; // first: from the top of the rung in play to the next one down
+          const top = Math.max(b.under, b.ground - first - last * step);
+          let html = '';
+          const tops = [];
+          for (let i = last - 1; i >= 0; i--) {
+            const y = top + first + (last - 1 - i) * step;
+            if (y + b.pastH > b.ground + 3) break;
+            tops[i] = y;
+            html += `<button class="row past ${hinted?.rung === i ? 'hint' : ''}" data-rung="${i}" aria-label="Climb back down to ${rungs[i]}" style="${rowStyle(y, b.pastH, 26)}font-size:${b.pastH * 0.72}px">${[...rungs[i]].map((c) => `<span style="width:${pitch}px;height:100%">${up(c)}</span>`).join('')}</button>`;
+          }
+          tops[last] = top;
+          html += `<div class="row now" data-rung="${last}" style="${rowStyle(top + b.tall * 0.16, b.tall * 0.7, 30)}font-size:${b.tall * 0.7}px">${[...w].map((c, i) => `<button class="tile ${c === target[i] ? 'ok' : ''} ${sel === i ? 'sel' : ''}" data-i="${i}" aria-pressed="${sel === i}" aria-label="Letter ${i + 1}, ${c}${c === target[i] ? ', matches the sign' : ''}" style="width:${pitch}px;height:${b.tall}px"><span>${up(c)}</span></button>`).join('')}</div>`;
+          const layer = Kit.stage.querySelector('#rungs');
+          layer.innerHTML = html;
+          if (moved && !reduced())
+            layer.querySelectorAll('.row').forEach((e) => {
+              const i = +e.dataset.rung,
+                from = shownTop[i];
+              if (from === undefined)
+                e.animate(
+                  [
+                    { transform: 'translateY(-22px)', opacity: 0 },
+                    { transform: 'none', opacity: 1 },
+                  ],
+                  { duration: 200, easing: 'ease-out' },
+                );
+              else if (from !== tops[i])
+                e.animate([{ transform: `translateY(${from - tops[i]}px)` }, { transform: 'none' }], {
+                  duration: 200,
+                  easing: 'ease-out',
+                });
+            });
+          shownTop = tops;
+          Kit.stage.querySelectorAll('.key').forEach((k) => k.classList.toggle('hint', hinted?.key === k.dataset.c));
+          // the raccoon looks at the letter in play
+          const look = sel < 0 ? 0 : ((sel - (n - 1) / 2) / n) * 7;
+          Kit.stage.querySelector('#pupils').style.transform = `translate(${look}px,1px)`;
+          Kit.tool('undo').disabled = !past.length;
+          Kit.tool('restart').disabled = rungs.length < 2;
+          Kit.stat(innerWidth >= 560 && innerHeight <= 480 ? steps(last) : `${steps(last)}, shortest ${best}`); // sideways, the level box is narrow
+        }
 
-/* Shows the refused letter for a moment, then puts the old one back. */
-function shake(c){
-  Kit.beep(190,.12);
-  const row=Kit.stage.querySelector('.now');
-  row.classList.remove('shake');void row.offsetWidth;row.classList.add('shake');
-  if(!c)return;
-  const face=row.children[sel].firstChild,old=up(word()[sel]);
-  face.textContent=up(c);setTimeout(()=>{face.textContent=old},550);
-}
+        /* Shows the refused letter for a moment, then puts the old one back. */
+        function shake(c) {
+          Kit.beep(190, 0.12);
+          const row = Kit.stage.querySelector('.now');
+          row.classList.remove('shake');
+          void row.offsetWidth;
+          row.classList.add('shake');
+          if (!c) return;
+          const face = row.children[sel].firstChild,
+            old = up(word()[sel]);
+          face.textContent = up(c);
+          setTimeout(() => {
+            face.textContent = old;
+          }, 550);
+        }
 
-const WASP='<svg viewBox="0 0 22 20" aria-hidden="true"><g fill="#fff" stroke="#33202f" stroke-width="1.3"><ellipse cx="9" cy="5" rx="3" ry="5" transform="rotate(-25 9 5)"/><ellipse cx="14" cy="5" rx="3" ry="5" transform="rotate(20 14 5)"/></g><ellipse cx="11" cy="13" rx="8.500" ry="5" fill="#ffc93c" stroke="#33202f" stroke-width="1.500"/><path d="M8.500 8.500v9M12.500 8.500v9" stroke="#33202f" stroke-width="2.200"/><circle cx="16.500" cy="12" r="1.200" fill="#33202f"/></svg>';
+        const WASP =
+          '<svg viewBox="0 0 22 20" aria-hidden="true"><g fill="#fff" stroke="#33202f" stroke-width="1.3"><ellipse cx="9" cy="5" rx="3" ry="5" transform="rotate(-25 9 5)"/><ellipse cx="14" cy="5" rx="3" ry="5" transform="rotate(20 14 5)"/></g><ellipse cx="11" cy="13" rx="8.500" ry="5" fill="#ffc93c" stroke="#33202f" stroke-width="1.500"/><path d="M8.500 8.500v9M12.500 8.500v9" stroke="#33202f" stroke-width="2.200"/><circle cx="16.500" cy="12" r="1.200" fill="#33202f"/></svg>';
 
-/* Blossom: dark, middle and light layers of the same lumps, shifted toward the light. */
-function blossom(x,y,r){
-  const lumps=[[-.9,.15,.55],[-.35,-.35,.7],[.4,-.3,.65],[.95,.2,.5],[0,.3,.75]];
-  const layer=(fill,dx,dy,k)=>`<g fill="${fill}">${lumps.map(([a,b,c])=>`<circle cx="${x+a*r+dx*r}" cy="${y+b*r+dy*r}" r="${c*r*k}"/>`).join('')}</g>`;
-  return layer('#c94d66',.06,.12,1)+layer('#f2737f',0,0,.96)+layer('#ffa39f',-.12,-.16,.55);
-}
+        /* Blossom: dark, middle and light layers of the same lumps, shifted toward the light. */
+        function blossom(x, y, r) {
+          const lumps = [
+            [-0.9, 0.15, 0.55],
+            [-0.35, -0.35, 0.7],
+            [0.4, -0.3, 0.65],
+            [0.95, 0.2, 0.5],
+            [0, 0.3, 0.75],
+          ];
+          const layer = (fill, dx, dy, k) =>
+            `<g fill="${fill}">${lumps.map(([a, b, c]) => `<circle cx="${x + a * r + dx * r}" cy="${y + b * r + dy * r}" r="${c * r * k}"/>`).join('')}</g>`;
+          return layer('#c94d66', 0.06, 0.12, 1) + layer('#f2737f', 0, 0, 0.96) + layer('#ffa39f', -0.12, -0.16, 0.55);
+        }
 
-function raccoon(x,y,s){ // y is the top edge of the sign, which hides everything below it
-  return `<g transform="translate(${x} ${y}) scale(${s})"><g id="raccoon">
+        function raccoon(x, y, s) {
+          // y is the top edge of the sign, which hides everything below it
+          return `<g transform="translate(${x} ${y}) scale(${s})"><g id="raccoon">
     <path d="M-27-31l-3-17 17 7zM27-31l3-17-17 7z" fill="#6d6670"/><path d="M-24-34l-2-9 9 4zM24-34l2-9-9 4z" fill="#f2b5ad"/>
     <path d="M-36-8C-34-34-18-43 0-43S34-34 36-8L24 8h-48z" fill="#9c949c"/><path d="M-6-43q6 10 12 0l-2 22h-8z" fill="#6d6670"/>
     <path d="M-34-17q14-14 30-4l-4 13q-14 6-26 1zM34-17Q20-31 4-21l4 13q14 6 26 1z" fill="#33202f"/>
@@ -558,89 +886,134 @@ function raccoon(x,y,s){ // y is the top edge of the sign, which hides everythin
     <ellipse cy="-4" rx="12" ry="10" fill="#fff4e4"/><path d="M-5-10h10l-5 6z" fill="#33202f"/>
     <g class="awake"><circle cx="-17" cy="-15" r="6" fill="#fff"/><circle cx="17" cy="-15" r="6" fill="#fff"/><g id="pupils" fill="#1c0f18"><circle cx="-17" cy="-15" r="3.400"/><circle cx="17" cy="-15" r="3.400"/></g></g>
     <path class="happy" d="M-22-13q5-7 10 0M12-13q5-7 10 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g></g>`;
-}
+        }
 
-function scene(){
-  const {W,H,z,cx,n,pitch,head,signH,tall,side}=box,signW=n*pitch+30;
-  const house=Math.min(z.w-24,signW+34),hx=cx-house/2,deck=head+signH;
-  const s=Math.max(.56,Math.min(1.25,head/70)),roofY=Math.min(head*.42,70),big=head>45;
-  const trunk=Math.min(z.w*.44,190),ropeL=cx-n*pitch/2-6,ropeR=cx+n*pitch/2+6,gy=side?z.h-16:z.h-8;
-  const planks=Array.from({length:Math.ceil(house/26)},(_,i)=>`<path d="M${hx+i*26} ${roofY}V${deck}" stroke="#a5603b" stroke-width="2"/>`).join('');
-  const r=Math.max(34,Math.min(92,z.w*.16+head*.12));
-  const winW=Math.min(house*.7,s*104),winTop=Math.max(roofY+7,head-s*58);
-  return `<svg id="scene" viewBox="0 0 ${W} ${H}" aria-hidden="true">
+        function scene() {
+          const { W, H, z, cx, n, pitch, head, signH, tall, side } = box,
+            signW = n * pitch + 30;
+          const house = Math.min(z.w - 24, signW + 34),
+            hx = cx - house / 2,
+            deck = head + signH;
+          const s = Math.max(0.56, Math.min(1.25, head / 70)),
+            roofY = Math.min(head * 0.42, 70),
+            big = head > 45;
+          const trunk = Math.min(z.w * 0.44, 190),
+            ropeL = cx - (n * pitch) / 2 - 6,
+            ropeR = cx + (n * pitch) / 2 + 6,
+            gy = side ? z.h - 16 : z.h - 8;
+          const planks = Array.from(
+            { length: Math.ceil(house / 26) },
+            (_, i) => `<path d="M${hx + i * 26} ${roofY}V${deck}" stroke="#a5603b" stroke-width="2"/>`,
+          ).join('');
+          const r = Math.max(34, Math.min(92, z.w * 0.16 + head * 0.12));
+          const winW = Math.min(house * 0.7, s * 104),
+            winTop = Math.max(roofY + 7, head - s * 58);
+          return `<svg id="scene" viewBox="0 0 ${W} ${H}" aria-hidden="true">
     <path d="M0 0h${W}v${H}H0z" fill="#93d8d3"/>
-    <circle cx="${W*.1}" cy="${z.h*.46}" r="${Math.min(46,z.h*.12)}" fill="#fff4d9"/>
-    <path d="M0 ${z.h*.74}Q${W*.2} ${z.h*.6} ${W*.45} ${z.h*.75}T${W} ${z.h*.66}V${H}H0z" fill="#5fb8b0"/>
-    <path d="M0 ${z.h*.88}Q${W*.3} ${z.h*.76} ${W*.6} ${z.h*.88}T${W} ${z.h*.82}V${H}H0z" fill="#3b8f8d"/>
-    <path d="M${cx-trunk*.42} 0h${trunk*.84}q0 ${z.h*.6} ${trunk*.24} ${z.h}h-${trunk*1.32}q${trunk*.24}-${z.h*.4} ${trunk*.24}-${z.h}z" fill="#5b2d38"/>
-    <path d="M${cx-trunk*.42} 0h${trunk*.2}q0 ${z.h*.6}-${trunk*.06} ${z.h}h-${trunk*.38}q${trunk*.24}-${z.h*.4} ${trunk*.24}-${z.h}z" fill="#7a4049"/>
-    <path d="M${cx} ${deck+20}L${hx-18} ${deck-16}M${cx} ${deck+20}L${hx+house+18} ${deck-16}" stroke="#5b2d38" stroke-width="${Math.max(9,trunk*.1)}" stroke-linecap="round"/>
-    ${blossom(z.w*.06,deck*.5,r)}${blossom(z.w*.94,deck*.42,r*1.05)}${big?blossom(cx,2,r*1.3):''}
-    <path d="M${hx} ${roofY}h${house}V${deck}h-${house}z" fill="#b56a41"/>${planks}<path d="M${hx+house} ${roofY}V${deck}h-9V${roofY}z" fill="#8a4c31"/>
-    <rect class="window" x="${cx-winW/2}" y="${winTop}" width="${winW}" height="${head-winTop+8}" rx="6" stroke="#fff0cc" stroke-width="4"/>
-    ${big?`<path d="M${hx-14} ${roofY+6}L${cx} ${Math.max(6,roofY-52)}L${hx+house+14} ${roofY+6}z" fill="#1f6f78"/><path d="M${hx-14} ${roofY+6}L${cx} ${Math.max(6,roofY-52)}l0 10L${hx+8} ${roofY+6}z" fill="#3f9aa0"/><path d="M${hx-14} ${roofY+3}h${house+28}v7h-${house+28}z" fill="#124a53"/>`:`<path d="M${hx-10} -2h${house+20}v8h-${house+20}z" fill="#1f6f78"/>`}
-    ${raccoon(cx,head+2,s)}
+    <circle cx="${W * 0.1}" cy="${z.h * 0.46}" r="${Math.min(46, z.h * 0.12)}" fill="#fff4d9"/>
+    <path d="M0 ${z.h * 0.74}Q${W * 0.2} ${z.h * 0.6} ${W * 0.45} ${z.h * 0.75}T${W} ${z.h * 0.66}V${H}H0z" fill="#5fb8b0"/>
+    <path d="M0 ${z.h * 0.88}Q${W * 0.3} ${z.h * 0.76} ${W * 0.6} ${z.h * 0.88}T${W} ${z.h * 0.82}V${H}H0z" fill="#3b8f8d"/>
+    <path d="M${cx - trunk * 0.42} 0h${trunk * 0.84}q0 ${z.h * 0.6} ${trunk * 0.24} ${z.h}h-${trunk * 1.32}q${trunk * 0.24}-${z.h * 0.4} ${trunk * 0.24}-${z.h}z" fill="#5b2d38"/>
+    <path d="M${cx - trunk * 0.42} 0h${trunk * 0.2}q0 ${z.h * 0.6}-${trunk * 0.06} ${z.h}h-${trunk * 0.38}q${trunk * 0.24}-${z.h * 0.4} ${trunk * 0.24}-${z.h}z" fill="#7a4049"/>
+    <path d="M${cx} ${deck + 20}L${hx - 18} ${deck - 16}M${cx} ${deck + 20}L${hx + house + 18} ${deck - 16}" stroke="#5b2d38" stroke-width="${Math.max(9, trunk * 0.1)}" stroke-linecap="round"/>
+    ${blossom(z.w * 0.06, deck * 0.5, r)}${blossom(z.w * 0.94, deck * 0.42, r * 1.05)}${big ? blossom(cx, 2, r * 1.3) : ''}
+    <path d="M${hx} ${roofY}h${house}V${deck}h-${house}z" fill="#b56a41"/>${planks}<path d="M${hx + house} ${roofY}V${deck}h-9V${roofY}z" fill="#8a4c31"/>
+    <rect class="window" x="${cx - winW / 2}" y="${winTop}" width="${winW}" height="${head - winTop + 8}" rx="6" stroke="#fff0cc" stroke-width="4"/>
+    ${big ? `<path d="M${hx - 14} ${roofY + 6}L${cx} ${Math.max(6, roofY - 52)}L${hx + house + 14} ${roofY + 6}z" fill="#1f6f78"/><path d="M${hx - 14} ${roofY + 6}L${cx} ${Math.max(6, roofY - 52)}l0 10L${hx + 8} ${roofY + 6}z" fill="#3f9aa0"/><path d="M${hx - 14} ${roofY + 3}h${house + 28}v7h-${house + 28}z" fill="#124a53"/>` : `<path d="M${hx - 10} -2h${house + 20}v8h-${house + 20}z" fill="#1f6f78"/>`}
+    ${raccoon(cx, head + 2, s)}
     <path d="M${ropeL} ${deck}V${gy}M${ropeR} ${deck}V${gy}" stroke="#7d4b34" stroke-width="7"/><path d="M${ropeL} ${deck}V${gy}M${ropeR} ${deck}V${gy}" stroke="#f3cf95" stroke-width="4" stroke-dasharray="7 2"/>
-    <path d="M${hx-12} ${deck-5}h${house+24}v10h-${house+24}z" fill="#8a4c31"/><path d="M${hx-12} ${deck-5}h${house+24}v3h-${house+24}z" fill="#d99660"/>
-    <g fill="#f3cf95"><rect x="${ropeL-6}" y="${deck-7}" width="12" height="13" rx="4"/><rect x="${ropeR-6}" y="${deck-7}" width="12" height="13" rx="4"/></g>
-    <path d="${side?`M0 ${gy}Q${z.w*.5} ${gy-10} ${z.w+6} ${gy}V${H}H0z`:`M0 ${gy}Q${W*.5} ${gy-12} ${W} ${gy}V${H}H0z`}" fill="#17525c"/>
-    ${side?`<path d="M${z.w+2} 0H${W}V${H}H${z.w+2}z" fill="#17525c"/>`:''}
+    <path d="M${hx - 12} ${deck - 5}h${house + 24}v10h-${house + 24}z" fill="#8a4c31"/><path d="M${hx - 12} ${deck - 5}h${house + 24}v3h-${house + 24}z" fill="#d99660"/>
+    <g fill="#f3cf95"><rect x="${ropeL - 6}" y="${deck - 7}" width="12" height="13" rx="4"/><rect x="${ropeR - 6}" y="${deck - 7}" width="12" height="13" rx="4"/></g>
+    <path d="${side ? `M0 ${gy}Q${z.w * 0.5} ${gy - 10} ${z.w + 6} ${gy}V${H}H0z` : `M0 ${gy}Q${W * 0.5} ${gy - 12} ${W} ${gy}V${H}H0z`}" fill="#17525c"/>
+    ${side ? `<path d="M${z.w + 2} 0H${W}V${H}H${z.w + 2}z" fill="#17525c"/>` : ''}
   </svg>`;
-}
+        }
 
-function build(){
-  measure();
-  const b=box,{cx,n,pitch}=b,signW=n*pitch+24;
-  // A narrow stage cannot hold ten keys in a row, so it gets three rows of nine in alphabetical order.
-  const rows=b.keysW/10<28?['abcdefghi','jklmnopqr','stuvwxyz']:['qwertyuiop','asdfghjkl','zxcvbnm'];
-  const keyW=b.keysW/rows[0].length;
-  shownTop=[];
-  Kit.stage.innerHTML=scene()+
-    `<div class="row" id="sign" role="img" aria-label="Target word: ${target}" style="left:${cx-signW/2}px;width:${signW}px;top:${b.head}px;height:${b.signH-7}px;font-size:${b.tall*.7}px">${[...target].map(c=>`<span style="width:${pitch}px;height:100%">${up(c)}</span>`).join('')}</div>`+
-    `<div id="nests" class="${b.small?'onwall':''}" style="left:0;width:${b.z.w}px;top:${b.small?b.head-27:b.head+b.signH+5}px">${nests.map(w=>`<div class="nest" aria-label="${w} is blocked by a wasp nest">${WASP}<s>${up(w)}</s></div>`).join('')}</div>`+
-    `<div id="rungs"></div>`+
-    `<div id="keys" style="width:${b.keysW}px;height:${b.keysH}px;${b.side?`left:${b.z.w+6}px;top:${(b.H-b.keysH)/2}px`:`left:${(b.W-b.keysW)/2}px;bottom:0`}">${rows.map(r=>`<div>${[...r].map(c=>`<button class="key" data-c="${c}" aria-label="${c}" style="width:${keyW}px"><span>${up(c)}</span></button>`).join('')}</div>`).join('')}</div>`;
-  draw();
-}
+        function build() {
+          measure();
+          const b = box,
+            { cx, n, pitch } = b,
+            signW = n * pitch + 24;
+          // A narrow stage cannot hold ten keys in a row, so it gets three rows of nine in alphabetical order.
+          const rows =
+            b.keysW / 10 < 28 ? ['abcdefghi', 'jklmnopqr', 'stuvwxyz'] : ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+          const keyW = b.keysW / rows[0].length;
+          shownTop = [];
+          Kit.stage.innerHTML =
+            scene() +
+            `<div class="row" id="sign" role="img" aria-label="Target word: ${target}" style="left:${cx - signW / 2}px;width:${signW}px;top:${b.head}px;height:${b.signH - 7}px;font-size:${b.tall * 0.7}px">${[...target].map((c) => `<span style="width:${pitch}px;height:100%">${up(c)}</span>`).join('')}</div>` +
+            `<div id="nests" class="${b.small ? 'onwall' : ''}" style="left:0;width:${b.z.w}px;top:${b.small ? b.head - 27 : b.head + b.signH + 5}px">${nests.map((w) => `<div class="nest" aria-label="${w} is blocked by a wasp nest">${WASP}<s>${up(w)}</s></div>`).join('')}</div>` +
+            `<div id="rungs"></div>` +
+            `<div id="keys" style="width:${b.keysW}px;height:${b.keysH}px;${b.side ? `left:${b.z.w + 6}px;top:${(b.H - b.keysH) / 2}px` : `left:${(b.W - b.keysW) / 2}px;bottom:0`}">${rows.map((r) => `<div>${[...r].map((c) => `<button class="key" data-c="${c}" aria-label="${c}" style="width:${keyW}px"><span>${up(c)}</span></button>`).join('')}</div>`).join('')}</div>`;
+          draw();
+        }
 
-function tapped(e){
-  const b=e.target.closest('button');
-  if(!b||!Kit.stage.contains(b))return;
-  if(b.dataset.c)tapKey(b.dataset.c);
-  else if(b.dataset.i)tapTile(+b.dataset.i);
-  else if(b.dataset.rung)climbDown(+b.dataset.rung);
-}
+        function tapped(e) {
+          const b = e.target.closest('button');
+          if (!b || !Kit.stage.contains(b)) return;
+          if (b.dataset.c) tapKey(b.dataset.c);
+          else if (b.dataset.i) tapTile(+b.dataset.i);
+          else if (b.dataset.rung) climbDown(+b.dataset.rung);
+        }
 
-Kit.init({id:'wordladder',title:'Word ladder',levels:LEVELS.length,
-  how:['Climb from the bottom word to the word on the treehouse sign. Each rung changes one letter, and every rung has to be a real word.',
-    'Tap a letter, then tap its replacement on the keys. Tap a lower rung to climb back down to it.',
-    'From level 14 on, some words have a wasp nest and cannot be used.'],
-  tools:[{id:'undo',label:'Undo',on:undo},{id:'restart',label:'Restart',on:restart},{id:'hint',label:'Hint',on:hint}],
-  start(level,state){
-    let first;[first,target,...nests]=LEVELS[level-1];
-    Kit.stage.onclick=tapped;Kit.stage.classList.remove('won');
-    best=distances(known).get(first);
-    rungs=state?.rungs||[first];past=state?.past||[];sel=-1;hinted=null;
-    build();
-    if(rungs.length<2)Kit.say(nests.length>1?`${nests.map(up).join(' and ')} have wasp nests.`:nests.length?`${up(nests[0])} has a wasp nest.`:NOTES[level]||'');
-  },
-  resize(){if(Kit.stage.clientWidth!==box.W||Kit.stage.clientHeight!==box.H)build()},
-  solve(){
-    while(!Kit.over){
-      const w=word(),v=nextWord(w),i=[...w].findIndex((c,k)=>c!==v[k]);
-      if(sel!==i)tapTile(i);
-      tapKey(v[i]);
-    }
-  }});
+        Kit.init({
+          id: 'wordladder',
+          title: 'Word ladder',
+          levels: LEVELS.length,
+          how: [
+            'Climb from the bottom word to the word on the treehouse sign. Each rung changes one letter, and every rung has to be a real word.',
+            'Tap a letter, then tap its replacement on the keys. Tap a lower rung to climb back down to it.',
+            'From level 14 on, some words have a wasp nest and cannot be used.',
+          ],
+          tools: [
+            { id: 'undo', label: 'Undo', on: undo },
+            { id: 'restart', label: 'Restart', on: restart },
+            { id: 'hint', label: 'Hint', on: hint },
+          ],
+          start(level, state) {
+            let first;
+            [first, target, ...nests] = LEVELS[level - 1];
+            Kit.stage.onclick = tapped;
+            Kit.stage.classList.remove('won');
+            best = distances(known).get(first);
+            rungs = state?.rungs || [first];
+            past = state?.past || [];
+            sel = -1;
+            hinted = null;
+            build();
+            if (rungs.length < 2)
+              Kit.say(
+                nests.length > 1
+                  ? `${nests.map(up).join(' and ')} have wasp nests.`
+                  : nests.length
+                    ? `${up(nests[0])} has a wasp nest.`
+                    : NOTES[level] || '',
+              );
+          },
+          resize() {
+            if (Kit.stage.clientWidth !== box.W || Kit.stage.clientHeight !== box.H) build();
+          },
+          solve() {
+            while (!Kit.over) {
+              const w = word(),
+                v = nextWord(w),
+                i = [...w].findIndex((c, k) => c !== v[k]);
+              if (sel !== i) tapTile(i);
+              tapKey(v[i]);
+            }
+          },
+        });
 
-/* A real keyboard also works: letters, arrows to choose a letter, Backspace to undo. */
-addEventListener('keydown',e=>{
-  if(Kit.over||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('.k-veil:not([hidden])'))return;
-  const n=target.length;
-  if(/^[a-z]$/i.test(e.key))tapKey(e.key.toLowerCase());
-  else if(e.key==='ArrowRight')tapTile((sel+1)%n);
-  else if(e.key==='ArrowLeft')tapTile(sel<=0?n-1:sel-1);
-  else if(e.key==='Backspace')undo();
-});
-}</script></body></html>
+        /* A real keyboard also works: letters, arrows to choose a letter, Backspace to undo. */
+        addEventListener('keydown', (e) => {
+          if (Kit.over || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.k-veil:not([hidden])')) return;
+          const n = target.length;
+          if (/^[a-z]$/i.test(e.key)) tapKey(e.key.toLowerCase());
+          else if (e.key === 'ArrowRight') tapTile((sel + 1) % n);
+          else if (e.key === 'ArrowLeft') tapTile(sel <= 0 ? n - 1 : sel - 1);
+          else if (e.key === 'Backspace') undo();
+        });
+      }
+    </script>
+  </body>
+</html>

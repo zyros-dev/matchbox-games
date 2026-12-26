@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Emoji phrases</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#c8242d" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cabin:wght@600;700&family=Caveat+Brush&display=swap"
+    />
+    <link rel="stylesheet" href="../kit.css" />
+    <style>
+      /* A red postbox with an airmail card standing in its slot. The pictures are postage stamps on the card. */
+      :root {
+        color-scheme: dark;
+        --bg: #c8242d;
+        --panel: #1d2b5a;
+        --ink: #f2f8fb;
+        --accent: #bfe0f2;
+        --accent-ink: #1d2b5a;
+        --font: Cabin, 'Gill Sans', system-ui, sans-serif;
+        --hand: 'Caveat Brush', 'Segoe Print', 'Comic Sans MS', cursive;
+        --paper: #dcecf5;
+        --pen: #1f3a8a;
+        --rule: #6f93b3;
+        --cast: #8d1219;
+        --recess: #a3161f;
+      }
+      body {
+        font-weight: 600;
+        background: linear-gradient(90deg, #d8323a 0 9%, var(--bg) 9% 86%, #b31c26 86%);
+      }
+      .kb {
+        box-shadow: 0 3px 0 var(--cast);
+      }
+      #k-tools .kb:active,
+      #k-top .kb:active {
+        transform: translateY(2px);
+        box-shadow: 0 1px 0 var(--cast);
+      }
+      #k-lvl b,
+      .k-veil h2,
+      .k-go {
+        font-weight: 700;
+      }
+      .k-veil h2 {
+        font-family: var(--hand);
+        font-weight: 400;
+        font-size: 38px;
+      }
+
+      .window,
+      .slot,
+      .bank {
+        position: absolute;
+      }
+      .window {
+        overflow: hidden;
+      }
+      .card {
+        position: absolute;
+        left: 4px;
+        right: 4px;
+        top: 4px;
+        bottom: 0;
+        border-radius: 6px 6px 0 0;
+        padding: 8px 6px 0;
+        background: repeating-linear-gradient(
+          115deg,
+          #c8242d 0 12px,
+          var(--paper) 12px 20px,
+          #1f3a8a 20px 32px,
+          var(--paper) 32px 40px
+        );
+      }
+      .paper {
+        height: 100%;
+        padding-bottom: 7px;
+        background: var(--paper);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-evenly;
+        color: var(--pen);
+      }
+      .card.sent {
+        transform: translateY(105%);
+        transition: transform 0.45s 0.45s cubic-bezier(0.6, 0, 0.9, 0.5);
+      }
+      .slot {
+        border-radius: 8px;
+        background: #3a070b;
+        box-shadow:
+          0 3px 0 #e4626a,
+          inset 0 3px 0 #1c0305;
+      }
+
+      .stamps {
+        position: relative;
+        display: flex;
+        justify-content: center;
+      }
+      .lift {
+        filter: drop-shadow(1px 2px 0 #8fb0c6);
+      }
+      .stamp {
+        --r: 3px;
+        position: relative;
+        background: #fff;
+        padding: calc(var(--r) * 2);
+        display: block;
+        -webkit-mask:
+          linear-gradient(#000 0 0) no-repeat 50% / calc(100% - 2 * var(--r)) calc(100% - 2 * var(--r)),
+          radial-gradient(farthest-side, #000 96%, #0000) 0 0 / calc(2 * var(--r)) calc(2 * var(--r)) round;
+        mask:
+          linear-gradient(#000 0 0) no-repeat 50% / calc(100% - 2 * var(--r)) calc(100% - 2 * var(--r)),
+          radial-gradient(farthest-side, #000 96%, #0000) 0 0 / calc(2 * var(--r)) calc(2 * var(--r)) round;
+      }
+      .stamp i {
+        height: 100%;
+        display: grid;
+        place-items: center;
+        font-style: normal;
+        line-height: 1;
+        font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+      }
+      .stamp svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        fill: none;
+        stroke: #c8242d;
+        stroke-width: 5.5;
+        stroke-linecap: round;
+      }
+      .postmark {
+        position: absolute;
+        overflow: visible;
+        pointer-events: none;
+        animation: thump 0.28s cubic-bezier(0.3, 0, 0.4, 1.4) both;
+      }
+      .postmark * {
+        fill: none;
+        stroke: #14213f;
+        stroke-width: 3.5;
+      }
+      .postmark text {
+        fill: #14213f;
+        stroke: #dcecf5;
+        stroke-width: 5;
+        paint-order: stroke;
+        font: 700 21px var(--font);
+        text-anchor: middle;
+      }
+      @keyframes thump {
+        from {
+          transform: scale(1.9) rotate(-14deg);
+          opacity: 0;
+        }
+      }
+
+      .words {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        font-family: var(--hand);
+      }
+      .line {
+        display: flex;
+      }
+      .small {
+        display: grid;
+        place-items: center;
+        line-height: 1;
+        white-space: nowrap;
+      }
+      .word {
+        display: flex;
+        position: relative;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      .word.now {
+        background: #fff;
+        box-shadow: 0 0 0 2px #fff;
+      }
+      .cell {
+        position: relative;
+        display: grid;
+        place-items: center;
+        line-height: 1;
+      }
+      .cell::after {
+        content: '';
+        position: absolute;
+        left: 8%;
+        right: 8%;
+        bottom: 2px;
+        height: 3px;
+        border-radius: 2px;
+        background: var(--rule);
+      }
+      .cell.next::after {
+        background: #c8242d;
+        height: 5px;
+      }
+      .cell.hinted::before {
+        content: '';
+        position: absolute;
+        width: 6px;
+        height: 6px;
+        top: 0;
+        right: 1px;
+        border-radius: 50%;
+        background: #c8242d;
+      }
+      .word.done .cell::after {
+        opacity: 0;
+      }
+      .word.done .cell.new {
+        animation: write 0.3s both;
+      }
+      .word.bad {
+        animation: shake 0.3s;
+      }
+      .word.bad .cell::after {
+        height: 5px;
+        background: repeating-linear-gradient(90deg, #c8242d 0 4px, #0000 4px 7px);
+      }
+      @keyframes write {
+        40% {
+          transform: translateY(-14%) scale(1.12);
+        }
+      }
+      @keyframes shake {
+        25% {
+          transform: translateX(-5px);
+        }
+        60% {
+          transform: translateX(5px);
+        }
+      }
+
+      .bank {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-content: center;
+      }
+      .tile {
+        border-radius: 9px;
+        background: linear-gradient(#fff 0 86%, #aac6d8 86%);
+        color: var(--panel);
+        font-weight: 700;
+        box-shadow: 0 2px 0 var(--cast);
+        display: grid;
+        place-items: center;
+        padding-bottom: 3px;
+        line-height: 1;
+      }
+      .tile:active {
+        transform: translateY(2px);
+        box-shadow: none;
+      }
+      .tile.used {
+        background: var(--recess);
+        box-shadow: inset 0 3px 0 var(--cast);
+        color: #0000;
+        cursor: default;
+        transform: none;
+      }
+    </style>
+  </head>
+  <body>
+    <script src="../kit.js"></script>
+    <script>
+      {
+        // Pictures (x = crossed out), saying (CAPITALS are written by the player), and what it means.
+        // Sorted by the number of letters to write plus 3.2 times how indirect the pictures are (1 to 5).
+        const LEVELS = [
+          ['🍰 😌', 'a piece of CAKE', 'Something very easy to do.'],
+          ['👂 👂 👂', "I'm all EARS", "I'm listening closely."],
+          ['🌧️ 🐱 🐶', 'raining CATS and DOGS', 'It is pouring outside.'],
+          ['💰 💪 🦵', 'it costs an ARM and a LEG', 'The price is far too high.'],
+          ['🐷 ✈️', 'when PIGS FLY', 'It is never going to happen.'],
+          ['⚓ 🏊', 'SINK or SWIM', 'You must manage by yourself or fail.'],
+          ['🔵 🌕', 'once in a BLUE MOON', 'Very rarely.'],
+          ['🍎 👁️', 'the APPLE of my EYE', 'The person I am fondest of.'],
+          ['🌙 🦉', 'a NIGHT OWL', 'Someone who likes to stay up late.'],
+          ['🔨 🧊', 'BREAK the ICE', 'Get strangers talking to each other.'],
+          ['🥶 🦶', 'get COLD FEET', 'Lose your nerve at the last minute.'],
+          ['☁️ 9️⃣', 'on CLOUD NINE', 'Extremely happy.'],
+          ['🍒 🔝', 'the CHERRY on TOP', 'A small extra that finishes something good.'],
+          ['👊 🌾', 'HIT the HAY', 'Go to bed.'],
+          ['🐍 🌿', 'a SNAKE in the GRASS', 'A person who only pretends to be your friend.'],
+          ['🛋️ 🥔', 'a COUCH POTATO', 'Someone who sits watching television all day.'],
+          ['2️⃣ 💃', 'it takes TWO to TANGO', 'Both people share the blame.'],
+          ['⏰ 🕊️', 'TIME FLIES', 'The hours seem to pass quickly.'],
+          ['❤️ 🙈', 'LOVE is BLIND', 'You miss the faults of someone you adore.'],
+          ['🐟 x💧', 'a FISH out of WATER', 'Someone who feels awkward in a strange place.'],
+          ['✋ 🐎 🐎', 'HOLD your HORSES', 'Wait a moment and be patient.'],
+          ['💰 🗣️', 'MONEY TALKS', 'Being rich gets you what you want.'],
+          ['💚 👍', 'a GREEN THUMB', 'A talent for growing plants.'],
+          ['🎹 👂', 'PLAY it by EAR', 'Decide what to do as you go along.'],
+          ['🔥 🌉', 'BURN your BRIDGES', 'Leave in a way that rules out coming back.'],
+          ['⚰️ 🪓', 'BURY the HATCHET', 'Make peace after a quarrel.'],
+          ['x🤕 x💪', 'no PAIN no GAIN', 'You only improve if you put up with some discomfort.'],
+          ['👁️ 🌀', 'the EYE of the STORM', 'A calm spot in the middle of trouble.'],
+          ['🐘 🛋️', 'the ELEPHANT in the ROOM', 'An awkward subject nobody will mention.'],
+          ['🥈 🎻', 'play SECOND FIDDLE', 'Be less important than someone else.'],
+          ['🌾 🧂', 'take it with a GRAIN of SALT', "Don't fully believe what you hear."],
+          ['🆘 🔔', 'SAVED by the BELL', 'Rescued just in time.'],
+          ['👜 💨 🐈', 'let the CAT OUT of the BAG', 'Give away a secret by mistake.'],
+          ['🌅 🐦 🐛', 'the EARLY BIRD catches the WORM', 'Arrive first and you get the best chance.'],
+          ['🥚 🥚 🥚 ☝️ 🧺', "don't put all your EGGS in ONE BASKET", "Don't risk everything on a single plan."],
+          ['🔝 🧊 ⛰️', 'the TIP of the ICEBERG', 'A small part of a much larger problem.'],
+          ['💉 🌾', 'a NEEDLE in a HAYSTACK', 'Something nearly impossible to find.'],
+          ['🔨 💅 👤', 'HIT the NAIL on the HEAD', 'Say exactly the right thing.'],
+          ['👇 🌦️', 'UNDER the WEATHER', 'Feeling a bit ill.'],
+          ['🐂 🍽️ 🏪', 'a BULL in a CHINA SHOP', 'A clumsy person among delicate things.'],
+          ['🐦 🐦 🥌', 'KILL two BIRDS with one STONE', 'Get two jobs done in one go.'],
+          ['x👩‍⚖️ 📕', "don't JUDGE a BOOK by its COVER", 'Looks can mislead you.'],
+          ['💵 x🌱 🌳', "MONEY doesn't GROW on TREES", 'You have to earn what you spend.'],
+          ['👶 🥈 🥄', 'BORN with a SILVER SPOON', 'From a rich family.'],
+          ['🔥 🕛 🛢️', 'BURN the MIDNIGHT OIL', 'Work or study very late.'],
+          ['🐕 🔊 ❌ 🌳', 'BARKING up the WRONG TREE', 'Following a mistaken idea.'],
+          ['👀 🦘', 'LOOK BEFORE you LEAP', 'Think about the risks first.'],
+          ['🐺 🐑 👕', "a WOLF in SHEEP'S CLOTHING", 'Someone dangerous who seems harmless.'],
+          ['😴 🐕 🤥', 'let SLEEPING DOGS LIE', 'Leave an old quarrel alone.'],
+          ['🎹 🔁 💯', 'PRACTICE makes PERFECT', 'Do it often enough and you will get it right.'],
+          ['🏛️ 👷 x📅', "ROME wasn't BUILT in ONE DAY", 'Big jobs take a long time.'],
+          ['✨ x🥇', 'ALL that GLITTERS is not GOLD', 'Something that looks valuable may be worthless.'],
+          ['🖊️ 💪 🗡️', 'the PEN is MIGHTIER than the SWORD', 'Writing can do more than force.'],
+          ['🥤 💥 🐪', "the STRAW that BROKE the CAMEL'S BACK", 'The last small problem that made it all too much.'],
+          ['😂 🥇 💊', 'LAUGHTER is the BEST MEDICINE', 'Finding things funny helps you feel better.'],
+          ['☁️ 🥈 🧵', 'every CLOUD has a SILVER LINING', 'Something good comes out of every bad event.'],
+          ['🧐 ⚰️ 🐈', 'CURIOSITY KILLED the CAT', 'Asking too many questions can get you in trouble.'],
+          ['🐆 x🔄 🔴', "a LEOPARD can't CHANGE its SPOTS", 'People stay who they are.'],
+          [
+            'x🔢 🐔 🥚 🐣',
+            "don't COUNT your CHICKENS before they HATCH",
+            "Don't rely on something you don't have yet.",
+          ],
+          ['🏃 🔊 💬', 'ACTIONS speak LOUDER than WORDS', 'What you do matters more than what you say.'],
+          ['👨‍🍳 👩‍🍳 👨‍🍳 🤢 🍲', 'too MANY COOKS SPOIL the BROTH', 'A job goes wrong if everyone joins in.'],
+          [
+            '🐦 ✋ 🐦 🐦 🌳',
+            'a BIRD in the HAND is WORTH TWO in the BUSH',
+            "Keep what you have and don't gamble it for more.",
+          ],
+          ['🖼️ 💰 🔟 💯 🔤', 'a PICTURE is WORTH a THOUSAND words', 'One image can explain more than a long speech.'],
+          ['👀 🍲 x♨️', 'a WATCHED POT NEVER BOILS', 'Waiting feels longer if you keep checking.'],
+          ['🌹 👁️ 👤', 'BEAUTY is in the EYE of the BEHOLDER', 'People disagree about what looks good.'],
+          [
+            '🔍 🍮 😋',
+            'the PROOF of the PUDDING is in the EATING',
+            'You only know how good something is by trying it.',
+          ],
+          ['🥌 🌀 x🌿', 'a ROLLING STONE GATHERS no MOSS', 'A person who keeps moving never settles down.'],
+          [
+            'x👩‍🏫 👴 🐕 🆕 🎩',
+            "you can't TEACH an OLD DOG NEW TRICKS",
+            'It is hard to change the habits of a lifetime.',
+          ],
+          ['🌟 🧠 💭 👯', 'GREAT MINDS THINK ALIKE', 'We both had the same clever idea.'],
+          [
+            '🍷 🏠 x🤾 🥌',
+            "people in GLASS HOUSES shouldn't THROW STONES",
+            "Don't criticise others for faults you have too.",
+          ],
+          ['🚶 💨 ❤️ 📈', 'ABSENCE makes the HEART GROW FONDER', 'You like someone more when they are far away.'],
+        ];
+        const MOST_TILES = 24,
+          FIELDS = ['#8fd0e6', '#f9b4ac', '#a5d9ae', '#f8dc7c', '#c5d3e8'],
+          GROUND = ['#5fb0cc', '#ee8f86', '#79bf88', '#eebd4a', '#9db2d2'];
+        // Letters in the bank that the saying does not use: none on levels 1 to 5, then slowly up to 7.
+        const spareLetters = (level, letters) =>
+          level < 6 ? 0 : Math.min(2 + Math.floor((level - 6) / 12), MOST_TILES - letters);
+        const still = matchMedia('(prefers-reduced-motion:reduce)');
+
+        let words, cells, tiles; // the puzzle: words {text,first,size}, cells {ch,word}, tiles = letters in the bank
+        let placed, hinted, now, history; // the player's work: tile in each cell (-1 = empty), hinted cells, current word, undo
+        let hints,
+          clueShown,
+          finished,
+          run = 0,
+          el;
+
+        function build(level) {
+          const [, saying] = LEVELS[level - 1],
+            r = Kit.rng(level);
+          cells = [];
+          words = saying.split(' ').map((text) => {
+            if (text !== text.toUpperCase()) return { text, size: 0 };
+            const w = { text, first: cells.length, size: 0 };
+            for (const ch of text)
+              if (ch !== "'") {
+                cells.push({ ch, word: w });
+                w.size++;
+              }
+            return w;
+          });
+          const letters = cells.map((c) => c.ch),
+            others = [...'EATOINSRHLDUCMPGBWYFK'].filter((c) => !letters.includes(c));
+          tiles = r.shuffle(letters.concat(r.shuffle(others).slice(0, spareLetters(level, letters.length))));
+        }
+        const cellsOf = (w) => Array.from({ length: w.size }, (_, i) => w.first + i);
+        const right = (i) => placed[i] >= 0 && tiles[placed[i]] === cells[i].ch;
+        const isDone = (w) => cellsOf(w).every(right);
+        const isFull = (w) => cellsOf(w).every((i) => placed[i] >= 0);
+        const toWrite = () => words.filter((w) => w.size);
+        const nextCell = () => (now === null ? -1 : (cellsOf(words[now]).find((i) => placed[i] < 0) ?? -1));
+        const snapshot = () => history.push([placed.slice(), now]);
+        // The current word, or the first unfinished one after it if the current word is done.
+        function moveOn() {
+          if (now !== null && !isDone(words[now])) return;
+          const from = now ?? 0,
+            order = words.map((_, i) => (from + i) % words.length);
+          now = order.find((i) => words[i].size && !isDone(words[i])) ?? null;
+        }
+
+        /* ---------- moves ---------- */
+        function takeLetter(t) {
+          if (finished || placed.includes(t)) return;
+          const i = nextCell();
+          if (i < 0) return Kit.say('This word is full. Tap a letter to take it back.');
+          snapshot();
+          placed[i] = t;
+          Kit.beep(430 + (i % 8) * 25, 0.07);
+          afterMove(cells[i].word);
+        }
+        function tapWord(w, i) {
+          if (finished || isDone(w)) return;
+          const n = words.indexOf(w);
+          if (placed[i] >= 0 && !hinted.has(i)) {
+            snapshot();
+            placed[i] = -1;
+            Kit.beep(300, 0.06);
+            quiet();
+          }
+          now = n;
+          save();
+          paint();
+        }
+        function afterMove(w) {
+          let news = null;
+          if (isDone(w)) {
+            news = w;
+            Kit.beep(660, 0.14);
+            quiet();
+            moveOn();
+          } else if (isFull(w)) {
+            Kit.beep(200, 0.18);
+            Kit.say('Not right yet. Tap a letter to take it back.');
+          } else if (Kit.level > 1) quiet();
+          save();
+          paint(news, isFull(w) && !isDone(w) ? w : null);
+          if (toWrite().every(isDone)) finish();
+        }
+        function undo() {
+          if (finished) return;
+          if (!history.length) return Kit.say('There is nothing to undo.');
+          [placed, now] = history.pop();
+          quiet();
+          save();
+          paint();
+        }
+        function restart() {
+          if (finished) return;
+          placed = placed.map((t, i) => (hinted.has(i) ? t : -1));
+          history = [];
+          now = null;
+          moveOn();
+          Kit.say(hinted.size ? 'Cleared. Letters from hints stay.' : '');
+          save();
+          paint();
+        }
+        // Puts one correct letter into the current word, moving wrong letters out of the way.
+        function giveLetter() {
+          if (finished) return;
+          moveOn();
+          const w = words[now],
+            i = cellsOf(w).find((i) => !right(i)),
+            ch = cells[i].ch;
+          let t = tiles.findIndex((c, k) => c === ch && !placed.includes(k));
+          if (t < 0) {
+            const from = placed.findIndex((k, j) => k >= 0 && tiles[k] === ch && !right(j));
+            t = placed[from];
+            placed[from] = -1;
+          }
+          placed[i] = t;
+          hinted.add(i);
+          hints++;
+          history = [];
+          afterMove(w);
+          if (!finished) Kit.say(ch + ' is now in place.');
+        }
+        function showClue() {
+          if (!finished) {
+            clueShown = true;
+            Kit.say(LEVELS[Kit.level - 1][2]);
+            save();
+          }
+        }
+        // Clears the last message, but keeps the clue on screen once it has been asked for.
+        const quiet = () => Kit.say(clueShown ? LEVELS[Kit.level - 1][2] : '');
+        const save = () => Kit.save({ placed, now, hinted: [...hinted], hints, clueShown });
+
+        /* ---------- posting the card ---------- */
+        const postClass = () => (hints === 0 ? 'First class' : hints < 4 ? 'Second class' : 'Slow post');
+        function finish() {
+          if (finished) return;
+          finished = true;
+          const [, saying, meaning] = LEVELS[Kit.level - 1],
+            id = run;
+          const plain = saying
+            .toLowerCase()
+            .replace(/^i'm/, "I'm")
+            .replace(/^./, (c) => c.toUpperCase());
+          const used =
+            hints === 0
+              ? 'You used no hints, so it goes first class.'
+              : `You used ${hints} hint${hints > 1 ? 's' : ''}, so it goes ${hints < 4 ? 'second class' : 'by slow post'}.`;
+          const done = () => {
+            if (id === run) Kit.win(meaning + ' ' + used, plain);
+          };
+          if (still.matches) return done();
+          addPostmark();
+          el.card.classList.add('sent');
+          Kit.beep(150, 0.12);
+          setTimeout(done, 350);
+        }
+        function addPostmark() {
+          const s = el.stamps.offsetHeight * 1.02;
+          el.stamps.insertAdjacentHTML(
+            'beforeend',
+            `<svg class="postmark" viewBox="0 0 230 120" style="height:${s}px;width:${(s * 230) / 120}px;left:calc(50% - ${s * 0.55}px);top:2px">
+    <circle cx="60" cy="60" r="56"/><circle cx="60" cy="60" r="48"/><path d="M118 34q14-10 28 0t28 0 28 0 26 0M121 52q14-10 28 0t28 0 28 0 26 0M121 70q14-10 28 0t28 0 28 0 26 0M118 88q14-10 28 0t28 0 28 0 26 0"/>
+    ${postClass()
+      .split(' ')
+      .map((t, i) => `<text x="60" y="${56 + i * 24}">${t}</text>`)
+      .join('')}</svg>`,
+          );
+        }
+
+        /* ---------- drawing ---------- */
+        function draw() {
+          const [pictures] = LEVELS[Kit.level - 1];
+          const stamp = (p, i) => {
+            const no = p[0] === 'x',
+              c = (i + Kit.level) % FIELDS.length;
+            return `<span class="lift" style="transform:rotate(${[-2, 1.5, -1, 2, -1.5][i]}deg)"><span class="stamp"><i style="background:linear-gradient(${FIELDS[c]} 0 68%,${GROUND[c]} 68%)">${Kit.esc(no ? p.slice(1) : p)}</i>${no ? '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="not"><path d="M16 18L84 82M84 18L16 82"/></svg>' : ''}</span></span>`;
+          };
+          Kit.stage.innerHTML = `<div class="window"><div class="card"><div class="paper"><div class="stamps">${pictures.split(' ').map(stamp).join('')}</div><div class="words"></div></div></div></div><div class="slot"></div>
+    <div class="bank">${tiles.map((c, i) => `<button class="tile" data-t="${i}" aria-label="Letter ${c}">${c}</button>`).join('')}</div>`;
+          const q = (s) => Kit.stage.querySelector(s);
+          el = {
+            window: q('.window'),
+            card: q('.card'),
+            stamps: q('.stamps'),
+            words: q('.words'),
+            slot: q('.slot'),
+            bank: q('.bank'),
+          };
+          words.forEach((w, n) => {
+            w.el = document.createElement('div');
+            if (!w.size) {
+              w.el.className = 'small';
+              w.el.textContent = w.text.toUpperCase();
+              return;
+            }
+            w.el.className = 'word';
+            w.el.dataset.w = n;
+            let i = w.first;
+            w.el.innerHTML = [...w.text]
+              .map((c) =>
+                c === "'" ? `<span class="small mark">'</span>` : `<span class="cell" data-c="${i++}"></span>`,
+              )
+              .join('');
+          });
+          fit();
+          paint();
+        }
+
+        function paint(news, bad) {
+          const next = nextCell();
+          words.forEach((w, n) => {
+            if (!w.size) return;
+            const done = isDone(w);
+            w.el.classList.toggle('done', done);
+            w.el.classList.toggle('now', n === now && !done);
+            w.el.classList.toggle('bad', !done && isFull(w));
+            if (w === bad) {
+              w.el.style.animation = 'none';
+              w.el.offsetWidth;
+              w.el.style.animation = '';
+            }
+            w.el.querySelectorAll('.cell').forEach((c, k) => {
+              const i = +c.dataset.c;
+              c.textContent = placed[i] < 0 ? '' : tiles[placed[i]];
+              c.classList.toggle('next', i === next);
+              c.classList.toggle('hinted', hinted.has(i) && !done);
+              c.classList.toggle('new', w === news);
+              c.style.animationDelay = k * 35 + 'ms';
+            });
+          });
+          el.bank.querySelectorAll('.tile').forEach((b, i) => {
+            const u = placed.includes(i);
+            b.classList.toggle('used', u);
+            b.setAttribute('aria-disabled', u);
+          });
+          const left = placed.filter((t) => t < 0).length;
+          Kit.stat(
+            left
+              ? left + (left === 1 ? ' letter left' : ' letters left')
+              : toWrite().every(isDone)
+                ? 'Posted'
+                : 'Check the card',
+          );
+          Kit.tool('undo').disabled = !history.length;
+        }
+
+        /* ---------- fitting ---------- */
+        const SMALL = 0.46,
+          GAP = 0.5; // width of a printed letter and of a space, in cells
+        const widthOf = (w) =>
+          w.size ? w.size + (w.text.includes("'") ? 0.35 : 0) : Math.max(0.6, w.text.length * SMALL);
+        function breakLines(c, room) {
+          const lines = [];
+          let used = Infinity;
+          for (const w of words) {
+            const need = widthOf(w) * c;
+            if (used + GAP * c + need > room) {
+              lines.push([]);
+              used = need;
+            } else used += GAP * c + need;
+            if (need > room) return null;
+            lines.at(-1).push(w);
+          }
+          return lines;
+        }
+        // Biggest letters and stamps that share the card: letters may not make the stamps smaller than 1.7 cells.
+        function fitCard(W, H) {
+          const count = el.stamps.querySelectorAll('.stamp').length,
+            widest = (W - 4 - (count - 1) * 6) / count;
+          for (let c = 48; c >= 16; c--) {
+            const lines = breakLines(c, W - (W < 290 ? 3 : 14));
+            if (!lines) continue;
+            const row = Math.max(28, Math.round(c * 1.16)),
+              gap = c > 30 ? 6 : 3,
+              stamp = Math.min(widest, 150, H - (H < 200 ? 5 : 20) - lines.length * (row + gap));
+            if (stamp >= Math.min(widest, Math.max(42, c * (c > 26 ? 2.5 : 1.9))) || c === 16)
+              return { c, row, gap, lines, stamp: Math.max(24, stamp), used: stamp + lines.length * (row + gap) };
+          }
+        }
+        // Biggest tiles that fit the bank in as few rows as possible.
+        function fitBank(W, H) {
+          let best = null;
+          for (let rows = 1; rows <= 6; rows++) {
+            const per = Math.ceil(tiles.length / rows),
+              gap = H < 120 ? 5 : 6,
+              w = Math.min(50, (W - (per - 1) * gap) / per),
+              h = Math.max(28, Math.min(54, (H - (rows - 1) * gap - 4) / rows, w * 1.25));
+            if (rows * (h + gap) - gap > H + 14) continue;
+            const size = Math.min(w, h * 0.95);
+            if (!best || size > best.size + 1.5)
+              best = { size, w, h, per, rows, gap, high: rows * h + (rows - 1) * gap + 4 };
+          }
+          return best;
+        }
+        const put = (e, x, y, w, h) =>
+          Object.assign(e.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+        function fit() {
+          const W = Kit.stage.clientWidth,
+            H = Kit.stage.clientHeight;
+          if (!W || !el.card) return;
+          const wide = W > H * 1.5,
+            SLOT = H < 330 && !wide ? 10 : 14,
+            cw = wide ? Math.floor(W * 0.56) : Math.min(W, 620),
+            bw = wide ? W - cw - 16 : Math.min(W, 620);
+          const bank = fitBank(bw - 4, wide ? H - 8 : H * (H < 330 ? 0.35 : 0.36));
+          const room = (wide ? H : H - bank.high) - SLOT - 6,
+            f = fitCard(cw - 32, room - 15);
+          const ch = Math.min(room, Math.max(f.used + 70, room * 0.55)),
+            spare = wide ? H - ch - SLOT - 6 : H - ch - SLOT - 14 - bank.high;
+          const x = wide ? 0 : (W - cw) / 2,
+            y = wide ? spare / 2 : Math.min(spare * 0.4, 60);
+          put(el.window, x + 6, y, cw - 12, ch);
+          put(el.slot, x, y + ch - 3, cw, SLOT);
+          const by = y + ch + SLOT + 6;
+          put(
+            el.bank,
+            wide ? cw + 16 : (W - bw) / 2,
+            wide ? 0 : by,
+            bw,
+            wide ? H : Math.min(H - by, bank.high + Math.max(0, spare) * 0.6),
+          );
+          el.bank.style.gap = bank.gap + 'px';
+          const side = Math.max(0, (bw - bank.per * (bank.w + bank.gap)) / 2 - 1);
+          el.bank.style.padding = `0 ${side}px`;
+          el.bank.querySelectorAll('.tile').forEach((b) =>
+            Object.assign(b.style, {
+              width: bank.w - 0.3 + 'px',
+              height: bank.h + 'px',
+              fontSize: Math.min(bank.w * 0.68, bank.h * 0.62) + 'px',
+            }),
+          );
+          const r = f.stamp < 60 ? 2 : 3.5;
+          el.stamps.style.gap = '6px';
+          el.stamps.querySelectorAll('.stamp').forEach((s) => {
+            const d = Math.floor(f.stamp / (2 * r)) * 2 * r;
+            s.style.setProperty('--r', r + 'px');
+            s.style.width = s.style.height = d + 'px';
+            s.firstChild.style.fontSize = (d - 4 * r) * 0.7 + 'px';
+          });
+          el.words.style.gap = f.gap + 'px';
+          el.words.replaceChildren(
+            ...f.lines.map((l) => {
+              const d = document.createElement('div');
+              d.className = 'line';
+              d.style.gap = GAP * f.c + 'px';
+              d.append(...l.map((w) => w.el));
+              return d;
+            }),
+          );
+          for (const w of words) {
+            Object.assign(w.el.style, { height: f.row + 'px', fontSize: f.c * (w.size ? 1.02 : 0.86) + 'px' });
+            if (!w.size) w.el.style.width = widthOf(w) * f.c + 'px';
+            w.el.querySelectorAll('.cell').forEach((c) => (c.style.width = f.c + 'px'));
+            w.el.querySelectorAll('.mark').forEach((c) => (c.style.width = 0.35 * f.c + 'px'));
+          }
+        }
+
+        /* ---------- wiring ---------- */
+        const FIRST_WORDS = {
+          1: 'Tap the letters to finish the saying.',
+          2: 'Three ears means every ear.',
+          3: 'Tap a word to choose which one to write.',
+          6: 'The bank has letters you do not need from now on.',
+        };
+        function start(level, s) {
+          run++;
+          finished = false;
+          build(level);
+          const ok =
+            s &&
+            Array.isArray(s.placed) &&
+            s.placed.length === cells.length &&
+            s.placed.every((t) => t >= -1 && t < tiles.length);
+          placed = ok ? s.placed : cells.map(() => -1);
+          hinted = new Set(ok ? s.hinted : []);
+          hints = ok ? s.hints : 0;
+          clueShown = ok && s.clueShown;
+          now = ok ? s.now : null;
+          history = [];
+          moveOn();
+          draw();
+          const crossed = LEVELS.findIndex((l) => l[0].includes('x')) + 1;
+          Kit.say(
+            clueShown
+              ? LEVELS[level - 1][2]
+              : level === crossed
+                ? 'A crossed-out picture means "no" or "not".'
+                : FIRST_WORDS[level] || '',
+          );
+          if (toWrite().every(isDone)) finish();
+        }
+        addEventListener('keydown', (e) => {
+          if (
+            !words ||
+            Kit.over ||
+            e.ctrlKey ||
+            e.metaKey ||
+            e.altKey ||
+            document.querySelector('.k-veil:not([hidden])')
+          )
+            return;
+          if (e.key === 'Backspace') return undo();
+          const t = tiles.findIndex((c, i) => c === e.key.toUpperCase() && !placed.includes(i));
+          if (t >= 0) takeLetter(t);
+        });
+        Kit.init({
+          id: 'emojiphrases',
+          title: 'Emoji phrases',
+          levels: LEVELS.length,
+          how: [
+            'The stamps show a well-known saying. Tap letters to write the missing words on the card, and tap a letter on the card to take it back.',
+            'A word is finished when its lines disappear. Clue tells you what the saying means. Letter writes one letter for you, and counts as a hint.',
+          ],
+          tools: [
+            { id: 'undo', label: 'Undo', on: undo },
+            { id: 'restart', label: 'Restart', on: restart },
+            { id: 'clue', label: 'Clue', icon: '<path d="M4 5h16v11h-9l-5 4v-4H4zM8 9h8M8 12.500h5"/>', on: showClue },
+            {
+              id: 'hint',
+              label: 'Letter',
+              icon: '<path d="M3 19L9 5l6 14M5 14.500h8M19 5v6M16 8h6"/>',
+              on: giveLetter,
+            },
+          ],
+          start,
+          resize: fit,
+          async solve() {
+            for (const w of toWrite()) {
+              if (isDone(w)) continue;
+              for (const i of cellsOf(w)) {
+                if (right(i)) continue;
+                tapWord(w, i);
+                takeLetter(tiles.findIndex((c, t) => c === cells[i].ch && !placed.includes(t)));
+              }
+            }
+          },
+        });
+        Kit.stage.addEventListener('click', (e) => {
+          if (Kit.over) return;
+          const t = e.target.closest('.tile');
+          if (t) return takeLetter(+t.dataset.t);
+          const w = e.target.closest('.word');
+          if (!w) return;
+          // Choose the nearest letter space, so a slightly missed tap still counts.
+          const c = [...w.querySelectorAll('.cell')]
+            .map((c) => {
+              const b = c.getBoundingClientRect();
+              return [Math.abs(e.clientX - b.left - b.width / 2), +c.dataset.c];
+            })
+            .sort((a, b) => a[0] - b[0])[0];
+          tapWord(words[w.dataset.w], c[1]);
+        });
+      }
+    </script>
+  </body>
+</html>
