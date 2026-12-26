@@ -1,0 +1,282 @@
+/* A long table set for a wedding dinner, with a place card for every guest. */
+#msg {
+  height: 42px;
+  padding: 0 12px;
+  font-size: 15px;
+  line-height: 20px;
+  overflow: hidden;
+}
+@media (max-width: 319px) {
+  #msg {
+    height: 54px;
+    font-size: 14px;
+    line-height: 18px;
+  }
+}
+#stage {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#stage .scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.candle {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+.candle svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.candle .fl,
+.candle .glow {
+  transform-origin: 12px 14px;
+  opacity: 0;
+}
+.candle.lit .fl,
+.candle.lit .glow {
+  opacity: 1;
+}
+
+#stage .seat {
+  position: absolute;
+  touch-action: none;
+}
+.seat span {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.seat .chair,
+.seat .face {
+  width: var(--a);
+  height: var(--a);
+}
+.seat .face {
+  z-index: 1;
+}
+.seat.far .chair,
+.seat.far .face {
+  top: 19px;
+}
+.seat.near .chair,
+.seat.near .face {
+  top: 0;
+}
+.seat.far .face {
+  top: 18px;
+}
+.seat.flying {
+  z-index: 3;
+}
+.seat .tag {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 18px;
+  min-width: min(44px, 100%);
+  max-width: 100%;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: var(--label);
+  box-shadow: 0 2px 0 var(--stick-low);
+  color: var(--glow-ink);
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.seat .tag svg {
+  display: inline;
+  flex: none;
+  width: 11px;
+  height: 11px;
+}
+.seat.far .tag {
+  top: 0;
+}
+.seat.near .tag {
+  bottom: 0;
+}
+.seat.empty .tag {
+  display: none;
+}
+.seat:not(.empty) .tick {
+  display: none;
+}
+.seat.empty .chair {
+  opacity: 0.82;
+}
+.picking .seat.empty .chair,
+.picking .seat.over .chair,
+.seat.hinted .chair {
+  border-radius: 34%;
+  outline: 3px dashed var(--glow);
+  opacity: 1;
+}
+.seat.sel .chair,
+.seat.over .chair,
+.seat.hinted .chair {
+  border-radius: 34%;
+  outline: 3px solid var(--glow);
+  box-shadow: 0 0 16px 4px rgb(255 174 26 / 0.75);
+}
+.seat.over .chair {
+  scale: 1.12;
+}
+.seat.sel .tag {
+  background: var(--glow-top);
+  box-shadow: 0 2px 0 var(--glow-edge);
+}
+.seat.named .tag {
+  outline: 2.5px solid var(--glow);
+}
+.seat.bad .tag {
+  background: #e5304c;
+  box-shadow: 0 2px 0 #7d1022;
+  color: #fff;
+}
+.seat.lifted .face {
+  opacity: 0.25;
+}
+
+#stage .list {
+  position: absolute;
+  display: grid;
+  gap: 8px 8px;
+  grid-auto-rows: max-content;
+  align-content: start;
+  padding: 2px 8px 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.list.more {
+  mask-image: linear-gradient(#000 calc(100% - 26px), transparent);
+}
+.list.above {
+  mask-image: linear-gradient(transparent, #000 20px);
+}
+.list.above.more {
+  mask-image: linear-gradient(transparent, #000 20px, #000 calc(100% - 26px), transparent);
+}
+#stage .place {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  align-items: center;
+  gap: 1px;
+  min-height: 52px;
+  padding: 4px 3px 5px;
+  border-radius: 12px;
+  background: var(--label);
+  box-shadow: 0 4px 0 var(--stick-low);
+  color: var(--glow-ink);
+  text-align: left;
+  touch-action: none;
+}
+#stage .place.pan {
+  touch-action: pan-y;
+}
+.place .who {
+  display: grid;
+  justify-items: center;
+  font-size: 14px;
+  line-height: 15px;
+}
+.place b {
+  font-weight: 900;
+}
+.place .face {
+  display: block;
+  width: 32px;
+  height: 32px;
+}
+.place .lines {
+  display: grid;
+  gap: 2px;
+}
+.rule-line {
+  display: grid;
+  grid-template-columns: 14px 1fr;
+  gap: 2px;
+  font-size: 14px;
+  line-height: 16px;
+}
+.place .rule-line svg {
+  width: 14px;
+  height: 14px;
+  margin-top: 1px;
+}
+.rule-line.ok {
+  color: #256c1f;
+}
+.rule-line.bad {
+  color: #c0122f;
+}
+.rule-line.wait svg {
+  opacity: 0.6;
+}
+#stage .place.seated {
+  background: #f1d3c6;
+}
+#stage .place.good {
+  background: #dcefc4;
+  box-shadow: 0 4px 0 #86a866;
+}
+#stage .place.bad {
+  background: #ffd0d0;
+  box-shadow: 0 4px 0 #c46a6a;
+}
+#stage .place.sel {
+  background: linear-gradient(var(--glow-top), var(--glow-low));
+  box-shadow:
+    0 4px 0 var(--glow-edge),
+    0 0 14px rgb(255 174 26 / 0.6);
+}
+.place.sel .rule-line {
+  color: var(--glow-ink);
+}
+#stage .place.named {
+  outline: 3px solid var(--glow);
+  outline-offset: -1px;
+}
+.place.lifted {
+  opacity: 0.4;
+}
+#stage.slim .list {
+  padding: 2px 4px 8px;
+}
+#stage.slim .place {
+  grid-template-columns: 1fr;
+}
+.slim .place .who {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.slim .place .face {
+  width: 24px;
+  height: 24px;
+}
+
+.ghost {
+  position: fixed;
+  z-index: 6;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 6px rgb(10 2 14 / 0.5));
+}
+.ghost svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
