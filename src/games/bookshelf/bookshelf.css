@@ -1,0 +1,259 @@
+/* The bookcase is a plum board. Each shelf is a shadowed bay with a lamp, a wooden plank and brass tags. */
+.case {
+  position: absolute;
+  border-radius: 24px;
+  background: linear-gradient(var(--plum), var(--plum-low));
+  box-shadow:
+    inset 0 2px 1px -1px rgb(255 255 255 / 0.4),
+    0 6px 0 var(--plum-edge),
+    0 14px 16px rgb(10 2 14 / 0.45);
+}
+.bay,
+.shine,
+.tags,
+.cat {
+  position: absolute;
+}
+.bay {
+  overflow: hidden;
+  border-radius: 16px 16px 4px 4px;
+  background: rgb(10 2 14 / 0.52);
+}
+.bay .line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: rgb(255 230 214 / 0.07);
+}
+.bay svg {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 48px;
+  height: 18px;
+  translate: -50% 0;
+}
+.bulb {
+  fill: var(--plum-edge);
+}
+.cone,
+.shine {
+  pointer-events: none;
+  opacity: 0;
+}
+.cone {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgb(255 236 170 / 0.85), rgb(255 174 26 / 0.45));
+  clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%);
+}
+.bay.lit {
+  background: linear-gradient(rgb(255 195 77 / 0.45), rgb(245 143 29 / 0.28));
+}
+.bay.lit .cone {
+  opacity: 0.8;
+  animation: switch-on 0.5s;
+}
+.bay.lit .bulb {
+  fill: #fff3cf;
+}
+.shine {
+  z-index: 4;
+  background: radial-gradient(70% 100% at 50% 0, rgb(255 195 77 / 0.55), rgb(255 174 26 / 0) 100%);
+  mix-blend-mode: soft-light;
+}
+.shine.lit {
+  opacity: 1;
+  animation: switch-on 0.5s;
+}
+@keyframes switch-on {
+  0% {
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  38% {
+    opacity: 0.15;
+  }
+}
+.books .shelf {
+  position: absolute;
+}
+.books .shelf.lit {
+  box-shadow:
+    0 -3px 12px rgb(255 195 77 / 0.75),
+    0 16px 14px -2px rgb(9 2 13 / 0.5);
+}
+
+/* Brass tags, hung from the plank */
+.tags {
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 900;
+}
+.piece.tag {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 100%;
+  padding: 0 10px 3px 8px;
+  border-radius: 10px;
+  background: linear-gradient(var(--stick), var(--stick-low));
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.45),
+    inset 0 -3px 0 var(--glow-edge),
+    0 4px 8px rgb(10 2 14 / 0.45);
+  color: var(--glow-ink);
+  line-height: 1;
+  white-space: nowrap;
+}
+.piece.tag.ok {
+  background: linear-gradient(var(--glow-top), var(--glow-low));
+}
+.piece.tag > * {
+  flex: none;
+}
+.piece.tag .state {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: var(--glow-ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.piece.tag .state path {
+  display: none;
+}
+.piece.tag.ok .state path {
+  display: block;
+  stroke: var(--glow-top);
+  stroke-width: 3;
+}
+.piece.tag.ok .state circle {
+  fill: var(--glow-ink);
+}
+.piece.tag .sign {
+  width: 17px;
+  height: 17px;
+}
+.piece.tag .chip {
+  width: 17px;
+  height: 20px;
+}
+.tags.tight {
+  gap: 3px;
+}
+.tags.tight .piece.tag {
+  gap: 3px;
+  padding: 0 4px 3px;
+}
+.tags.tight .state {
+  display: none;
+}
+
+/* Books. The button is the whole place; the drawing stands on the bottom of it. */
+.piece.bk {
+  position: absolute;
+  z-index: 3;
+  transform-origin: 50% 100%;
+}
+.piece.bk > svg {
+  transform-origin: 50% 100%;
+  transition:
+    translate 0.22s cubic-bezier(0.3, 1.8, 0.5, 1),
+    rotate 0.22s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.piece.bk.held:not(.chained) > svg {
+  translate: 0 -3px;
+}
+.piece.bk.sel {
+  z-index: 6;
+}
+.piece.bk.sel > svg {
+  translate: 0 calc(var(--lift) * -1);
+  rotate: -7deg;
+  filter: drop-shadow(0 0 7px var(--glow)) drop-shadow(0 8px 6px rgb(10 2 14 / 0.5));
+}
+.piece.bk.drag {
+  z-index: 9;
+}
+.bk .rim {
+  fill: none;
+  stroke: none;
+  stroke-linejoin: round;
+}
+.bk.sel .rim {
+  stroke: var(--glow-top);
+  stroke-width: 3;
+}
+.bk.aim > svg {
+  translate: 0 -8px;
+}
+.bk.aim .rim {
+  stroke: var(--cream);
+  stroke-width: 3;
+}
+.bk.hint .rim {
+  stroke: var(--cream);
+  stroke-width: 4;
+  stroke-dasharray: 8 5;
+}
+.bk.hint > svg {
+  filter: drop-shadow(0 0 8px var(--cream));
+  animation: hop 0.5s ease-in-out 4 alternate;
+}
+.bk.bad .rim {
+  stroke: var(--cream);
+  stroke-width: 4;
+}
+.bk.bad > svg {
+  translate: 0 -8px;
+}
+@keyframes hop {
+  to {
+    translate: 0 calc(var(--lift) * -1);
+  }
+}
+.btn.call {
+  outline: 3px solid var(--cream);
+  outline-offset: 2px;
+}
+
+/* The cat on top of the case */
+.cat {
+  pointer-events: none;
+}
+.cat svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.cat .awake {
+  display: none;
+}
+.cat.up .awake {
+  display: block;
+}
+.cat.up .asleep {
+  display: none;
+}
+.cat .tail {
+  transform-origin: 100px 52px;
+}
+.cat.up .tail {
+  animation: wag 0.6s ease-in-out 4 alternate;
+}
+@keyframes wag {
+  to {
+    transform: rotate(-18deg);
+  }
+}
