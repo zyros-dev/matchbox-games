@@ -181,6 +181,7 @@ button {
 .match {
   --part: 0;
   position: relative;
+  pointer-events: none;
   height: 9px;
   border-radius: 3px;
   background: rgb(10 2 14 / 0.6);
