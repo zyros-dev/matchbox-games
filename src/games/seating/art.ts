@@ -249,8 +249,6 @@ export const PUNCH =
   line('M24 17L35 3q4-1 4 3', '#fbe9d6', 3.2) +
   line('M7 22q1 6 5 9', '#fff', 2.4);
 
-export const picture = (inner: string): string => `<svg viewBox="0 0 40 40" aria-hidden="true">${inner}</svg>`;
-
 /** A candle in a brass dish. The flame and its glow show only when the holder has the class `lit`. */
 export const CANDLE =
   `<svg viewBox="0 0 24 40" aria-hidden="true">` +

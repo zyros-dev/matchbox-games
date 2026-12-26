@@ -29,7 +29,7 @@ const FILES = {
   "assets/parking.css": "6918c10b7052",
   "assets/parking.js": "9fc0cb7c8bbe",
   "assets/seating.css": "3cfd13e6af56",
-  "assets/seating.js": "a338068afaf8",
+  "assets/seating.js": "58f76329f0ab",
   "assets/suitcase.css": "1668dd0bc698",
   "assets/suitcase.js": "24bd1d71b7a4",
   "assets/terrarium.css": "6fb66a687dfc",

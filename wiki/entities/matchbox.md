@@ -51,6 +51,7 @@ Each has to change how the player thinks, with two special rules on a level at m
 | Word ladder | A letter that locks once it is right. A word the ladder must pass through |
 
 ## Next for the code (not started)
+- Owner wants SOLID parts and small interfaces. Proposed, waiting for a yes: game info (name, icon, color, shelf) in each game's folder, from which the menu and the HTML pages are built. Rules (moves, winning) apart from the view. One play session for undo, saves and hints. Knots and Bookshelf first, Liquid sort last.
 - Dragging: about ten games each have their own version of picking up, moving and dropping. Share one in `src/feel/`, once the owner has felt the tick after a drag.
 
 ## Ideas for other apps (owner, 26 December 2026, not started)

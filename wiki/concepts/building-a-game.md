@@ -16,13 +16,15 @@ The playbook for moving a game to TypeScript and Ember, or making a new one. Rea
 ```
 src/theme.ts            every color, spring and time
 src/lib/                small tools: util, rng, spring
+src/levels/             fixed levels, and levels made on the phone: [[generated-levels]]
 src/feel/               how things react: feel, motion, sound, sparks, touch
 src/components/         shared parts: frame, button, piece, icons, matchbox, match progress
 src/pixi/               drawing helpers for games that use PixiJS (only Liquid sort)
 src/pages/menu/         the menu
 src/games/<id>/         one folder for each game
   rules.ts                what is allowed and what wins. Pure functions, no page
-  levels.ts               the levels, or how they are made
+  levels.ts               the fixed first levels
+  generate.ts, worker.ts  how the later ones are made on the phone, and the worker that does it
   solver.ts               if it needs one, for hints and tests
   save.ts                 read(unknown): a checked position or null
   art.ts                  the drawings, as SVG strings
@@ -48,6 +50,8 @@ import { arrive } from '../../feel/motion.ts';
 import { EMBERS } from '../../feel/sparks.ts';
 import { onTap } from '../../feel/touch.ts';
 import { at } from '../../lib/util.ts';
+import { FixedLevels } from '../../levels/supply.ts';
+import { LEVELS } from './levels.ts';
 import { read, type State } from './save.ts';
 import './sample.css';
 
@@ -87,7 +91,7 @@ function sample(frame: () => Frame): Rules {
   return {
     id: 'sample',
     title: 'Sample',
-    levels: 12,
+    levels: new FixedLevels(LEVELS), // or EndlessLevels, see generated-levels
     lessons: [{ id: 'basics', title: 'Lamps', text: 'Tap every lamp to light it.', from: 1 }],
     tools: [
       { id: 'undo', label: 'Undo', icon: 'undo', act: () => {

@@ -13,7 +13,7 @@
 - [[style-guide]]: how to draw in the Ember look
 - [[juice-guide]]: why and how the games react, and the shared `feel` calls
 - [[art-direction]]: the Ember look the owner picked, and what was rejected
-- [[generated-levels]]: how a game gets to 2000 levels, and what must never change
+- [[generated-levels]]: levels made on the phone without end, and how to add them to a game
 - [[flow-and-difficulty]]: how levels should rise
 - [[game-feel-rules]]: bounce, feedback and vibration limits
 - [[good-puzzles]]: the test a game must pass to stay
