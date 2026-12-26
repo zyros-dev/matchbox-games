@@ -15,3 +15,7 @@
 ## [2026-12-26] ingest | Owner feedback, second part, and the first design mockup
 - Added raw/transcripts/owner-feedback-2026-12-26-b.md, raw/assets/direction-2026-12-26.png
 - Rewrote art-direction. Created tech-stack. Updated index
+
+## [2026-12-26] update | Art direction reopened, shared components
+- The owner rejected the mockup in raw/assets/direction-2026-12-26.png and seven style sheets. Updated art-direction and index
+- Added shared components to tech-stack

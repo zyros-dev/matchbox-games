@@ -9,7 +9,7 @@
 - [[matchbox]]: the collection, what is in it, what was cut and why
 
 ## Concepts
-- [[art-direction]]: the look, with a reference picture
+- [[art-direction]]: the look, still open, and what was rejected
 - [[flow-and-difficulty]]: how levels should rise
 - [[game-feel-rules]]: bounce, feedback and vibration limits
 - [[good-puzzles]]: the test a game must pass to stay

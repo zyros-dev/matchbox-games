@@ -18,5 +18,8 @@ Moving from hand-written HTML to TypeScript with PixiJS (2D WebGL drawing). Agre
 - Anything read from storage is `unknown` until checked. See [[saves]].
 - The site is served from `main`, so built files are committed. The checks rebuild them and fail if they differ.
 
+## Shared components
+Requested by the owner. Shared parts live in `src/components/`, one per file, and games use them instead of drawing their own: button, top bar, level picker, options sheet, win screen, matchbox, particles, bottle, tile. Colors, sizes, springs and sounds come from one theme file, so a style change happens in one place. A part used by two games moves into the folder.
+
 ## For subagents
 Read [[art-direction]], [[game-feel-rules]] and [[good-puzzles]] before touching a game. Report lessons so they can be added here.
