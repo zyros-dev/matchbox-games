@@ -1,13 +1,15 @@
 import { Frame, type Rules as Game } from '../../components/frame.ts';
-import { FixedLevels } from '../../levels/supply.ts';
+import { LevelWorker } from '../../levels/background.ts';
+import { EndlessLevels, type LevelSource } from '../../levels/supply.ts';
 import { feel } from '../../feel/feel.ts';
 import { arrive, land, pop } from '../../feel/motion.ts';
 import { EMBERS } from '../../feel/sparks.ts';
 import { isKeyPress, onTap } from '../../feel/touch.ts';
 import { at, calmMotion } from '../../lib/util.ts';
+import { generator } from './generate.ts';
 import { arrangeShelves, PLANK, type Layout, type Spot } from './layout.ts';
 import { lessons } from './lessons.ts';
-import { LEVELS, level as readLevel } from './levels.ts';
+import { LEVELS, readLevel } from './levels.ts';
 import { click, FLIGHT, flutter, fly, rock } from './moves.ts';
 import { booksOn, isLit, replay, swapped, type Level, type Swap } from './rules.ts';
 import { read } from './save.ts';
@@ -33,8 +35,8 @@ interface Drag {
   on: boolean;
 }
 
-function bookshelf(frame: () => Frame): Game {
-  let lv: Level = readLevel(1);
+function bookshelf(frame: () => Frame, levels: LevelSource<string>): Game {
+  let lv: Level = readLevel(levels.get(1));
   let past: Swap[] = [];
   let order: number[] = [];
   let sel = -1;
@@ -329,14 +331,14 @@ function bookshelf(frame: () => Frame): Game {
   return {
     id: 'bookshelf',
     title: 'Bookshelf',
-    levels: new FixedLevels(LEVELS),
+    levels,
     lessons: lessons(),
     tools: [
       { id: 'undo', label: 'Undo', icon: 'undo', act: undo },
       { id: 'hint', label: 'Hint', icon: 'hint', main: true, act: hint },
     ],
     start: (n, saved) => {
-      lv = readLevel(n);
+      lv = readLevel(levels.get(n));
       past = read(saved, lv)?.past ?? [];
       order = replay(lv, past);
       sel = -1;
@@ -369,4 +371,5 @@ function bookshelf(frame: () => Frame): Game {
   };
 }
 
-void Frame.open(bookshelf);
+const levels = new EndlessLevels(LEVELS, generator, new LevelWorker<string>('bookshelf'));
+void Frame.open((frame) => bookshelf(frame, levels));

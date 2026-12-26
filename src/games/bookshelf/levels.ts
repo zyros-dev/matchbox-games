@@ -66,4 +66,13 @@ export function readLevel(text: string): Level {
   return { swaps, min, shelves, books };
 }
 
+export function writeLevel({ swaps, min, shelves, books }: Level): string {
+  const rows = shelves.map((s) => {
+    const rules = s.rules.map((r) => (r.id === 'only' ? `only-${r.set.join('')}` : r.id));
+    const list = books.slice(s.at, s.at + s.size).map((b) => `${b.c}${b.h}${b.n}${b.fixed ? '*' : ''}`);
+    return `${rules.join('+')}=${list.join(' ')}`;
+  });
+  return [`${swaps},${min}`, ...rows].join('|');
+}
+
 export const level = (n: number): Level => readLevel(at(LEVELS, n - 1));

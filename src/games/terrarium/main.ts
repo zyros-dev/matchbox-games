@@ -1,5 +1,6 @@
 import { Frame, type Rules } from '../../components/frame.ts';
-import { FixedLevels } from '../../levels/supply.ts';
+import { LevelWorker } from '../../levels/background.ts';
+import { EndlessLevels, type LevelSource } from '../../levels/supply.ts';
 import { piece } from '../../components/piece.ts';
 import { feel } from '../../feel/feel.ts';
 import { arrive, glideFrom, pop } from '../../feel/motion.ts';
@@ -7,6 +8,7 @@ import { sound, tone } from '../../feel/sound.ts';
 import { at, calmMotion } from '../../lib/util.ts';
 import { defs, tag, thing } from './art.ts';
 import { celebrate, fly, landed, sway, type Later } from './effects.ts';
+import { generator } from './generate.ts';
 import { listen, type Hands, type Input } from './input.ts';
 import { LEVELS, type Level } from './levels.ts';
 import {
@@ -33,8 +35,8 @@ import './terrarium.css';
 const LEAVES = ['#a4e65a', '#6cc72f', '#ffd257', '#ff8cc0'];
 const SHELF_NOTE = 'Pick something from the shelf first.';
 
-function terrarium(frame: () => Frame): Rules {
-  let level: Level = at(LEVELS, 0);
+function terrarium(frame: () => Frame, levels: LevelSource<Level>): Rules {
+  let level: Level = levels.get(1);
   let rays: Rays = [];
   let put: string[] = [];
   let past: string[] = [];
@@ -424,7 +426,7 @@ function terrarium(frame: () => Frame): Rules {
   return {
     id: 'terrarium',
     title: 'Terrarium',
-    levels: new FixedLevels(LEVELS),
+    levels,
     lessons: lessons(),
     tools: [
       { id: 'undo', label: 'Undo', icon: 'undo', act: undo },
@@ -432,7 +434,7 @@ function terrarium(frame: () => Frame): Rules {
     ],
     start: (n, saved) => {
       turn++;
-      level = at(LEVELS, n - 1);
+      level = levels.get(n);
       rays = raysFor(level);
       kinds = kindsOf(level);
       const state = read(saved, level);
@@ -473,4 +475,5 @@ function terrarium(frame: () => Frame): Rules {
   };
 }
 
-void Frame.open(terrarium);
+const levels = new EndlessLevels(LEVELS, generator, new LevelWorker<Level>('terrarium'));
+void Frame.open((frame) => terrarium(frame, levels));
