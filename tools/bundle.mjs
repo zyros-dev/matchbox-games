@@ -1,6 +1,7 @@
 // Bundle games from src/ in memory. Used by the build and by the test tools.
 import { build } from 'esbuild';
 import { readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { cssVariables } from '../src/theme.ts';
 
 /**
@@ -19,7 +20,8 @@ const onlyWebgl = {
 };
 
 /** Every folder in src/games is a game. */
-export const games = readdirSync('src/games');
+const root = fileURLToPath(new URL('..', import.meta.url));
+export const games = readdirSync(`${root}src/games`);
 
 /** Returns a map of file name to contents. */
 export async function bundle(names) {
@@ -27,6 +29,7 @@ export async function bundle(names) {
     entryPoints: Object.fromEntries(
       names.map((n) => [n, n === 'menu' ? 'src/pages/menu/main.ts' : `src/games/${n}/main.ts`]),
     ),
+    absWorkingDir: root,
     outdir: 'assets',
     bundle: true,
     minify: true,
