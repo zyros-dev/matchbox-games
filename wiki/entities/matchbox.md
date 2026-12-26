@@ -66,10 +66,10 @@ The first rule, no quick reflexes, is lifted: fast games are the category that i
 - Take the idea of a game, never its look or its levels.
 - Ball run: seen from behind, a ball rolls down a three-lane track in the sky, avoids blocks and gets faster. Boosters speed it up. Like Temple Run with a ball.
 - Tower: a block slides in, a tap drops it, and whatever hangs over the edge is cut off, so the next one is narrower.
-- Bouncing ball: a ball bounces down a round tower, and must fall through the gaps in each floor.
+- Bouncing ball: a ball bounces down a round tower, and must fall through the gaps in each floor. Some parts of a floor have spikes.
 - Piano tiles: also wanted.
-- Multicolor fill: fill every square of a grid by drawing lines, with several colors. The one-line fill has a single start.
-- Open: how the ball run is steered and whether the ball jumps, what plain block fill is, and where the music for piano tiles comes from.
+- Multicolor fill: fill every square of a grid by drawing lines, with several colors. Block fill is the same with one line from one fixed start, on a grid with squares missing.
+- Open: how the ball run is steered and whether the ball jumps, and where the music for piano tiles comes from.
 
 ## App stores (talked about, not decided)
 - Capacitor around the same code, not a rewrite in Swift or Flutter. The website stays.
