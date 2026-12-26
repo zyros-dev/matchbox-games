@@ -100,3 +100,7 @@
 
 ## [2026-12-26] update | Tidy up started
 - `info.ts` for each game, `play.ts` for Knots and Bookshelf, `Drag` in `src/feel/`. See [[matchbox]].
+
+## [2026-12-26] update | Tidy up, layer 1: levels and saves
+- Fixed levels are `levels.json`, checked by small parsers in `src/engine/read.ts`. Saves are described with the same parsers in each game's `rules.ts`. 14 `save.ts` files are gone.
+- Seven games turned one string or tuple per level into named fields. Made levels are the same, written another way, so hashes of made levels taken before this differ for them.

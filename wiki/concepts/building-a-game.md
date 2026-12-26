@@ -24,11 +24,10 @@ src/pages/menu/         the menu
 src/games/<id>/         one folder for each game
   info.ts                 name, color and menu icon. The icon is a function, so the game itself does not load it
   play.ts                 one level being played: moves, undo, saved state, hints. No page. So far Knots and Bookshelf
-  rules.ts                what is allowed and what wins. Pure functions, no page
-  levels.ts               the fixed first levels
+  rules.ts                what is allowed, what wins, and readState: a checked saved position or undefined. Pure functions, no page
+  levels.json, levels.ts  the fixed first levels, and what one of them holds
   generate.ts, worker.ts  how the later ones are made on the phone, and the worker that does it
   solver.ts               if it needs one, for hints and tests
-  save.ts                 read(unknown): a checked position or null
   art.ts                  the drawings, as SVG strings
   main.ts                 page and input. The only file that touches the document
   <id>.css                its styles
@@ -53,7 +52,7 @@ import { onTap } from '../../feel/touch.ts';
 import { at } from '../../lib/util.ts';
 import { FixedLevels } from '../../levels/supply.ts';
 import { LEVELS } from './levels.ts';
-import { read, type State } from './save.ts';
+import { readState, type State } from './rules.ts';
 import './sample.css';
 
 function sample(frame: () => Frame): Rules {
@@ -104,7 +103,7 @@ function sample(frame: () => Frame): Rules {
       } },
     ],
     start: (level, saved) => {
-      ({ lamps, past } = read(saved, level) ?? { lamps: Array.from({ length: level + 2 }, () => false), past: [] });
+      ({ lamps, past } = readState(saved, level) ?? { lamps: Array.from({ length: level + 2 }, () => false), past: [] });
       const { stage } = frame();
       stage.innerHTML = `<div class="lamps">${lamps
         .map((_, i) => piece({ look: 'lamp', label: `Lamp ${i + 1}`, data: { i } }))
@@ -127,19 +126,23 @@ function sample(frame: () => Frame): Rules {
 
 void Frame.open(sample);
 ```
+A saved position is described field by field with `src/engine/read.ts`. Anything that does not fit reads as `undefined` and the level starts fresh.
+
 ```ts
-import { isRecord } from '../../lib/util.ts';
+import { flag, listOf, record } from '../../engine/read.ts';
+
 export interface State {
   lamps: boolean[];
   past: boolean[][];
 }
-export function read(v: unknown, level: number): State | null {
-  if (!isRecord(v)) return null;
-  const { lamps, past } = v;
-  const row = (r: unknown): r is boolean[] => Array.isArray(r) && r.length === level + 2 && r.every((x) => typeof x === 'boolean');
-  return row(lamps) && Array.isArray(past) && past.every(row) ? { lamps, past } : null;
+
+export function readState(saved: unknown, level: number): State | undefined {
+  const lamps = listOf(flag, level + 2);
+  return record<State>({ lamps, past: listOf(lamps) })(saved);
 }
 ```
+
+A game that saves its moves plays them again with `replayed` from `src/engine/stored.ts`.
 
 - `start` begins with an empty sub line. Call `frame().sub()` before you measure the stage, because the line changes its height.
 - `frame()` works from the first `start` on. Do not call it while the game object is being made.

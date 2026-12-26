@@ -1,3 +1,16 @@
+import {
+  below,
+  check,
+  flag,
+  int,
+  listOf,
+  natural,
+  nullable,
+  record,
+  salvaged,
+  text,
+  tuple,
+} from '../../engine/read.ts';
 import { isRecord } from '../../lib/util.ts';
 import { build } from './levels.ts';
 import { plainSetup, uncover, type Board, type Recipe, type Setup } from './rules.ts';
@@ -18,36 +31,21 @@ export interface Save {
   met: string[];
 }
 
-const isCount = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0;
+const color = below(10);
+const rack = check(listOf(check(listOf(color), (tube) => tube.length <= 5)), (tubes) => tubes.length > 2);
+const setupShape = record<Setup>({
+  caps: listOf(natural),
+  locks: listOf(nullable(color)),
+  valves: listOf(flag),
+  recipes: listOf(tuple<Recipe>(color, color, color)),
+  goals: listOf(natural, 10),
+});
 
-function isBoard(v: unknown): v is Board {
-  return (
-    Array.isArray(v) &&
-    v.length > 2 &&
-    v.every((t: unknown) => Array.isArray(t) && t.length <= 5 && t.every((c) => isCount(c) && c < 10))
-  );
-}
-
-const isList = <T>(v: unknown, test: (x: unknown) => x is T): v is T[] => Array.isArray(v) && v.every(test);
-const isColor = (v: unknown): v is number => isCount(v) && v < 10;
-const isLock = (v: unknown): v is number | null => v === null || isColor(v);
-const isFlag = (v: unknown): v is boolean => typeof v === 'boolean';
-const isText = (v: unknown): v is string => typeof v === 'string';
-const isRecipe = (v: unknown): v is Recipe => isList(v, isColor) && v.length === 3;
-
-function readSetup(v: unknown, T: Board): Setup | null {
-  if (v === undefined) return T.every((t) => t.length <= 4) ? plainSetup(T.length) : null;
-  if (!isRecord(v)) return null;
-  const { caps, locks, valves, recipes, goals } = v;
-  const right =
-    isList(caps, isCount) &&
-    isList(locks, isLock) &&
-    isList(valves, isFlag) &&
-    isList(recipes, isRecipe) &&
-    isList(goals, isCount);
-  if (!right || goals.length !== 10) return null;
-  if ([caps, locks, valves].some((list) => list.length !== T.length)) return null;
-  return T.every((t, i) => t.length <= (caps[i] ?? 0)) ? { caps, locks, valves, recipes, goals } : null;
+function readSetup(saved: unknown, tubes: Board): Setup | undefined {
+  if (saved === undefined) return tubes.every((t) => t.length <= 4) ? plainSetup(tubes.length) : undefined;
+  const setup = setupShape(saved);
+  if (!setup || [setup.caps, setup.locks, setup.valves].some((list) => list.length !== tubes.length)) return undefined;
+  return tubes.every((t, i) => t.length <= (setup.caps[i] ?? 0)) ? setup : undefined;
 }
 
 export function fresh(level: number, max: number): Save {
@@ -68,23 +66,20 @@ export function fresh(level: number, max: number): Save {
 }
 
 export function parse(v: unknown): Save {
-  if (!isRecord(v) || !isCount(v['level']) || v['level'] < 1) return fresh(1, 1);
-  const level = v['level'];
-  const max = isCount(v['max']) ? Math.max(v['max'], level) : level;
-  const save = fresh(level, max);
+  const level = isRecord(v) ? int(1)(v['level']) : undefined;
+  if (!isRecord(v) || level === undefined) return fresh(1, 1);
+  const save = fresh(level, Math.max(natural(v['max']) ?? level, level));
   save.sym = v['sym'] === true;
   save.quiet = v['quiet'] === true;
   save.snd = !save.quiet;
-  if (isList(v['met'], isText)) save.met = v['met'];
-  const T = v['T'];
-  const set = isBoard(T) ? readSetup(v['set'], T) : null;
-  if (!isBoard(T) || !set) return save;
-  save.set = set;
-  const hist: unknown = v['hist'];
-  save.T = T;
-  save.hist = Array.isArray(hist) ? hist.filter(isBoard).filter((b) => b.length === T.length) : [];
+  save.met = listOf(text)(v['met']) ?? save.met;
+  const tubes = rack(v['T']);
+  const setup = tubes && readSetup(v['set'], tubes);
+  if (!tubes || !setup) return save;
+  save.set = setup;
+  save.T = tubes;
+  save.hist = salvaged(check(rack, (b) => b.length === tubes.length))(v['hist']);
   save.extra = v['extra'] === true;
-  const hid: unknown = v['hid'];
-  save.hid = uncover(set, T, Array.isArray(hid) && hid.every(isCount) ? hid : []);
+  save.hid = uncover(setup, tubes, listOf(natural)(v['hid']) ?? []);
   return save;
 }

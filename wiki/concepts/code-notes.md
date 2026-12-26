@@ -13,25 +13,28 @@ There are no comments in the code (owner, 26 December 2026): they fill the conte
 
 ## Never change
 - Save keys and fields: [[saves]]. Lesson ids are saved too.
-- The fixed levels and their order, in every `levels.ts`. Players are part way through them, and saved positions refer to them.
-- `rng(seed)` in `src/lib/rng.ts`, and the seeds in `src/games/liquid/seeds.ts`. Every level comes from them.
+- The fixed levels and their order, in every `levels.json`. Players are part way through them, and saved positions refer to them.
+- `rng(seed)` in `src/lib/rng.ts`, and the seeds in `src/games/liquid/seeds.json`. Every level comes from them.
 - The order of the liquid colors in `src/theme.ts`: it is part of the save format. Restyling is fine.
 
 ## How the fixed levels are written
-| Game | Format |
+Each game keeps them in `levels.json`. `levels.ts` says what one level holds with the parsers of `src/engine/read.ts`, and `levelsFrom` checks every level when the game loads.
+
+| Game | What the fields hold |
 |---|---|
-| Ant colony | Digs allowed, then rows. `N` nest, `o` food, `#` stone, `~` clay (2 digs), `r` red ant, `+` honeydew, `s` soldier ants, `.` soil |
-| Bookshelf | `swaps allowed,fewest needed\|rules=books\|...`. A book is color, height 1 to 5, number (0 is none), `*` if chained |
-| Dungeon | Map, items, turns of torchlight, fewest turns that clear the room |
-| Island builder | Map, tiles in order, target, best score found, a solution (cells in base 36), share of greedy games that win |
+| Ant colony | `digs` allowed, `rows`. `N` nest, `o` food, `#` stone, `~` clay (2 digs), `r` red ant, `+` honeydew, `s` soldier ants, `.` soil |
+| Bookshelf | `swaps` allowed, `fewest` needed, `shelves` of `rules` and `books`. A book is color, height 1 to 5, number (0 is none), `*` if chained |
+| Dungeon | `map`, `items`, `turns` of torchlight, `best`: the fewest turns that clear the room |
+| Island builder | `map`, `tiles` in order, `target`, `best` score found, a `solution` (cells in base 36) |
 | Knots | `c` holes on a 100 x 120 board, `r` ropes [hole, hole, longest reach], `f` ends on iron plates, `m` fewest moves, `s` a solution [end, hole]. Rope i has ends 2i and 2i+1 |
-| Letter garden | Letters, words as word + row + column + direction (`a` across, `d` down), other accepted words |
-| Number merge | Marbles, stamps, wanted numbers, difficulty as log2(1/p) for random legal play |
-| Parking jam | 36 cells by row, gates (side + row or column), par. `.` empty, `#` tree, `X Y Z` taxis, `a` to `p` other vehicles |
-| Suitcase | Rows of the case (`.` lining, `#` pocket), hinge column, measured difficulty, things as `thing:start turn,solution turn,x,y` |
+| Letter garden | `letters`, `words` as word + row + column + direction (`a` across, `d` down), `extra` accepted words |
+| Light beam | `mirrors` to turn, `difficulty`, `rows`, `bolted` pairs that turn together |
+| Number merge | `marbles`, `stamps`, `wanted` numbers, `difficulty` as log2(1/p) for random legal play |
+| Parking jam | `rows`, `gates` (side + row or column), `par`. `.` empty, `#` tree, `X Y Z` taxis, `a` to `p` other vehicles |
+| Suitcase | `rows` of the case (`.` lining, `#` pocket), `hinge` column, things as id, start turn, solution turn and place. Trip names are in `trips.json` |
 | Terrarium | Width, board with rooted things, a full solution, difficulty. One letter per space: `.` empty, `#` stone, `L` lamp, `W` dish, or a plant. The shelf is what the solution adds |
-| Train yard | Entrance lane, rows of lanes, station color by lane, train (front first), `loose` if the order can change. A cell is a direction (`<`, up, `>`) or a switch: kind, start direction, other direction. Kinds: `h` stays, `f` flips after each carriage, `H F` bolted, `k j` joined to the next one in the row |
-| Word ladder | Start, target, then words blocked by nests |
+| Train yard | `entry` lane, `rows` of lanes, `stations` color by lane, `train` (front first), `loose` if the order can change. A cell is a direction (`<`, up, `>`) or a switch: kind, start direction, other direction. Kinds: `h` stays, `f` flips after each carriage, `H F` bolted, `k j` joined to the next one in the row |
+| Word ladder | `first` and `target` words, then `nests`: words that are blocked |
 
 ## Phones
 - An iPhone browser can't vibrate, but a real switch ticks when it flips. An unseen one lies over every control. A tap flips it when the finger lifts. In a drag Safari flips it when the finger crosses its middle, so `buzz` moves the switch to the other side of the finger. Safari follows a finger only after 200 ms.

@@ -50,8 +50,8 @@ export const listOf =
   };
 
 export const salvaged =
-  <T>(item: Read<T>): Read<T[]> =>
-  (v) =>
+  <T>(item: Read<T>) =>
+  (v: unknown): T[] =>
     Array.isArray(v) ? v.map(item).filter((x) => x !== undefined) : [];
 
 export const distinct = <T>(read: Read<T[]>): Read<T[]> => check(read, (all) => new Set(all).size === all.length);
