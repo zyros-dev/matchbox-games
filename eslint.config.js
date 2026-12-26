@@ -19,6 +19,7 @@ module.exports = [
     rules: {
       'no-empty': ['error', { allowEmptyCatch: true }],
       'no-unused-vars': ['warn', { caughtErrors: 'none', args: 'none' }],
+      'no-useless-assignment': 'warn',
       'no-implied-eval': 'error',
       'no-eval': 'error',
       'no-alert': 'error',

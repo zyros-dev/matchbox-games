@@ -1,0 +1,1469 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>One-room dungeon</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@700&family=Grenze:wght@600;700&display=swap"
+    />
+    <link rel="stylesheet" href="../kit.css" />
+    <style>
+      /* Olive stone, amber torchlight, cool-colored monsters. Crimson is kept for one meaning: this tile is about to be hit. */
+      :root {
+        --bg: #414929;
+        --panel: #20260f;
+        --ink: #fdf0cc;
+        --accent: #ffb62e;
+        --accent-ink: #2a1c05;
+        --font: Grenze, Georgia, serif;
+        --big: 'Grenze Gotisch', Grenze, Georgia, serif;
+        --danger: #bd1420;
+      }
+      body {
+        font-weight: 600;
+        font-size: 17px;
+      }
+      #k-lvl b,
+      .k-veil h2,
+      .card h3 {
+        font-family: var(--big);
+        font-weight: 700;
+        letter-spacing: 0.01em;
+      }
+      #k-lvl b {
+        font-size: 23px;
+      }
+      #k-lvl span {
+        font-size: 15px;
+      }
+      #k-msg {
+        min-height: 44px;
+        font-size: 16px;
+        align-self: center;
+        display: grid;
+        align-content: center;
+        text-wrap: balance;
+      }
+      #stage {
+        touch-action: none;
+      }
+      .room {
+        position: absolute;
+        touch-action: none;
+        display: block;
+        overflow: visible;
+      }
+      .who,
+      .walk {
+        transition: transform 0.16s cubic-bezier(0.3, 0.8, 0.5, 1);
+      }
+      .body {
+        transition:
+          transform 0.2s,
+          opacity 0.25s 0.05s;
+        transform-origin: 50px 80px;
+      }
+      .gone .body {
+        transform: scale(1.15, 0.1);
+        opacity: 0;
+      }
+      .fell .body {
+        transform: scale(0.15) rotate(50deg);
+        opacity: 0;
+      }
+      .shade {
+        transition: opacity 0.2s;
+      }
+      .gone .shade,
+      .fell .shade {
+        opacity: 0;
+      }
+      .down .body {
+        transform: rotate(-82deg);
+      }
+      .dazed .stars {
+        display: block;
+      }
+      .stars {
+        display: none;
+      }
+      .pupil {
+        transition: transform 0.2s;
+      }
+      .lunge .body {
+        animation: lunge 0.2s;
+      }
+      .hurt .body {
+        animation: hurt 0.25s;
+      }
+      .marks {
+        transition: opacity 0.12s;
+      }
+      .flash .danger {
+        fill: #ff5a3c;
+      }
+      .marks.new {
+        animation: show 0.2s;
+      }
+      .fx > * {
+        animation: fly 0.22s linear forwards;
+      }
+      .fx .rope {
+        animation: show 0.15s reverse forwards;
+      }
+      .fx .ring {
+        animation: ring 0.5s ease-out forwards;
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      .target {
+        animation: pulse 1s infinite alternate;
+      }
+      .flame {
+        animation: flick 0.9s infinite alternate ease-in-out;
+        transform-box: fill-box;
+        transform-origin: 50% 100%;
+      }
+      .flame.b {
+        animation-duration: 0.7s;
+      }
+      .gloom {
+        transition: opacity 0.4s;
+      }
+      .leaf {
+        transition: transform 0.45s cubic-bezier(0.4, 0, 0.3, 1);
+        transform-box: fill-box;
+      }
+      .open .leaf.l {
+        transform: scaleX(0.12);
+        transform-origin: 0 50%;
+      }
+      .open .leaf.r {
+        transform: scaleX(0.12);
+        transform-origin: 100% 50%;
+      }
+      .open .hero .body {
+        animation: cheer 0.3s 2 alternate;
+      }
+      .shelf {
+        position: absolute;
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+        align-items: center;
+      }
+      .shelf button {
+        position: relative;
+        min-width: 52px;
+        height: 52px;
+        padding: 0 10px 0 4px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        border-radius: 9px 9px 14px 14px;
+        background: #f3d596;
+        box-shadow:
+          inset 0 3px 0 #ffebbd,
+          inset 0 -5px 0 #c99c4e;
+        color: #33210c;
+        font-size: 16px;
+        line-height: 1.05;
+        text-align: left;
+      }
+      .shelf button svg {
+        width: 40px;
+        height: 40px;
+        flex: none;
+      }
+      .shelf button b {
+        display: block;
+        font-size: 14px;
+        color: #7a4a12;
+      }
+      .shelf button[aria-pressed='true'] {
+        background: #1668a5;
+        box-shadow:
+          inset 0 3px 0 #4b9bd4,
+          inset 0 -5px 0 #0d4673;
+        color: #fff6df;
+      }
+      .shelf button[aria-pressed='true'] b {
+        color: inherit;
+      }
+      .shelf button:disabled {
+        opacity: 0.45;
+      }
+      .shelf.side {
+        flex-direction: column;
+      }
+      .shelf.side button {
+        width: 64px;
+        height: 74px;
+        flex-direction: column;
+        gap: 0;
+        padding: 4px 2px;
+        text-align: center;
+        justify-content: center;
+      }
+      .shelf.side button svg {
+        width: 32px;
+        height: 32px;
+        margin: 0 auto;
+      }
+      .card {
+        position: absolute;
+        inset: 0;
+        z-index: 20;
+        display: grid;
+        place-items: center;
+        background: #20260fcc;
+        touch-action: manipulation;
+      }
+      .card button {
+        display: grid;
+        grid-template-columns: 112px minmax(0, 166px);
+        text-align: left;
+        background: #f3d596;
+        color: #33210c;
+        border-radius: 4px 4px 18px 18px;
+        overflow: hidden;
+        box-shadow: 0 6px 0 #14180a;
+        animation: show 0.25s;
+      }
+      .card i {
+        background: #c98528;
+        display: grid;
+        place-items: center;
+      }
+      .card i svg {
+        width: 108px;
+        height: 108px;
+        overflow: visible;
+      }
+      .card div {
+        padding: 12px 14px 14px;
+      }
+      .card h3 {
+        margin: 0 0 2px;
+        font-size: 28px;
+        line-height: 1;
+      }
+      .card p {
+        margin: 0;
+        font-size: 17px;
+        line-height: 1.2;
+      }
+      .card u {
+        display: block;
+        margin-top: 10px;
+        font-weight: 700;
+        text-underline-offset: 3px;
+      }
+      #t-undo.call {
+        background: var(--accent);
+        color: var(--accent-ink);
+      }
+      @keyframes show {
+        from {
+          opacity: 0;
+        }
+      }
+      @keyframes lunge {
+        45% {
+          transform: translate(var(--lx), var(--ly));
+        }
+      }
+      @keyframes hurt {
+        30% {
+          transform: translate(-7px, 0);
+        }
+        60% {
+          transform: translate(7px, 0);
+        }
+      }
+      @keyframes cheer {
+        to {
+          transform: translateY(-16px);
+        }
+      }
+      @keyframes pulse {
+        to {
+          opacity: 0.7;
+        }
+      }
+      @keyframes flick {
+        to {
+          transform: scale(0.92, 1.09);
+        }
+      }
+      @keyframes fly {
+        from {
+          transform: translate(0, 0);
+        }
+        to {
+          transform: translate(var(--lx), var(--ly));
+        }
+      }
+      @keyframes ring {
+        from {
+          transform: scale(0.1);
+          opacity: 1;
+        }
+        to {
+          transform: scale(1);
+          opacity: 0;
+        }
+      }
+      @media (max-height: 480px) {
+        #k-help {
+          gap: 7px;
+          padding: 10px 14px;
+          line-height: 1.22;
+        }
+        #k-help h2 {
+          font-size: 27px;
+        }
+        #k-help .k-go {
+          min-height: 46px;
+        }
+      }
+      @media (max-height: 480px) and (min-width: 760px) {
+        #k-msg {
+          min-height: 28px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <script src="../kit.js"></script>
+    <script>
+      {
+        // ---- rules ---------------------------------------------------------------
+        // One turn: you act, then every marked tile is struck, then monsters walk, then they show their next plan.
+        // A plan depends only on where everybody stands, so a position holds nothing hidden.
+        // name and rule are for the level cards, tip for the message line.
+        // Position: h your tile, p monster tiles, hp monster health (0 is gone), t uses left of each tool, down when you were hit.
+        const KIND = {
+          r: {
+            name: 'Rat',
+            tip: 'walks toward you and bites the tile beside it.',
+            hp: 1,
+            rule: 'It walks toward you and bites the tile next to it.',
+          },
+          a: {
+            name: 'Archer',
+            tip: 'shoots a straight line and hits the first body in it.',
+            hp: 1,
+            rule: 'It shoots in a straight line. The arrow stops at the first body, even another monster.',
+          },
+          b: {
+            name: 'Bat',
+            tip: 'flies and bites diagonally, over pits too.',
+            hp: 1,
+            rule: 'It flies and bites diagonally. Pits do not stop it.',
+          },
+          t: {
+            name: 'Troll',
+            tip: 'takes two hits. Its club lands on three tiles.',
+            hp: 2,
+            rule: 'It takes two hits, and a hit makes it lose its turn. The club lands on three tiles in a row.',
+          },
+          s: {
+            name: 'Empty armor',
+            tip: 'your blade cannot hurt it. Pits and monsters can.',
+            hp: 1,
+            rule: 'Swords and knives do nothing to it. Pits and other monsters can break it.',
+          },
+          w: {
+            name: 'Witch',
+            tip: 'stands still and burns your tile and its corners.',
+            hp: 1,
+            rule: 'She stands still and burns your tile and its four corners. Anyone standing there gets hit.',
+          },
+        };
+        const TOOL = {
+          k: { name: 'Boot', rule: 'Kick a monster beside you back one tile. It loses its turn, and pits swallow it.' },
+          n: { name: 'Knife', rule: 'Throw it in a straight line. It hits the first monster in the way.' },
+          h: {
+            name: 'Hook',
+            rule: 'Drag the first monster in a straight line up beside you. It loses its turn, and falls into any pit on the way.',
+          },
+          s: { name: 'Scroll', rule: 'Trade places with any monster. That monster loses its turn.' },
+        };
+        const TOOLS = 'knhs';
+        const DIRS = [
+            [0, -1],
+            [1, 0],
+            [0, 1],
+            [-1, 0],
+          ],
+          DIAG = [
+            [1, -1],
+            [1, 1],
+            [-1, 1],
+            [-1, -1],
+          ];
+        // map: rows split by '/'. . floor, # pillar, o pit, @ you, or a monster letter. tools: 'k1n2'
+        const makeRoom = (map, tools = '') => {
+          const rows = map.split('/'),
+            w = rows[0].length,
+            h = rows.length,
+            cells = [...rows.join('')],
+            kinds = [],
+            p = [];
+          const near = (list) =>
+            cells.map((_, i) =>
+              list.map(([x, y]) => {
+                const a = (i % w) + x,
+                  b = ((i / w) | 0) + y;
+                return a < 0 || b < 0 || a >= w || b >= h ? -1 : b * w + a;
+              }),
+            );
+          cells.forEach((c, i) => {
+            if (KIND[c]) {
+              kinds.push(c);
+              p.push(i);
+            }
+          });
+          const t = [0, 0, 0, 0];
+          for (let i = 0; i < tools.length; i += 2) t[TOOLS.indexOf(tools[i])] = +tools[i + 1];
+          const room = {
+            w,
+            h,
+            kinds,
+            n: cells.length,
+            wall: cells.map((c) => c === '#'),
+            pit: cells.map((c) => c === 'o'),
+            side: near(DIRS),
+            corner: near(DIAG),
+          };
+          room.start = { h: cells.indexOf('@'), p, hp: kinds.map((k) => KIND[k].hp), t, down: false };
+          return room;
+        };
+        const bodyAt = (s, i) => {
+          for (let m = 0; m < s.p.length; m++) if (s.hp[m] && s.p[m] === i) return m;
+          return -1;
+        };
+        const cleared = (s) => !s.down && s.hp.every((x) => !x);
+        // Steps from every tile to you, for walkers or for the bat.
+        const distances = (room, h, flies) => {
+          const d = new Array(room.n).fill(99),
+            q = [h];
+          d[h] = 0;
+          if (flies)
+            for (const j of room.side[h])
+              if (j >= 0 && !room.wall[j]) {
+                d[j] = 1;
+                q.push(j);
+              }
+          for (let k = 0; k < q.length; k++)
+            for (const j of (flies ? room.corner : room.side)[q[k]])
+              if (j >= 0 && d[j] === 99 && !room.wall[j] && (flies || !room.pit[j])) {
+                d[j] = d[q[k]] + 1;
+                q.push(j);
+              }
+          return d;
+        };
+        // The plan of every monster: {hit:[tiles],dir} or {to:tile} or null
+        const plans = (room, s) => {
+          const taken = new Set(),
+            D = [];
+          return room.kinds.map((k, m) => {
+            if (!s.hp[m]) return null;
+            const i = s.p[m];
+            if (k === 'w') return { hit: [s.h, ...room.corner[s.h].filter((j) => j >= 0 && !room.wall[j])] };
+            if (k === 'b') {
+              const d = room.corner[i].indexOf(s.h);
+              if (d >= 0) return { hit: [s.h], dir: d };
+            } else
+              for (let d = 0; d < 4; d++) {
+                if (k === 'a') {
+                  const line = [];
+                  let see = false;
+                  for (let j = room.side[i][d]; j >= 0 && !room.wall[j]; j = room.side[j][d]) {
+                    line.push(j);
+                    if (j === s.h) see = true;
+                  }
+                  if (see) return { hit: line, dir: d };
+                } else if (room.side[i][d] === s.h)
+                  return {
+                    hit:
+                      k === 't'
+                        ? [s.h, room.side[s.h][(d + 1) % 4], room.side[s.h][(d + 3) % 4]].filter(
+                            (j) => j >= 0 && !room.wall[j],
+                          )
+                        : [s.h],
+                    dir: d,
+                  };
+              }
+            const flies = k === 'b',
+              dist = (D[+flies] ??= distances(room, s.h, flies));
+            let to = -1,
+              best = -1;
+            for (const j of (flies ? room.corner : room.side)[i]) {
+              if (
+                j < 0 ||
+                room.wall[j] ||
+                (room.pit[j] && !flies) ||
+                dist[j] >= dist[i] ||
+                taken.has(j) ||
+                j === s.h ||
+                bodyAt(s, j) >= 0
+              )
+                continue;
+              const straight = flies
+                ? -Math.abs((j % room.w) - (s.h % room.w)) - Math.abs(((j / room.w) | 0) - ((s.h / room.w) | 0)) + 99
+                : j % room.w === i % room.w
+                  ? Math.abs(((i / room.w) | 0) - ((s.h / room.w) | 0)) + 0.5
+                  : Math.abs((i % room.w) - (s.h % room.w));
+              if (straight > best) {
+                best = straight;
+                to = j;
+              }
+            }
+            if (to < 0) return null;
+            taken.add(to);
+            return { to };
+          });
+        };
+        const firstInLine = (room, s, from, d) => {
+          for (let j = room.side[from][d]; j >= 0 && !room.wall[j]; j = room.side[j][d]) {
+            const m = bodyAt(s, j);
+            if (m >= 0) return m;
+          }
+          return -1;
+        };
+        // Moves: g0-g3 step or strike (up right down left), w wait, k0-k3 kick, n0-n3 knife, h0-h3 hook, s0.. swap with monster
+        const legal = (room, s, a) => {
+          if (s.down) return false;
+          const d = +a[1],
+            j = room.side[s.h][d];
+          if (a[0] === 'w') return true;
+          if (a[0] === 'g') {
+            if (j < 0 || room.wall[j]) return false;
+            const m = bodyAt(s, j);
+            return m >= 0 ? room.kinds[m] !== 's' : !room.pit[j];
+          }
+          if (!s.t[TOOLS.indexOf(a[0])]) return false;
+          if (a[0] === 'k') return j >= 0 && bodyAt(s, j) >= 0;
+          if (a[0] === 'n') {
+            const m = firstInLine(room, s, s.h, d);
+            return m >= 0 && room.kinds[m] !== 's';
+          }
+          if (a[0] === 'h') {
+            const m = firstInLine(room, s, s.h, d);
+            return m >= 0 && s.p[m] !== j;
+          }
+          if (a[0] === 's') return s.hp[d] > 0 && !room.pit[s.p[d]];
+          return false;
+        };
+        const movesOf = (room, s) =>
+          [
+            'g0',
+            'g1',
+            'g2',
+            'g3',
+            'w',
+            'k0',
+            'k1',
+            'k2',
+            'k3',
+            'n0',
+            'n1',
+            'n2',
+            'n3',
+            'h0',
+            'h1',
+            'h2',
+            'h3',
+            ...room.kinds.map((_, i) => 's' + i),
+          ].filter((a) => legal(room, s, a));
+        // Plays one move. `film`, if given, collects the three moments of the turn for the animation.
+        const play = (room, s, a, film) => {
+          const plan = plans(room, s),
+            n = { h: s.h, p: s.p.slice(), hp: s.hp.slice(), t: s.t.slice(), down: false },
+            d = +a[1],
+            j = room.side[s.h][d];
+          const shot = () => film && film.push({ h: n.h, p: n.p.slice(), hp: n.hp.slice(), t: n.t, down: n.down });
+          if (a[0] === 'g') {
+            const m = bodyAt(n, j);
+            if (m >= 0) {
+              n.hp[m]--;
+              plan[m] = null;
+            } else n.h = j;
+          } else if (a[0] !== 'w') {
+            n.t[TOOLS.indexOf(a[0])]--;
+            if (a[0] === 'k') {
+              const m = bodyAt(n, j),
+                to = room.side[j][d];
+              plan[m] = null;
+              if (to >= 0 && !room.wall[to] && bodyAt(n, to) < 0) {
+                n.p[m] = to;
+                if (room.pit[to] && room.kinds[m] !== 'b') n.hp[m] = 0;
+              }
+            }
+            if (a[0] === 'n') {
+              const m = firstInLine(room, n, n.h, d);
+              n.hp[m]--;
+              plan[m] = null;
+            }
+            if (a[0] === 'h') {
+              const m = firstInLine(room, n, n.h, d);
+              plan[m] = null;
+              while (n.hp[m] && n.p[m] !== j) {
+                n.p[m] = room.side[n.p[m]][(d + 2) % 4];
+                if (room.pit[n.p[m]] && room.kinds[m] !== 'b') n.hp[m] = 0;
+              }
+            }
+            if (a[0] === 's') {
+              plan[d] = null;
+              n.h = n.p[d];
+              n.p[d] = s.h;
+            }
+          }
+          shot();
+          const hurt = new Set();
+          plan.forEach((q, m) => {
+            if (!q?.hit || !n.hp[m]) return;
+            for (const i of q.hit) {
+              const b = i === n.h ? 'you' : bodyAt(n, i);
+              if (b !== -1) {
+                hurt.add(b);
+                if (room.kinds[m] === 'a') break;
+              }
+            }
+          });
+          for (const b of hurt)
+            if (b === 'you') n.down = true;
+            else n.hp[b]--;
+          shot();
+          if (!n.down)
+            plan.forEach((q, m) => {
+              if (q?.to >= 0 && n.hp[m] && q.to !== n.h && bodyAt(n, q.to) < 0) n.p[m] = q.to;
+            });
+          shot();
+          return n;
+        };
+        const keyOf = (s) =>
+          String.fromCharCode(s.h + 1, ...s.p.map((x, m) => (s.hp[m] ? x * 3 + s.hp[m] : 0)), ...s.t);
+        // Every position reachable from s within `left` turns, with the fewest turns to a win from each (-1: none found).
+        const solveRoom = (room, s, left, limit = 9e4) => {
+          const id = new Map([[keyOf(s), 0]]),
+            all = [s],
+            depth = [0],
+            next = [],
+            back = [[]];
+          for (let i = 0; i < all.length; i++) {
+            if (all.length > limit) return null;
+            const out = (next[i] = []);
+            if (depth[i] >= left || cleared(all[i])) continue;
+            for (const a of movesOf(room, all[i])) {
+              const n = play(room, all[i], a);
+              if (n.down) continue;
+              const k = keyOf(n);
+              let x = id.get(k);
+              if (x === undefined) {
+                x = all.length;
+                id.set(k, x);
+                all.push(n);
+                depth.push(depth[i] + 1);
+                back.push([]);
+              }
+              out.push([a, x]);
+              back[x].push(i);
+            }
+          }
+          const turns = new Int32Array(all.length).fill(-1),
+            q = [];
+          all.forEach((n, i) => {
+            if (cleared(n)) {
+              turns[i] = 0;
+              q.push(i);
+            }
+          });
+          for (let k = 0; k < q.length; k++)
+            for (const i of back[q[k]])
+              if (turns[i] < 0) {
+                turns[i] = turns[q[k]] + 1;
+                q.push(i);
+              }
+          return { id, all, next, turns, depth };
+        };
+        // ---- end rules -----------------------------------------------------------
+        // Levels: map, tools, turns the torch burns, fewest turns that clear the room.
+        // Found by random search. Difficulty is -log2 of the chance that a player who never takes a hit but otherwise
+        // moves at random clears the room in time. It climbs from 1.1 to 12.3.
+        const LEVELS = [
+          ['...../..@../...../..r../.....', '', 7, 2],
+          ['...../.@.../..#../...../...r.', '', 7, 3],
+          ['r..../...../.@.../...../...r.', '', 8, 4],
+          ['.#r../...../#@.../...../..r..', '', 7, 4],
+          ['...#./..rr./....r/...../.#.@.', '', 9, 6],
+          ['...../a#.../..#../....@/.....', '', 7, 4],
+          ['...../....@/r..#./a..#./.....', '', 8, 5],
+          ['a#.../...#./...r./....@/...a.', '', 7, 5],
+          ['...../...a./...../....@/.#.s.', '', 7, 4],
+          ['..@../....#/s..../.#..a/.....', '', 9, 7],
+          ['@..r#/..#../a...s/...../.....', '', 8, 6],
+          ['...../..o../...../@..s./..o..', 'k1', 7, 4],
+          ['..#o./..o@./...../...../r..s.', 'k1', 8, 6],
+          ['...../.ar../#@.o./....s/..o..', 'k1', 6, 4],
+          ['o.sa./s..../..#../o.@../.....', 'k1', 9, 7],
+          ['.r.../.b.o./#..../.@.../...../.....', '', 6, 3],
+          ['....b/....#/...o./b..../...../...@.', '', 7, 5],
+          ['...../..#.s/..#.o/...../a..@./b....', '', 9, 7],
+          ['.o.#./.r.../...../...../..a.s/@.o..', 'k1', 8, 6],
+          ['..#../b..b./...../...../@.#.o/.....', 'n1', 4, 3],
+          ['...a./...../...@#/....r/....b/...o#', 'n1', 5, 4],
+          ['.#o../...../...s./..@.a/..#../.b...', 'n1', 5, 4],
+          ['.o..a/..b.#/...s./...../...o./.@...', 'n1', 6, 5],
+          ['..#t./..@../r..../...../..o../.....', '', 5, 4],
+          ['#..../....@/o..a./r..../....#/..t..', '', 7, 6],
+          ['t.a../..t../o..../.@#.#/...../.....', '', 9, 8],
+          ['...../.#.os/.@.../.t.../..r../#o...', 'k1', 8, 7],
+          ['...../..#../.r.../....@/.s.o./...#.', 'h1', 5, 4],
+          ['....@/.#.o./...../.#a../.rs../.....', 'h1', 7, 6],
+          ['...o./..as./...../@..t./#..../....#', 'h1', 8, 7],
+          ['...../.s.../...../.s.../#o#../..@bo', 'k1h1', 6, 5],
+          ['.o.w./...../...../@..../....#/r#...', '', 6, 5],
+          ['...../.@.s./...../...../o...#/...w#', '', 6, 5],
+          ['.@.../....o/w..#r/...../#...s/.....', '', 9, 8],
+          ['w..../.t.../#o.../...../.b.@./.#...', 'n1', 8, 7],
+          ['...../.sa#./...../o..@./...../.#...', 's1', 4, 3],
+          ['..w../.o.r./..#.#/...../.s.../...@.', 's1', 6, 5],
+          ['o..s@/a..../.#.../#..../...../..s..', 's1', 8, 7],
+          ['...../.o@../s..../b...o/..##./.t...', 's1', 6, 5],
+          ['...../.#..w/o..@./..a../..o.#/....s', 'k1', 6, 5],
+          ['...sa/.#o../...../so.../...../...@.', 'k1n1', 7, 6],
+          ['...o./...t./..o.w/#@.#./....s/...t.', 'n1', 7, 6],
+          ['...@./.o.#a/...../o..../s..../.....', 'k1n1', 7, 6],
+          ['..o../@.o.s/.a#../b..../#..../...#.', 'k1s1', 6, 5],
+          ['@..../.wo../....s/..#.s/...#o/.....', 'k1h1', 8, 7],
+          ['....o/.#a@s/...o./....#/...../rt..#', 's1', 7, 7],
+          ['s..@s/...#./...o./wt..o/...o./##...', 'k1s1', 6, 6],
+          ['...#./oso../.wt../...s#/@.o../...#.', 'k1h1', 7, 7],
+        ];
+        const INTRO = { 6: 'a', 9: 's', 12: 'k', 16: 'b', 20: 'n', 24: 't', 28: 'h', 32: 'w', 36: 'scroll' };
+        const LESSON = {
+          1: 'Tap a tile beside you to walk. Tap the rat when it is beside you to strike it.',
+          2: 'Red tiles are hit right after your move. Pale arrows show where monsters will walk.',
+          3: 'Press Wait to stay put for a turn and let them come to you.',
+          4: 'You can strike once a turn, so meet the rats one at a time.',
+          5: 'Stepping off a red tile makes the bite miss.',
+          7: 'A monster cannot walk onto a tile where somebody is standing.',
+        };
+
+        // ---- drawing ---------------------------------------------------------------
+        // Everything is drawn in a 100 by 100 tile. Light falls from the torches above.
+        const eyes = (x1, x2, y, r, white = '#fff6df', dark = '#1c1712') =>
+          `<circle cx="${x1}" cy="${y}" r="${r}" fill="${white}"/><circle cx="${x2}" cy="${y}" r="${r}" fill="${white}"/><g class="pupil"><circle cx="${x1}" cy="${y}" r="${r * 0.52}" fill="${dark}"/><circle cx="${x2}" cy="${y}" r="${r * 0.52}" fill="${dark}"/></g>`;
+        const ART = {
+          hero: `<path d="M29 86Q22 58 36 44H64Q78 60 71 86L60 82 50 88 40 82Z" fill="#164a78"/>
+    <path d="M36 80h11v10H33zM53 80h11l3 10H53z" fill="#3a2414"/>
+    <path d="M34 50H66L69 80H31Z" fill="#2c84c4"/><path d="M34 50H48L46 80H31Z" fill="#55a8dd"/><path d="M31 70H69V75H31Z" fill="#5b3717"/><path d="M46 68h8v9h-8z" fill="#ffc94a"/>
+    <path d="M50 17Q40 4 27 9 35 12 34 21 43 13 50 20Z" fill="#fff8e4"/>
+    <path d="M30 34Q30 15 50 15T70 34V47Q60 55 50 55T30 47Z" fill="#c3cfc9"/><path d="M30 34Q30 15 50 15 41 20 41 34V53Q34 51 30 47Z" fill="#eef4ee"/>
+    <path d="M34 32H68V43H34Z" fill="#22262a"/>${eyes(44, 59, 37.5, 4.4)}<path d="M49 43h4v12h-4z" fill="#8b9a98"/>
+    <path d="M75 66L90 24 95 21 95 28 82 69Z" fill="#f4f8f3"/><path d="M82 69L95 28 95 21Z" fill="#a9b9bb"/><path d="M69 61L88 68 86 73 67 66Z" fill="#e0a02a"/><circle cx="75" cy="72" r="5.500" fill="#eec39a"/>
+    <circle cx="25" cy="66" r="14" fill="#8a5423"/><circle cx="25" cy="66" r="10" fill="#ffc94a"/><circle cx="25" cy="66" r="4" fill="#8a5423"/>`,
+          r: `<path d="M20 74Q2 78 7 58 9 50 17 53" fill="none" stroke="#d98a8d" stroke-width="5" stroke-linecap="round"/>
+    <path d="M14 84Q8 50 38 42 60 38 74 52L92 68Q95 74 86 78L72 86H20Z" fill="#5e7187"/><path d="M18 62Q26 46 44 43 62 42 72 54 48 48 18 62Z" fill="#8499ad"/>
+    <circle cx="47" cy="38" r="12" fill="#5e7187"/><circle cx="47" cy="38" r="7" fill="#e2999b"/><circle cx="68" cy="39" r="11" fill="#6d8197"/><circle cx="68" cy="39" r="6.500" fill="#e2999b"/>
+    ${eyes(62, 77, 57, 5.6)}<circle cx="92" cy="69" r="4.500" fill="#e2777f"/><path d="M80 77l3 10 4-1 1-10z" fill="#fffbe9"/><path d="M80 72l-14 3M80 74l-12 7" stroke="#2f3a48" stroke-width="2"/>
+    <path d="M26 84h16v6H24zM54 84h16v6H52z" fill="#e2999b"/>`,
+          a: `<path d="M34 84h9l1 6H30zM55 84h9l4 6H54z" fill="#e8dcb8"/><path d="M27 86Q26 56 36 46H62Q73 58 71 86Z" fill="#6d4a63"/><path d="M27 86Q26 56 36 46H46Q36 62 40 86Z" fill="#8f6784"/>
+    <path d="M27 42Q24 10 49 8 74 10 72 42L64 52H34Z" fill="#6d4a63"/><path d="M27 42Q24 10 49 8 36 16 36 44Z" fill="#8f6784"/>
+    <path d="M35 34Q35 18 51 18T67 34Q67 42 61 44V52H42V44Q35 42 35 34Z" fill="#fbf2d6"/><circle cx="44" cy="33" r="6.500" fill="#2a2025"/><circle cx="59" cy="33" r="6.500" fill="#2a2025"/><g class="pupil"><circle cx="44" cy="33" r="2.600" fill="#ffd34f"/><circle cx="59" cy="33" r="2.600" fill="#ffd34f"/></g><path d="M50 39l2 4h-4zM47 46v6M52 46v6M57 46v6" stroke="#2a2025" stroke-width="1.800"/>
+    <path d="M74 36Q98 60 74 86" fill="none" stroke="#5a3515" stroke-width="6" stroke-linecap="round"/><path d="M74 36V86" stroke="#fff6df" stroke-width="1.800"/><path d="M50 62H93" stroke="#d6a45c" stroke-width="3.500"/><path d="M90 56l9 6-9 6z" fill="#e6ecec"/><path d="M52 57H72V66H52Z" fill="#6d4a63"/><circle cx="74" cy="62" r="5" fill="#fbf2d6"/>`,
+          b: `<path d="M42 50Q28 22 4 30 14 40 8 58 18 54 22 66 32 58 42 66ZM58 50Q72 22 96 30 86 40 92 58 82 54 78 66 68 58 58 66Z" fill="#33336b"/><path d="M42 50Q28 22 4 30 24 32 38 56ZM58 50Q72 22 96 30 76 32 62 56Z" fill="#5a5aa0"/>
+    <path d="M33 34L34 16 46 28H54L66 16 67 34Z" fill="#4a4a8c"/><ellipse cx="50" cy="50" rx="21" ry="24" fill="#4a4a8c"/><path d="M29 50Q30 28 50 26 38 34 38 52T46 73Q30 70 29 50Z" fill="#6c6cb4"/>
+    ${eyes(42, 58, 45, 7.5)}<path d="M39 59Q50 66 61 59L58 68 54 62H46L42 68Z" fill="#fffbe9"/><path d="M43 73l-2 6M57 73l2 6" stroke="#23234e" stroke-width="4" stroke-linecap="round"/>`,
+          t: `<path d="M27 78h18v12H22zM56 78h18l5 12H56z" fill="#3f6630"/><path d="M12 80Q8 44 30 36H70Q92 46 88 80Q50 92 12 80Z" fill="#5f9141"/><path d="M12 80Q8 44 30 36H46Q26 50 28 84Z" fill="#84b55c"/>
+    <path d="M14 72Q50 84 86 72L84 84Q50 92 16 84Z" fill="#7a4a22"/><path d="M27 34Q27 10 50 10T74 34V46Q62 58 50 58T27 46Z" fill="#6b9f4a"/><path d="M27 34Q27 10 50 10 38 16 38 34V54Q30 52 27 46Z" fill="#93c26a"/>
+    <path d="M27 28l-12-5 8 16zM74 28l12-5-8 16z" fill="#6b9f4a"/><path d="M34 26L48 30M67 26L54 30" stroke="#2f4d22" stroke-width="4.500" stroke-linecap="round"/>${eyes(42, 60, 35, 4.8)}<ellipse cx="51" cy="42" rx="6" ry="4.500" fill="#4c7a35"/><path d="M36 49H66" stroke="#2f4d22" stroke-width="3"/><path d="M38 50l3-10 4 10zM58 50l3-10 4 10z" fill="#fffbe9"/>
+    <path d="M78 74L74 26Q76 12 88 14T98 30L88 74Z" fill="#8a5423"/><path d="M78 74L74 26Q76 12 86 14L84 74Z" fill="#b27638"/><path d="M75 30l-5-2M97 34l4 0M76 44l-5 1" stroke="#dfe6e0" stroke-width="4" stroke-linecap="round"/><circle cx="82" cy="70" r="8" fill="#84b55c"/>`,
+          s: `<path d="M32 76h14l-2 14H28zM54 76h14l4 14H56z" fill="#76898f"/><path d="M29 50H71L68 78H32Z" fill="#93a7ab"/><path d="M29 50H50V78H32Z" fill="#cfdcda"/><path d="M50 52V76M34 66H67" stroke="#5c6e75" stroke-width="2.500"/>
+    <path d="M14 58Q14 44 30 46L34 60 20 66ZM86 58Q86 44 70 46L66 60 80 66Z" fill="#a9bcbd"/><path d="M14 58Q14 44 30 46L31 50Q20 50 20 63Z" fill="#e4eeea"/>
+    <path d="M30 40Q28 10 50 8 72 10 70 40L62 50H38Z" fill="#93a7ab"/><path d="M30 40Q28 10 50 8 40 16 41 50H38Z" fill="#dbe6e3"/><path d="M36 26H66V38L60 46H42L36 38Z" fill="#11181b"/><g class="pupil"><path d="M41 31l8 3-8 2zM61 31l-8 3 8 2z" fill="#6ff0e0"/></g><path d="M48 8h5v16h-5z" fill="#5c6e75"/>
+    <path d="M84 92V20" stroke="#6b431c" stroke-width="5" stroke-linecap="round"/><path d="M84 10l6 14h-12zM86 26Q100 24 98 44 90 40 86 40Z" fill="#e4eeea"/><circle cx="84" cy="66" r="7" fill="#7d9095"/><circle cx="20" cy="70" r="7" fill="#a9bcbd"/>`,
+          w: `<path d="M22 90Q26 54 40 46H60Q74 56 78 90Z" fill="#0e6a63"/><path d="M22 90Q26 54 40 46H48Q34 62 38 90Z" fill="#26958a"/><path d="M24 84Q50 92 77 84L78 90H22Z" fill="#ffc94a"/>
+    <path d="M33 34H67V44Q60 56 50 56T33 44Z" fill="#cfd08a"/><path d="M33 34H42V53Q35 50 33 44Z" fill="#e6e6ac"/>${eyes(43, 60, 39, 4.8)}<path d="M52 40L68 50 54 48Z" fill="#a8ab62"/><path d="M42 51q5 3 10 1" stroke="#4d5023" stroke-width="2" fill="none"/>
+    <path d="M30 34Q26 52 32 60M70 34Q74 50 69 58" stroke="#f3efe0" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M16 35Q50 22 84 35 50 42 16 35Z" fill="#0b4f4c"/><path d="M31 32Q38 14 34 2 58 6 69 32 50 27 31 32Z" fill="#0e6a63"/><path d="M31 32Q38 14 34 2 44 10 44 29Z" fill="#26958a"/><path d="M33 27Q50 22 67 27L69 32Q50 27 31 32Z" fill="#ffc94a"/>
+    <path d="M84 70Q70 62 80 46 82 50 85 42 96 54 93 64 91 70 84 70Z" fill="#ff7a1c"/><path d="M85 69Q78 64 85 54 92 62 85 69Z" fill="#ffe05e"/><path d="M62 62L80 72" stroke="#26958a" stroke-width="9" stroke-linecap="round"/><circle cx="83" cy="73" r="5.500" fill="#cfd08a"/>`,
+        };
+        const TOOLART = {
+          k: '<path d="M10 4h17v18l9 5q3 2 2 8H10z" fill="#5b3717"/><path d="M10 4h9v31h-9z" fill="#8a5a2c"/><path d="M8 34h31v4H8z" fill="#2a1c0c"/><path d="M9 4h19v6H9z" fill="#f3d596"/>',
+          n: '<path d="M35 3L18 20l5 5q12-9 12-22z" fill="#f4f8f3"/><path d="M35 3L20.500 22.500 23 25q12-9 12-22z" fill="#9fb0b3"/><path d="M14 18l9 9-3 3-9-9z" fill="#ffc94a"/><path d="M15 25L6 34l-2-2 9-9z" fill="#4a2c12" stroke="#4a2c12" stroke-width="4"/>',
+          h: '<path d="M31 3c6 8-4 9-8 11" fill="none" stroke="#b8730f" stroke-width="4.500" stroke-linecap="round"/><path d="M22 10V25q0 9-8 9T6 25l-3 2 4-9 7 6-3 1q0 5 3.500 5T18 25V10z" fill="#7d9095"/><path d="M22 10V25q0 9-8 9 5-2 5-9V10z" fill="#4d5d63"/><circle cx="20" cy="9" r="4.500" fill="none" stroke="#4d5d63" stroke-width="3"/>',
+          s: '<path d="M9 7h23v26H9z" fill="#fff1c9"/><path d="M6 4h28v6H6zM6 31h28v6H6z" fill="#c98e3c"/><path d="M13 17h12m-4-4l4 4-4 4M28 25H16m4-4l-4 4 4 4" fill="none" stroke="#164a78" stroke-width="2.500"/>',
+        };
+        const GLYPH = {
+          // small white sign on a marked tile, so the attack is readable without color
+          bite: '<path d="M2 3h20l-4 12-4-8h-4L6 15z"/>',
+          arrow: '<path d="M2 9h11V3l9 9-9 9v-6H2z"/>',
+          club: '<path d="M3 18L13 8l-1-4 6-3 5 5-3 6-4-1L6 21z"/>',
+          fire: '<path d="M12 23Q2 19 6 9q2 3 3 1 0-6 5-9 0 6 4 9 4 9-6 13z"/>',
+        };
+        const glyphOf = (k) => GLYPH[{ a: 'arrow', t: 'club', w: 'fire' }[k] || 'bite'];
+        const at = (room, i) => [(i % room.w) * 100, ((i / room.w) | 0) * 100];
+
+        const drawRoom = (room, level) => {
+          const f = Kit.rng(level),
+            W = room.w * 100,
+            H = room.h * 100;
+          let s = '';
+          s += `<rect x="-26" y="-98" width="${W + 52}" height="${H + 122}" rx="14" fill="#2a3016"/>`;
+          // back wall in courses of cut stone
+          for (let r = 0; r < 3; r++)
+            for (let x = -26 - (r % 2) * 42; x < W + 26; x += 84) {
+              const a = Math.max(x, -26) + 2,
+                b = Math.min(x + 84, W + 26) - 2;
+              if (b - a > 8)
+                s += `<rect x="${a}" y="${-95 + r * 31}" width="${b - a}" height="28" rx="4" fill="${f.pick(['#8d9560', '#838b57', '#969d69'])}"/><path d="M${a + 4} ${-93 + r * 31}H${b - 4}" stroke="#b4bb85" stroke-width="3" stroke-linecap="round"/>`;
+            }
+          for (let y = 0; y < room.h; y++)
+            s += `<rect x="-24" y="${y * 100 + 3}" width="21" height="94" rx="4" fill="#79814f"/><rect x="${W + 3}" y="${y * 100 + 3}" width="21" height="94" rx="4" fill="#666e42"/>`;
+          s += `<rect x="0" y="0" width="${W}" height="${H}" fill="#6b4a24"/>`;
+          room.wall.forEach((_, i) => {
+            const [x, y] = at(room, i);
+            if (room.pit[i]) return;
+            {
+              // each tile is one flagstone, or two or three cut to fit
+              const cut = f.int(11),
+                slab = (a, b, w, h) => {
+                  const c = f.pick(['#cba063', '#c4985a', '#d2a96d', '#c89c60']);
+                  return `<rect x="${x + a}" y="${y + b}" width="${w}" height="${h}" rx="6" fill="${c}"/><path d="M${x + a + 7} ${y + b + 3}h${w - 14}" stroke="#e8c892" stroke-width="4" stroke-linecap="round"/><path d="M${x + a + 7} ${y + b + h - 2.5}h${w - 14}" stroke="#a87d44" stroke-width="4" stroke-linecap="round"/>`;
+                };
+              if (cut < 3) s += `<rect x="${x + 2}" y="${y + 2}" width="96" height="96" rx="7" fill="#a57a42"/>`;
+              s +=
+                cut === 0
+                  ? slab(2, 2, 56, 96) + slab(61, 2, 37, 96)
+                  : cut === 1
+                    ? slab(2, 2, 96, 42) + slab(2, 47, 96, 51)
+                    : cut === 2
+                      ? slab(2, 2, 40, 96) + slab(45, 2, 53, 46) + slab(45, 51, 53, 47)
+                      : slab(2, 2, 96, 96);
+              if (cut === 4 || cut === 5) {
+                const a = x + 20 + f.int(45),
+                  b = y + 56 + f.int(18);
+                s += `<path d="M${a} ${b}l9 8 5 14 11 6" fill="none" stroke="#9b7039" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+              }
+            }
+          });
+          s += `<rect x="0" y="0" width="${W}" height="${H}" fill="url(#lit1)"/><rect x="0" y="0" width="${W}" height="${H}" fill="url(#lit2)"/>`;
+          room.pit.forEach((hole, i) => {
+            if (!hole) return;
+            const [x, y] = at(room, i);
+            s += `<rect x="${x + 2}" y="${y + 2}" width="96" height="96" rx="10" fill="#1d1408"/><path d="M${x + 2} ${y + 12}q0-10 10-10h76q10 0 10 10v18l-14-6-20 9-22-7-24 8z" fill="#7b5a2a"/><path d="M${x + 18} ${y + 44}l10 6M${x + 64} ${y + 50}l12-5" stroke="#3a2a12" stroke-width="4" stroke-linecap="round"/>`;
+          });
+          s += `<rect class="gloom" x="0" y="0" width="${W}" height="${H}" fill="url(#gloom)"/>`;
+          return s;
+        };
+        const drawPillars = (room) =>
+          room.wall
+            .map((x, i) => {
+              if (!x) return '';
+              const [a, b] = at(room, i);
+              return `<g transform="translate(${a} ${b})"><path d="M8 82H98V96H8Z" fill="#5a3a1088"/><path d="M6 78H94V95Q50 102 6 95Z" fill="#5c6439"/><path d="M16 6H84V82H16Z" fill="#7c8451"/><path d="M16 6H42V82H16Z" fill="#a9b07b"/><path d="M58 6V82M71 6V82M28 6V82" stroke="#5c6439" stroke-width="3"/><path d="M6-14H94V8H6Z" fill="#969d69"/><path d="M6-14H94V-7H6Z" fill="#c3c994"/></g>`;
+            })
+            .join('');
+        const drawWall = (room) => {
+          const W = room.w * 100,
+            c = W / 2;
+          return `
+  <g class="door"><path d="M${c - 52} 0V-54Q${c - 52}-92 ${c}-92T${c + 52}-54V0Z" fill="#4c5330"/><path d="M${c - 42} 0V-50Q${c - 42}-82 ${c}-82T${c + 42}-50V0Z" fill="#fff0b0"/>
+  <g class="leaf l"><path d="M${c - 42} 0V-50Q${c - 42}-82 ${c}-82V0Z" fill="#8a5423"/><path d="M${c - 28} 0V-74M${c - 14} 0V-80" stroke="#633c19" stroke-width="3"/><path d="M${c - 42}-24H${c - 6}M${c - 41}-56H${c - 6}" stroke="#2e3230" stroke-width="6"/></g><g class="leaf r"><path d="M${c + 42} 0V-50Q${c + 42}-82 ${c}-82V0Z" fill="#74431a"/><path d="M${c + 28} 0V-74M${c + 14} 0V-80" stroke="#533013" stroke-width="3"/><path d="M${c + 42}-24H${c + 6}M${c + 41}-56H${c + 6}" stroke="#2e3230" stroke-width="6"/></g></g>
+  ${[c - 130, c + 130].map((x, i) => `<g transform="translate(${x} 0)"><path d="M-9-40H9L5-10H-5Z" fill="#5b3717"/><path d="M-13-46H13V-37H-13Z" fill="#2e3230"/><g class="fire"><circle cy="-58" r="34" fill="#ffd56b" opacity=".3"/><path class="flame ${i ? 'b' : ''}" d="M0-44Q-18-48-12-66-8-60-6-66-7-82 5-92 3-78 10-70 18-50 0-44Z" fill="#ff8a1f"/><path class="flame" d="M0-45Q-9-49-4-62 0-60 1-70 9-54 0-45Z" fill="#ffec8a"/></g></g>`).join('')}
+  <g transform="translate(${c - 198} -46)"><path d="M-30-26H30V24L20 28H-20L-30 24Z" fill="#20260f"/><text id="burn" y="18" text-anchor="middle" font-size="50" fill="#ffd56b" style="font-family:var(--big)"></text></g>`;
+        };
+        const sprite = (art, cls, id) =>
+          `<g class="who ${cls}" id="${id}"><ellipse class="shade" cx="50" cy="${art === 'b' ? 93 : 89}" rx="${art === 't' ? 38 : art === 'b' ? 20 : 30}" ry="7" fill="#4b2b0866"/><g class="body"><g class="turn">${ART[art]}</g></g><g class="stars" fill="#fff6c9" stroke="#7c4d17" stroke-width="2"><path d="M28-6l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1zM72-6l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z"/></g></g>`;
+
+        // ---- playing ---------------------------------------------------------------
+        let room,
+          past,
+          left,
+          burn,
+          par,
+          moves,
+          held = null,
+          tip = null,
+          timers = [],
+          svg,
+          shelf,
+          layers,
+          shown,
+          lookup;
+        const now = () => past.at(-1),
+          el = (id) => document.getElementById(id);
+        const nameOf = (m) => 'the ' + KIND[room.kinds[m]].name.toLowerCase();
+        const WAY = ['up', 'right', 'down', 'left'];
+
+        const layout = () => {
+          if (!svg) return;
+          const W = Kit.stage.clientWidth,
+            H = Kit.stage.clientHeight,
+            vw = room.w * 100 + 52,
+            vh = room.h * 100 + 122,
+            tools = !!shelf;
+          const below = Math.min(W / vw, (H - (tools ? 68 : 0)) / vh),
+            beside = Math.min((W - (tools ? 72 : 0)) / vw, H / vh),
+            side = tools && beside > below * 1.12;
+          const k = Math.min(side ? beside : below, 1.15),
+            w = vw * k,
+            h = vh * k,
+            all = w + (side ? 72 : 0),
+            x = (W - all) / 2,
+            y = Math.max(0, (H - h - (tools && !side ? 68 : 0)) / 2);
+          svg.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
+          if (shelf) {
+            shelf.className = 'shelf ' + (side ? 'side' : '');
+            shelf.style.cssText = side
+              ? `left:${x + w + 8}px;width:64px;top:${y}px;height:${h}px`
+              : `left:0;width:${W}px;top:${y + h + 8}px;height:52px`;
+          }
+        };
+        // Puts sprites where a snapshot says.
+        const pose = (s) => {
+          shown = s;
+          const place = (g, i, flip) => {
+            const [x, y] = at(room, i);
+            g.style.transform = `translate(${x}px,${y}px)`;
+            g.querySelector('.turn').setAttribute('transform', flip ? 'translate(100 0) scale(-1 1)' : '');
+          };
+          const near = s.p
+            .map((p, m) => [m, p])
+            .filter(([m]) => s.hp[m])
+            .sort(
+              (a, b) =>
+                Math.hypot((a[1] % room.w) - (s.h % room.w), ((a[1] / room.w) | 0) - ((s.h / room.w) | 0)) -
+                Math.hypot((b[1] % room.w) - (s.h % room.w), ((b[1] / room.w) | 0) - ((s.h / room.w) | 0)),
+            )[0];
+          const h = el('hero');
+          place(h, s.h, near && near[1] % room.w < s.h % room.w);
+          h.classList.toggle('down', !!s.down);
+          look(h, s.h, near ? near[1] : s.h);
+          s.p.forEach((p, m) => {
+            const g = el('m' + m),
+              flip = s.h % room.w < p % room.w;
+            place(g, p, flip);
+            g.classList.toggle('gone', !s.hp[m] && !room.pit[p]);
+            g.classList.toggle('fell', !s.hp[m] && room.pit[p]);
+            look(g, p, s.h);
+            const hp = g.querySelector('.hp');
+            if (hp) hp.style.opacity = s.hp[m] > 1 ? 1 : 0;
+          });
+        };
+        // Everybody watches you, and you watch the nearest monster.
+        const look = (g, i, j) => {
+          const dx = Math.abs((j % room.w) - (i % room.w)),
+            dy = ((j / room.w) | 0) - ((i / room.w) | 0),
+            d = Math.hypot(dx, dy) || 1;
+          g.querySelectorAll('.pupil').forEach(
+            (e) => (e.style.transform = `translate(${(dx / d) * 2.2}px,${(dy / d) * 2.2}px)`),
+          );
+        };
+        // Marked tiles, walking arrows, places you can go.
+        const marks = (s, plan) => {
+          let a = '',
+            b = '';
+          const signs = new Map();
+          plan.forEach((q, m) => {
+            if (!q || !s.hp[m]) return;
+            const [x, y] = at(room, s.p[m]);
+            if (q.to >= 0) {
+              const [u, v] = at(room, q.to),
+                dx = (u - x) / 100,
+                dy = (v - y) / 100,
+                d = Math.hypot(dx, dy),
+                ex = u + 50 - (dx / d) * 4,
+                ey = v + 50 - (dy / d) * 4,
+                px = -dy / d,
+                py = dx / d,
+                bx = ex - (dx / d) * 22,
+                by = ey - (dy / d) * 22;
+              b += `<path d="M${x + 50} ${y + 50}L${bx} ${by}" stroke="#6d4212" stroke-width="17" stroke-linecap="round"/><path d="M${bx + px * 21} ${by + py * 21}L${ex + (dx / d) * 6} ${ey + (dy / d) * 6}L${bx - px * 21} ${by - py * 21}Z" fill="#fff3cf" stroke="#6d4212" stroke-width="8" stroke-linejoin="round" paint-order="stroke"/><path d="M${x + 50} ${y + 50}L${bx} ${by}" stroke="#fff3cf" stroke-width="10"/>`;
+            } else {
+              for (const i of q.hit) signs.set(i, [...(signs.get(i) || []), room.kinds[m]]);
+              const far = at(room, room.kinds[m] === 'a' ? q.hit.at(-1) : q.hit[0]);
+              b += `<path d="M${x + 50} ${y + 50}L${far[0] + 50} ${far[1] + 50}" stroke="#fff3cf" stroke-width="7" stroke-dasharray="${room.kinds[m] === 'a' ? '18 12' : room.kinds[m] === 'w' ? '2 14' : 'none'}" stroke-linecap="round" opacity=".9"/>`;
+            }
+          });
+          signs.forEach((ks, i) => {
+            const [x, y] = at(room, i);
+            a += `<g transform="translate(${x} ${y})"><g opacity="${room.pit[i] ? 0.5 : 1}"><rect class="danger" x="4" y="4" width="92" height="92" rx="8" fill="#bd1420"/><path d="M4 52L52 4H76L4 76ZM28 96L96 28V52L52 96ZM76 96L96 76V88Q96 96 88 96ZM4 28L28 4H12Q4 4 4 12Z" fill="#8f0c18"/></g><rect x="7" y="7" width="86" height="86" rx="6" fill="none" stroke="#ffd9b8" stroke-width="4"/></g>`;
+          });
+          layers.marks.innerHTML = a + b;
+          layers.over.innerHTML = [...signs]
+            .map(([i, ks]) => {
+              const [x, y] = at(room, i);
+              return [...new Set(ks.map((k) => ('atw'.includes(k) ? k : 'r')))]
+                .map(
+                  (k, n) =>
+                    `<g transform="translate(${x + 72 - n * 27} ${y + 72})"><circle cx="11" cy="11" r="14" fill="#8f0c18" stroke="#ffd9b8" stroke-width="2.500"/><g transform="translate(2 2) scale(.76)" fill="#fff6df">${glyphOf(k)}</g></g>`,
+                )
+                .join('');
+            })
+            .join('');
+        };
+        const targets = (s, a) => {
+          // the tile a player taps for move a
+          const d = +a[1];
+          return a[0] === 'n' || a[0] === 'h'
+            ? s.p[firstInLine(room, s, s.h, d)]
+            : a[0] === 's'
+              ? s.p[d]
+              : a[0] === 'w'
+                ? s.h
+                : room.side[s.h][d];
+        };
+        const choices = () => {
+          const s = now(),
+            list = left > 0 && !cleared(s) ? movesOf(room, s).filter((a) => (held ? a[0] === held : a[0] === 'g')) : [];
+          let h = '',
+            dots = '';
+          for (const a of list) {
+            const i = targets(s, a),
+              [x, y] = at(room, i);
+            if (tip && tip !== a) continue;
+            if (tip || held)
+              h += `<rect class="target" x="${x + 5}" y="${y + 5}" width="90" height="90" rx="14" fill="none" stroke="#fff3cf" stroke-width="13"/><rect class="target" x="${x + 5}" y="${y + 5}" width="90" height="90" rx="14" fill="none" stroke="#1668a5" stroke-width="7"/>`;
+            else if (bodyAt(s, i) < 0)
+              dots += `<circle cx="${x + 50}" cy="${y + 50}" r="8" fill="#fff3cf" stroke="#6b4a24" stroke-width="3" opacity=".85"/>`;
+          }
+          if (tip === 'w') {
+            const [x, y] = at(room, s.h);
+            h += `<rect class="target" x="${x + 5}" y="${y + 5}" width="90" height="90" rx="14" fill="none" stroke="#1668a5" stroke-width="7"/>`;
+          }
+          layers.pick.innerHTML = h;
+          layers.dots.innerHTML = dots;
+        };
+        const status = () => {
+          const s = now(),
+            n = Math.max(0, left);
+          Kit.stat(`${n} ${n === 1 ? 'turn' : 'turns'} of torchlight`);
+          el('burn').textContent = n;
+          svg
+            .querySelectorAll('.fire')
+            .forEach((f) =>
+              f.setAttribute('transform', `translate(0 -42) scale(${n ? 0.55 + (0.5 * n) / burn : 0}) translate(0 42)`),
+            );
+          svg.querySelector('.gloom').style.opacity = n ? 0.75 * (1 - n / burn) ** 1.3 : 0.9;
+          if (shelf)
+            shelf.querySelectorAll('button').forEach((b) => {
+              const k = b.dataset.k,
+                u = s.t[TOOLS.indexOf(k)];
+              b.querySelector('b').textContent = u ? `${u} left` : 'used';
+              b.disabled = !u;
+              b.setAttribute('aria-pressed', held === k);
+            });
+          Kit.tool('undo').disabled = !moves.length;
+          Kit.tool('restart').disabled = !moves.length;
+          Kit.tool('undo').classList.toggle('call', lost());
+        };
+        const lost = () => now().down || (left <= 0 && !cleared(now()));
+        const settle = () => {
+          // jump to the real position
+          timers.forEach(clearTimeout);
+          timers = [];
+          layers.fx.innerHTML = '';
+          svg.querySelectorAll('.lunge,.hurt,.dazed').forEach((g) => g.classList.remove('lunge', 'hurt', 'dazed'));
+          layers.marks.classList.remove('flash');
+          pose(now());
+          if (now().down) layers.over.innerHTML = '';
+          else marks(now(), plans(room, now()));
+          choices();
+          status();
+        };
+        const later = (ms, f) =>
+          timers.push(setTimeout(f, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : ms));
+        const restartClass = (g, c) => {
+          g.classList.remove(c);
+          g.getBoundingClientRect();
+          g.classList.add(c);
+        };
+        const lunge = (g, i, j, far = 26) => {
+          const [a, b] = at(room, i),
+            [c, d] = at(room, j),
+            n = Math.hypot(c - a, d - b) || 1;
+          g.style.setProperty('--lx', ((c - a) / n) * far + 'px');
+          g.style.setProperty('--ly', ((d - b) / n) * far + 'px');
+          restartClass(g, 'lunge');
+        };
+        const shoot = (i, j, shape) => {
+          const [a, b] = at(room, i),
+            [c, d] = at(room, j);
+          layers.fx.insertAdjacentHTML(
+            'beforeend',
+            `<g style="--lx:${c - a}px;--ly:${d - b}px"><g transform="translate(${a + 50} ${b + 50}) rotate(${(Math.atan2(d - b, c - a) * 180) / Math.PI})">${shape}</g></g>`,
+          );
+        };
+        const ARROW =
+            '<path d="M-24 0H16" stroke="#5b3717" stroke-width="6"/><path d="M14-10L32 0 14 10Z" fill="#f4f8f3" stroke="#5c6e75" stroke-width="2"/>',
+          KNIFE =
+            '<path d="M-20-4H-4V4H-20Z" fill="#4a2c12"/><path d="M-4-8H16L30 0-4 8Z" fill="#f4f8f3" stroke="#5c6e75" stroke-width="2"/>';
+        const FALLS = { r: 'bit you', a: 'shot you', b: 'bit you', t: 'clubbed you', s: 'struck you', w: 'burned you' };
+
+        const act = (a) => {
+          if (Kit.over) return;
+          settle();
+          if (lost())
+            return Kit.say(
+              now().down
+                ? 'You are down. Press Undo to take that turn back.'
+                : 'The torch is out. Press Undo to take a turn back.',
+            );
+          if (!legal(room, now(), a)) return;
+          const s = now(),
+            film = [],
+            plan = plans(room, s),
+            n = play(room, s, a, film),
+            aim = targets(s, a),
+            struck = bodyAt(s, aim);
+          held = tip = null;
+          past.push(n);
+          moves.push(a);
+          left--;
+          const won = cleared(n);
+          Kit.save({ m: moves });
+          Kit.say('');
+          layers.pick.innerHTML = layers.dots.innerHTML = '';
+          status();
+          // your move
+          const stopped = plan.map((q, m) => a[0] !== 'w' && m === struck);
+          const active = plan.map((q, m) => (stopped[m] || !film[0].hp[m] ? null : q));
+          if (a[0] === 'g' && struck >= 0) lunge(el('hero'), s.h, aim, 34);
+          if (a[0] === 'k') lunge(el('hero'), s.h, aim, 34);
+          if (a[0] === 'n') {
+            lunge(el('hero'), s.h, aim, 14);
+            shoot(s.h, aim, KNIFE);
+          }
+          if (a[0] === 'h') {
+            const [x, y] = at(room, s.h),
+              [u, v] = at(room, aim);
+            lunge(el('hero'), s.h, aim, 14);
+            layers.fx.innerHTML = `<path class="rope" d="M${x + 50} ${y + 55}L${u + 50} ${v + 55}" stroke="#4a2c12" stroke-width="8" stroke-dasharray="14 4"/>`;
+          }
+          if (a[0] === 's') {
+            const [x, y] = at(room, s.h);
+            layers.fx.innerHTML = `<circle class="ring" cx="${x + 50}" cy="${y + 50}" r="90" fill="none" stroke="#fff3cf" stroke-width="16"/>`;
+          }
+          pose(film[0]);
+          stopped.forEach((x, m) => {
+            if (x && film[0].hp[m]) el('m' + m).classList.add('dazed');
+          });
+          if (struck >= 0 && film[0].hp[struck] && film[0].hp[struck] < s.hp[struck])
+            restartClass(el('m' + struck), 'hurt');
+          Kit.beep(struck >= 0 ? 330 : 240, 0.07);
+          marks(film[0], active);
+          // their strikes
+          const strikes = active.some((q) => q?.hit);
+          let t = 170;
+          if (strikes) {
+            later(t, () => {
+              layers.marks.classList.add('flash');
+              active.forEach((q, m) => {
+                if (!q?.hit) return;
+                const g = el('m' + m),
+                  k = room.kinds[m];
+                lunge(g, film[0].p[m], q.hit[0], k === 'a' || k === 'w' ? -10 : 34);
+                if (k === 'a') {
+                  const stop = q.hit.find((i) => i === film[0].h || bodyAt(film[0], i) >= 0) ?? q.hit.at(-1);
+                  shoot(film[0].p[m], stop, ARROW);
+                }
+              });
+              Kit.beep(150, 0.1);
+            });
+            t += 130;
+            later(t, () => {
+              pose(film[1]);
+              film[1].hp.forEach((x, m) => {
+                if (x && x < film[0].hp[m]) restartClass(el('m' + m), 'hurt');
+              });
+              if (film[1].hp.some((x, m) => x < film[0].hp[m])) Kit.beep(420, 0.12);
+            });
+            t += 150;
+          }
+          // their steps and new plans
+          later(t, () => {
+            settle();
+            restartClass(layers.marks, 'new');
+            if (n.down) {
+              const by = active.findIndex((q) => q?.hit?.includes(n.h));
+              Kit.beep(110, 0.4);
+              Kit.say(`${KIND[room.kinds[by]].name} ${FALLS[room.kinds[by]]}. Press Undo to take that turn back.`);
+            } else if (!won && left <= 0) {
+              Kit.beep(110, 0.4);
+              Kit.say('The torch burned out. Press Undo to take a turn back.');
+            } else if (!won && left === 1) Kit.say('This is the last turn before the torch goes out.');
+            if (won) {
+              svg.classList.add('open');
+              const used = moves.length;
+              Kit.win(
+                used <= par
+                  ? `You cleared it in ${used} turns, the fewest possible.`
+                  : `You cleared it in ${used} turns. It can be done in ${par}.`,
+                'Room cleared',
+              );
+            }
+          });
+        };
+        const hold = (k) => {
+          if (Kit.over) return;
+          settle();
+          tip = null;
+          if (lost()) return act('w');
+          held = held === k ? null : k;
+          choices();
+          status();
+          if (!held) return Kit.say('');
+          const any = movesOf(room, now()).some((a) => a[0] === k);
+          Kit.say(
+            any
+              ? {
+                  k: 'Tap a monster beside you to kick it back.',
+                  n: 'Tap the monster you want to hit.',
+                  h: 'Tap the monster you want to pull in.',
+                  s: 'Tap the monster you want to trade places with.',
+                }[k]
+              : {
+                  k: 'No monster is beside you to kick.',
+                  n: 'The knife cannot hurt any monster from here.',
+                  h: 'No monster is in line and more than a step away.',
+                  s: 'You cannot trade places with a monster over a pit.',
+                }[k],
+          );
+          if (!any) {
+            held = null;
+            choices();
+            status();
+          }
+        };
+        const tapTile = (i) => {
+          if (Kit.over) return;
+          settle();
+          if (lost()) return act('w');
+          const s = now(),
+            m = bodyAt(s, i),
+            a = movesOf(room, s).find((a) => (held ? a[0] === held : a[0] === 'g') && targets(s, a) === i);
+          if (a) return act(a);
+          tip = null;
+          if (held) {
+            held = null;
+            settle();
+            return Kit.say('That is out of reach.');
+          }
+          choices();
+          if (m >= 0) {
+            const k = KIND[room.kinds[m]];
+            return Kit.say(k.name + ': ' + k.tip);
+          }
+          if (i === s.h) return Kit.say('That is you. Press Wait to skip a turn.');
+          Kit.say(
+            room.pit[i]
+              ? 'You cannot cross a pit.'
+              : room.wall[i]
+                ? 'A pillar blocks walking, bites and arrows.'
+                : 'You can only step to a tile beside you.',
+          );
+        };
+        const undo = () => {
+          if (!moves.length) return;
+          settle();
+          past.pop();
+          moves.pop();
+          left++;
+          held = tip = null;
+          Kit.save({ m: moves });
+          Kit.say('');
+          settle();
+        };
+        // Every position of the level is solved once, at the first hint.
+        const nextMove = (s, n) => {
+          const g = (lookup ??= solveRoom(room, room.start, burn)),
+            i = g.id.get(keyOf(s)),
+            t = g.turns[i];
+          return s.down || t < 1 || t > n ? null : g.next[i].find(([, j]) => g.turns[j] === t - 1)[0];
+        };
+        const hint = () => {
+          settle();
+          held = tip = null;
+          const a = lost() ? null : nextMove(now(), left);
+          if (!a) {
+            let k = 1;
+            while (k < moves.length && !nextMove(past[past.length - 1 - k], left + k)) k++;
+            choices();
+            status();
+            Kit.tool('undo').classList.add('call');
+            return Kit.say(
+              k === 1
+                ? 'The room cannot be cleared from here. Undo 1 turn.'
+                : `The room cannot be cleared from here. Undo ${k} turns.`,
+            );
+          }
+          const s = now(),
+            d = +a[1],
+            m = bodyAt(s, targets(s, a));
+          tip = a;
+          if ('knhs'.includes(a[0])) held = a[0];
+          choices();
+          status();
+          Kit.say(
+            a === 'w'
+              ? 'Press Wait this turn.'
+              : a[0] === 'g'
+                ? m >= 0
+                  ? `Strike ${nameOf(m)}.`
+                  : `Step ${WAY[d]}.`
+                : a[0] === 'k'
+                  ? `Kick ${nameOf(m)} ${WAY[d]}.`
+                  : a[0] === 'n'
+                    ? `Throw the knife at ${nameOf(m)}.`
+                    : a[0] === 'h'
+                      ? `Hook ${nameOf(m)}.`
+                      : `Trade places with ${nameOf(m)}.`,
+          );
+        };
+        const card = (k) => {
+          const tool = TOOL[k[0]] && (k.length > 1 || 'knh'.includes(k)),
+            d = tool ? TOOL[k[0]] : KIND[k],
+            c = document.createElement('div');
+          c.className = 'card';
+          c.innerHTML = `<button aria-label="${Kit.esc(d.name)}. ${Kit.esc(d.rule)} Start the fight"><i><svg viewBox="${tool ? '-6 -6 52 52' : '-4 -8 108 108'}">${tool ? TOOLART[k[0]] : ART[k]}</svg></i><div><h3>${Kit.esc(d.name)}</h3><p>${Kit.esc(d.rule)}</p><u>Start the fight</u></div></button>`;
+          c.onclick = () => c.remove();
+          Kit.stage.append(c);
+        };
+        const start = (level, saved) => {
+          timers.forEach(clearTimeout);
+          timers = [];
+          held = tip = lookup = null;
+          const [map, tools, turns, best] = LEVELS[level - 1];
+          room = makeRoom(map, tools);
+          burn = left = turns;
+          par = best;
+          past = [room.start];
+          moves = [];
+          for (const a of saved?.m || [])
+            if (legal(room, now(), a) && left > 0 && !cleared(now())) {
+              past.push(play(room, now(), a));
+              moves.push(a);
+              left--;
+            }
+          const W = room.w * 100,
+            H = room.h * 100;
+          Kit.stage.innerHTML = `<svg class="room" viewBox="-26 -98 ${W + 52} ${H + 122}" role="img" aria-label="A ${room.w} by ${room.h} room with you and ${room.kinds.length} monsters"><defs><radialGradient id="gloom" gradientUnits="userSpaceOnUse" cx="${W / 2}" cy="0" r="${H * 1.1}"><stop offset="0" stop-color="#3a1d05" stop-opacity=".1"/><stop offset="1" stop-color="#241303"/></radialGradient>${[-130, 130].map((x, i) => `<radialGradient id="lit${i + 1}" gradientUnits="userSpaceOnUse" cx="${W / 2 + x}" cy="-40" r="330"><stop offset="0" stop-color="#ffae2b" stop-opacity=".75"/><stop offset="1" stop-color="#ffae2b" stop-opacity="0"/></radialGradient>`).join('')}</defs>${drawRoom(room, level)}${drawWall(room)}<g class="dots"></g><g class="marks"></g><g class="pick"></g>${drawPillars(room)}${room.kinds.map((k, m) => sprite(k, 'foe', 'm' + m).replace('<g class="stars"', k === 't' ? '<g class="hp" transform="translate(30 6) scale(1.25)" fill="#fff6df" stroke="#20260f" stroke-width="5"><path d="M12 4q-10-8-5-13 5-3 5 2 0-5 5-2 5 5-5 13zM28 4q-10-8-5-13 5-3 5 2 0-5 5-2 5 5-5 13z" paint-order="stroke"/></g><g class="stars"' : '<g class="stars"')).join('')}${sprite('hero', 'hero', 'hero')}<g class="over"></g><g class="fx"></g></svg>`;
+          svg = Kit.stage.firstChild;
+          layers = {};
+          for (const k of ['dots', 'marks', 'pick', 'over', 'fx']) layers[k] = svg.querySelector('.' + k);
+          shelf = null;
+          if (tools) {
+            shelf = document.createElement('div');
+            Kit.stage.append(shelf);
+            shelf.innerHTML = [...TOOLS]
+              .filter((k) => tools.includes(k))
+              .map(
+                (k) =>
+                  `<button data-k="${k}" aria-pressed="false"><svg viewBox="0 0 40 40" aria-hidden="true">${TOOLART[k]}</svg><span>${TOOL[k].name} <b></b></span></button>`,
+              )
+              .join('');
+            shelf.querySelectorAll('button').forEach((b) => (b.onclick = () => hold(b.dataset.k)));
+          }
+          // tap a tile, or swipe anywhere in the room
+          let from = null;
+          const tile = (e) => {
+            const r = svg.getBoundingClientRect(),
+              k = (W + 52) / r.width,
+              x = Math.floor(((e.clientX - r.left) * k - 26) / 100),
+              y = Math.floor(((e.clientY - r.top) * k - 98) / 100);
+            return x < 0 || y < 0 || x >= room.w || y >= room.h ? -1 : y * room.w + x;
+          };
+          svg.onpointerdown = (e) => {
+            from = [e.clientX, e.clientY];
+            svg.setPointerCapture(e.pointerId);
+          };
+          svg.onpointercancel = () => (from = null);
+          svg.onpointerup = (e) => {
+            if (!from) return;
+            const dx = e.clientX - from[0],
+              dy = e.clientY - from[1];
+            from = null;
+            if (Math.hypot(dx, dy) < 26) {
+              const i = tile(e);
+              if (i >= 0) tapTile(i);
+              return;
+            }
+            const d = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : dy > 0 ? 2 : 0,
+              a = ('knh'.includes(held) && held ? held : 'g') + d;
+            if (lost() || legal(room, now(), a)) act(a);
+            else Kit.say('You cannot go that way.');
+          };
+          layout();
+          settle();
+          if (!moves.length) {
+            if (LESSON[level]) Kit.say(LESSON[level]);
+            if (INTRO[level]) card(INTRO[level]);
+          }
+        };
+        addEventListener('keydown', (e) => {
+          const d = ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'].indexOf(e.key);
+          if (d < 0 || !room || document.querySelector('.k-veil:not([hidden])')) return;
+          e.preventDefault();
+          const a = ('knh'.includes(held) && held ? held : 'g') + d;
+          if (legal(room, now(), a) || lost()) act(a);
+        });
+
+        Kit.init({
+          id: 'dungeon',
+          title: 'One-room dungeon',
+          levels: LEVELS.length,
+          how: [
+            'Defeat every monster before the torch burns out. Tap a tile beside you to walk, or a monster beside you to strike it.',
+            'Red tiles are hit right after your move. Pale arrows show where a monster will walk.',
+            'One hit knocks you down, but you can undo it. Tap a distant monster to read about it.',
+          ],
+          tools: [
+            {
+              id: 'wait',
+              label: 'Wait',
+              icon: '<path d="M6 3h12M6 21h12M7 3c0 5 3 6 5 9 2-3 5-4 5-9M7 21c0-5 3-6 5-9 2 3 5 4 5 9"/>',
+              on: () => {
+                if (!Kit.stage.querySelector('.card')) act('w');
+              },
+            },
+            { id: 'undo', label: 'Undo', on: undo },
+            {
+              id: 'restart',
+              label: 'Restart',
+              on() {
+                start(Kit.level);
+                Kit.save({ m: [] });
+              },
+            },
+            { id: 'hint', label: 'Hint', on: hint },
+          ],
+          start,
+          resize: layout,
+          async solve() {
+            Kit.stage.querySelector('.card')?.remove();
+            while (!cleared(now())) {
+              let a = lost() ? null : nextMove(now(), left);
+              if (!a) {
+                if (!moves.length) throw Error('no way to win');
+                undo();
+                continue;
+              }
+              if (a === 'w') act(a);
+              else {
+                if (a[0] !== 'g') hold(a[0]);
+                tapTile(targets(now(), a));
+              }
+              await new Promise((r) => setTimeout(r, 5));
+            }
+          },
+        });
+      }
+    </script>
+  </body>
+</html>

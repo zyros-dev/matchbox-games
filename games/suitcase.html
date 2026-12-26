@@ -1,0 +1,1596 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Suitcase</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Federo&display=swap" />
+    <link rel="stylesheet" href="../kit.css" />
+    <style>
+      /* A striped wool blanket on a hotel bed, a tan leather case, straw-yellow quilting, railway-poster red. */
+      :root {
+        --bg: #9ccbdf;
+        --panel: #1d3b63;
+        --ink: #fff8e4;
+        --accent: #cf3a2b;
+        --accent-ink: #fff8e4;
+        --font: Federo, Optima, Candara, 'Trebuchet MS', sans-serif;
+        --leather: #bd7430;
+        --leather-dark: #7d4419;
+        --straw: #f3cf6d;
+        --navy: #1d3b63;
+      }
+      html {
+        font-synthesis: none;
+      }
+      body {
+        background:
+          repeating-linear-gradient(90deg, #1d3b630d 0 2px, transparent 2px 5px),
+          repeating-linear-gradient(0deg, #ffffff14 0 1px, transparent 1px 4px),
+          linear-gradient(
+            0deg,
+            #1d3b63 0 9px,
+            transparent 0 17px,
+            #cf3a2b 0 31px,
+            transparent 0 39px,
+            #efb02e 0 47px,
+            transparent 0
+          ),
+          #9ccbdf;
+      }
+      #k-lvl b {
+        font-weight: 400;
+        font-size: 22px;
+      }
+      .k-veil h2,
+      .k-go {
+        font-weight: 400;
+      }
+      /* solid when disabled, so the blanket stripes stay behind the labels */
+      #k-tools .kb:disabled {
+        opacity: 1;
+        background: #6c97b1;
+        color: #dcebf2;
+      }
+      #board {
+        display: block;
+        position: absolute;
+        inset: 0;
+        touch-action: none;
+        cursor: grab;
+      }
+      #board text {
+        font-family: var(--font);
+      }
+      .it {
+        transition: transform 0.2s cubic-bezier(0.3, 1.2, 0.5, 1);
+        filter: drop-shadow(1px 2px 1px #1d3b6366);
+      }
+      .it .turn {
+        transition: transform 0.2s ease-out;
+      }
+      .it.held {
+        transition: none;
+        filter: drop-shadow(3px 9px 5px #1d3b6377);
+      }
+      .it.nudge .turn {
+        animation: nudge 0.3s;
+      }
+      @keyframes nudge {
+        25% {
+          translate: -7px 0;
+        }
+        75% {
+          translate: 7px 0;
+        }
+      }
+      #stage.closing #open {
+        opacity: 0;
+        transition: opacity 0.15s 0.1s;
+      }
+      #lid {
+        transform-origin: var(--ox) var(--oy);
+        animation: shut 0.55s cubic-bezier(0.5, 0, 0.7, 1) both;
+      }
+      @keyframes shut {
+        from {
+          transform: scaleY(0);
+        }
+        85% {
+          transform: scaleY(1.03);
+        }
+        to {
+          transform: none;
+        }
+      }
+      #newlabel {
+        animation: stick 0.25s 0.6s ease-out both;
+      }
+      @keyframes stick {
+        from {
+          opacity: 0;
+          scale: 1.7;
+        }
+      }
+      /* The win card leaves the closed case and its new label in view. */
+      #k-win {
+        inset: auto 0 0 0;
+        padding: 14px;
+        gap: 8px;
+        background: var(--panel);
+        max-height: 100%;
+      }
+      #k-win h2 {
+        font-size: 28px;
+      }
+      @media (min-width: 560px) {
+        body.side #k-win {
+          inset: 0 0 0 auto;
+          width: 46%;
+        }
+      }
+      @media (max-width: 559px) and (max-height: 559px) {
+        #k-win {
+          grid-template-columns: 1fr auto auto;
+          align-items: center;
+          padding: 8px 14px;
+        }
+        #k-win h2 {
+          font-size: 21px;
+          text-align: left;
+        }
+        #k-win p {
+          display: none;
+        }
+        #k-win .k-go {
+          order: 3;
+          padding: 0 16px;
+          font-size: 17px;
+          min-height: 46px;
+        }
+        #k-win .k-alt {
+          padding: 0 6px;
+          font-size: 15px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <script src="../kit.js"></script>
+    <script>
+      {
+        /* ---------- Things to pack. Cells are [column,row]; art uses 100 units to a cell. ---------- */
+        const THINGS = {
+          watch: { name: 'pocket watch', cells: 'X' },
+          passport: { name: 'passport', cells: 'X/X' },
+          sock: { name: 'sock', cells: 'X./XX' },
+          map: { name: 'rolled map', cells: 'X/X/X' },
+          clock: { name: 'alarm clock', cells: 'XX/XX' },
+          bootr: { name: 'right boot', cells: 'X./X./XX' },
+          bootl: { name: 'left boot', cells: '.X/.X/XX', mirror: 'bootr' },
+          scarf: { name: 'striped scarf', cells: '.XX/XX.' },
+          shawl: { name: 'green scarf', cells: 'XX./.XX', mirror: 'scarf' },
+          corkscrew: { name: 'corkscrew', cells: 'XXX/.X.' },
+          telescope: { name: 'telescope', cells: 'X/X/X/X' },
+          camera: { name: 'camera', cells: 'XX./XXX' },
+          teapot: { name: 'teapot', cells: '.XX/XXX' },
+          shorts: { name: 'swimming shorts', many: true, cells: 'XXX/X.X' },
+          shirt: { name: 'striped shirt', cells: 'XXX/.X./.X.' },
+          plane: { name: 'toy plane', cells: '.X./XXX/.X.' },
+          ruler: { name: 'folding ruler', cells: 'X../XX./.XX' },
+          key: { name: 'hotel key', cells: 'X./X./XX/X.' },
+          umbrella: { name: 'umbrella', cells: 'X./X./X./XX' },
+          stick: { name: 'hockey stick', cells: '.X/.X/.X/XX' },
+          cactus: { name: 'cactus', cells: '.XX/XX./.X.' },
+          boomerang: { name: 'boomerang', cells: 'X../X../XXX' },
+          snake: { name: 'wooden snake', cells: 'X./XX/.X/.X' },
+          hat: { name: 'straw hat', cells: '.XX./XXXX' },
+          radio: { name: 'radio', cells: 'XXX/XXX' },
+        };
+        const UPRIGHT = ['cactus', 'teapot', 'hat'],
+          WET = ['umbrella', 'shorts'],
+          DRY = ['passport', 'map', 'camera', 'radio'];
+        const FROM = { upright: 11, hinge: 18, wet: 26 }; // the level where each new rule begins
+
+        /*solver*/
+        /* turns[id][r] = {w,h,cells} for r quarter turns clockwise */
+        const turns = {};
+        for (const id in THINGS) {
+          let cells = [];
+          const rows = THINGS[id].cells.split('/');
+          rows.forEach((row, y) => [...row].forEach((c, x) => c === 'X' && cells.push([x, y])));
+          let w = rows[0].length,
+            h = rows.length;
+          turns[id] = [];
+          for (let r = 0; r < 4; r++) {
+            turns[id].push({ w, h, cells, key: cells.map(String).sort().join(';') });
+            cells = cells.map(([x, y]) => [h - 1 - y, x]);
+            [w, h] = [h, w];
+          }
+        }
+        /* A case: {w,h,hinge,upright,wet,grid}. grid holds -1 empty, -2 sewn-in pocket, otherwise a thing's number. */
+        const makeCase = (rows, hinge, n) => ({
+          w: rows[0].length,
+          h: rows.length,
+          hinge,
+          upright: n >= FROM.upright,
+          wet: n >= FROM.wet,
+          grid: rows.flatMap((r) => [...r].map((c) => (c === '#' ? -2 : -1))),
+        });
+        const cellsAt = (id, r, x, y) => turns[id][r % 4].cells.map(([a, b]) => [a + x, b + y]);
+        /* '' if the thing may go there, otherwise the reason: out, taken, hinge or wet:<number of the thing it clashes with> */
+        function blocked(c, ids, i, r, x, y) {
+          const cs = cellsAt(ids[i], r, x, y);
+          let left = 0,
+            right = 0;
+          for (const [a, b] of cs) {
+            if (a < 0 || b < 0 || a >= c.w || b >= c.h) return 'out';
+            if (c.grid[b * c.w + a] !== -1) return 'taken';
+            a < c.hinge ? left++ : right++;
+          }
+          if (c.hinge && left && right) return 'hinge';
+          if (c.wet) {
+            const foe = WET.includes(ids[i]) ? DRY : DRY.includes(ids[i]) ? WET : null;
+            if (foe)
+              for (const [a, b] of cs)
+                for (const [dx, dy] of [
+                  [1, 0],
+                  [-1, 0],
+                  [0, 1],
+                  [0, -1],
+                ]) {
+                  const p = a + dx,
+                    q = b + dy;
+                  if (p < 0 || q < 0 || p >= c.w || q >= c.h) continue;
+                  if (c.hinge && a < c.hinge !== p < c.hinge) continue; // the hinge keeps the two halves apart
+                  const o = c.grid[q * c.w + p];
+                  if (o >= 0 && foe.includes(ids[o])) return 'wet:' + o;
+                }
+          }
+          return '';
+        }
+        const fill = (c, id, r, x, y, v) => cellsAt(id, r, x, y).forEach(([a, b]) => (c.grid[b * c.w + a] = v));
+        /* Fill the first empty square with each unused thing in turn. Calls found(solution); stops when it returns true. */
+        function search(c, ids, used, found, order) {
+          const sol = [];
+          let tries = 0;
+          const step = () => {
+            const at = c.grid.indexOf(-1);
+            if (at < 0) return found(sol) === true;
+            const ax = at % c.w,
+              ay = (at / c.w) | 0;
+            for (const i of order ? order() : ids.keys()) {
+              if (used[i]) continue;
+              const seen = new Set();
+              for (let r = 0; r < (c.upright && UPRIGHT.includes(ids[i]) ? 1 : 4); r++) {
+                const t = turns[ids[i]][r];
+                if (seen.has(t.key)) continue;
+                seen.add(t.key);
+                const top = Math.min(...t.cells.filter((p) => p[1] === 0).map((p) => p[0])),
+                  x = ax - top,
+                  y = ay;
+                if (blocked(c, ids, i, r, x, y)) continue;
+                tries++;
+                used[i] = true;
+                fill(c, ids[i], r, x, y, i);
+                sol.push({ i, r, x, y });
+                const stop = step();
+                sol.pop();
+                fill(c, ids[i], r, x, y, -1);
+                used[i] = false;
+                if (stop) return true;
+              }
+            }
+            return false;
+          };
+          step();
+          return tries;
+        }
+        /*end*/
+
+        /* ---------- Levels, made and measured offline: rows of the case, hinge column, then thing:start turn,solution turn,x,y.
+   e = average number of placements a random search tries before the case is full. It sets the order of the levels. ---------- */
+        const LEVELS = [
+          /*levels*/
+          { b: '.../...', e: 3, p: 'shorts:0,0,0,0 watch:0,0,1,1' },
+          { b: '.../.../...', e: 6, p: 'map:0,0,0,0 bootr:0,0,1,0 passport:0,0,2,0' },
+          { b: '.../.../.../...', e: 9, p: 'corkscrew:0,0,0,0 sock:0,3,1,1 boomerang:0,0,0,1' },
+          { b: '..../..../....', e: 10, p: 'stick:0,1,0,1 passport:0,0,3,0 camera:2,2,0,0' },
+          { b: '..../..../..../....', e: 11, p: 'scarf:3,1,0,0 shirt:1,0,1,0 bootl:2,0,2,1 sock:1,0,0,2' },
+          { b: '....#/...../...../#....', e: 12, p: 'umbrella:2,1,0,0 telescope:1,1,1,1 bootr:0,3,2,2 key:0,1,0,2' },
+          {
+            b: '#..../...../...../....#',
+            e: 16,
+            p: 'watch:0,0,4,2 sock:0,3,2,2 shawl:2,1,0,0 radio:3,0,2,0 scarf:0,0,0,2',
+          },
+          { b: '...../...../..##./.....', e: 18, p: 'clock:0,0,0,2 boomerang:3,3,2,1 bootr:1,1,0,0 snake:2,1,1,0' },
+          {
+            b: '...../...../...../.....',
+            e: 19,
+            p: 'umbrella:3,2,3,0 passport:1,0,0,0 corkscrew:3,2,1,2 ruler:0,2,1,0 shawl:0,1,0,1',
+          },
+          { b: '#..../...../...../....#', e: 22, p: 'boomerang:0,1,0,1 radio:3,0,1,2 telescope:0,1,1,0 sock:1,2,3,1' },
+          {
+            b: '...../...../##.../##.../.....',
+            e: 25,
+            p: 'bootr:0,1,2,0 cactus:0,0,2,1 clock:0,0,0,0 key:0,3,0,3 map:2,0,4,2',
+          },
+          {
+            b: '#..../...../...../...../....#',
+            e: 28,
+            p: 'hat:0,0,0,2 cactus:0,0,2,0 telescope:0,1,0,4 ruler:3,1,0,0 map:2,0,4,1',
+          },
+          {
+            b: '...../...##/...##/...../.....',
+            e: 33,
+            p: 'snake:1,3,1,0 watch:2,0,0,4 stick:3,2,0,0 camera:1,0,1,2 umbrella:3,3,1,3',
+          },
+          {
+            b: '##.../##.../...../...../.....',
+            e: 39,
+            p: 'camera:0,2,2,0 passport:3,0,2,1 radio:3,1,0,2 shawl:0,1,2,2 bootl:1,0,3,2',
+          },
+          {
+            b: '.#.../...../...../...../.....',
+            e: 39,
+            p: 'camera:2,3,0,2 map:0,1,2,4 stick:0,0,3,0 sock:1,1,2,0 corkscrew:1,3,0,0 shawl:3,1,2,1',
+          },
+          {
+            b: '#...#/...../...../...../#...#',
+            e: 51,
+            p: 'plane:0,0,2,0 passport:1,0,0,2 bootl:2,1,1,3 shorts:1,2,2,2 cactus:0,0,0,0',
+          },
+          {
+            b: '...../...../...#./...../.....',
+            e: 55,
+            p: 'key:1,2,3,0 shawl:0,0,2,3 scarf:1,0,1,0 camera:0,0,0,3 passport:0,1,0,0 bootl:0,1,0,1',
+          },
+          {
+            b: '.....#/....../....../#.....',
+            h: 3,
+            e: 66,
+            p: 'watch:2,0,4,0 shawl:1,0,0,2 sock:0,0,0,0 bootr:1,2,1,0 teapot:0,0,3,2 shirt:1,3,3,0',
+          },
+          {
+            b: '....../....../....../......',
+            h: 3,
+            e: 70,
+            p: 'shorts:1,2,0,2 sock:3,2,4,0 map:1,1,0,0 corkscrew:3,0,0,1 scarf:0,1,4,1 umbrella:2,0,3,0',
+          },
+          {
+            b: '#....#/....../....../....../#....#',
+            h: 3,
+            e: 88,
+            p: 'bootr:0,2,4,1 cactus:0,0,0,0 stick:0,2,3,0 bootl:0,0,3,2 telescope:1,0,2,1 scarf:0,1,0,2',
+          },
+          {
+            b: '....../##..../##..../....../......',
+            e: 105,
+            p: 'camera:3,2,3,0 boomerang:0,3,3,2 corkscrew:1,3,2,2 ruler:0,2,2,1 clock:0,0,0,3 map:0,1,0,0',
+          },
+          {
+            b: '#....#/....../....../....../#....#',
+            h: 3,
+            e: 103,
+            p: 'sock:0,3,3,3 scarf:2,1,0,2 snake:2,0,4,0 key:2,0,3,0 bootr:3,2,1,2 teapot:0,0,0,0',
+          },
+          {
+            b: '....../....../....../....../......',
+            e: 118,
+            p: 'boomerang:3,0,0,2 sock:3,0,2,2 map:0,1,0,0 teapot:0,0,3,3 camera:2,3,4,0 bootl:2,2,3,0 shirt:2,0,0,1',
+          },
+          {
+            b: '....../....../....../....../#....#',
+            h: 3,
+            e: 142,
+            p: 'sock:1,3,1,3 umbrella:3,0,0,0 radio:1,1,1,0 shawl:0,1,3,1 shorts:1,0,3,0 ruler:3,3,3,2',
+          },
+          {
+            b: '....../....../....../....../......',
+            e: 162,
+            p: 'passport:0,1,0,4 shawl:1,0,1,3 radio:3,0,3,0 scarf:3,1,3,2 bootr:3,2,4,2 camera:0,2,0,0 shirt:3,3,0,1',
+          },
+          {
+            b: '...../...../...../...../.....',
+            e: 181,
+            p: 'watch:2,0,2,2 radio:0,1,0,1 snake:0,1,0,3 shorts:0,1,3,2 teapot:0,0,2,0 map:0,1,0,0',
+          },
+          {
+            b: '...../..#../...../...../.....',
+            e: 209,
+            p: 'sock:1,1,0,0 shorts:2,1,2,0 map:3,0,0,2 bootl:2,1,2,3 stick:1,0,3,0 telescope:2,0,1,1',
+          },
+          {
+            b: '...../...../...../...../.....',
+            e: 231,
+            p: 'teapot:0,0,1,0 passport:3,0,4,0 hat:0,0,1,3 shorts:2,3,0,0 sock:0,1,0,3 bootl:3,3,2,2',
+          },
+          {
+            b: '....../....../.#..#./....../......',
+            e: 282,
+            p: 'bootl:2,2,0,1 teapot:0,0,2,3 snake:3,3,2,0 watch:1,0,3,2 map:3,1,0,0 ruler:1,3,0,2 umbrella:0,2,4,1',
+          },
+          {
+            b: '....../....../....../....../......',
+            h: 3,
+            e: 323,
+            p: 'stick:2,0,1,1 corkscrew:0,0,0,0 scarf:0,1,0,1 bootr:3,3,3,3 boomerang:2,2,3,0 radio:0,1,3,1 passport:2,0,0,3',
+          },
+          {
+            b: '#....#/....../....../....../......',
+            e: 348,
+            p: 'stick:2,2,1,0 map:2,1,3,4 umbrella:1,0,0,1 radio:2,1,3,0 key:3,0,2,1 bootl:0,0,4,1',
+          },
+          {
+            b: '....../....../....../....../......',
+            h: 3,
+            e: 388,
+            p: 'umbrella:3,2,1,0 bootr:3,1,3,0 boomerang:0,0,3,2 scarf:2,1,0,0 corkscrew:1,2,0,3 radio:0,1,4,1 passport:2,0,0,2',
+          },
+          {
+            b: '#....#/....../....../....../....../#....#',
+            e: 444,
+            p: 'camera:1,3,4,2 shorts:3,3,1,0 cactus:0,0,2,2 sock:1,1,1,4 map:1,1,2,5 hat:0,0,2,0 key:1,0,0,1',
+          },
+          {
+            b: '#....#/....../....../....../....../......',
+            h: 3,
+            e: 478,
+            p: 'teapot:0,0,3,4 sock:3,2,3,0 key:2,0,3,1 corkscrew:3,1,4,1 map:1,0,0,3 stick:3,0,1,2 clock:0,0,1,0 snake:2,0,0,1',
+          },
+          {
+            b: '#....#/....../....../....../....../#....#',
+            e: 565,
+            p: 'bootl:1,1,1,4 stick:2,3,0,2 plane:1,0,3,3 map:1,0,5,1 bootr:3,2,3,0 hat:0,0,0,0 shorts:0,0,0,3',
+          },
+          {
+            b: '....../.#..../....../....../....#./......',
+            h: 3,
+            e: 739,
+            p: 'passport:0,0,0,4 map:3,0,5,0 shorts:1,2,3,4 ruler:3,3,0,1 camera:3,3,1,3 bootl:2,2,3,0 shirt:3,2,3,1 boomerang:1,1,0,0',
+          },
+          {
+            b: '.##.../.##.../....../....../....../......',
+            e: 805,
+            p: 'corkscrew:3,3,0,1 bootl:2,2,3,3 shorts:1,0,3,0 cactus:0,0,1,2 snake:0,0,4,1 sock:1,0,4,4 camera:3,0,0,4 watch:0,0,0,0',
+          },
+          {
+            b: '.....#/....../....../....../....../#.....',
+            h: 3,
+            e: 836,
+            p: 'clock:3,0,1,0 stick:0,2,3,0 corkscrew:3,1,0,3 map:0,1,3,5 umbrella:3,2,1,2 telescope:1,0,0,0 shirt:1,2,3,2 bootr:1,2,4,1',
+          },
+          {
+            b: '......./......./......./.#...../.......',
+            e: 1116,
+            p: 'ruler:3,2,3,0 hat:0,0,1,3 umbrella:3,2,5,0 passport:1,0,0,3 shawl:3,0,4,3 radio:0,0,0,0 sock:3,0,3,1 map:3,1,0,2',
+          },
+          {
+            b: '....../....../....../....../##..../......',
+            h: 3,
+            e: 1229,
+            p: 'sock:1,1,0,0 bootr:3,3,0,4 camera:3,0,0,2 telescope:1,0,3,1 bootl:3,0,4,1 corkscrew:2,1,1,0 teapot:0,0,3,4 shirt:3,0,3,0',
+          },
+          {
+            b: '......./......./......./....#../.......',
+            e: 1508,
+            p: 'clock:1,0,1,0 umbrella:2,0,0,0 boomerang:0,3,4,0 bootl:0,3,1,2 key:2,3,0,3 map:2,1,4,4 passport:2,1,5,3 radio:1,0,3,0',
+          },
+          {
+            b: '....../....../....../....../....../#....#',
+            h: 3,
+            e: 1766,
+            p: 'bootl:0,0,1,3 bootr:0,0,3,3 corkscrew:1,0,3,0 scarf:2,1,3,1 radio:3,1,0,2 stick:3,0,4,1 shirt:0,1,0,0 passport:2,1,0,0',
+          },
+          {
+            b: '....../....../....../....../....../......',
+            e: 1822,
+            p: 'map:2,1,0,0 ruler:0,2,0,1 shorts:3,2,1,3 umbrella:2,0,0,2 camera:1,3,4,0 cactus:0,0,2,0 clock:3,0,4,3 telescope:1,1,2,5',
+          },
+          {
+            b: '#....#/....../....../....../....../......',
+            h: 3,
+            e: 2020,
+            p: 'key:1,2,4,2 passport:2,0,2,1 sock:2,1,3,0 scarf:0,0,0,0 radio:1,1,1,3 ruler:0,1,3,1 clock:0,0,3,4 stick:3,2,0,2',
+          },
+          {
+            b: '....../....../....../....../....../......',
+            e: 2357,
+            p: 'shorts:0,3,0,0 snake:2,1,0,2 camera:3,1,3,3 map:0,0,5,1 sock:3,3,4,4 cactus:0,0,3,0 radio:2,0,0,4 scarf:1,0,1,0',
+          },
+          {
+            b: '#....#/....../....../....../....../......',
+            h: 3,
+            e: 2522,
+            p: 'bootl:1,2,3,2 ruler:1,1,0,0 camera:1,0,3,0 boomerang:2,0,0,3 shawl:0,1,4,2 key:3,2,1,1 passport:1,0,1,3 bootr:0,3,3,4',
+          },
+          {
+            b: '....../....../....../....../....../#....#',
+            h: 3,
+            e: 3110,
+            p: 'scarf:1,0,3,4 radio:2,0,3,0 ruler:0,0,0,3 shirt:2,3,3,2 bootr:3,2,1,0 map:0,0,0,0 snake:2,2,1,1 passport:2,1,4,2',
+          },
+          {
+            b: '....../....../....../....../....../......',
+            e: 3201,
+            p: 'camera:1,1,0,3 teapot:0,0,3,3 shorts:1,1,4,0 shirt:1,0,2,1 stick:0,0,1,2 umbrella:1,1,0,0 map:1,1,3,5 sock:0,3,0,1',
+          },
+        ];
+        const TRIPS =
+          'Dover lighthouse,Calais boat,Paris tower,Lyon bridge,Geneva peaks,Zermatt peaks,Turin train,Genoa lighthouse,Nice palm,Barcelona sun,Valencia sun,Seville palm,Lisbon boat,Porto bridge,Tangier palm,Algiers sun,Tunis palm,Palermo boat,Naples peaks,Rome columns,Venice boat,Trieste lighthouse,Vienna train,Prague bridge,Budapest bridge,Belgrade train,Sofia peaks,Athens columns,Chania lighthouse,Istanbul boat,Cairo pyramids,Luxor columns,Aqaba sun,Muscat boat,Mumbai train,Kandy palm,Kolkata bridge,Yangon sun,Bangkok boat,Penang palm,Singapore boat,Hanoi train,Manila sun,Hong Kong boat,Taipei peaks,Kyoto bridge,Tokyo tower,Sapporo peaks'
+            .split(',')
+            .map((s) => {
+              const k = s.lastIndexOf(' ');
+              return [s.slice(0, k), s.slice(k + 1)];
+            });
+
+        /* ---------- Drawings. Light comes from the top left. ---------- */
+        const C = {
+          navy: '#1d3b63',
+          red: '#cf3a2b',
+          deep: '#97241b',
+          must: '#e8a324',
+          gold: '#d79a2b',
+          green: '#2f8159',
+          dgreen: '#1f5c40',
+          brown: '#8d4a22',
+          dark: '#4d2a19',
+          sky: '#6fb0cf',
+          ivory: '#fff4d2',
+          black: '#2b2a33',
+          grey: '#a9b4bd',
+          steel: '#d5dde1',
+        };
+        const stroke = (d, c, w, x = '') =>
+          `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" ${x}/>`;
+        const rect = (x, y, w, h, r, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`;
+        const circ = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+        const path = (d, c) => `<path d="${d}" fill="${c}"/>`;
+        const scarf = (a, b, c) =>
+          stroke('M272 50H150M150 150H28', b, 74) +
+          stroke('M272 50H150M150 150H28', a, 74, 'stroke-dasharray="22 14" stroke-dashoffset="8"') +
+          rect(113, 13, 74, 174, 16, a) +
+          stroke('M113 44H187M113 80H187M113 116H187M113 152H187', b, 14) +
+          rect(113, 13, 12, 174, 6, '#ffffff33') +
+          rect(176, 13, 11, 174, 6, '#00000026') +
+          stroke(
+            'M273 18h16M273 34h16M273 50h16M273 66h16M273 82h16M27 118h-16M27 134h-16M27 150h-16M27 166h-16M27 182h-16',
+            c,
+            6,
+          );
+        const DRAW = {
+          watch: () =>
+            stroke('M50 21V12', '#97661a', 10) +
+            circ(50, 55, 36, C.gold) +
+            circ(50, 55, 28, C.ivory) +
+            stroke('M50 37V55L63 63', C.navy, 6, 'stroke-linecap="round"') +
+            stroke('M22 42a31 31 0 0118-18', '#ffe39a', 5, 'stroke-linecap="round"'),
+          passport: () =>
+            rect(13, 13, 74, 174, 9, '#8a2036') +
+            rect(13, 13, 13, 174, 6, '#651327') +
+            circ(56, 82, 22, 'none') +
+            stroke(
+              'M56 58a24 24 0 100 48a24 24 0 100-48M32 82h48M56 58c-15 14-15 34 0 48M56 58c15 14 15 34 0 48',
+              '#f1c45a',
+              5,
+            ) +
+            rect(38, 34, 37, 8, 3, '#f1c45a') +
+            rect(38, 130, 37, 7, 3, '#f1c45a') +
+            rect(44, 147, 25, 7, 3, '#f1c45a'),
+          sock: () =>
+            path('M15 14H86V104Q92 114 118 114H150Q186 116 186 150T150 186H52Q15 186 15 146Z', C.red) +
+            stroke('M15 50H86M15 82H86', C.ivory, 13) +
+            path('M15 14H86V32H15Z', C.navy) +
+            path('M150 114Q186 116 186 150T150 186H140Q158 150 140 114Z', C.navy) +
+            path('M15 136Q50 138 58 186H52Q15 186 15 146Z', C.navy),
+          map: () =>
+            rect(18, 22, 64, 256, 6, '#f0c878') +
+            rect(64, 22, 18, 256, 6, '#d6a34e') +
+            stroke('M22 70q20-16 30 6t28 0M22 205q18 20 32 2t26 8M22 235q18 20 32 2t26 8', C.green, 6) +
+            stroke('M22 105q20-16 30 6t28 0', C.sky, 6) +
+            rect(14, 128, 72, 30, 4, C.red) +
+            path('M40 156l-6 26 14-8 12 8-2-26z', C.deep) +
+            `<ellipse cx="50" cy="22" rx="32" ry="10" fill="#fbe3aa"/><ellipse cx="50" cy="22" rx="17" ry="5" fill="#a8742b"/><ellipse cx="50" cy="278" rx="32" ry="10" fill="#d6a34e"/>`,
+          clock: () =>
+            stroke('M50 172L34 188M150 172L166 188', C.dark, 14, 'stroke-linecap="round"') +
+            path('M20 66A38 38 0 0184 26Z', C.gold) +
+            path('M180 66A38 38 0 00116 26Z', C.gold) +
+            stroke('M100 40V20M86 18H114', C.dark, 8, 'stroke-linecap="round"') +
+            circ(100, 112, 73, C.green) +
+            circ(100, 112, 56, C.ivory) +
+            stroke('M100 66v10M100 148v10M54 112h10M136 112h10', C.navy, 8) +
+            stroke('M100 112L78 86M100 112L128 96', C.navy, 8, 'stroke-linecap="round"') +
+            circ(100, 112, 8, C.red) +
+            stroke('M40 88a64 64 0 0130-32', '#7cc39d', 7, 'stroke-linecap="round"'),
+          bootr: () =>
+            path('M14 14H86V196Q100 208 136 212Q184 218 186 262H14Z', C.brown) +
+            path('M14 14H30V262H14Z', '#a9602f') +
+            path('M12 262H188V286H84V278H72V286H12Z', C.dark) +
+            rect(12, 12, 76, 24, 5, '#c48647') +
+            stroke('M56 92L86 98M54 122L86 128M54 152L86 158M58 182L92 188', '#f1c45a', 7, 'stroke-linecap="round"') +
+            stroke('M132 212Q122 236 128 262', C.dark, 5),
+          scarf: () => scarf(C.red, C.ivory, C.red),
+          shawl: () => scarf(C.green, '#f0c04e', C.dgreen),
+          corkscrew: () =>
+            rect(12, 24, 276, 56, 28, '#a45a29') +
+            rect(24, 30, 240, 14, 7, '#cf8a4d') +
+            stroke('M62 24V80M238 24V80', '#6d3817', 7) +
+            rect(134, 74, 32, 30, 4, C.grey) +
+            stroke(
+              'M150 100V112C184 118 184 126 150 132S116 146 150 152S184 164 150 170L150 190',
+              '#66737f',
+              10,
+              'stroke-linecap="round"',
+            ),
+          telescope: () =>
+            rect(12, 14, 76, 150, 8, C.navy) +
+            rect(12, 14, 18, 150, 8, '#3b6597') +
+            rect(20, 164, 60, 112, 4, C.gold) +
+            rect(26, 164, 12, 112, 2, '#f5cf74') +
+            rect(28, 276, 44, 92, 4, '#5b7795') +
+            rect(24, 362, 52, 24, 5, C.dark) +
+            rect(10, 12, 80, 20, 5, C.gold) +
+            rect(10, 146, 80, 22, 5, C.gold) +
+            rect(18, 262, 64, 18, 5, '#a4701a'),
+          camera: () =>
+            path(
+              'M24 38Q24 14 48 14H160Q184 14 184 38V108H268Q288 108 288 128V168Q288 188 268 188H32Q12 188 12 168V60Q12 48 24 48Z',
+              C.black,
+            ) +
+            path('M24 48V38Q24 14 48 14H160Q184 14 184 38V48Z', C.steel) +
+            rect(212, 96, 46, 14, 5, C.red) +
+            rect(34, 24, 36, 18, 4, C.navy) +
+            rect(200, 124, 74, 48, 6, '#474652') +
+            circ(104, 116, 62, C.steel) +
+            circ(104, 116, 51, C.black) +
+            circ(104, 116, 36, '#2e6e94') +
+            circ(104, 116, 18, '#17384f') +
+            stroke('M80 104a27 27 0 0116-14', '#d9f1fb', 8, 'stroke-linecap="round"'),
+          teapot: () =>
+            path('M108 112L68 112Q34 112 12 114L16 136Q40 140 50 162Q66 186 112 186Z', '#2f7fa3') +
+            stroke('M244 78Q290 74 284 122T238 166', '#1f5e7c', 16) +
+            path('M112 66H248Q262 110 254 150Q246 188 210 188H140Q100 188 100 140Q100 96 112 66Z', '#2f7fa3') +
+            path('M116 66Q124 34 180 34T244 66Z', '#4b9cc0') +
+            circ(180, 24, 13, C.must) +
+            stroke('M106 112H257', C.ivory, 8) +
+            [130, 160, 190, 220].map((x) => circ(x, 140, 8, C.ivory)).join('') +
+            stroke('M122 82Q114 100 114 128', '#8fcbe3', 7, 'stroke-linecap="round"'),
+          shorts: () =>
+            path('M14 16H286V186H206L198 104H102L94 186H14Z', '#e2574a') +
+            rect(14, 14, 272, 26, 5, C.deep) +
+            stroke('M32 44V184M268 44V184', C.ivory, 14) +
+            stroke('M138 34Q128 62 122 74M162 34Q172 62 178 74M136 32H164', C.ivory, 7, 'stroke-linecap="round"') +
+            [
+              [70, 76],
+              [225, 76],
+              [78, 130],
+              [222, 130],
+              [150, 86],
+            ]
+              .map(([x, y]) => path(`M${x - 13} ${y}q13-16 26 0q-13 16-26 0z`, C.must))
+              .join(''),
+          shirt: () =>
+            path('M14 16H286V88H190V286H110V88H14Z', C.ivory) +
+            `<path d="M14 16H286V88H190V286H110V88H14Z" fill="none" stroke="#c9b98a" stroke-width="5"/>` +
+            stroke(
+              'M112 62H188M112 104H188M112 136H188M112 168H188M112 200H188M112 232H188M112 264H188M52 18V86M80 18V86M220 18V86M248 18V86',
+              C.navy,
+              13,
+            ) +
+            path('M116 14H184Q176 48 150 48T116 14Z', C.red),
+          plane: () =>
+            stroke('M118 20H182', C.dark, 12, 'stroke-linecap="round"') +
+            path('M120 34Q150 8 180 34L176 230Q150 296 124 230Z', C.must) +
+            rect(12, 112, 276, 72, 20, C.red) +
+            rect(24, 120, 250, 14, 7, '#e9695a') +
+            rect(104, 238, 92, 44, 14, C.red) +
+            path('M138 108H162V286H138Z', C.must) +
+            circ(150, 128, 18, C.navy) +
+            circ(144, 122, 6, C.sky) +
+            [52, 248].map((x) => circ(x, 150, 22, C.ivory) + circ(x, 150, 10, C.navy)).join(''),
+          ruler: () => {
+            const d = 'M50 16V150H150V250H284';
+            return (
+              stroke(d, '#a86f12', 68) +
+              stroke(d, '#f2b93b', 58) +
+              stroke(
+                'M50 16V120M150 180V222M180 250H284',
+                '#5a3b0c',
+                22,
+                'stroke-dasharray="5 15" transform="translate(-16 -16)" stroke-linejoin="miter"',
+              ) +
+              [
+                [50, 150],
+                [150, 150],
+                [150, 250],
+              ]
+                .map(([x, y]) => circ(x, y, 15, C.steel) + circ(x, y, 6, C.dark))
+                .join('')
+            );
+          },
+          key: () =>
+            stroke('M50 88V378', C.gold, 34, 'stroke-linecap="round"') +
+            stroke('M41 92V372', '#f5cf74', 7, 'stroke-linecap="round"') +
+            circ(50, 52, 39, C.gold) +
+            circ(50, 52, 18, '#fffdf5') +
+            stroke('M20 40a34 34 0 0116-16', '#f5cf74', 7, 'stroke-linecap="round"') +
+            rect(28, 104, 44, 16, 5, '#a4701a') +
+            path('M50 214H184V286H156V260H132V286H104V260H50Z', C.gold) +
+            rect(28, 346, 44, 14, 5, '#a4701a'),
+          umbrella: () =>
+            stroke('M50 16V310', '#6b7480', 10) +
+            stroke('M50 300V332Q50 366 92 366H118Q152 366 152 336V322', C.dark, 26, 'stroke-linecap="round"') +
+            stroke('M44 312V330', '#8d5a3c', 7, 'stroke-linecap="round"') +
+            path('M42 30H58L88 262L74 290L62 268L50 294L38 268L26 290L12 262Z', C.navy) +
+            path('M42 30H50V294L38 268L26 290L12 262Z', '#33609a') +
+            path('M46 30H54L64 268L50 294L38 268Z', C.sky) +
+            rect(16, 176, 68, 18, 6, C.red),
+          stick: () =>
+            stroke('M152 20V310Q152 350 112 350H36', '#8d5a24', 56, 'stroke-linecap="round"') +
+            stroke('M150 20V308Q150 346 110 346H36', '#e0a95c', 44, 'stroke-linecap="round"') +
+            rect(124, 12, 56, 92, 14, C.navy) +
+            stroke('M124 34L180 48M124 60L180 74M124 86L180 100', '#4d79ad', 7) +
+            stroke('M40 320V376M66 320V376M92 320V374', C.red, 16),
+          cactus: () =>
+            stroke('M150 172H52V128M150 66H246V36', C.green, 56, 'stroke-linecap="round"') +
+            stroke('M150 42V220', C.green, 72, 'stroke-linecap="round"') +
+            stroke(
+              'M132 34V200M164 34V200M44 126V160M240 34V56',
+              C.dgreen,
+              6,
+              'stroke-linecap="round" stroke-dasharray="14 12"',
+            ) +
+            circ(150, 20, 11, '#ee6f8b') +
+            path('M104 212H196V236H188L180 288H120L112 236H104Z', C.navy) +
+            rect(104, 210, 92, 24, 5, '#3b6597') +
+            stroke('M120 262L135 250L150 262L165 250L180 262', C.must, 7),
+          boomerang: () => {
+            const d = 'M50 42V218Q50 250 82 250H258';
+            return (
+              stroke(d, '#7a451d', 72, 'stroke-linecap="round"') +
+              stroke(d, '#c8843f', 60, 'stroke-linecap="round"') +
+              stroke('M40 44V210', '#e5ad6c', 10, 'stroke-linecap="round"') +
+              stroke('M20 84H80M20 112H80M188 220V280M216 220V280', C.red, 12) +
+              stroke('M20 98H80M202 220V280', C.ivory, 8)
+            );
+          },
+          snake: () => {
+            const d = 'M50 46V150H150V376';
+            return (
+              stroke(d, C.dgreen, 68, 'stroke-linecap="butt"') +
+              circ(50, 46, 34, C.dgreen) +
+              stroke(d, '#4aa573', 54, 'stroke-dasharray="34 12"') +
+              circ(50, 48, 30, '#4aa573') +
+              circ(38, 42, 8, C.ivory) +
+              circ(62, 42, 8, C.ivory) +
+              circ(38, 41, 4, C.black) +
+              circ(62, 41, 4, C.black) +
+              stroke('M50 20V8M50 10L42 4M50 10L58 4', C.red, 5) +
+              path('M116 366H184L150 394Z', C.dgreen)
+            );
+          },
+          hat: () =>
+            path('M12 150Q12 128 60 126H340Q388 128 388 150Q388 186 200 186T12 150Z', '#e6b550') +
+            path('M106 150V48Q110 14 160 16Q200 30 240 16Q290 14 294 48V150Q200 170 106 150Z', '#f6d27c') +
+            path('M106 100Q200 120 294 100V150Q200 170 106 150Z', C.navy) +
+            stroke(
+              'M130 40V88M160 34V94M190 42V96M220 42V96M250 34V92M274 44V88M40 152Q70 172 130 176M270 176Q330 172 360 152',
+              '#d29c38',
+              5,
+              'stroke-linecap="round"',
+            ),
+          radio: () =>
+            rect(12, 14, 276, 174, 24, '#7a3420') +
+            rect(20, 20, 260, 30, 15, '#a5563a') +
+            rect(30, 58, 130, 112, 12, '#efc067') +
+            stroke('M42 76H148M42 94H148M42 114H148M42 134H148M42 152H148', '#a4701a', 8) +
+            circ(224, 92, 42, C.ivory) +
+            stroke('M194 104A32 32 0 01254 104', C.navy, 7) +
+            stroke('M224 108L240 74', C.red, 7, 'stroke-linecap="round"') +
+            circ(196, 158, 15, C.gold) +
+            circ(250, 158, 15, C.gold),
+        };
+        /* White tissue paper under each thing shows exactly which squares it covers. */
+        const tissue = (id, color) => {
+          const cs = turns[id][0].cells,
+            has = (x, y) => cs.some((c) => c[0] === x && c[1] === y);
+          return cs
+            .map(
+              ([x, y]) =>
+                rect(x * 100 + 3, y * 100 + 3, 94, 94, 17, color) +
+                (has(x + 1, y) ? rect(x * 100 + 50, y * 100 + 3, 100, 94, 0, color) : '') +
+                (has(x, y + 1) ? rect(x * 100 + 3, y * 100 + 50, 94, 100, 0, color) : '') +
+                (has(x + 1, y) && has(x, y + 1) && has(x + 1, y + 1)
+                  ? rect(x * 100 + 50, y * 100 + 50, 100, 100, 0, color)
+                  : ''),
+            )
+            .join('');
+        };
+        const drawThing = (id, wet) => {
+          const m = THINGS[id].mirror,
+            art = m
+              ? `<g transform="translate(${turns[id][0].w * 100} 0) scale(-1 1)">${DRAW[id] ? DRAW[id]() : DRAW[m]()}</g>`
+              : DRAW[id]();
+          return (
+            tissue(id, '#c3cdd0').replace(/^/, '<g transform="translate(0 3)">') +
+            '</g>' +
+            tissue(id, wet ? '#bfe6f7' : '#fffdf5') +
+            art
+          );
+        };
+
+        const SCENES = {
+          sun: [
+            '#f3b33d',
+            circ(60, 40, 20, C.red) + path('M0 44H120V62H0Z', '#23638a') + stroke('M44 50H76M50 56H70', C.ivory, 2.5),
+          ],
+          peaks: [
+            '#8fcbe3',
+            path('M0 62L34 20L54 44L78 10L120 62Z', C.navy) +
+              path('M24 32L34 20L43 31L34 36ZM66 27L78 10L91 26L80 32Z', C.ivory) +
+              path('M0 62Q50 44 120 58V62Z', C.green),
+          ],
+          boat: [
+            '#f0d28a',
+            path('M58 8V40H26Z', C.red) +
+              path('M63 14V40H88Z', C.ivory) +
+              path('M22 43H98L86 56H34Z', C.navy) +
+              path('M0 54Q15 48 30 54T60 54T90 54T120 54V62H0Z', C.sky),
+          ],
+          tower: [
+            '#7fb9d3',
+            path('M56 6H64L68 34L82 62H72Q60 46 48 62H38L52 34Z', C.navy) + stroke('M50 34H70M45 48H75', C.must, 3.5),
+          ],
+          palm: [
+            '#ee8a5b',
+            circ(92, 18, 10, C.must) +
+              stroke('M58 60Q66 40 58 20', C.dark, 5) +
+              stroke(
+                'M58 20Q40 8 26 24M58 20Q46 22 38 38M58 20Q76 6 90 26M58 20Q74 22 80 38',
+                C.green,
+                6,
+                'stroke-linecap="round"',
+              ) +
+              path('M0 62Q60 48 120 62Z', C.must),
+          ],
+          bridge: [
+            '#f0c04e',
+            path('M0 30H120V62H104A16 16 0 0072 62H60A16 16 0 0028 62H16H0Z', C.deep) +
+              stroke('M0 28H120', C.navy, 5) +
+              path('M28 58H60V62H28ZM72 58H104V62H72Z', C.sky),
+          ],
+          train: [
+            '#a7d0a4',
+            rect(20, 20, 38, 30, 3, C.red) +
+              rect(54, 30, 44, 20, 5, C.navy) +
+              rect(27, 25, 16, 11, 2, C.ivory) +
+              rect(82, 17, 9, 14, 1, C.navy) +
+              circ(34, 53, 7, C.dark) +
+              circ(60, 53, 7, C.dark) +
+              circ(82, 53, 7, C.dark) +
+              circ(78, 10, 5, C.ivory) +
+              circ(66, 7, 4, C.ivory) +
+              stroke('M0 61H120', C.dark, 3),
+          ],
+          columns: [
+            '#6fb0cf',
+            path('M20 24L60 6L100 24V30H20Z', C.ivory) +
+              stroke('M30 32V54M45 32V54M60 32V54M75 32V54M90 32V54', C.ivory, 8) +
+              rect(16, 53, 88, 9, 1, C.ivory),
+          ],
+          lighthouse: [
+            '#1f5e7c',
+            path('M50 24H70L76 62H44Z', C.ivory) +
+              path('M48 36H72L74 47H46Z', C.red) +
+              rect(51, 14, 18, 11, 1, C.must) +
+              path('M49 14L60 5L71 14Z', C.red) +
+              path('M70 16L116 6V28L70 22Z', '#f8df8d') +
+              path('M0 62Q50 50 120 62Z', C.dgreen),
+          ],
+          pyramids: [
+            '#f0b84a',
+            circ(24, 16, 8, C.red) +
+              path('M34 62L70 14L106 62Z', '#c57a2a') +
+              path('M70 14L106 62H84Z', '#8d4a22') +
+              path('M4 62L28 34L52 62Z', '#d8923c'),
+          ],
+        };
+        /* A luggage label, 120 by 88 */
+        const label = (n) => {
+          const [name, s] = TRIPS[n - 1],
+            [bg, art] = SCENES[s];
+          return (
+            rect(-3, -3, 126, 94, 7, '#fffdf5') +
+            rect(0, 0, 120, 64, 4, bg) +
+            art +
+            rect(0, 62, 120, 26, 3, n % 3 === 0 ? C.red : n % 3 === 1 ? C.navy : C.dgreen) +
+            `<text x="60" y="81" text-anchor="middle" font-size="18" fill="#fff8e4">${Kit.esc(name)}</text>`
+          );
+        };
+
+        /* ---------- One level in play ---------- */
+        let L,
+          box,
+          ids,
+          items,
+          past,
+          view,
+          els,
+          run = 0,
+          drag = null,
+          closing = false;
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const parse = (n) => {
+          const l = LEVELS[n - 1];
+          return {
+            rows: l.b.split('/'),
+            hinge: l.h || 0,
+            things: l.p.split(' ').map((s) => {
+              const [id, v] = s.split(':'),
+                [r0, r, x, y] = v.split(',').map(Number);
+              return { id, r0, r, x, y };
+            }),
+          };
+        };
+        const fixed = (i) => box.upright && UPRIGHT.includes(ids[i]);
+        const packed = (i) => items[i].x >= 0;
+        const the = (i) => THINGS[ids[i]].name,
+          some = (i, one, many) => (THINGS[ids[i]].many ? many : one);
+        const snap = () => items.map((p) => [p.r % 4, p.x, p.y]);
+        const store = () => Kit.save({ now: snap(), past: past.slice(-40) });
+        const quick = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+        function load(list) {
+          // replace every position; throws if a saved game does not fit this level
+          box.grid = box.grid.map((v) => (v === -2 ? -2 : -1));
+          items.forEach((p) => {
+            p.x = p.y = -1;
+          });
+          list.forEach(([r, x, y], i) => {
+            if (!Number.isInteger(r) || r < 0 || r > 3) throw Error('bad save');
+            items[i].r += (r - (items[i].r % 4) + 4) % 4;
+            if (x >= 0) {
+              if (blocked(box, ids, i, r, x, y)) throw Error('bad save');
+              items[i].x = x;
+              items[i].y = y;
+              fill(box, ids[i], r, x, y, i);
+            }
+          });
+        }
+        function lift(i) {
+          const p = items[i];
+          if (packed(i)) fill(box, ids[i], p.r, p.x, p.y, -1);
+          p.x = p.y = -1;
+        }
+        function put(i, r, x, y) {
+          const p = items[i];
+          p.r += (r - (p.r % 4) + 4) % 4;
+          p.x = x;
+          p.y = y;
+          fill(box, ids[i], r, x, y, i);
+        }
+        function moved(before) {
+          past.push(before);
+          store();
+          place();
+          tools();
+          if (!box.grid.includes(-1)) shut();
+        }
+        function tools() {
+          Kit.tool('undo').disabled = !past.length || closing;
+          Kit.tool('restart').disabled = !items.some((_, i) => packed(i)) || closing;
+          Kit.tool('hint').disabled = closing;
+        }
+
+        function why(code, i) {
+          if (code === 'hinge') return 'Nothing can lie across the hinge.';
+          if (code.startsWith('wet')) {
+            const o = +code.slice(4),
+              [w, d] = WET.includes(ids[i]) ? [i, o] : [o, i];
+            return `The wet ${the(w)} would soak the ${the(d)}.`;
+          }
+          return `The ${the(i)} won't fit there.`;
+        }
+        function turn(i) {
+          const p = items[i],
+            r = (p.r + 1) % 4;
+          if (fixed(i)) {
+            Kit.say(`The ${the(i)} has to stay upright.`);
+            nudge(i);
+            return;
+          }
+          const before = snap();
+          if (!packed(i)) {
+            p.r++;
+            Kit.say('');
+            Kit.beep(430, 0.06);
+            moved(before);
+            return;
+          }
+          // In the case: turn on the spot if some nearby position allows it
+          const { x, y } = p,
+            a = turns[ids[i]][p.r % 4],
+            b = turns[ids[i]][r];
+          lift(i);
+          const mx = x + a.w / 2,
+            my = y + a.h / 2,
+            spots = [];
+          for (let v = 0; v < box.h; v++)
+            for (let u = 0; u < box.w; u++) {
+              const d = Math.hypot(u + b.w / 2 - mx, v + b.h / 2 - my);
+              if (d < 1.1 && !blocked(box, ids, i, r, u, v)) spots.push([d, u, v]);
+            }
+          spots.sort((s, t) => s[0] - t[0]);
+          if (!spots.length) {
+            put(i, p.r % 4, x, y);
+            Kit.say(`There is no room to turn the ${the(i)}.`);
+            nudge(i);
+            return;
+          }
+          put(i, r, spots[0][1], spots[0][2]);
+          Kit.say('');
+          Kit.beep(430, 0.06);
+          moved(before);
+        }
+        function nudge(i) {
+          const e = els[i];
+          e.classList.remove('nudge');
+          void e.getBoundingClientRect();
+          e.classList.add('nudge');
+          Kit.beep(200, 0.1);
+        }
+
+        function hint() {
+          const before = snap(),
+            free = () => items.map((_, i) => packed(i));
+          const solveFrom = () => {
+            let s = null;
+            search(box, ids, free(), (f) => {
+              s = f.map((q) => ({ ...q }));
+              return true;
+            });
+            return s;
+          };
+          const s = solveFrom();
+          if (s) {
+            const big = s.sort((a, b) => turns[ids[b.i]][0].cells.length - turns[ids[a.i]][0].cells.length)[0];
+            put(big.i, big.r, big.x, big.y);
+            Kit.say(`The ${the(big.i)} ${some(big.i, 'goes', 'go')} here.`);
+            glow(big.i);
+            Kit.beep(600, 0.1);
+            moved(before);
+            return;
+          }
+          // No way to finish from here: take out the one thing that frees the case, or failing that one that differs from the known solution
+          const inCase = items
+            .map((_, i) => i)
+            .filter(packed)
+            .reverse();
+          let out = -1;
+          for (const i of inCase) {
+            const { r, x, y } = items[i];
+            lift(i);
+            const ok = solveFrom();
+            put(i, r % 4, x, y);
+            if (ok) {
+              out = i;
+              break;
+            }
+          }
+          if (out < 0)
+            out = inCase.find((i) => {
+              const t = L.things[i],
+                p = items[i];
+              return (
+                String(cellsAt(ids[i], p.r, p.x, p.y).map(String).sort()) !==
+                String(cellsAt(ids[i], t.r, t.x, t.y).map(String).sort())
+              );
+            });
+          lift(out);
+          Kit.say(`The ${the(out)} ${some(out, 'was', 'were')} in the wrong place.`);
+          moved(before);
+        }
+        function glow(i) {
+          if (quick()) return;
+          const e = els[i];
+          e.animate([{ filter: 'drop-shadow(0 0 7px #cf3a2b)' }, { filter: 'drop-shadow(1px 2px 1px #1d3b6366)' }], {
+            duration: 1400,
+          });
+        }
+
+        function shut() {
+          closing = true;
+          tools();
+          const mine = ++run,
+            [city] = TRIPS[Kit.level - 1];
+          Kit.say('');
+          drawLid();
+          Kit.beep(150, 0.12, 0.5);
+          setTimeout(
+            () => {
+              if (mine === run) Kit.win(`Your case is closed and labelled for ${city}.`, 'All packed');
+            },
+            quick() ? 60 : 950,
+          );
+        }
+
+        /* ---------- Layout ---------- */
+        /* Shelves of square slots, one per thing, so a thing never moves when another is taken or turned. */
+        function shelves(t, w, h) {
+          const list = ids
+              .map((id, i) => ({ i, s: Math.max(34, (Math.max(turns[id][0].w, turns[id][0].h) + 0.3) * t) }))
+              .sort((a, b) => b.s - a.s || a.i - b.i),
+            rows = [];
+          for (const q of list) {
+            if (q.s > w) return null;
+            let r = rows.find((r) => r.w + q.s <= w);
+            if (!r) rows.push((r = { w: 0, h: q.s, list: [] }));
+            r.w += q.s;
+            r.list.push(q);
+          }
+          return rows.reduce((s, r) => s + r.h, 0) <= h ? rows : null;
+        }
+        function arrange(W, H) {
+          let best = null;
+          for (const side of [false, true])
+            for (let c = 16; c <= 84; c++) {
+              const pad = Math.round(c * 0.2) + 6,
+                cw = box.w * c + 2 * pad,
+                grip = Math.round(c * 0.22) + 5,
+                ch = box.h * c + 2 * pad + grip;
+              const tw = side ? W - cw - 10 : W,
+                th = side ? H : H - ch - 6;
+              if (cw > W || ch > H || tw < 60 || th < 40) continue;
+              let t = c * 0.85,
+                rows;
+              while (t > 7 && !(rows = shelves(t, tw, th))) t -= 0.5;
+              if (!rows) continue;
+              const score = Math.min(c, t * 1.8) + 0.15 * (c + t);
+              if (!best || score > best.score) best = { score, side, c, t, pad, cw, ch, grip, tw, th, rows };
+            }
+          return best;
+        }
+        function layout() {
+          const W = Kit.stage.clientWidth,
+            H = Kit.stage.clientHeight,
+            v = (view = arrange(W, H));
+          if (!v) {
+            view = null;
+            return;
+          }
+          document.body.classList.toggle('side', v.side);
+          const trayH = v.rows.reduce((s, r) => s + r.h, 0);
+          let lid = 0,
+            tx = 0,
+            ty;
+          if (v.side) {
+            const spare = H - v.ch;
+            lid = spare > 50 ? Math.min(spare - 12, v.c * 1.7) : 0;
+            v.left = Math.max(0, (W - v.cw - 10 - v.tw) / 2);
+            v.top = (H - v.ch - lid) / 2 + lid;
+            tx = v.left + v.cw + 10;
+            ty = (H - trayH) / 2;
+            v.gap = 0;
+          } else {
+            const spare = H - v.ch - 6 - trayH;
+            lid = spare > 56 ? Math.min(spare - 16, v.c * 1.7) : 0;
+            const rest = spare - lid;
+            v.left = (W - v.cw) / 2;
+            v.top = lid + rest * 0.3;
+            v.gap = (rest * 0.35) / v.rows.length;
+            ty = v.top + v.ch + 6 + rest * 0.35;
+          }
+          v.lid = lid;
+          v.gx = v.left + v.pad;
+          v.gy = v.top + v.pad;
+          v.slots = [];
+          for (const r of v.rows) {
+            const sp = (v.tw - r.w) / (r.list.length + 1);
+            let x = tx + sp;
+            for (const q of r.list) {
+              v.slots[q.i] = { x, y: ty, w: q.s, h: r.h };
+              x += q.s + sp;
+            }
+            ty += r.h + v.gap;
+          }
+          const svg = Kit.stage.querySelector('svg');
+          svg.setAttribute('width', W);
+          svg.setAttribute('height', H);
+          svg.querySelector('#case').innerHTML = drawCase(v);
+          drawLid(true);
+          place(true);
+        }
+        function drawCase(v) {
+          const { left: x, top: y, cw, c, pad, gx, gy, grip } = v,
+            h = v.ch - grip,
+            mid = x + cw / 2;
+          let s = '';
+          if (v.lid) {
+            const t = y - v.lid,
+              k = Math.min(18, cw * 0.05);
+            s +=
+              '<g id="open">' +
+              path(
+                `M${x + 8} ${y + 6}L${x + k + 4} ${t + 12}Q${x + k + 6} ${t} ${x + k + 18} ${t}H${x + cw - k - 18}Q${x + cw - k - 6} ${t} ${x + cw - k - 4} ${t + 12}L${x + cw - 8} ${y + 6}Z`,
+                '#7d4419',
+              ) +
+              path(
+                `M${x + 18} ${y + 4}L${x + k + 14} ${t + 16}Q${x + k + 15} ${t + 9} ${x + k + 24} ${t + 9}H${x + cw - k - 24}Q${x + cw - k - 15} ${t + 9} ${x + cw - k - 14} ${t + 16}L${x + cw - 18} ${y + 4}Z`,
+                '#d9ad45',
+              );
+            // labels from the last trips, kept behind an elastic strap
+            const lh = v.lid * 0.62,
+              lw = (lh * 120) / 88,
+              room = cw - 2 * k - 56,
+              n = Kit.level,
+              count = Math.min(n - 1, 4, Math.floor(room / (lw * 1.03)));
+            for (let i = 0; i < count; i++) {
+              const m = n - count + i,
+                step = count > 1 ? Math.min(lw * 1.12, (room - lw) / (count - 1)) : 0;
+              s += `<g transform="translate(${mid - (step * (count - 1) + lw) / 2 + i * step} ${t + v.lid * 0.19 + (m % 2) * 2}) rotate(${[-4, 3, -2, 5][m % 4]} ${lw / 2} ${lh / 2}) scale(${lh / 88})">${label(m)}</g>`;
+            }
+            s += rect(x + k + 12, t + v.lid * 0.815, cw - 2 * k - 24, Math.max(4, v.lid * 0.07), 2, C.red) + '</g>';
+          }
+          // handle, shell, corners and latches
+          s += stroke(
+            `M${mid - c * 0.7} ${y + h - 4}v${grip * 0.55}q0 ${grip * 0.45} ${grip * 0.45} ${grip * 0.45}h${c * 1.4 - grip * 0.9}q${grip * 0.45} 0 ${grip * 0.45} ${-grip * 0.45}v${-grip * 0.55}`,
+            '#5b2f12',
+            Math.max(6, c * 0.15),
+          );
+          s +=
+            rect(x, y + 3, cw, h, 13, '#7d4419') +
+            rect(x, y, cw, h, 13, '#bd7430') +
+            `<rect x="${x + 3.5}" y="${y + 3.5}" width="${cw - 7}" height="${h - 7}" rx="10" fill="none" stroke="#f0c388" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+          const q = pad * 1.5;
+          for (const [a, b, r] of [
+            [x, y, 0],
+            [x + cw, y, 90],
+            [x + cw, y + h, 180],
+            [x, y + h, 270],
+          ])
+            s += `<path transform="translate(${a} ${b}) rotate(${r})" d="M0 ${q}V13Q0 0 13 0H${q}Q${q} ${q} 0 ${q}Z" fill="#7d4419"/>`;
+          for (const u of [0.24, 0.76])
+            s += rect(x + cw * u - c * 0.17, y + h - pad * 0.8, c * 0.34, pad * 0.95, 2, '#e8b64c');
+          // quilted lining, sewn-in pockets
+          s +=
+            rect(gx - 3, gy - 3, box.w * c + 6, box.h * c + 6, 5, '#8d5a1c') +
+            rect(gx, gy, box.w * c, box.h * c, 3, '#d6a63f');
+          for (let b = 0; b < box.h; b++)
+            for (let a = 0; a < box.w; a++) {
+              const px = gx + a * c,
+                py = gy + b * c;
+              if (box.grid[b * box.w + a] === -2)
+                s +=
+                  rect(px, py, c, c, 0, '#a96226') +
+                  rect(px + c * 0.08, py + c * 0.08, c * 0.84, c * 0.84, c * 0.1, '#8f4f1e') +
+                  `<rect x="${px + c * 0.15}" y="${py + c * 0.15}" width="${c * 0.7}" height="${c * 0.7}" rx="${c * 0.07}" fill="none" stroke="#dba765" stroke-width="1.3" stroke-dasharray="4 3"/>` +
+                  rect(px + c * 0.4, py + c * 0.36, c * 0.2, c * 0.28, c * 0.04, '#e8b64c') +
+                  rect(px + c * 0.45, py + c * 0.42, c * 0.1, c * 0.16, 1, '#8f4f1e');
+              else
+                s +=
+                  rect(px + 1, py + 1, c - 2, c - 2, c * 0.16, '#f3cf6d') +
+                  path(
+                    `M${px + c * 0.16} ${py + c * 0.1}H${px + c * 0.84}L${px + c * 0.74} ${py + c * 0.2}H${px + c * 0.2}V${py + c * 0.74}L${px + c * 0.1} ${py + c * 0.84}V${py + c * 0.16}Z`,
+                    '#fbe29a',
+                  );
+            }
+          if (box.hinge) {
+            const hx = gx + box.hinge * c,
+              hw = Math.max(7, c * 0.15);
+            s += rect(hx - hw / 2, gy - 3, hw, box.h * c + 6, 2, '#5b2f12');
+            for (let b = 0; b < box.h; b++)
+              s +=
+                rect(hx - hw / 2 - 1, gy + b * c + c * 0.3, hw + 2, c * 0.4, 2, '#e8b64c') +
+                circ(hx, gy + b * c + c * 0.5, 1.8, '#7d4419');
+          }
+          return s;
+        }
+        function drawLid(still) {
+          const g = Kit.stage.querySelector('#top');
+          Kit.stage.classList.toggle('closing', closing);
+          if (!closing) {
+            g.innerHTML = '';
+            return;
+          }
+          const v = view,
+            h = v.ch - v.grip,
+            { left: x, top: y, cw, c } = v,
+            lw = Math.min(cw * 0.56, (h * 0.6 * 120) / 88),
+            lh = (lw * 88) / 120;
+          g.innerHTML = `<g id="lid" style="--ox:${x}px;--oy:${y}px${still ? ';animation:none' : ''}">${rect(x - 2, y + 2, cw + 4, h + 3, 15, '#7d4419') + rect(x - 2, y - 2, cw + 4, h + 2, 15, '#c97f38') + rect(x + 4, y + 3, cw - 8, h * 0.1, 9, '#dc9a55')}${[0.17, 0.83].map((u) => rect(x + cw * u - c * 0.17, y - 2, c * 0.34, h + 2, 0, '#7d4419') + rect(x + cw * u - c * 0.23, y + h * 0.8, c * 0.46, c * 0.34, 3, '#e8b64c') + rect(x + cw * u - c * 0.12, y + h * 0.8 + c * 0.09, c * 0.24, c * 0.16, 1, '#7d4419')).join('')}<rect x="${x + 4}" y="${y + 4}" width="${cw - 8}" height="${h - 10}" rx="10" fill="none" stroke="#f0c388" stroke-width="1.5" stroke-dasharray="5 4"/></g>
+  <g transform="translate(${x + cw / 2} ${y + h / 2})"><g id="newlabel" ${still ? 'style="animation:none"' : ''}><g transform="rotate(-5) scale(${lw / 120}) translate(-60 -44)">${label(Kit.level)}</g></g></g>`;
+        }
+        /* Move every drawing to where its thing is now */
+        function place(still) {
+          if (!view) return;
+          items.forEach((p, i) => {
+            const e = els[i];
+            if (still) e.style.transition = 'none';
+            const { w, h } = turns[ids[i]][p.r % 4],
+              s = view.slots[i];
+            if (drag && drag.i === i && drag.on) show(i, drag.cx, drag.cy, view.c);
+            else if (packed(i)) show(i, view.gx + (p.x + w / 2) * view.c, view.gy + (p.y + h / 2) * view.c, view.c);
+            else show(i, s.x + s.w / 2, s.y + s.h / 2, view.t);
+            if (still) {
+              void e.getBoundingClientRect();
+              e.style.transition = '';
+            }
+          });
+        }
+        function show(i, x, y, cell) {
+          const e = els[i],
+            t0 = turns[ids[i]][0],
+            t = turns[ids[i]][items[i].r % 4];
+          e.style.transform = `translate(${x}px,${y}px) scale(${cell / 100})`;
+          e.querySelector('.turn').style.transform = `rotate(${items[i].r * 90}deg)`;
+          const b = e.querySelector('.badge');
+          if (b) {
+            const px = Math.max(17, cell * 0.4),
+              k = ((px / 20) * 100) / cell,
+              first = t.cells.filter((q) => q[1] === 0).sort((m, n) => m[0] - n[0])[0];
+            b.setAttribute(
+              'transform',
+              `translate(${(first[0] - t.w / 2) * 100 + (px * 50) / cell - 2} ${(first[1] - t.h / 2) * 100 + (px * 50) / cell - 2}) scale(${k})`,
+            );
+          }
+        }
+        const BADGE = {
+          up: circ(0, 0, 10, C.navy) + stroke('M0 6V-5M-5 0L0 -5.500L5 0', '#fff8e4', 2.6, 'stroke-linecap="round"'),
+          wet: circ(0, 0, 10, '#fffdf5') + path('M0 -8Q7 1 7 3A7 7 0 01-7 3Q-7 1 0 -8Z', '#1f7fae'),
+          dry:
+            circ(0, 0, 10, C.red) +
+            path('M0 -7Q5 1 5 3A5 5 0 01-5 3Q-5 1 0 -7Z', '#fff8e4') +
+            stroke('M-6.500 -6.500L6.500 6.500', C.red, 5) +
+            stroke('M-6.500 -6.500L6.500 6.500', '#fff8e4', 2.2),
+        };
+        function build() {
+          Kit.stage.innerHTML =
+            '<svg id="board" role="img" aria-label="An open suitcase with things to pack beside it"><g id="case"></g><g id="spot"></g><g id="things"></g><g id="top"></g></svg>';
+          const holder = Kit.stage.querySelector('#things');
+          els = ids.map((id, i) => {
+            const e = document.createElementNS(svgNS, 'g'),
+              t = turns[id][0],
+              b = fixed(i) ? 'up' : box.wet && WET.includes(id) ? 'wet' : box.wet && DRY.includes(id) ? 'dry' : '';
+            e.setAttribute('class', 'it');
+            e.innerHTML = `<g class="turn"><g transform="translate(${-t.w * 50} ${-t.h * 50})">${drawThing(id, b === 'wet')}</g></g>${b ? `<g class="badge">${BADGE[b]}</g>` : ''}`;
+            holder.append(e);
+            return e;
+          });
+          const svg = Kit.stage.querySelector('svg');
+          svg.onpointerdown = down;
+          svg.onpointermove = move;
+          svg.onpointerup = up;
+          svg.onpointercancel = cancel;
+        }
+
+        /* ---------- Dragging and tapping ---------- */
+        const at = (e) => {
+          const r = Kit.stage.getBoundingClientRect();
+          return [e.clientX - r.left, e.clientY - r.top];
+        };
+        function find(x, y) {
+          const v = view,
+            a = Math.floor((x - v.gx) / v.c),
+            b = Math.floor((y - v.gy) / v.c);
+          if (a >= 0 && b >= 0 && a < box.w && b < box.h) return Math.max(-1, box.grid[b * box.w + a]);
+          return v.slots.findIndex((s, i) => !packed(i) && x >= s.x && x <= s.x + s.w && y >= s.y && y <= s.y + s.h);
+        }
+        function down(e) {
+          if (Kit.over || closing || drag || !view) return;
+          const [x, y] = at(e),
+            i = find(x, y);
+          if (i < 0) return;
+          e.preventDefault();
+          e.currentTarget.setPointerCapture(e.pointerId);
+          const p = items[i],
+            v = view,
+            { w, h } = turns[ids[i]][p.r % 4],
+            s = v.slots[i];
+          const [mx, my, k] = packed(i)
+            ? [v.gx + (p.x + w / 2) * v.c, v.gy + (p.y + h / 2) * v.c, 1]
+            : [s.x + s.w / 2, s.y + s.h / 2, v.c / v.t];
+          // keep the grabbed part under the finger, and lift it a little so the finger does not hide it
+          const cap = (d, n) => Math.max((-n * v.c) / 2, Math.min((n * v.c) / 2, d * k));
+          drag = {
+            i,
+            id: e.pointerId,
+            x,
+            y,
+            dx: cap(mx - x, w),
+            dy: cap(my - y, h) - (e.pointerType === 'touch' ? 26 : 0),
+            on: false,
+            before: snap(),
+            from: packed(i) ? [p.x, p.y] : null,
+            spot: null,
+          };
+        }
+        function move(e) {
+          const d = drag;
+          if (!d || e.pointerId !== d.id) return;
+          const [x, y] = at(e);
+          if (!d.on) {
+            if (Math.hypot(x - d.x, y - d.y) < 8) return;
+            d.on = true;
+            lift(d.i);
+            els[d.i].classList.add('held');
+            els[d.i].parentNode.append(els[d.i]);
+            Kit.say('');
+          }
+          d.cx = x + d.dx;
+          d.cy = y + d.dy;
+          show(d.i, d.cx, d.cy, view.c);
+          aim(d);
+        }
+        /* Look for the nearest legal place to where the thing is held */
+        function aim(d) {
+          const v = view,
+            r = items[d.i].r % 4,
+            { w, h } = turns[ids[d.i]][r],
+            fx = (d.cx - v.gx) / v.c - w / 2,
+            fy = (d.cy - v.gy) / v.c - h / 2;
+          let best = null;
+          for (let y = Math.floor(fy); y <= Math.ceil(fy); y++)
+            for (let x = Math.floor(fx); x <= Math.ceil(fx); x++) {
+              const q = Math.hypot(x - fx, y - fy);
+              if (q < 0.8 && (!best || q < best.q) && !blocked(box, ids, d.i, r, x, y)) best = { q, x, y };
+            }
+          d.spot = best;
+          const nx = Math.round(fx),
+            ny = Math.round(fy),
+            inside = nx >= 0 && ny >= 0 && nx + w <= box.w && ny + h <= box.h;
+          d.bad = !best && inside ? blocked(box, ids, d.i, r, nx, ny) : '';
+          const at = best ? [best.x, best.y] : d.bad ? [nx, ny] : null;
+          Kit.stage.querySelector('#spot').innerHTML = at
+            ? cellsAt(ids[d.i], r, ...at)
+                .map(([a, b]) => {
+                  const px = v.gx + a * v.c,
+                    py = v.gy + b * v.c;
+                  return best
+                    ? rect(px, py, v.c, v.c, 0, '#4d6f8f')
+                    : `<rect x="${px + 2}" y="${py + 2}" width="${v.c - 4}" height="${v.c - 4}" fill="#cf3a2b99" stroke="#cf3a2b" stroke-width="3" stroke-dasharray="5 4"/>`;
+                })
+                .join('')
+            : '';
+        }
+        function home(d) {
+          els[d.i].classList.remove('held');
+          Kit.stage.querySelector('#spot').innerHTML = '';
+          if (d.on && d.from) put(d.i, items[d.i].r % 4, ...d.from);
+          place();
+        }
+        const cancel = () => {
+          if (drag) {
+            const d = drag;
+            drag = null;
+            home(d);
+          }
+        };
+        function up(e) {
+          const d = drag;
+          if (!d || e.pointerId !== d.id) return;
+          drag = null;
+          if (!d.on) {
+            turn(d.i);
+            return;
+          }
+          els[d.i].classList.remove('held');
+          Kit.stage.querySelector('#spot').innerHTML = '';
+          if (d.spot) {
+            put(d.i, items[d.i].r % 4, d.spot.x, d.spot.y);
+            Kit.beep(300, 0.08);
+            if (d.from && d.from[0] === d.spot.x && d.from[1] === d.spot.y) place();
+            else moved(d.before);
+          } else if (d.bad) {
+            home(d);
+            Kit.say(why(d.bad, d.i));
+            Kit.beep(200, 0.1);
+          } else if (d.from) moved(d.before);
+          else place();
+        }
+
+        /* ---------- Kit ---------- */
+        const TIPS = {
+          1: 'Drag everything into the case.',
+          2: 'Fill every square of the lining.',
+          3: 'Tap a thing to turn it.',
+          6: 'Nothing can go on the leather pockets.',
+          [FROM.upright]: 'Things with an arrow have to stay upright.',
+          [FROM.hinge]: 'Nothing can lie across the hinge.',
+          [FROM.wet]: 'Nothing wet may touch a red-badged thing.',
+        };
+        Kit.init({
+          id: 'suitcase',
+          title: 'Suitcase',
+          levels: LEVELS.length,
+          get how() {
+            // later rules join the help once they are in play
+            const n = Kit.level || 1;
+            return [
+              'Drag everything from the bed into the suitcase. When every square of the lining is covered, the case closes.',
+              'Tap a thing to turn it. You can move or take out anything you have already packed.',
+              ...(n >= FROM.upright ? ['A thing with an arrow badge stays upright and cannot be turned.'] : []),
+              ...(n >= FROM.hinge ? ['Some cases have a hinge down the middle, and nothing can lie across it.'] : []),
+              ...(n >= FROM.wet
+                ? [
+                    'A blue drop means a thing is wet. It must not lie next to anything with a red badge, though the hinge keeps the two halves apart.',
+                  ]
+                : []),
+            ];
+          },
+          tools: [
+            {
+              id: 'undo',
+              label: 'Undo',
+              on() {
+                if (closing || !past.length) return;
+                cancel();
+                load(past.pop());
+                Kit.say('');
+                store();
+                place();
+                tools();
+              },
+            },
+            {
+              id: 'restart',
+              label: 'Empty case',
+              on() {
+                if (closing || !items.some((_, i) => packed(i))) return;
+                cancel();
+                const b = snap();
+                items.forEach((_, i) => lift(i));
+                Kit.say('Everything is back on the bed.');
+                moved(b);
+              },
+            },
+            {
+              id: 'hint',
+              label: 'Hint',
+              on() {
+                if (!closing) {
+                  cancel();
+                  hint();
+                }
+              },
+            },
+          ],
+          start(n, state) {
+            run++;
+            drag = null;
+            closing = false;
+            L = parse(n);
+            box = makeCase(L.rows, L.hinge, n);
+            ids = L.things.map((t) => t.id);
+            items = L.things.map((t) => ({ r: t.r0, x: -1, y: -1 }));
+            past = [];
+            if (state) {
+              load(state.now);
+              past = state.past || [];
+            }
+            build();
+            layout();
+            tools();
+            Kit.stat('Packing for ' + TRIPS[n - 1][0]);
+            Kit.say(TIPS[n] || '');
+            if (!box.grid.includes(-1)) shut();
+          },
+          resize() {
+            cancel();
+            layout();
+          },
+          async solve() {
+            const all = snap();
+            items.forEach((_, i) => lift(i));
+            past.push(all);
+            for (const [i, t] of L.things.entries()) {
+              const b = snap();
+              put(i, t.r, t.x, t.y);
+              moved(b);
+              await new Promise((r) => setTimeout(r, 15));
+            }
+          },
+        });
+      }
+    </script>
+  </body>
+</html>
