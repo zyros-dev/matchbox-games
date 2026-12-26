@@ -7,12 +7,12 @@ export const GRACE = 0.12;
 export const GOLD_LIFE = 6.5;
 export const MARK_TIME = 2.2;
 export const STREAK_TIME = 4;
-export const GOLD_FROM = 4;
-export const STONES_FROM = 12;
-export const HOLES_FROM = 20;
+export const GOLD_FROM = 2;
+export const STONES_FROM = 3;
+export const HOLES_FROM = 8;
 
-const SLOWEST_STEP = 0.155;
-const FASTEST_STEP = 0.095;
+const SLOWEST_STEP = 0.12;
+const FASTEST_STEP = 0.08;
 const QUICKER = 0.0026;
 const GOLD_EVERY = 5;
 const STONE_EVERY = 3;
