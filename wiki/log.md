@@ -52,3 +52,6 @@
 - One Sonnet agent for each game, each in its own worktree, with the guides and an art brief. Same levels, rules and saves
 - Added lessons to building-a-game and rule ideas to matchbox. Archived kit
 - The owner's verdict on the looks is still to come
+
+## [2026-12-26] update | First verdict on the 15 games
+- The owner saw screenshots of all 15 and is happy with the look, no big issues at a glance. Playing them on a phone comes next

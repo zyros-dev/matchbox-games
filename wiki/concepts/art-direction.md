@@ -10,7 +10,7 @@ confidence: high
 
 # Art direction
 
-**Status: decided.** The owner picked design sheet A, "Ember", first for the menu and [[liquid-sort]]. After playing those, the owner asked for it on every game. How to draw it: [[style-guide]].
+**Status: decided.** The owner picked design sheet A, "Ember", first for the menu and [[liquid-sort]]. After playing those, the owner asked for it on every game. The owner saw all 15 in screenshots and was happy with them, before playing. How to draw it: [[style-guide]].
 
 The sheet: `raw/assets/ember-design-sheet.png`. In code: `src/theme.ts` for values, `src/components/` for parts.
 
