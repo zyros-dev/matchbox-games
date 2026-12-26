@@ -74,7 +74,8 @@ function knots(frame: () => Frame, levels: LevelSource<Level>): Rules {
   };
 
   const celebrate = (moved: number): void => {
-    const { free } = play;
+    const playing = play;
+    const { free } = playing;
     const fresh = free.map((_, i) => i).filter((i) => at(free, i) && !at(wasFree, i));
     let count = wasFree.filter((f, i) => f && at(free, i)).length;
     wasFree = free;
@@ -82,7 +83,7 @@ function knots(frame: () => Frame, levels: LevelSource<Level>): Rules {
       const nth = count++;
       window.setTimeout(
         () => {
-          if (frame().over) return;
+          if (frame().over || play !== playing) return;
           scene.flash(i);
           scene.swing(i, 70);
           feel.finish(buttonOf(2 * i), nth, frame().sparks, [draw.ropeColor(i), ...EMBERS]);
