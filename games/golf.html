@@ -1,0 +1,421 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Pocket golf</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fontdiner+Swanky&family=Jost:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="../kit.css">
+<style>
+/* A course built from sewing-box odds and ends on a 1950s laminate kitchen table. */
+:root{--bg:#f5cd45;--panel:#124534;--ink:#fff7dc;--accent:#c8321f;--accent-ink:#fff;--font:Jost,Futura,"Century Gothic",system-ui,sans-serif;--show:"Fontdiner Swanky",Jost,system-ui,sans-serif}
+body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' fill='none' stroke-linecap='round' stroke-linejoin='round' stroke-width='7'%3E%3Cpath stroke='%23fbe08a' d='M18 40Q30 14 58 22Q36 26 30 46M96 118Q124 126 134 98Q118 112 98 104'/%3E%3Cpath stroke='%23e9b72a' d='M92 24Q112 40 104 62Q100 42 82 38M24 92Q16 118 40 132Q32 114 42 98'/%3E%3Cpath stroke='%23ef8f5a' stroke-width='4' d='M66 72l7 5M132 30l-6 6M70 140l6-5M12 68l5 6'/%3E%3C/svg%3E")}
+#k-lvl b,.k-veil h2{font-family:var(--show);font-weight:400}
+#k-lvl b{font-size:19px;line-height:1.2}
+.k-veil h2{font-size:30px;line-height:1.2}
+#k-msg{font-weight:600}
+#t-putt{background:var(--accent);color:#fff;flex:1.5}
+#t-putt:disabled{opacity:1;background:#8a4a34}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+</style></head>
+<body><script src="../kit.js"></script><script>{
+/*SIM: everything that decides where a ball goes. The solver runs this same block. */
+const BALL=2.6, CUP=4.4, DT=1/120, DRAG=60, FASTEST=100, ANGLES=240, POWERS=10, REACH=22, CELL=5, COLS=20, ROWS=25;
+const GRIP={sand:4,wax:.2}, PULL=150, FIELD=26, MAGNET=4.5, SPOOL=4;
+// Rounded so every phone gets exactly the same numbers.
+const round6=v=>Math.round(v*1e6)/1e6;
+const DIRS=Array.from({length:ANGLES},(_,i)=>[round6(Math.cos(i*2*Math.PI/ANGLES)),round6(Math.sin(i*2*Math.PI/ANGLES))]);
+const box=(x0,y0,x1,y1)=>[x0,y0,x1,y0,x1,y1,x0,y1];
+// Turns a level into a flat list of walls: ends, half thickness, speed kept, zip number or -1.
+function build(L){
+  const walls=[],add=(a,b,c,d,half,keep,zip=-1)=>{const l=Math.sqrt((c-a)**2+(d-b)**2);walls.push({a,b,ux:(c-a)/l,uy:(d-b)/l,l,reach:half+BALL,keep,zip})};
+  const ring=(o,keep)=>{for(let i=0;i<o.length;i+=2)add(o[i],o[i+1],o[(i+2)%o.length],o[(i+3)%o.length],0,keep)};
+  ring(L.o,.85);
+  for(const[x,y,w,h]of L.d||[])ring(box(x,y,x+w,y+h),.85);
+  for(const p of L.p||[])add(...p,1.3,.85);
+  for(const r of L.r||[])add(...r,.9,1.2);
+  (L.z||[]).forEach((z,i)=>add(...z,1.3,.85,i));
+  for(const[x,y]of L.m||[])walls.push({a:x,b:y,ux:1,uy:0,l:0,reach:MAGNET+BALL,keep:.7,zip:-1});
+  return{L,walls};
+}
+const inBox=(r,x,y)=>x>r[0]&&x<r[0]+r[2]&&y>r[1]&&y<r[1]+r[3];
+function spoolAt(L,x,y){const t=L.t||[];for(let i=0;i<t.length;i++)for(let k=0;k<4;k+=2)if((x-t[i][k])**2+(y-t[i][k+1])**2<SPOOL*SPOOL)return[i,k];return null}
+function strike(C,x,y,open,angle,power){
+  const v=Math.sqrt(2*DRAG*REACH*power),d=DIRS[angle];
+  return{x,y,open,fromX:x,fromY:y,fromOpen:open,vx:d[0]*v,vy:d[1]*v,time:0,end:'',event:'',busy:!!spoolAt(C.L,x,y),hits:0,skipped:false,markX:x,markY:y,markT:0};
+}
+// One fixed step of 1/120 second. s.end becomes 'cup', 'wet' or 'stop'.
+function step(C,s){
+  const L=C.L;s.event='';s.time++;
+  let grip=1;for(const r of L.s||[])if(inBox(r,s.x,s.y))grip=GRIP.sand;for(const r of L.i||[])if(inBox(r,s.x,s.y))grip=GRIP.wax;
+  let ax=0,ay=0;
+  for(const[x,y,sign]of L.m||[]){const dx=x-s.x,dy=y-s.y,d=Math.sqrt(dx*dx+dy*dy);if(d<FIELD&&d>.01){const f=sign*PULL*(1-d/FIELD)/d;ax+=dx*f;ay+=dy*f}}
+  s.vx+=ax*DT;s.vy+=ay*DT;
+  const v=Math.sqrt(s.vx*s.vx+s.vy*s.vy),slow=DRAG*grip*DT;
+  if(v<=slow){s.vx=s.vy=0;if(Math.sqrt(ax*ax+ay*ay)<=DRAG*grip){s.end='stop';return s}}
+  else{s.vx-=s.vx/v*slow;s.vy-=s.vy/v*slow}
+  s.x+=s.vx*DT;s.y+=s.vy*DT;
+  for(const w of C.walls){
+    if(w.zip>=0&&s.open>>w.zip&1)continue;
+    const px=s.x-w.a,py=s.y-w.b;let t=px*w.ux+py*w.uy;t=t<0?0:t>w.l?w.l:t;
+    const nx=px-t*w.ux,ny=py-t*w.uy,d2=nx*nx+ny*ny;
+    if(d2>=w.reach*w.reach||d2===0)continue;
+    const d=Math.sqrt(d2),ex=nx/d,ey=ny/d,vn=s.vx*ex+s.vy*ey;
+    s.x+=ex*(w.reach-d);s.y+=ey*(w.reach-d);
+    if(vn<0){s.vx=(s.vx-2*vn*ex)*w.keep;s.vy=(s.vy-2*vn*ey)*w.keep;s.hits++;s.event=w.keep>1?'band':'wall'}
+  }
+  (L.k||[]).forEach(([x,y],i)=>{if(!(s.open>>i&1)&&(s.x-x)**2+(s.y-y)**2<20){s.open|=1<<i;s.event='button'}});
+  const sp=L.t&&spoolAt(L,s.x,s.y);
+  if(!sp)s.busy=false;else if(!s.busy){const t=L.t[sp[0]],k=2-sp[1];s.x=t[k];s.y=t[k+1];s.busy=true;s.event='spool'}
+  for(const[x,y,r]of L.w||[])if((s.x-x)**2+(s.y-y)**2<r*r){s.x=s.fromX;s.y=s.fromY;s.open=s.fromOpen;s.end='wet';return s}
+  if((s.x-L.c[0])**2+(s.y-L.c[1])**2<CUP*CUP){if(s.vx*s.vx+s.vy*s.vy<FASTEST*FASTEST){s.end='cup';return s}s.skipped=true}
+  // A ball held against a magnet or wall counts as stopped once it has not gone anywhere for half a second.
+  if(s.time-s.markT>=60){if((s.x-s.markX)**2+(s.y-s.markY)**2<.5)s.end='stop';s.markX=s.x;s.markY=s.y;s.markT=s.time}
+  if(s.time>1500)s.end='stop';
+  return s;
+}
+const play=(C,x,y,open,a,p)=>{const s=strike(C,x,y,open,a,p);while(!s.end)step(C,s);return s};
+const cellOf=(x,y)=>Math.min(ROWS-1,Math.max(0,y/CELL|0))*COLS+Math.min(COLS-1,Math.max(0,x/CELL|0));
+// Best putt from here. map holds, for each 5 by 5 patch of felt, how many forgiving putts are still needed.
+function bestPutt(C,map,x,y,open){
+  const need=s=>s.end==='cup'?0:s.end==='wet'?99:+(map[s.open*COLS*ROWS+cellOf(s.x,s.y)]||0)||99;
+  const v=[],bumps=[];
+  for(let a=0;a<ANGLES;a++){v.push([]);bumps.push([]);for(let p=1;p<=POWERS;p++){const s=play(C,x,y,open,a,p);v[a][p]=need(s);bumps[a][p]=s.hits}}
+  let best=null;
+  for(let a=0;a<ANGLES;a++)for(let p=1;p<=POWERS;p++){
+    const n=v[a][p];if(n>=99)continue;const ok=(da,dp)=>(v[(a+da+ANGLES)%ANGLES][p+dp]??99)<=n;
+    const safe=ok(1,0)&&ok(-1,0),room=(safe?6:0)+[[1,0],[-1,0],[2,0],[-2,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]].filter(q=>ok(...q)).length;
+    const score=(n+(safe?0:.9))*100-room+bumps[a][p]*2;
+    if(!best||score<best.score)best={a,p,need:n+1,safe,score};
+  }
+  return best;
+}
+/*END SIM*/
+
+/*LEVELS
+ o outline, b ball, c cup, p pencils, d dominoes, r rubber bands, s sandpaper, i wax paper, w coffee, t cotton reels, k buttons, z zips, m magnets (1 pulls, -1 pushes) */
+const LEVELS=[
+{tip:'Point at the cup, pick a power, then Putt.',o:box(30,20,70,110),b:[50,98],c:[50,42]},
+{tip:'Drag on the felt to turn the stitches.',o:box(15,15,85,110),b:[28,98],c:[68,34]},
+{tip:'Bounce off a ruler to get round the pencil.',o:box(20,15,80,115),b:[50,102],c:[50,30],p:[[35,65,65,65]]},
+{o:[10,10,90,10,90,50,45,50,45,115,10,115],b:[27,102],c:[76,30]},
+{o:[30,10,90,10,90,45,45,45,45,115,10,115,10,30],b:[27,102],c:[76,28]},
+{o:box(15,10,85,115),b:[28,102],c:[72,24],p:[[15,80,60,80],[40,45,85,45]]},
+{tip:'Rubber bands throw the ball back faster.',o:box(20,10,80,115),b:[35,102],c:[66,100],p:[[50,115,50,45]],r:[[25,15,75,15]]},
+{o:box(10,10,90,115),b:[25,102],c:[25,25],d:[[10,55,45,10]],r:[[85,30,85,95]]},
+{o:[10,10,90,10,90,115,60,115,60,45,40,45,40,115,10,115],b:[25,102],c:[75,95],r:[[10,30,30,10],[70,10,90,30]]},
+{o:box(10,10,90,115),b:[50,102],c:[50,32],p:[[30,45,70,45],[30,45,30,20]],r:[[40,15,75,15]]},
+{o:box(20,5,80,120),b:[30,108],c:[68,18],p:[[20,85,55,85],[45,45,80,45]],r:[[75,55,75,80],[25,35,25,65]]},
+{tip:'Sandpaper slows the ball a lot.',o:box(25,10,75,115),b:[50,102],c:[50,28],s:[[25,50,50,25]]},
+{o:box(10,10,90,115),b:[22,102],c:[74,28],s:[[55,10,35,40]],p:[[35,50,60,75]]},
+{o:box(10,10,90,115),b:[30,102],c:[30,25],s:[[10,40,50,40]],p:[[60,40,60,80]]},
+{o:[10,10,60,10,60,45,90,45,90,115,55,115,55,80,10,80],b:[75,102],c:[25,25],s:[[55,45,35,20],[10,45,20,15]]},
+{o:box(10,10,90,115),b:[50,62],c:[50,25],d:[[30,40,40,10]],s:[[10,10,20,40],[70,10,20,40]],r:[[35,110,65,110]]},
+{tip:'On wax paper the ball hardly slows down.',o:box(25,10,75,115),b:[50,102],c:[50,40],i:[[25,50,50,40]]},
+{o:box(10,10,90,115),b:[25,102],c:[75,102],i:[[10,10,80,40]],p:[[50,115,50,50]]},
+{o:[10,10,90,10,90,115,60,115,60,50,35,50,35,115,10,115],b:[22,102],c:[75,75],i:[[10,50,25,40],[60,90,30,25]]},
+{o:box(10,10,90,115),b:[20,105],c:[80,20],i:[[30,30,40,65]],s:[[70,10,20,30]],p:[[30,30,70,30],[30,95,70,95]]},
+{tip:'Spilled coffee sends the ball back.',o:box(15,10,85,115),b:[50,102],c:[50,25],w:[[50,62,14]]},
+{o:box(10,10,90,115),b:[22,102],c:[78,25],w:[[30,40,12],[42,50,12],[72,68,12]]},
+{o:[10,10,90,10,90,55,50,55,50,115,10,115],b:[30,102],c:[78,40],w:[[62,42,10]],r:[[10,30,30,10]]},
+{o:box(10,10,90,115),b:[50,104],c:[50,22],w:[[25,60,14],[75,60,14]],p:[[35,40,65,40]],s:[[40,45,20,30]]},
+{tip:'Go in one cotton reel, come out of the other.',o:box(15,10,85,115),b:[50,102],c:[50,24],p:[[15,60,85,60]],t:[[30,80,70,45]]},
+{o:box(10,10,90,115),b:[25,102],c:[75,102],p:[[50,10,50,115]],t:[[25,30,75,30]]},
+{o:box(10,10,90,115),b:[50,65],c:[20,20],p:[[10,40,60,40],[35,40,35,10]],t:[[80,100,20,32]],w:[[70,25,12]]},
+{o:box(10,10,90,115),b:[20,102],c:[80,102],p:[[40,10,40,115],[65,45,65,115]],t:[[25,40,52,100]],s:[[40,10,50,20]]},
+{o:box(10,5,90,120),b:[50,62],c:[80,18],p:[[10,40,90,40],[10,85,90,85],[50,5,50,40]],t:[[20,62,25,105],[75,105,25,20]],r:[[45,10,45,35]]},
+{tip:'Roll over the button to open the zip.',o:box(20,10,80,115),b:[50,102],c:[50,25],z:[[20,50,80,50]],k:[[65,75]]},
+{o:[10,10,90,10,90,60,45,60,45,115,10,115],b:[27,102],c:[78,35],z:[[55,10,55,60]],k:[[22,22]]},
+{o:box(10,10,90,115),b:[25,102],c:[75,102],p:[[50,115,50,60]],z:[[50,60,50,10]],k:[[25,30]],w:[[75,60,9]]},
+{o:box(10,10,90,115),b:[50,62],c:[50,22],p:[[25,40,25,10],[75,40,75,10]],z:[[25,40,75,40]],k:[[18,20]],s:[[10,85,80,15]]},
+{o:box(10,10,90,115),b:[20,104],c:[20,22],p:[[10,45,50,45],[50,75,90,75]],z:[[50,45,50,10]],k:[[80,102]],i:[[10,50,40,25]]},
+{tip:'A red magnet pulls the ball toward it.',o:box(20,10,80,115),b:[35,102],c:[50,30],m:[[68,60,1]]},
+{tip:'A blue magnet pushes the ball away.',o:box(15,10,85,115),b:[50,102],c:[50,25],m:[[50,62,-1]]},
+{o:box(10,10,90,115),b:[22,102],c:[78,30],p:[[45,70,90,70]],m:[[35,45,1]]},
+{o:box(10,10,90,115),b:[50,102],c:[50,25],w:[[50,65,10]],m:[[22,60,-1],[78,60,1]]},
+{o:[10,10,90,10,90,50,55,50,55,115,10,115],b:[32,102],c:[78,30],m:[[22,24,-1]],s:[[55,10,15,40]]},
+{o:box(10,10,90,115),b:[20,102],c:[80,25],p:[[10,75,55,75],[45,45,90,45]],m:[[75,62,1]],w:[[25,30,10]]},
+{o:box(10,10,90,115),b:[50,102],c:[80,20],p:[[60,10,60,50],[10,75,60,75]],z:[[60,50,90,50]],k:[[20,60]],w:[[35,25,11]]},
+{o:box(10,10,90,115),b:[20,102],c:[50,25],p:[[30,45,70,45],[30,45,30,10]],z:[[70,45,70,10]],k:[[50,95]],t:[[20,60,80,80]],w:[[80,60,8]]},
+{o:box(10,5,90,120),b:[25,108],c:[75,20],p:[[10,85,60,85],[40,50,90,50]],z:[[50,50,50,5]],k:[[78,70]],i:[[60,85,30,35]],m:[[20,62,-1]]},
+{o:box(10,10,90,115),b:[50,62],c:[82,105],p:[[10,45,90,45],[65,115,65,80]],z:[[65,80,90,80]],k:[[25,22]],t:[[20,75,75,25]],s:[[40,10,20,35]]},
+{o:box(10,5,90,120),b:[20,110],c:[50,60],p:[[30,40,70,40],[30,80,70,80],[30,40,30,80]],z:[[70,40,70,80]],k:[[20,18]],m:[[82,100,1]],w:[[82,30,8]]},
+{o:box(10,5,90,120),b:[20,110],c:[80,110],p:[[35,120,35,45],[65,120,65,45]],z:[[35,45,35,5],[65,45,65,5]],k:[[20,25],[50,108]],s:[[35,55,30,15]]},
+{o:box(10,5,90,120),b:[50,108],c:[50,18],p:[[10,85,40,85],[60,85,90,85],[10,35,90,35]],t:[[20,100,80,65],[20,50,80,20]],z:[[50,35,50,60]],k:[[70,50]],w:[[50,68,8]]},
+{o:box(10,5,90,120),b:[80,110],c:[20,18],p:[[45,120,45,75],[10,40,60,40],[45,75,65,75]],z:[[60,40,90,40],[35,40,35,5]],k:[[20,108],[80,55]],m:[[25,62,1]],w:[[62,20,8]]},
+];
+/*END LEVELS*/
+/*MAPS*/const MAPS=[];/*END MAPS*/
+// Spare strokes on top of the fewest forgiving putts: generous early, one from level 16 on.
+const spare=n=>n<=15?2:1;
+
+const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const FELT=['#2f9a5f','#3f9647','#1f8f7c','#2f86a8','#5b8f35','#2b8a93','#2f9a5f','#33749f','#3b8f58'];
+const CHAPTERS=[1,7,12,17,21,25,30,35,41];
+let C,L,map,par,limit,ball,open,used,past,aim,power,trail=[],roll=null,frame=0,wobble=0,hot='',lastTip='';
+let cv,g,still,view={};
+
+function start(n,saved){
+  cancelAnimationFrame(frame);roll=null;trail=[];wobble=0;
+  if(!cv||!cv.isConnected){Kit.stage.innerHTML='<canvas role="img" aria-label="Golf hole. Drag on the felt to aim and on the tape to set the power."></canvas>';cv=Kit.stage.firstChild;g=cv.getContext('2d');still=document.createElement('canvas');listen()}
+  L=LEVELS[n-1];C=build(L);map=MAPS[n-1]||'';par=+map[cellOf(...L.b)]||1;limit=par+spare(n);
+  ball=L.b.slice();open=0;used=0;past=[];aim=180;power=4;
+  if(saved&&Array.isArray(saved.ball)){({ball,open,used,past,aim,power}=saved)}
+  Kit.say(used?'':L.tip||'');report();fit();
+}
+const save=()=>Kit.save({ball,open,used,past,aim,power});
+function report(){
+  const left=limit-used;Kit.stat(left?`${left} ${left===1?'stroke':'strokes'} left`:'No strokes left');
+  Kit.tool('undo').disabled=!past.length||!!roll;Kit.tool('putt').disabled=!!roll||!left;
+}
+
+function putt(){
+  if(roll||Kit.over)return;
+  if(used>=limit)return Kit.say('No strokes left. Undo a putt or restart.');
+  past.push([ball[0],ball[1],open]);used++;trail=[];
+  roll=strike(C,ball[0],ball[1],open,aim,power);roll.clock=0;roll.began=0;
+  Kit.say('');Kit.beep(300,.08);report();
+  if(reduced)return finish();
+  const tick=now=>{
+    if(!roll)return;if(!roll.began)roll.began=now;
+    const due=(now-roll.began)/1000*1.25/DT;
+    while(roll&&!roll.end&&roll.time<due)advance();
+    if(roll.end)land();else{draw();frame=requestAnimationFrame(tick)}
+  };
+  frame=requestAnimationFrame(tick);
+}
+function advance(){
+  if(roll.time%3===0)trail.push([roll.x,roll.y]);
+  const x=roll.x,y=roll.y;step(C,roll);
+  if(!roll.event)return;
+  if(roll.event==='spool'){trail.push([x,y],null)}else trail.push([roll.x,roll.y]);
+  if(roll.event==='button'){open=roll.open;paintStill()}
+  Kit.beep({wall:210,band:380,button:660,spool:480}[roll.event],.07);
+}
+// Plays the rest of the putt at once. A tap on the table while the ball rolls does this.
+function finish(){cancelAnimationFrame(frame);while(roll&&!roll.end)advance();if(roll)land()}
+function land(){
+  const s=roll;roll=null;ball=[s.x,s.y];
+  if(open!==s.open||s.end==='wet'){open=s.open;paintStill()}
+  if(s.end==='cup'){ball=L.c.slice();sink();report();
+    const spareLeft=limit-used;return Kit.win(`You took ${used} ${used===1?'stroke':'strokes'}${spareLeft?` and had ${spareLeft} to spare`:', the last one you had'}.`,'In the cup!')}
+  save();report();draw();
+  if(used>=limit)Kit.say('No strokes left. Undo a putt or restart.');
+  else if(s.end==='wet')Kit.say('Into the coffee. The ball goes back.');
+  else if(s.skipped)Kit.say('Too fast. It rolled over the cup.');
+}
+function sink(){
+  if(reduced){wobble=0;return draw()}
+  const t0=performance.now(),go=now=>{const t=(now-t0)/600;wobble=t<1?Math.sin(t*16)*(1-t)*.35:0;draw(Math.min(1,Math.max(0,t*3)));if(t<1)frame=requestAnimationFrame(go)};
+  frame=requestAnimationFrame(go);
+}
+function undo(){if(roll||!past.length)return;const[x,y,o]=past.pop();ball=[x,y];open=o;used--;trail=[];Kit.say('');save();report();paintStill();draw()}
+function restart(){cancelAnimationFrame(frame);roll=null;ball=L.b.slice();open=0;used=0;past=[];trail=[];Kit.say(L.tip||'');save();report();paintStill();draw()}
+function hint(){
+  if(roll)return;
+  const left=limit-used,b=left?bestPutt(C,map,ball[0],ball[1],open):null;
+  if(!left)return Kit.say('No strokes left. Undo a putt or restart.');
+  if(!b||b.need>left)return Kit.say(past.length?'Too far for the strokes left. Undo a putt.':'Try restarting this hole.');
+  aim=b.a;power=b.p;save();draw();
+  Kit.say(b.need===1?`This line at power ${b.p} goes in.`:`Try this line at power ${b.p}. ${b.need-1} more after it.`);
+}
+
+// ---- Input: the felt sets direction, the tape sets power.
+function listen(){
+  const at=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  const onTape=([X,Y])=>{const t=view.tape;return X>=t.x-6&&X<=t.x+t.w+6&&Y>=t.y-6&&Y<=t.y+t.h+6};
+  const move=e=>{
+    const[X,Y]=at(e);
+    if(hot==='tape'){const t=view.tape,f=t.tall?1-(Y-t.y)/t.h:(X-t.x)/t.w,p=Math.max(1,Math.min(POWERS,Math.floor(f*POWERS)+1));if(p!==power){power=p;Kit.beep(250+p*25,.04);draw()}}
+    else{const[x,y]=toField(X,Y),dx=x-ball[0],dy=y-ball[1];if(dx*dx+dy*dy<9)return;const a=(Math.round(Math.atan2(dy,dx)/(2*Math.PI)*ANGLES)+ANGLES)%ANGLES;if(a!==aim){aim=a;draw()}}
+  };
+  cv.addEventListener('pointerdown',e=>{if(Kit.over)return;e.preventDefault();if(roll)return finish();cv.setPointerCapture(e.pointerId);hot=onTape(at(e))?'tape':'felt';move(e)});
+  cv.addEventListener('pointermove',e=>{if(hot&&!roll&&!Kit.over)move(e)});
+  const up=()=>{if(hot&&!roll&&!Kit.over){hot='';save();draw()}hot=''};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+}
+
+// ---- Fitting: tries the course upright or turned a quarter, with the tape below or beside it.
+function fit(){
+  const W=Kit.stage.clientWidth,H=Kit.stage.clientHeight;if(!C||W<50||H<50)return;
+  const xs=L.o.filter((_,i)=>i%2===0),ys=L.o.filter((_,i)=>i%2),m=6.5;
+  const x0=Math.min(...xs)-m,x1=Math.max(...xs)+m,y0=Math.min(...ys)-m,y1=Math.max(...ys)+m;
+  const TAPE=46;let best=null;
+  for(const turned of[false,true])for(const tall of[false,true]){
+    const w=turned?y1-y0:x1-x0,h=turned?x1-x0:y1-y0,s=Math.min((W-(tall?TAPE:0))/w,(H-(tall?0:TAPE))/h,5.2),score=s*(turned?.88:1)*(tall?.98:1);
+    if(!best||score>best.score)best={score,s,turned,tall,w,h};
+  }
+  const{s,turned,tall,w,h}=best,gapX=W-w*s-(tall?TAPE:0),gapY=H-h*s-(tall?0:TAPE),ox=gapX/2,oy=gapY/2;
+  const long=tall?Math.min(H-26,420):Math.min(W-8,420);
+  view={W,H,s,turned,x0,y0,x1,y1,ox,oy,dpr:Math.min(3,devicePixelRatio||1),
+    tape:tall?{tall,x:ox+w*s+4,y:22+(H-26-long)/2,w:38,h:long}:{tall,x:(W-long)/2,y:oy+h*s+gapY*.25+4,w:long,h:38}};
+  for(const c of[cv,still]){c.width=Math.round(W*view.dpr);c.height=Math.round(H*view.dpr)}
+  paintStill();draw();
+}
+const toField=(X,Y)=>view.turned?[view.x0+(Y-view.oy)/view.s,view.y1-(X-view.ox)/view.s]:[view.x0+(X-view.ox)/view.s,view.y0+(Y-view.oy)/view.s];
+function fieldSpace(c){const{s,ox,oy,x0,y0,y1,turned,dpr}=view;if(turned)c.setTransform(0,s*dpr,-s*dpr,0,(ox+s*y1)*dpr,(oy-s*x0)*dpr);else c.setTransform(s*dpr,0,0,s*dpr,(ox-s*x0)*dpr,(oy-s*y0)*dpr)}
+// Light comes from the top left of the screen whichever way the course is turned.
+const shade=(dx,dy)=>view.turned?[dy,-dx]:[dx,dy];
+function upright(c,x,y,f){c.save();c.translate(x,y);if(view.turned)c.rotate(-Math.PI/2);f();c.restore()}
+
+// ---- Drawing the parts that stay put
+const INK='#0d2f25';
+function tint(hex,k){const n=parseInt(hex.slice(1),16),f=v=>Math.max(0,Math.min(255,Math.round(k>0?v+(255-v)*k:v*(1+k))));return`rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`}
+function trace(c,o){c.beginPath();for(let i=0;i<o.length;i+=2)c.lineTo(o[i],o[i+1]);c.closePath()}
+function disc(c,x,y,r,fill){c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=fill;c.fill()}
+// The outline pushed outward, with corners kept square.
+function grow(o,d){
+  const n=o.length/2,out=[];
+  for(let i=0;i<n;i++){const p=k=>[o[(k+n)%n*2],o[(k+n)%n*2+1]],[ax,ay]=p(i-1),[bx,by]=p(i),[cx,cy]=p(i+1);
+    const l1=Math.hypot(bx-ax,by-ay),l2=Math.hypot(cx-bx,cy-by),n1=[(by-ay)/l1,-(bx-ax)/l1],n2=[(cy-by)/l2,-(cx-bx)/l2],k=1+n1[0]*n2[0]+n1[1]*n2[1];
+    out.push(bx+(n1[0]+n2[0])/k*d,by+(n1[1]+n2[1])/k*d)}
+  return out;
+}
+function pinked(c,o){ // zigzag edge, as cut with pinking shears
+  c.beginPath();const n=o.length;
+  for(let i=0;i<n;i+=2){const a=o[i],b=o[i+1],x=o[(i+2)%n],y=o[(i+3)%n],l=Math.hypot(x-a,y-b),k=Math.max(2,Math.round(l/2.6)),nx=(y-b)/l,ny=-(x-a)/l;
+    for(let j=0;j<k;j++){const t=j/k,u=(j+.5)/k;c.lineTo(a+(x-a)*t,b+(y-b)*t);c.lineTo(a+(x-a)*u+nx*1.3,b+(y-b)*u+ny*1.3)}}
+  c.closePath();
+}
+function along(c,[a,b,x,y],f){c.save();c.translate(a,b);c.rotate(Math.atan2(y-b,x-a));f(Math.hypot(x-a,y-b));c.restore()}
+function paintStill(){
+  const c=still.getContext('2d'),r=Kit.rng(Kit.level),felt=FELT[CHAPTERS.filter(x=>x<=Kit.level).length-1];
+  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,still.width,still.height);fieldSpace(c);c.lineJoin='round';c.lineCap='round';
+  const cast=(dx,dy,f)=>{c.save();c.translate(...shade(dx,dy));c.fillStyle=c.strokeStyle='rgba(6,40,28,.32)';f();c.restore()};
+  const edge=grow(L.o,4.2);
+  c.save();c.translate(...shade(1.2,1.8));pinked(c,edge);c.fillStyle='rgba(120,70,0,.35)';c.fill();c.restore();
+  pinked(c,edge);c.fillStyle=tint(felt,-.22);c.fill();
+  trace(c,L.o);c.fillStyle=felt;c.fill();
+  c.save();trace(c,L.o);c.clip();
+  // felt fibres
+  c.lineWidth=.25;for(let i=0;i<260;i++){const x=view.x0+r()*(view.x1-view.x0),y=view.y0+r()*(view.y1-view.y0),t=r()*6.3;c.strokeStyle=i%2?'rgba(255,255,255,.13)':'rgba(0,30,20,.13)';c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(t)*1.6,y+Math.sin(t)*1.6);c.stroke()}
+  for(const s of L.s||[])sandpaper(c,s,r);
+  for(const s of L.i||[])waxpaper(c,s);
+  if(L.w)coffee(c,L.w);
+  for(const m of L.m||[])field(c,m);
+  // shadow the rulers throw onto the felt
+  c.save();c.translate(...shade(1.1,1.6));c.beginPath();const far=grow(L.o,30);for(let i=0;i<far.length;i+=2)c.lineTo(far[i],far[i+1]);c.closePath();for(let i=0;i<L.o.length;i+=2)i?c.lineTo(L.o[i],L.o[i+1]):c.moveTo(L.o[i],L.o[i+1]);c.closePath();c.fillStyle='rgba(6,40,28,.32)';c.fill('evenodd');c.restore();
+  c.restore();
+  rulers(c);
+  (L.k||[]).forEach((k,i)=>button(c,k,i,open>>i&1));
+  disc(c,L.c[0],L.c[1],CUP+.7,tint(felt,-.35));disc(c,L.c[0],L.c[1],CUP,'#08231b');
+  (L.t||[]).forEach((t,i)=>{spool(c,t[0],t[1],i);spool(c,t[2],t[3],i)});
+  (L.z||[]).forEach((z,i)=>zip(c,z,i,open>>i&1));
+  for(const p of L.p||[])cast(1.1,1.6,()=>{c.lineWidth=2.6;c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(p[2],p[3]);c.stroke()});
+  for(const d of L.d||[])cast(1.4,2,()=>c.fillRect(...d));
+  for(const p of L.r||[])cast(.8,1.2,()=>{c.lineWidth=1.2;c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(p[2],p[3]);c.stroke()});
+  (L.p||[]).forEach((p,i)=>pencil(c,p,['#e0402c','#2456b5','#f0a21c','#7a3f9a'][(i+Kit.level)%4]));
+  for(const d of L.d||[])domino(c,d);
+  for(const b of L.r||[])band(c,b);
+  for(const m of L.m||[])magnet(c,m);
+}
+function rulers(c){
+  const o=L.o,out=grow(o,3.4),n=o.length;
+  for(let i=0;i<n;i+=2){const j=(i+2)%n,q=[o[i],o[i+1],o[j],o[j+1],out[j],out[j+1],out[i],out[i+1]];
+    trace(c,q);c.fillStyle=i%4?'#dca052':'#e8b167';c.fill();c.strokeStyle='#7d4b16';c.lineWidth=.35;c.stroke();
+    along(c,[o[i],o[i+1],o[j],o[j+1]],l=>{c.strokeStyle='#6b3f12';c.lineWidth=.3;c.lineCap='butt';c.beginPath();for(let x=2;x<l-1;x+=2){c.moveTo(x,0);c.lineTo(x,x%10?-1:-1.9)}c.stroke();c.strokeStyle='rgba(255,240,200,.6)';c.lineWidth=.4;c.beginPath();c.moveTo(1,-2.9);c.lineTo(l-1,-2.9);c.stroke();c.lineCap='round'})}
+}
+function pencil(c,p,color){along(c,p,l=>{
+  const h=1.3,tip=Math.min(4.5,l*.3);
+  c.fillStyle='#f3cf9b';c.beginPath();c.moveTo(l-tip,-h);c.lineTo(l+.9,0);c.lineTo(l-tip,h);c.fill();
+  c.fillStyle=INK;c.beginPath();c.moveTo(l-1.2,-.42);c.lineTo(l+1,0);c.lineTo(l-1.2,.42);c.fill();
+  c.fillStyle=color;c.fillRect(2.6,-h,l-tip-2.6,2*h);c.fillStyle='rgba(255,255,255,.35)';c.fillRect(2.6,-h,l-tip-2.6,.8);c.fillStyle='rgba(0,0,0,.22)';c.fillRect(2.6,h-.8,l-tip-2.6,.8);
+  c.fillStyle='#c9ced2';c.fillRect(1.2,-h,1.6,2*h);c.fillStyle='#f29aa5';c.beginPath();c.arc(.4,0,h,1.57,4.72);c.lineTo(1.2,-h);c.lineTo(1.2,h);c.fill()})}
+function domino(c,[x,y,w,h]){
+  const wide=w>h,n=Math.max(1,Math.round((wide?w/h:h/w)/2)),W=wide?w/n:w,H=wide?h:h/n;
+  for(let i=0;i<n;i++){const a=x+(wide?i*W:0),b=y+(wide?0:i*H);
+    c.fillStyle='#1b2330';c.beginPath();c.roundRect(a,b,W,H,1);c.fill();c.strokeStyle='#59687e';c.lineWidth=.5;c.stroke();
+    c.strokeStyle='#8b98aa';c.lineWidth=.4;c.beginPath();wide?(c.moveTo(a+W/2,b+1.4),c.lineTo(a+W/2,b+H-1.4)):(c.moveTo(a+1.4,b+H/2),c.lineTo(a+W-1.4,b+H/2));c.stroke();
+    const u=Math.min(W,H),pip=(cx,cy)=>disc(c,cx,cy,u*.09,'#fff4d6'),k=u*.24,cs=wide?[[a+W/4,b+H/2],[a+W*3/4,b+H/2]]:[[a+W/2,b+H/4],[a+W/2,b+H*3/4]];
+    pip(...cs[0]);for(const[s,t]of[[-1,-1],[1,1],[1,-1],[-1,1]])pip(cs[1][0]+s*k*(wide?.8:1),cs[1][1]+t*k*(wide?1:.8))}
+}
+function band(c,p){along(c,p,l=>{
+  c.lineWidth=.9;for(const[y,k]of[[-.8,'#ff7d6a'],[.8,'#c2301f']]){c.strokeStyle=k;c.beginPath();c.moveTo(0,y);c.lineTo(l,y);c.stroke()}});
+  for(const[x,y]of[[p[0],p[1]],[p[2],p[3]]]){disc(c,x,y,1.9,'#0f4f8f');disc(c,x,y,1.3,'#3f8fdc');const[a,b]=shade(-.45,-.5);disc(c,x+a,y+b,.45,'#fff')}}
+function sandpaper(c,[x,y,w,h],r){
+  c.fillStyle='#b9803e';c.fillRect(x,y,w,h);
+  for(let i=0;i<w*h*.55;i++){c.fillStyle=i%3?'#8a5a26':'#e2b777';c.fillRect(x+r()*(w-.6),y+r()*(h-.6),.55,.55)}
+  c.strokeStyle='#7a4d1d';c.lineWidth=.6;c.strokeRect(x+.3,y+.3,w-.6,h-.6)}
+function waxpaper(c,[x,y,w,h]){
+  c.fillStyle='rgba(224,244,250,.82)';c.fillRect(x,y,w,h);c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
+  c.strokeStyle='rgba(255,255,255,.95)';c.lineWidth=2.2;for(let i=-h;i<w;i+=16){c.beginPath();c.moveTo(x+i,y+h);c.lineTo(x+i+h,y);c.stroke()}
+  c.strokeStyle='rgba(90,150,175,.6)';c.lineWidth=.35;for(let i=-h+5;i<w;i+=16){c.beginPath();c.moveTo(x+i,y+h);c.lineTo(x+i+h,y);c.stroke()}
+  c.restore();c.strokeStyle='#7fb3c6';c.lineWidth=.5;c.strokeRect(x+.25,y+.25,w-.5,h-.5)}
+function coffee(c,w){
+  const blob=(k,fill)=>{c.fillStyle=fill;for(const[x,y,r]of w){c.beginPath();for(let i=0;i<=40;i++){const t=i/40*2*Math.PI,q=r+k+Math.sin(t*3+x)*.5+Math.sin(t*5+y)*.35;c.lineTo(x+Math.cos(t)*q,y+Math.sin(t)*q)}c.fill()}};
+  blob(1.1,'#8a5a2c');blob(.2,'#4a2510');
+  for(const[x,y,r]of w)upright(c,x,y,()=>{c.strokeStyle='#a8713f';c.lineWidth=1;c.beginPath();c.arc(0,0,r*.68,3.5,4.6);c.stroke();disc(c,r*-.05,-r*.62,.6,'#a8713f')})}
+const THREAD=[['#f4699a','#c23a6b'],['#58c4f0','#1f86b8']];
+function spool(c,x,y,i){
+  const[a,b]=THREAD[i];c.save();c.translate(...shade(.8,1.2));disc(c,x,y,SPOOL+1.6,'rgba(6,40,28,.32)');c.restore();
+  disc(c,x,y,SPOOL+1.6,'#e9bd7c');disc(c,x,y,SPOOL+.9,b);c.strokeStyle=a;c.lineWidth=i?1:.9;if(i)c.setLineDash([1.6,1.2]);c.beginPath();c.arc(x,y,SPOOL+.1,0,7);c.stroke();c.setLineDash([]);disc(c,x,y,SPOOL-.8,'#1b120b');
+  upright(c,x,y,()=>{c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=.6;c.beginPath();c.arc(0,0,SPOOL+1.1,3.5,4.5);c.stroke()})}
+const TRIM=['#ffd23d','#ff9ec4'];
+function button(c,[x,y],i,on){
+  c.save();c.globalAlpha=on?.45:1;c.save();c.translate(...shade(.5,.8));disc(c,x,y,4.2,'rgba(6,40,28,.35)');c.restore();
+  disc(c,x,y,4.2,tint(TRIM[i],-.3));disc(c,x,y,3.7,TRIM[i]);c.strokeStyle=tint(TRIM[i],-.25);c.lineWidth=.5;c.beginPath();c.arc(x,y,2.7,0,7);c.stroke();
+  for(const[a,b]of i?[[-1,0],[1,0]]:[[-.9,-.9],[.9,-.9],[-.9,.9],[.9,.9]])disc(c,x+a,y+b,.55,INK);c.restore()}
+function zip(c,p,i,on){along(c,p,l=>{
+  const half=on?2.6:.9;
+  if(on)c.globalAlpha=.55;
+  for(const s of[-1,1]){c.strokeStyle='#26324a';c.lineWidth=1.5;c.beginPath();c.moveTo(0,s*half);c.lineTo(l,s*half);c.stroke();
+    c.strokeStyle='#e8edf0';c.lineWidth=.8;c.lineCap='butt';c.beginPath();for(let x=1+(s>0?.8:0);x<l;x+=1.6){c.moveTo(x-.4,s*(half-.55));c.lineTo(x+.4,s*(half-.55))}c.stroke();c.lineCap='round'}
+  c.globalAlpha=1;const x=on?l-2:3;c.fillStyle=TRIM[i];c.strokeStyle=INK;c.lineWidth=.4;c.beginPath();c.roundRect(x-2,-2.2,4,4.4,1);c.fill();c.stroke();
+  for(const[a,b]of i?[[-.8,0],[.8,0]]:[[-.7,-.7],[.7,-.7],[-.7,.7],[.7,.7]])disc(c,x+a,b,.4,INK)})}
+function field(c,[x,y,sign]){
+  c.fillStyle=sign>0?'rgba(255,120,95,.16)':'rgba(120,190,255,.18)';c.beginPath();c.arc(x,y,FIELD,0,7);c.fill();
+  c.strokeStyle=sign>0?'rgba(255,205,190,.75)':'rgba(205,230,255,.8)';c.lineWidth=.6;
+  for(const[r,n]of[[21,16],[13,8]])for(let i=0;i<n;i++){const t=i/n*2*Math.PI;c.save();c.translate(x+Math.cos(t)*r,y+Math.sin(t)*r);c.rotate(t+(sign>0?Math.PI:0));c.beginPath();c.moveTo(-.9,-1.4);c.lineTo(.9,0);c.lineTo(-.9,1.4);c.stroke();c.restore()}}
+function magnet(c,[x,y,sign]){
+  const body=sign>0?'#e23a28':'#2a63c9';
+  c.save();c.translate(...shade(.9,1.4));disc(c,x,y,MAGNET,'rgba(6,40,28,.35)');c.restore();disc(c,x,y,MAGNET,'#fff7dc');
+  upright(c,x,y,()=>{c.lineCap='butt';c.strokeStyle=body;c.lineWidth=1.9;c.beginPath();c.moveTo(-1.9,2.6);c.lineTo(-1.9,-.5);c.arc(0,-.5,1.9,Math.PI,0);c.lineTo(1.9,2.6);c.stroke();c.strokeStyle='#8f9aa3';c.beginPath();c.moveTo(-1.9,1.4);c.lineTo(-1.9,2.9);c.moveTo(1.9,1.4);c.lineTo(1.9,2.9);c.stroke();c.lineCap='round'})}
+
+// ---- Drawing the parts that move
+// The aim line follows the real putt to its first bounce or reel, then a little further.
+function preview(){
+  const s=strike(C,ball[0],ball[1],open,aim,power),pts=[[s.x,s.y]];let extra=0;
+  while(!s.end){const x=s.x,y=s.y;step(C,s);
+    if(s.end==='wet'){pts.push([x,y]);break}
+    if(s.event==='spool'){pts.push([x,y],null,[s.x,s.y])}else if(s.event||s.time%2===0||s.end)pts.push([s.x,s.y]);
+    if(s.hits||s.event==='spool'||extra){extra+=Math.hypot(s.vx,s.vy)*DT;if(extra>13||s.hits>1)break}}
+  return{pts,end:s.end};
+}
+function thread(pts,color,width,dash){g.strokeStyle=color;g.lineWidth=width;g.setLineDash(dash);g.beginPath();let up=true;for(const p of pts){if(!p){up=true;continue}up?g.moveTo(...p):g.lineTo(...p);up=false}g.stroke();g.setLineDash([])}
+function draw(sinking){
+  if(!view.dpr)return;
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.drawImage(still,0,0);fieldSpace(g);g.lineCap='round';g.lineJoin='round';
+  if(trail.length>1)thread(trail,'rgba(255,255,255,.38)',.55,[]);
+  if(!roll&&!Kit.over&&sinking===undefined&&used<limit){
+    const{pts,end}=preview();thread(pts,'rgba(5,40,26,.55)',1.9,[2.6,2.4]);thread(pts,'#fff',1.15,[2.6,2.4]);
+    const q=pts[pts.length-1];
+    if(end==='stop'){g.strokeStyle='#fff';g.lineWidth=.7;g.beginPath();g.arc(q[0],q[1],BALL,0,7);g.stroke()}
+    else if(end!=='cup'&&end!=='wet'){const p=pts[pts.length-2]||pts[0],t=Math.atan2(q[1]-p[1],q[0]-p[0]);g.save();g.translate(...q);g.rotate(t);g.strokeStyle='#fff';g.lineWidth=1.1;g.beginPath();g.moveTo(-1.6,-1.9);g.lineTo(.6,0);g.lineTo(-1.6,1.9);g.stroke();g.restore()}
+  }
+  const[x,y]=roll?[roll.x,roll.y]:ball,k=sinking===undefined?1:1-.35*sinking,inCup=sinking!==undefined||Kit.over;
+  if(!inCup)disc(g,x+shade(.7,1.1)[0],y+shade(.7,1.1)[1],BALL,'rgba(4,34,24,.4)');
+  disc(g,x,y,BALL*k,inCup?'#b9c4bd':'#d5dcd6');const[a,b]=shade(-.35,-.45);disc(g,x+a*k,y+b*k,BALL*.8*k,inCup?'#dfe6e0':'#fff');
+  flag();tape();
+}
+function flag(){upright(g,L.c[0],L.c[1],()=>{
+  g.rotate(.12+wobble);g.strokeStyle='#8f5a20';g.lineWidth=1;g.beginPath();g.moveTo(0,-.5);g.lineTo(0,-14);g.stroke();g.strokeStyle='#f0c98a';g.lineWidth=.55;g.beginPath();g.moveTo(-.1,-.5);g.lineTo(-.1,-14);g.stroke();
+  g.fillStyle='#e0402c';g.beginPath();g.moveTo(.4,-14.2);g.lineTo(8.6,-11.6);g.lineTo(.4,-8.6);g.fill();g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.moveTo(.4,-11.4);g.lineTo(8.6,-11.6);g.lineTo(.4,-8.6);g.fill()})}
+function tape(){
+  const t=view.tape,d=view.dpr,cell=(t.tall?t.h:t.w)/POWERS;g.setTransform(d,0,0,d,0,0);
+  const r=(x,y,w,h,q)=>{g.beginPath();g.roundRect(x,y,w,h,q)};
+  r(t.x+2,t.y+3,t.w,t.h,5);g.fillStyle='rgba(120,70,0,.35)';g.fill();r(t.x,t.y,t.w,t.h,5);g.fillStyle='#fffaf0';g.fill();
+  g.save();r(t.x,t.y,t.w,t.h,5);g.clip();g.fillStyle='#ffb9a6';t.tall?g.fillRect(t.x,t.y+t.h-power*cell,t.w,power*cell):g.fillRect(t.x,t.y,power*cell,t.h);
+  g.strokeStyle=INK;g.lineWidth=1;g.beginPath();
+  for(let i=1;i<POWERS*4;i++){const q=i*cell/4,len=i%4?i%2?5:8:14;t.tall?(g.moveTo(t.x,t.y+t.h-q),g.lineTo(t.x+len,t.y+t.h-q)):(g.moveTo(t.x+q,t.y),g.lineTo(t.x+q,t.y+len))}g.stroke();g.restore();
+  g.textAlign='center';g.textBaseline='middle';
+  for(let i=1;i<=POWERS;i++){const X=t.tall?t.x+t.w*.62:t.x+(i-.5)*cell,Y=t.tall?t.y+t.h-(i-.5)*cell:t.y+t.h*.64,on=i===power;
+    if(on){t.tall?r(t.x-3,Y-cell/2,t.w+6,cell,6):r(X-cell/2,t.y-3,cell,t.h+6,6);g.fillStyle='#c8321f';g.fill();g.strokeStyle='#7d1a0d';g.lineWidth=1.5;g.stroke()}
+    g.font=`${on?700:600} ${on?18:15}px Jost,Futura,system-ui,sans-serif`;g.fillStyle=on?'#fff':INK;g.fillText(i,on&&t.tall?t.x+t.w/2:X,on&&!t.tall?t.y+t.h/2+1:Y+1)}
+  g.fillStyle=INK;g.font='600 14px Jost,Futura,system-ui,sans-serif';
+  if(t.tall)g.fillText('Power',Math.min(t.x+t.w/2,view.W-20),t.y-11);
+}
+
+Kit.init({id:'golf',title:'Pocket golf',levels:LEVELS.length,
+  how:['Get the ball into the cup before you run out of strokes.','Drag on the felt to choose a direction and on the tape to choose a power. Take as long as you like, then press Putt.','The stitches show the ball up to its first bounce. A ball that is going too fast rolls over the cup.'],
+  tools:[{id:'putt',label:'Putt',icon:'<path d="M15 3l-4 13H5a2 2 0 000 4h7M18.500 18.500v.01"/><circle cx="18.500" cy="18.500" r="2"/>',on:putt},{id:'undo',label:'Undo',on:undo},{id:'restart',label:'Restart',on:restart},{id:'hint',label:'Hint',on:hint}],
+  start,resize:fit,
+  solve(){for(let i=0;i<9&&!Kit.over;i++){hint();putt();finish()}}
+});
+document.fonts?.ready.then(()=>{if(cv)draw()});
+}</script></body></html>

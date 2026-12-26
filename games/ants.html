@@ -161,7 +161,7 @@ function fill(i){ // fills in square i and all that was dug from it
 function step(c){ // moves the digging ant to a square next to it
   if(c===par[pen]&&!par.some((p,i)=>p===pen&&i!==pen)){const old=pen;fill(old);pen=c;changed();return true}
   if(par[c]>=0){pen=c;scout();return true}
-  if(!canDig(L,c,posted())){if(L.guard[c])refuse('The red ants guard that square.',c);else refuse('',c);return false}
+  if(!canDig(L,c,posted())){if(L.guard[c])refuse(L.soldier<0?'The red ants guard that square.':'Reach the soldiers to clear the red ants.',c);else refuse('',c);return false}
   par[c]=pen;pen=c;Kit.beep(L.kind[c]==='~'?180:240+Math.random()*30,.05);
   const k=L.kind[c];
   if(k==='o'){Kit.beep(560,.16);Kit.say('')}
@@ -241,7 +241,7 @@ function layout(){
   const hatch=L.guard.map((g,i)=>{if(!g)return'';const[x,y]=xy(i);return`<rect x="${x-S/2}" y="${y-S/2}" width="${S}" height="${S}" fill="url(#hatch)"/>`}).join('');
   const edge=L.guard.map((g,i)=>{if(!g)return'';const[x,y]=xy(i),h=S/2;return[[0,-h],[h,0],[0,h],[-h,0]].map(([dx,dy])=>{const cx=x+dx*2,cy=y+dy*2;const j=L.nb[i].find(j=>{const[a,b]=xy(j);return Math.abs(a-cx)<2&&Math.abs(b-cy)<2});return j!==undefined&&L.guard[j]?'':dy?`M${x-h} ${y+dy}h${S}`:`M${x+dx} ${y-h}v${S}`}).join('')}).join('');
   svg.innerHTML=`<defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="#4a1a14" opacity=".55"/><rect width="3" height="9" fill="#f2553a"/></pattern></defs><g class="pips"></g>${ground2}${things}<g class="tunnels"></g><g class="rivals">${hatch}<path d="${edge}" fill="none" stroke="#ff7a5c" stroke-width="2.500" stroke-linecap="round"/>${L.rivals.map((i,j)=>`<g transform="translate(${xy(i)}) scale(${S/100})"><circle r="39" fill="#3a130e"/><g transform="rotate(${[-35,-145,20][j%3]}) scale(1.050)">${antArt('#ff5b3c')}</g></g>`).join('')}</g><g class="items"></g><g class="fx" pointer-events="none"></g><g class="scout" pointer-events="none">${antArt('#1f0f0b')}</g>`;
-  paint()}
+  const ant=q('.scout');ant.style.transition='none';paint();ant.getBoundingClientRect();ant.style.transition=''}
 const q=s=>svg.querySelector(s);
 let facing=0;
 function scout(){const[x,y]=xy(pen);if(par[pen]!==pen&&par[pen]>=0){const[a,b]=xy(par[pen]);facing=Math.atan2(y-b,x-a)*180/Math.PI}
@@ -300,9 +300,8 @@ function listen(){const el=Kit.stage;
   el.addEventListener('pointerup',up(true));el.addEventListener('pointercancel',up(false))}
 
 Kit.init({id:'ants',title:'Ant colony',levels:LEVELS.length,
-  how:['Drag from the nest to dig tunnels, and join every food to the nest within the number of digs shown. A tunnel can branch anywhere.',
-    'Tap a tunnel to fill it in from that square to its end. You get those digs back.',
-    'Clay takes 2 digs. Honeydew gives you 3 extra. Red ants block the striped squares until you reach the soldier ants.'],
+  how:['Drag from the nest to dig tunnels to all the food. You have a limited number of digs, and tunnels can branch.',
+    'Tap a tunnel to fill it in from there to its end and get those digs back.'],
   tools:[{id:'undo',label:'Undo',on:undo},{id:'restart',label:'Restart',on:restart},{id:'hint',label:'Hint',on:hint}],
   start(level,state){
     halt();stroke=null;finger=null;L=parse(level);pen=L.nest;

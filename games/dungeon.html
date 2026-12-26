@@ -198,7 +198,7 @@ const solveRoom=(room,s,left,limit=9e4)=>{
 // ---- end rules -----------------------------------------------------------
 // Levels: map, tools, turns the torch burns, fewest turns that clear the room.
 // Found by random search. Difficulty is -log2 of the chance that a player who never takes a hit but otherwise
-// moves at random clears the room in time. It climbs from 1.1 to 10.6.
+// moves at random clears the room in time. It climbs from 1.1 to 12.3.
 const LEVELS=[
   ['...../..@../...../..r../.....','',7,2],
   ['...../.@.../..#../...../...r.','',7,3],
@@ -222,15 +222,15 @@ const LEVELS=[
   ['..#../b..b./...../...../@.#.o/.....','n1',4,3],
   ['...a./...../...@#/....r/....b/...o#','n1',5,4],
   ['.#o../...../...s./..@.a/..#../.b...','n1',5,4],
-  ['...@./.o.#a/...../o..../s..../.....','k1n1',7,6],
+  ['.o..a/..b.#/...s./...../...o./.@...','n1',6,5],
   ['..#t./..@../r..../...../..o../.....','',5,4],
   ['#..../....@/o..a./r..../....#/..t..','',7,6],
   ['t.a../..t../o..../.@#.#/...../.....','',9,8],
-  ['.#.../.a.t./...../...../#.o.s/@.o..','k1',11,10],
-  ['..#../...t./...r./r.@../#..../...o.','b1',6,5],
-  ['.#.../...../.o.@./.#..b/....t/....a','b1',7,6],
-  ['.r..#/s..@./a..#./....o/...../.....','b1',7,6],
-  ['s...@/...../...../...o./..t../#.o#b','k1b1',8,7],
+  ['...../.#.os/.@.../.t.../..r../#o...','k1',8,7],
+  ['...../..#../.r.../....@/.s.o./...#.','h1',5,4],
+  ['....@/.#.o./...../.#a../.rs../.....','h1',7,6],
+  ['...o./..as./...../@..t./#..../....#','h1',8,7],
+  ['...../.s.../...../.s.../#o#../..@bo','k1h1',6,5],
   ['.o.w./...../...../@..../....#/r#...','',6,5],
   ['...../.@.s./...../...../o...#/...w#','',6,5],
   ['.@.../....o/w..#r/...../#...s/.....','',9,8],
@@ -238,15 +238,16 @@ const LEVELS=[
   ['...../.sa#./...../o..@./...../.#...','s1',4,3],
   ['..w../.o.r./..#.#/...../.s.../...@.','s1',6,5],
   ['o..s@/a..../.#.../#..../...../..s..','s1',8,7],
-  ['..@.o/.s.../#.o../b..../..#../....t','s1',7,6],
+  ['...../.o@../s..../b...o/..##./.t...','s1',6,5],
   ['...../.#..w/o..@./..a../..o.#/....s','k1',6,5],
+  ['...sa/.#o../...../so.../...../...@.','k1n1',7,6],
   ['...o./...t./..o.w/#@.#./....s/...t.','n1',7,6],
+  ['...@./.o.#a/...../o..../s..../.....','k1n1',7,6],
   ['..o../@.o.s/.a#../b..../#..../...#.','k1s1',6,5],
-  ['....w/s#o../#..../..o../....s/..@..','k1b1',8,7],
+  ['@..../.wo../....s/..#.s/...#o/.....','k1h1',8,7],
   ['....o/.#a@s/...o./....#/...../rt..#','s1',7,7],
-  ['o.s@w/...#./#.b../...../....o/s....','n1s1',5,5],
-  ['.ta.s/.@.../#b.o./....o/...../#..#.','k1s1',5,5],
-  ['s..@s/...#./...o./wt..o/...o./##...','k1s1',6,6]
+  ['s..@s/...#./...o./wt..o/...o./##...','k1s1',6,6],
+  ['...#./oso../.wt../...s#/@.o../...#.','k1h1',7,7]
 ];
 const INTRO={6:'a',9:'s',12:'k',16:'b',20:'n',24:'t',28:'h',32:'w',36:'scroll'};
 const LESSON={
@@ -373,7 +374,7 @@ const marks=(s,plan)=>{
       b+=`<path d="M${x+50} ${y+50}L${far[0]+50} ${far[1]+50}" stroke="#fff3cf" stroke-width="7" stroke-dasharray="${room.kinds[m]==='a'?'18 12':room.kinds[m]==='w'?'2 14':'none'}" stroke-linecap="round" opacity=".9"/>`}
   });
   signs.forEach((ks,i)=>{const[x,y]=at(room,i);
-    a+=`<g transform="translate(${x} ${y})"><rect class="danger" x="4" y="4" width="92" height="92" rx="8" fill="#bd1420"/><path d="M4 52L52 4H76L4 76ZM28 96L96 28V52L52 96ZM76 96L96 76V88Q96 96 88 96ZM4 28L28 4H12Q4 4 4 12Z" fill="#8f0c18"/><rect x="7" y="7" width="86" height="86" rx="6" fill="none" stroke="#ffd9b8" stroke-width="4"/></g>`});
+    a+=`<g transform="translate(${x} ${y})"><g opacity="${room.pit[i]?.5:1}"><rect class="danger" x="4" y="4" width="92" height="92" rx="8" fill="#bd1420"/><path d="M4 52L52 4H76L4 76ZM28 96L96 28V52L52 96ZM76 96L96 76V88Q96 96 88 96ZM4 28L28 4H12Q4 4 4 12Z" fill="#8f0c18"/></g><rect x="7" y="7" width="86" height="86" rx="6" fill="none" stroke="#ffd9b8" stroke-width="4"/></g>`});
   layers.marks.innerHTML=a+b;
   layers.over.innerHTML=[...signs].map(([i,ks])=>{const[x,y]=at(room,i);return[...new Set(ks.map(k=>'atw'.includes(k)?k:'r'))].map((k,n)=>`<g transform="translate(${x+72-n*27} ${y+72})"><circle cx="11" cy="11" r="14" fill="#8f0c18" stroke="#ffd9b8" stroke-width="2.500"/><g transform="translate(2 2) scale(.76)" fill="#fff6df">${glyphOf(k)}</g></g>`).join('')}).join('');
 };

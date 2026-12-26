@@ -17,12 +17,24 @@
 #card{display:grid;grid-template-columns:52px minmax(0,1fr);gap:9px;align-items:center;min-height:58px}
 #card svg{width:52px;height:58px;display:block}
 #card b{font-size:19px;line-height:1.1;font-weight:700}
-#card p{margin:1px 0 0;font-size:14.5px;line-height:1.22}
-#queue{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;min-height:42px;margin:0 -9px;padding:0 9px}
+#card p{margin:1px 0 0;font-size:14.5px;line-height:1.22;text-wrap:balance}
+#queue{display:flex;gap:1px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;min-height:42px;margin:0 -9px;padding:0 9px}
 #queue::-webkit-scrollbar{display:none}
-.wide #queue{flex-wrap:wrap}
-#queue button{flex:0 0 36px;height:42px;border-radius:9px}
-#queue svg{width:34px;height:38px;display:block;margin:2px auto}
+.wide #queue,.tall #queue{flex-wrap:wrap}
+.tall #queue{min-height:85px;align-content:start}
+.low #tray{gap:2px;padding:4px 9px 3px}
+.low #gauge{height:6px}
+.low #card{grid-template-columns:36px minmax(0,1fr);min-height:38px;gap:7px}
+.low #card svg{width:36px;height:40px}
+.low #card b{font-size:15px;line-height:1.15;margin-right:5px}
+.low #card b span{display:none}
+.low #card p{display:inline;font-size:13.5px;line-height:1.2}
+.low #card div{line-height:1.25}
+.low #queue{min-height:34px}
+.low #queue button{flex-basis:30px;height:34px}
+.low #queue svg{width:28px;height:32px;margin:1px auto}
+#queue button{flex:0 0 33px;height:42px;border-radius:9px}
+#queue svg{width:32px;height:38px;display:block;margin:2px auto}
 #queue button[aria-pressed=true]{background:#bcd8ec;box-shadow:inset 0 0 0 2px var(--ink)}
 .drop{animation:drop .34s cubic-bezier(.3,1.5,.6,1)}
 @keyframes drop{from{transform:translateY(-34px);opacity:.2}}
@@ -98,40 +110,52 @@ const search=(M,board,tiles,score,width,weight=.7)=>{
 const LEVELS=[
 ["..oo/.ooo/oo..","GGGG",3,5,"0132",0.92],
 [".ooo/ooo./.oo.","FFVFV",9,12,"04163",0.73],
-[".oo/ooo/ooo","FGFVFV",10,13,"043162",0.6],
+[".oo/ooo/ooo","FGFVFV",10,13,"043162",0.61],
 ["oo./ooo/ooo","FFFVVF",11,14,"126035",0.5],
 ["...../oo.o./.oooo/.oo..","GFFVVFF",10,13,"0341758",0.41],
 ["..../o.oo/oooo/.ooo","VGFGMFM",5,8,"0142357",0.51],
 ["..o./ooo./oooo/o...","FVVFVFF",10,13,"2016537",0.31],
-["ooo/oo./.oo/.oo","FFMFVMF",14,17,"1425630",0.23],
+["ooo/oo./.oo/.oo","FFMFVMF",14,17,"1425630",0.22],
 ["..o./oo../oooo/oooo","MFFFGFVG",11,13,"01235746",0.17],
 ["..o./oo../oooo/ooo.","MFFVHGMH",13,15,"02456718",0.25],
 ["..oo/ooo./.ooo/.oo.","FFVHFFVV",20,22,"34015762",0.12],
-["..../oooo/oooo/.ooo","FGVVVMFM",13,15,"60152789",0.068],
+["..../oooo/oooo/.ooo","FGVVVMFM",13,15,"60152789",0.07],
 ["ooo./oo../oooo/.oo.","GMVVFFFVF",11,13,"150236749",0.076],
 ["ooo./ooo./oooo/..o.","FGVFMVGHH",20,23,"795364a28",0.064],
 ["...o./.ooo./.oooo/oooo^","HVFVQGHQF",13,15,"0125734b6",0.087],
-[".ooo/oooo/.ooo/.o^.","VMVVFFHMG",12,14,"014725368",0.048],
-["..^o./oooo./ooooo/o....","FGQVQMMVH",19,21,"794816b23",0.033],
-["..o../.o^../.ooo./ooooo/..ooo","QVVVMMFHQH",19,21,"058c34691b",0.029],
+[".ooo/oooo/.ooo/.o^.","VMVVFFHMG",12,14,"014725368",0.05],
+["..^o./oooo./ooooo/o....","FGQVQMMVH",19,21,"794816b23",0.032],
+["..o../.o^../.ooo./ooooo/..ooo","QVVVMMFHQH",19,21,"058c34691b",0.028],
 ["...../.ooo./ooooo/^oooo","MVQFVQHHMV",22,24,"023564179a",0.025],
-[".ooo/ooo./o^oo/ooo.","PFPFMFQVVM",25,28,"15384c6b92",0.012],
-["..oo/oooo/oooo/o^o./.o..","QPMFHFVPVH",24,26,"d4061a2873",0.012],
+[".ooo/ooo./o^oo/ooo.","PFPFMFQVVM",24,28,"15384c6b92",0.032],
+["..oo/oooo/oooo/o^o./.o..","QPMFHFVPVH",24,26,"d4061a2873",0.013],
 [".oooo/ooooo/.o^../oo...","FQFPHVHFQV",24,26,"2c75038196",0.017],
-[".ooo/oooo/.o^o/ooo.","PVMFHFFPVH",22,24,"5290637b41",0.0099],
-[".ooo./ooooo/oooo./^oo..","VMQFQFVHHGF",23,25,"02859a4136b",0.0074],
-["..o./oo../oo^o/oooo/ooo^","VMMGQQFHPPV",20,21,"06ab9dc2437",0.0062],
-[".ooo./oooo./o^ooo/..oo.","QHVHFLLVVPG",25,26,"432150769ab",0.008],
-[".oooo/oo^o./.oooo/.o^o./..o..","FFQHMVVFHPP",27,28,"45ae0981c72",0.005],
-[".ooo/ooo./.^o./oo.o/.ooo","HQLVHFPQLPG",29,30,"d8a9b243c10",0.0029],
-["..o^o/oooo./ooooo/^oo..","PFQMHGFVQVM",25,26,"960234a57be",0.0032],
-["..oo/o^oo/oooo/oooo/.oo.","QHHMQFFVGVPP",21,22,"016d249578be",0.0029],
-["..../o^oo/oooo/oo^o/oooo","GGQVHFLLFQVV",34,35,"9d6ef4b35280",0.0026],
-["oooo/oo^o/ooo./ooo./.o..","FFLMPHFVPLHQ",35,36,"bcde438917a2",0.0013],
-[".ooo/oooo/oooo/oo^./.o^o","FLQMVVQKKVLG",43,44,"42c580g91367",0.0019],
+[".ooo/oooo/.o^o/ooo.","PVMFHFFPVH",22,24,"5290637b41",0.011],
+[".ooo./ooooo/oooo./^oo..","VMQFQFVHHGF",23,25,"02859a4136b",0.0071],
+["..o./oo../oo^o/oooo/ooo^","VMMGQQFHPPV",20,21,"06ab9dc2437",0.0057],
+[".ooo./oooo./o^ooo/..oo.","QHVHFLLVVPG",25,26,"432150769ab",0.0072],
+[".oooo/oo^o./.oooo/.o^o./..o..","FFQHMVVFHPP",27,28,"45ae0981c72",0.0062],
+[".ooo/ooo./.^o./oo.o/.ooo","HQLVHFPQLPG",29,30,"d8a9b243c10",0.0031],
+["..o^o/oooo./ooooo/^oo..","PFQMHGFVQVM",25,26,"960234a57be",0.0028],
+["..oo/o^oo/oooo/oooo/.oo.","QHHMQFFVGVPP",21,22,"016d249578be",0.0028],
+["..../o^oo/oooo/oo^o/oooo","GGQVHFLLFQVV",34,35,"9d6ef4b35280",0.0025],
+["oooo/oo^o/ooo./ooo./.o..","FFLMPHFVPLHQ",35,36,"bcde438917a2",0.0011],
+[".ooo/oooo/oooo/oo^./.o^o","FLQMVVQKKVLG",43,44,"42c580g91367",0.0015],
 ["..o./oooo/oooo/ooo./^oo.","MLPKPVQFGVKQ",39,40,"1072a498eb3d",0.0013],
-["..../^o^o/oooo/oooo/oooo","KMLHHFQGVLKF",35,36,"4638d917ac5e",0.001],
-[".o.../oo.o./.oooo/oooo^/.oooo","VFHKVFPGGPGVF",31,32,"3b67gf40192ae",0.00072],
+["..../^o^o/oooo/oooo/oooo","KMLHHFQGVLKF",35,36,"4638d917ac5e",0.0012],
+[".o.../oo.o./.oooo/oooo^/.oooo","VFHKVFPGGPGVF",31,32,"3b67gf40192ae",0.00067],
+[".oooo/ooooo/.oooo/o^.../o^...","VPLLVPHGKQFQF",43,44,"863fb5c27d091",0.00063],
+["...oo/..oo./..ooo/o^ooo/.oooo","VGQFQHFMKVLFK",45,47,"db457e3296f0a",0.00063],
+[".ooo./oooo./oooo^/oooo^/....o","LFFQHKKLPVPFQ",45,46,"6e9f1a528d34h",0.00073],
+["..o../ooo../.oooo/ooo^./oooo.","VLPPQVQHVFKKG",46,47,"fc926d7e05a31",0.00037],
+[".ooo/ooo./oooo/^ooo/oooo","HLQVKKQFPFPVLH",49,50,"36f87bec1h5d09",0.00025],
+[".^^oo/ooooo/ooooo/.ooo./..oo.","HKLGFFHPQKMVLG",47,48,"3287cg4b56fd9a",0.00037],
+[".oo^o/ooooo/oo^o./.oo../..oo.","VHVHGQPLFQKFV",42,43,"dfce935g46a10",0.00026],
+["o..oo/oooo./.oooo/.oooo/.o^..","KFPLVQFVHKFQHL",52,53,"c9705ba648df12",0.00016],
+[".ooo./ooo../oooo./oo^../o^ooo","HQFLPLPFKMGKVV",55,57,"gb0h5d67a49831",0.00013],
+["oooo/ooo./o^oo/ooo./ooo.","QVHLPKPVHKGLGF",53,53,"7cfe5b6ad90g12",0.00016],
+["..^o^/oooo./ooooo/.oooo/...oo","FPPKLFVGLQKQMF",52,52,"4ae5c78df1963b",0.00007],
+[".o^../oooo./.oooo/ooooo/..ooo","VQKQPVVFPGLMHL",42,43,"6034c7f5d2e8ba",0.000057],
 ];
 
 /* ---------- drawing: light from the upper left, right sides in shade ---------- */
@@ -172,7 +196,7 @@ const draw=(fresh=-1,pops=[])=>{
   const map=Kit.stage.querySelector('#map');if(!map)return;
   const W=map.clientWidth,H=map.clientHeight,b=board(),now=tiles[placed.length],shown=peek??now;
   const pts=M.cells.map(spot),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
-  const x0=Math.min(...xs)-HW-17,x1=Math.max(...xs)+HW+17,y0=Math.min(...ys)-HH-4,y1=Math.max(...ys)+HH+CLIFF+17;
+  const x0=Math.min(...xs)-HW-17,x1=Math.max(...xs)+HW+17,y0=Math.min(...ys)-HH-14,y1=Math.max(...ys)+HH+CLIFF+17;
   const s=Math.min(W/(x1-x0),H/(y1-y0),1.55);view={s,x:W/2-(x0+x1)/2*s,y:H/2-(y0+y1)/2*s};
   const each=f=>M.cells.map((p,i)=>`<g transform="translate(${pts[i].join(' ')})">${f(p,i)}</g>`).join('');
   const r=Kit.rng(Kit.level+500);let waves='';
@@ -203,13 +227,13 @@ const tray=()=>{
   const blocked=!peek&&(!now||stuck(board()));
   const q=Kit.stage.querySelector('#queue')?.scrollLeft||0;
   Kit.stage.querySelector('#tray').innerHTML=`<div id="gauge"><i style="width:${Math.max(0,Math.min(100,score/target*100))}%"></i></div>
-    <div id="card">${icon(shown||tiles[tiles.length-1])}<div>${blocked?end:`<b>${T.name}${peek?'':` to place`}</b><p>${T.rule}</p>`}</div></div>
+    <div id="card">${icon(shown||tiles[tiles.length-1])}<div>${blocked?end:`<b>${T.name}${peek?'':'<span> to place</span>'}</b><p>${T.rule}</p>`}</div></div>
     <div id="queue" class="scroll">${[...rest].map((t,k)=>`<button data-t="${t}" data-k="${k}" aria-label="Coming up: ${TILES[t].name}" aria-pressed="${peek===t&&peekAt===k}">${icon(t)}</button>`).join('')}</div>`;
   Kit.stage.querySelector('#queue').scrollLeft=peek?q:0;
   Kit.tool('undo').disabled=Kit.tool('restart').disabled=!placed.length;
 };
 let peekAt=null;
-const refresh=(...a)=>{asked++;draw(...a);tray()};
+const refresh=(...a)=>{asked++;tray();draw(...a)};
 
 // The one move of the game. Taps and solve() both come here.
 const place=i=>{
@@ -235,7 +259,7 @@ const tap=e=>{
   const b=board();
   if(hit<0){if(peek)look(null);return}
   if(b[hit])return look(peek===b[hit]&&peekAt===null?null:b[hit]);
-  if(peek){const back=tiles[placed.length];look(null);return back&&Kit.say(`Back to the ${TILES[back].name.toLowerCase()}. Tap again to place it.`)}
+  if(peek){const back=tiles[placed.length];look(null);return back&&Kit.say(`Tap again to place the ${TILES[back].name.toLowerCase()}.`)}
   place(hit);
 };
 const look=(t,k=null)=>{peek=t;peekAt=k;flag=null;Kit.say('');refresh()};
@@ -253,23 +277,22 @@ const known=()=>[...LEVELS[Kit.level-1][4]].map(c=>parseInt(c,36));
 let asked=0;                                             // changes with every move, so a slow answer never lands on a newer board
 const breath=()=>new Promise(r=>setTimeout(r,25));
 const hint=async()=>{
-  if(placed.length===tiles.length&&!Kit.over)return Kit.say(`Undo a few tiles first, then ask again.`);
   if(peek)look(null);
   const me=++asked;Kit.say('Looking for a good space...');await breath();
   const p=me===asked&&reach(placed);if(me!==asked)return;
-  if(p){plan=p;flag=p[placed.length];draw();return Kit.say(`The flag marks a good space for the ${TILES[tiles[placed.length]].name.toLowerCase()}.`)}
+  if(p){plan=p;flag=p[placed.length];draw();return Kit.say(`Try the ${TILES[tiles[placed.length]].name.toLowerCase()} by the flag.`)}
   let lo=0,hi=placed.length,way=known();                 // longest start of this game that still leads to the target
   while(hi-lo>1){
     await breath();if(me!==asked)return;
     const mid=lo+hi>>1,q=reach(placed.slice(0,mid));if(q){lo=mid;way=q}else hi=mid;
   }
-  plan=way;Kit.say(`I found no way to ${target} from here. Undo ${count(placed.length-lo,'tile')}.`);
+  plan=way;Kit.say(`No way to ${target} found. Undo ${count(placed.length-lo,'tile')}.`);
 };
-const NEWS={2:'Villages earn from fields, so give them a good spot.',6:'New tile: the mill.',10:'New tile: the harbor.',15:'New tile: the quarry.',20:'New tile: the pasture.',26:'New tile: the lighthouse.',33:'New tile: the market.'};
+const NEWS={2:'Villages earn beside fields.',6:'New tile: the mill.',10:'New tile: the harbor.',15:'New tile: the quarry.',20:'New tile: the pasture.',26:'New tile: the lighthouse.',33:'New tile: the market.'};
 
 Kit.init({id:'island',title:'Island builder',levels:LEVELS.length,
-  how:['Tap a space to place the tile shown on the card. It earns points straight away from the tiles already beside it, and the number on each space is what it would earn there.',
-       'The tiles arrive in a fixed order, shown under the card. Tap any of them to read its rule and see its numbers. Reach the target by the time the last tile is down.'],
+  how:['Tap a space to place the tile on the card. The number on a space is what the tile earns there from its neighbors.',
+       'Tiles come in the order shown under the card. Tap one to read its rule. Reach the target by the last tile.'],
   tools:[{id:'undo',label:'Undo',on(){if(!placed.length)return;peek=flag=null;placed.pop();Kit.save({placed});Kit.say('');refresh()}},
          {id:'restart',label:'Restart',on(){peek=flag=null;placed=[];Kit.save({placed});Kit.say('');refresh()}},
          {id:'hint',label:'Hint',on:hint}],
@@ -282,7 +305,11 @@ Kit.init({id:'island',title:'Island builder',levels:LEVELS.length,
     Kit.stage.querySelector('#tray').addEventListener('click',e=>{const q=e.target.closest('button');if(!q||Kit.over)return;const k=+q.dataset.k;look(peek&&peekAt===k?null:q.dataset.t,peek&&peekAt===k?null:k)});
     this.resize();if(!placed.length&&NEWS[n])Kit.say(NEWS[n]);
   },
-  resize(){Kit.stage.classList.toggle('wide',Kit.stage.clientWidth>Kit.stage.clientHeight*1.35&&Kit.stage.clientWidth>480);tray();draw()},
+  resize(){
+    const w=Kit.stage.clientWidth,h=Kit.stage.clientHeight,c=Kit.stage.classList,wide=w>h*1.35&&w>480;
+    c.toggle('wide',wide);c.toggle('low',!wide&&h<330);c.toggle('tall',!wide&&h>w*1.55);
+    tray();draw();
+  },
   async solve(){placed=[];peek=flag=null;for(const i of known()){place(i);await new Promise(r=>setTimeout(r,5))}}
 });
 }</script></body></html>

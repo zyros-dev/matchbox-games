@@ -118,13 +118,13 @@ const LEVELS=[
  [5,19.1,['#.NNZ.','......','N.N.n#','w.B.B.','BCN..w','...Nb<']],
  [4,20.2,['B.....','B#....','bNZN..','ZZ.Z.#','wwnC.C','>.Z...']],
  [3,4.3,['.#NZ.','.....','...C.','>.NN.','..C..'],[[3,18]]],
- [6,18.2,['..N.v','.#...','.....','NCZ..','CN..N','zNCw.'],[[2,21]]],
- [6,27.2,['.N.Z#.','NZbZ.<','......','w.....','NC.n#.','BZ.N.B','B.....'],[[31,33]]],
- [5,29.2,['..#NC','...C.','.N.N<','.....','.CN.w','.ZnZ.'],[[13,22]]],
- [5,35.7,['...#R.','RN.ZR.','.zR.N.','>Zr.Zw','......','#Z..N.'],[[9,16]]],
- [5,43.3,['N.wB..','Zb...<','...B..','.Z.C.#','NZ....','NN...#','Z..n.C'],[[0,30]]],
- [5,44.2,['NnZwv.','b.....','.....#','BZN.NN','......','B#Z.CC'],[[19,32]]],
- [4,9.2,['NN.Z.','#....','.....','...C.','>NCN.','.C..^']],
+ [5,18,['.....','..N.C','.N.Z.','.ZzCZ','.#Z.<','..wC.'],[[11,16]]],
+ [5,27.7,['....v','.....','.Nw#.','.NCnZ','.ZZZC','..C..'],[[11,19]]],
+ [6,29.5,['..wnCZ','......','#ZNN..','.N.BbN','.BZ..<','.B#...'],[[5,15]]],
+ [6,31.1,['...w..','NbNN..','..Z..<','.NB.BZ','zN...B','..##.B'],[[9,25]]],
+ [5,33.6,['......','CzZ...','.rZ.Zw','N.N.N.','#R.#N.','.R....','RN^...'],[[14,16]]],
+ [6,37.6,['...v..','.wN..R','.Nr.Z.','.R....','.RZ.z#','..ZZZ.','.RN#..'],[[32,34]]],
+ [3,12.5,['.ZC..','C...<','.Z..Z','..C..','#ZN..','....^']],
  [5,29.6,['..#v..','..Z.Z#','.wC.nC','..NZ..','...C..','.NaN..','.AN.^.']],
  [6,34.4,['N.#v#.','N..NZ.','..NN..','..C.C.','Z.C.nC','..a.w.','Z.A^..'],[[9,15]]],
  [5,47.8,['.vBZ..','...B..','..NB.Z','#NB.bz','#ZZN..','...w..','.....^']],
@@ -280,7 +280,7 @@ const layout=()=>{
   paintCave()};
 
 Kit.init({id:'lightbeam',title:'Light beam',levels:LEVELS.length,
-  how:['Tap a mirror to turn it. Send light from the lamp into every crystal to finish the level.','Light passes through crystals, so one beam can light several.','Later caves add glass that splits or colors the light, sleeping bats and chained mirrors. Tap anything to see what it does.'],
+  how:['Tap a mirror to turn it. Send light from the lamp into every crystal.','Light passes through crystals, so one beam can light several.','Tap any other object to read what it does.'],
   tools:[{id:'undo',label:'Undo',on:undo},{id:'restart',label:'Restart',on:restart},{id:'hint',label:'Hint',on:hint}],
   start(level,state){
     const[,,rows,links]=LEVELS[level-1];

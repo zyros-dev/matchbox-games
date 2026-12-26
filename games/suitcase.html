@@ -14,6 +14,8 @@ body{background:
   #9ccbdf}
 #k-lvl b{font-weight:400;font-size:22px}
 .k-veil h2,.k-go{font-weight:400}
+/* solid when disabled, so the blanket stripes stay behind the labels */
+#k-tools .kb:disabled{opacity:1;background:#6c97b1;color:#dcebf2}
 #board{display:block;position:absolute;inset:0;touch-action:none;cursor:grab}
 #board text{font-family:var(--font)}
 .it{transition:transform .2s cubic-bezier(.3,1.2,.5,1);filter:drop-shadow(1px 2px 1px #1d3b6366)}
@@ -21,6 +23,7 @@ body{background:
 .it.held{transition:none;filter:drop-shadow(3px 9px 5px #1d3b6377)}
 .it.nudge .turn{animation:nudge .3s}
 @keyframes nudge{25%{translate:-7px 0}75%{translate:7px 0}}
+#stage.closing #open{opacity:0;transition:opacity .15s .1s}
 #lid{transform-origin:var(--ox) var(--oy);animation:shut .55s cubic-bezier(.5,0,.7,1) both}
 @keyframes shut{from{transform:scaleY(0)}85%{transform:scaleY(1.03)}to{transform:none}}
 #newlabel{animation:stick .25s .6s ease-out both}
@@ -28,7 +31,8 @@ body{background:
 /* The win card leaves the closed case and its new label in view. */
 #k-win{inset:auto 0 0 0;padding:14px;gap:8px;background:var(--panel);max-height:100%}
 #k-win h2{font-size:28px}
-body.side #k-win{inset:0 0 0 auto;width:46%}
+@media(min-width:560px){body.side #k-win{inset:0 0 0 auto;width:46%}}
+@media(max-width:559px) and (max-height:559px){#k-win{grid-template-columns:1fr auto auto;align-items:center;padding:8px 14px}#k-win h2{font-size:21px;text-align:left}#k-win p{display:none}#k-win .k-go{order:3;padding:0 16px;font-size:17px;min-height:46px}#k-win .k-alt{padding:0 6px;font-size:15px}}
 </style></head>
 <body><script src="../kit.js"></script><script>{
 
@@ -47,7 +51,7 @@ const THINGS={
   telescope:{name:'telescope',cells:'X/X/X/X'},
   camera:{name:'camera',cells:'XX./XXX'},
   teapot:{name:'teapot',cells:'.XX/XXX'},
-  shorts:{name:'swimming shorts',cells:'XXX/X.X'},
+  shorts:{name:'swimming shorts',many:true,cells:'XXX/X.X'},
   shirt:{name:'striped shirt',cells:'XXX/.X./.X.'},
   plane:{name:'toy plane',cells:'.X./XXX/.X.'},
   ruler:{name:'folding ruler',cells:'X../XX./.XX'},
@@ -123,6 +127,54 @@ function search(c,ids,used,found,order){
    e = average number of placements a random search tries before the case is full. It sets the order of the levels. ---------- */
 const LEVELS=[
 /*levels*/
+{b:'.../...',e:3,p:'shorts:0,0,0,0 watch:0,0,1,1'},
+{b:'.../.../...',e:6,p:'map:0,0,0,0 bootr:0,0,1,0 passport:0,0,2,0'},
+{b:'.../.../.../...',e:9,p:'corkscrew:0,0,0,0 sock:0,3,1,1 boomerang:0,0,0,1'},
+{b:'..../..../....',e:10,p:'stick:0,1,0,1 passport:0,0,3,0 camera:2,2,0,0'},
+{b:'..../..../..../....',e:11,p:'scarf:3,1,0,0 shirt:1,0,1,0 bootl:2,0,2,1 sock:1,0,0,2'},
+{b:'....#/...../...../#....',e:12,p:'umbrella:2,1,0,0 telescope:1,1,1,1 bootr:0,3,2,2 key:0,1,0,2'},
+{b:'#..../...../...../....#',e:16,p:'watch:0,0,4,2 sock:0,3,2,2 shawl:2,1,0,0 radio:3,0,2,0 scarf:0,0,0,2'},
+{b:'...../...../..##./.....',e:18,p:'clock:0,0,0,2 boomerang:3,3,2,1 bootr:1,1,0,0 snake:2,1,1,0'},
+{b:'...../...../...../.....',e:19,p:'umbrella:3,2,3,0 passport:1,0,0,0 corkscrew:3,2,1,2 ruler:0,2,1,0 shawl:0,1,0,1'},
+{b:'#..../...../...../....#',e:22,p:'boomerang:0,1,0,1 radio:3,0,1,2 telescope:0,1,1,0 sock:1,2,3,1'},
+{b:'...../...../##.../##.../.....',e:25,p:'bootr:0,1,2,0 cactus:0,0,2,1 clock:0,0,0,0 key:0,3,0,3 map:2,0,4,2'},
+{b:'#..../...../...../...../....#',e:28,p:'hat:0,0,0,2 cactus:0,0,2,0 telescope:0,1,0,4 ruler:3,1,0,0 map:2,0,4,1'},
+{b:'...../...##/...##/...../.....',e:33,p:'snake:1,3,1,0 watch:2,0,0,4 stick:3,2,0,0 camera:1,0,1,2 umbrella:3,3,1,3'},
+{b:'##.../##.../...../...../.....',e:39,p:'camera:0,2,2,0 passport:3,0,2,1 radio:3,1,0,2 shawl:0,1,2,2 bootl:1,0,3,2'},
+{b:'.#.../...../...../...../.....',e:39,p:'camera:2,3,0,2 map:0,1,2,4 stick:0,0,3,0 sock:1,1,2,0 corkscrew:1,3,0,0 shawl:3,1,2,1'},
+{b:'#...#/...../...../...../#...#',e:51,p:'plane:0,0,2,0 passport:1,0,0,2 bootl:2,1,1,3 shorts:1,2,2,2 cactus:0,0,0,0'},
+{b:'...../...../...#./...../.....',e:55,p:'key:1,2,3,0 shawl:0,0,2,3 scarf:1,0,1,0 camera:0,0,0,3 passport:0,1,0,0 bootl:0,1,0,1'},
+{b:'.....#/....../....../#.....',h:3,e:66,p:'watch:2,0,4,0 shawl:1,0,0,2 sock:0,0,0,0 bootr:1,2,1,0 teapot:0,0,3,2 shirt:1,3,3,0'},
+{b:'....../....../....../......',h:3,e:70,p:'shorts:1,2,0,2 sock:3,2,4,0 map:1,1,0,0 corkscrew:3,0,0,1 scarf:0,1,4,1 umbrella:2,0,3,0'},
+{b:'#....#/....../....../....../#....#',h:3,e:88,p:'bootr:0,2,4,1 cactus:0,0,0,0 stick:0,2,3,0 bootl:0,0,3,2 telescope:1,0,2,1 scarf:0,1,0,2'},
+{b:'....../##..../##..../....../......',e:105,p:'camera:3,2,3,0 boomerang:0,3,3,2 corkscrew:1,3,2,2 ruler:0,2,2,1 clock:0,0,0,3 map:0,1,0,0'},
+{b:'#....#/....../....../....../#....#',h:3,e:103,p:'sock:0,3,3,3 scarf:2,1,0,2 snake:2,0,4,0 key:2,0,3,0 bootr:3,2,1,2 teapot:0,0,0,0'},
+{b:'....../....../....../....../......',e:118,p:'boomerang:3,0,0,2 sock:3,0,2,2 map:0,1,0,0 teapot:0,0,3,3 camera:2,3,4,0 bootl:2,2,3,0 shirt:2,0,0,1'},
+{b:'....../....../....../....../#....#',h:3,e:142,p:'sock:1,3,1,3 umbrella:3,0,0,0 radio:1,1,1,0 shawl:0,1,3,1 shorts:1,0,3,0 ruler:3,3,3,2'},
+{b:'....../....../....../....../......',e:162,p:'passport:0,1,0,4 shawl:1,0,1,3 radio:3,0,3,0 scarf:3,1,3,2 bootr:3,2,4,2 camera:0,2,0,0 shirt:3,3,0,1'},
+{b:'...../...../...../...../.....',e:181,p:'watch:2,0,2,2 radio:0,1,0,1 snake:0,1,0,3 shorts:0,1,3,2 teapot:0,0,2,0 map:0,1,0,0'},
+{b:'...../..#../...../...../.....',e:209,p:'sock:1,1,0,0 shorts:2,1,2,0 map:3,0,0,2 bootl:2,1,2,3 stick:1,0,3,0 telescope:2,0,1,1'},
+{b:'...../...../...../...../.....',e:231,p:'teapot:0,0,1,0 passport:3,0,4,0 hat:0,0,1,3 shorts:2,3,0,0 sock:0,1,0,3 bootl:3,3,2,2'},
+{b:'....../....../.#..#./....../......',e:282,p:'bootl:2,2,0,1 teapot:0,0,2,3 snake:3,3,2,0 watch:1,0,3,2 map:3,1,0,0 ruler:1,3,0,2 umbrella:0,2,4,1'},
+{b:'....../....../....../....../......',h:3,e:323,p:'stick:2,0,1,1 corkscrew:0,0,0,0 scarf:0,1,0,1 bootr:3,3,3,3 boomerang:2,2,3,0 radio:0,1,3,1 passport:2,0,0,3'},
+{b:'#....#/....../....../....../......',e:348,p:'stick:2,2,1,0 map:2,1,3,4 umbrella:1,0,0,1 radio:2,1,3,0 key:3,0,2,1 bootl:0,0,4,1'},
+{b:'....../....../....../....../......',h:3,e:388,p:'umbrella:3,2,1,0 bootr:3,1,3,0 boomerang:0,0,3,2 scarf:2,1,0,0 corkscrew:1,2,0,3 radio:0,1,4,1 passport:2,0,0,2'},
+{b:'#....#/....../....../....../....../#....#',e:444,p:'camera:1,3,4,2 shorts:3,3,1,0 cactus:0,0,2,2 sock:1,1,1,4 map:1,1,2,5 hat:0,0,2,0 key:1,0,0,1'},
+{b:'#....#/....../....../....../....../......',h:3,e:478,p:'teapot:0,0,3,4 sock:3,2,3,0 key:2,0,3,1 corkscrew:3,1,4,1 map:1,0,0,3 stick:3,0,1,2 clock:0,0,1,0 snake:2,0,0,1'},
+{b:'#....#/....../....../....../....../#....#',e:565,p:'bootl:1,1,1,4 stick:2,3,0,2 plane:1,0,3,3 map:1,0,5,1 bootr:3,2,3,0 hat:0,0,0,0 shorts:0,0,0,3'},
+{b:'....../.#..../....../....../....#./......',h:3,e:739,p:'passport:0,0,0,4 map:3,0,5,0 shorts:1,2,3,4 ruler:3,3,0,1 camera:3,3,1,3 bootl:2,2,3,0 shirt:3,2,3,1 boomerang:1,1,0,0'},
+{b:'.##.../.##.../....../....../....../......',e:805,p:'corkscrew:3,3,0,1 bootl:2,2,3,3 shorts:1,0,3,0 cactus:0,0,1,2 snake:0,0,4,1 sock:1,0,4,4 camera:3,0,0,4 watch:0,0,0,0'},
+{b:'.....#/....../....../....../....../#.....',h:3,e:836,p:'clock:3,0,1,0 stick:0,2,3,0 corkscrew:3,1,0,3 map:0,1,3,5 umbrella:3,2,1,2 telescope:1,0,0,0 shirt:1,2,3,2 bootr:1,2,4,1'},
+{b:'......./......./......./.#...../.......',e:1116,p:'ruler:3,2,3,0 hat:0,0,1,3 umbrella:3,2,5,0 passport:1,0,0,3 shawl:3,0,4,3 radio:0,0,0,0 sock:3,0,3,1 map:3,1,0,2'},
+{b:'....../....../....../....../##..../......',h:3,e:1229,p:'sock:1,1,0,0 bootr:3,3,0,4 camera:3,0,0,2 telescope:1,0,3,1 bootl:3,0,4,1 corkscrew:2,1,1,0 teapot:0,0,3,4 shirt:3,0,3,0'},
+{b:'......./......./......./....#../.......',e:1508,p:'clock:1,0,1,0 umbrella:2,0,0,0 boomerang:0,3,4,0 bootl:0,3,1,2 key:2,3,0,3 map:2,1,4,4 passport:2,1,5,3 radio:1,0,3,0'},
+{b:'....../....../....../....../....../#....#',h:3,e:1766,p:'bootl:0,0,1,3 bootr:0,0,3,3 corkscrew:1,0,3,0 scarf:2,1,3,1 radio:3,1,0,2 stick:3,0,4,1 shirt:0,1,0,0 passport:2,1,0,0'},
+{b:'....../....../....../....../....../......',e:1822,p:'map:2,1,0,0 ruler:0,2,0,1 shorts:3,2,1,3 umbrella:2,0,0,2 camera:1,3,4,0 cactus:0,0,2,0 clock:3,0,4,3 telescope:1,1,2,5'},
+{b:'#....#/....../....../....../....../......',h:3,e:2020,p:'key:1,2,4,2 passport:2,0,2,1 sock:2,1,3,0 scarf:0,0,0,0 radio:1,1,1,3 ruler:0,1,3,1 clock:0,0,3,4 stick:3,2,0,2'},
+{b:'....../....../....../....../....../......',e:2357,p:'shorts:0,3,0,0 snake:2,1,0,2 camera:3,1,3,3 map:0,0,5,1 sock:3,3,4,4 cactus:0,0,3,0 radio:2,0,0,4 scarf:1,0,1,0'},
+{b:'#....#/....../....../....../....../......',h:3,e:2522,p:'bootl:1,2,3,2 ruler:1,1,0,0 camera:1,0,3,0 boomerang:2,0,0,3 shawl:0,1,4,2 key:3,2,1,1 passport:1,0,1,3 bootr:0,3,3,4'},
+{b:'....../....../....../....../....../#....#',h:3,e:3110,p:'scarf:1,0,3,4 radio:2,0,3,0 ruler:0,0,0,3 shirt:2,3,3,2 bootr:3,2,1,0 map:0,0,0,0 snake:2,2,1,1 passport:2,1,4,2'},
+{b:'....../....../....../....../....../......',e:3201,p:'camera:1,1,0,3 teapot:0,0,3,3 shorts:1,1,4,0 shirt:1,0,2,1 stick:0,0,1,2 umbrella:1,1,0,0 map:1,1,3,5 sock:0,3,0,1'}
 ];
 const TRIPS='Dover lighthouse,Calais boat,Paris tower,Lyon bridge,Geneva peaks,Zermatt peaks,Turin train,Genoa lighthouse,Nice palm,Barcelona sun,Valencia sun,Seville palm,Lisbon boat,Porto bridge,Tangier palm,Algiers sun,Tunis palm,Palermo boat,Naples peaks,Rome columns,Venice boat,Trieste lighthouse,Vienna train,Prague bridge,Budapest bridge,Belgrade train,Sofia peaks,Athens columns,Chania lighthouse,Istanbul boat,Cairo pyramids,Luxor columns,Aqaba sun,Muscat boat,Mumbai train,Kandy palm,Kolkata bridge,Yangon sun,Bangkok boat,Penang palm,Singapore boat,Hanoi train,Manila sun,Hong Kong boat,Taipei peaks,Kyoto bridge,Tokyo tower,Sapporo peaks'.split(',').map(s=>{const k=s.lastIndexOf(' ');return[s.slice(0,k),s.slice(k+1)]});
 
@@ -188,7 +240,7 @@ const svgNS='http://www.w3.org/2000/svg';
 const parse=n=>{const l=LEVELS[n-1];return{rows:l.b.split('/'),hinge:l.h||0,things:l.p.split(' ').map(s=>{const[id,v]=s.split(':'),[r0,r,x,y]=v.split(',').map(Number);return{id,r0,r,x,y}})}};
 const fixed=i=>box.upright&&UPRIGHT.includes(ids[i]);
 const packed=i=>items[i].x>=0;
-const the=i=>THINGS[ids[i]].name;
+const the=i=>THINGS[ids[i]].name, some=(i,one,many)=>THINGS[ids[i]].many?many:one;
 const snap=()=>items.map(p=>[p.r%4,p.x,p.y]);
 const store=()=>Kit.save({now:snap(),past:past.slice(-40)});
 const quick=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -221,7 +273,7 @@ function turn(i){
   const mx=x+a.w/2,my=y+a.h/2,spots=[];
   for(let v=0;v<box.h;v++)for(let u=0;u<box.w;u++){const d=Math.hypot(u+b.w/2-mx,v+b.h/2-my);if(d<1.1&&!blocked(box,ids,i,r,u,v))spots.push([d,u,v])}
   spots.sort((s,t)=>s[0]-t[0]);
-  if(!spots.length){put(i,p.r%4,x,y);Kit.say(`There is no room to turn the ${the(i)} in the case.`);nudge(i);return}
+  if(!spots.length){put(i,p.r%4,x,y);Kit.say(`There is no room to turn the ${the(i)}.`);nudge(i);return}
   put(i,r,spots[0][1],spots[0][2]);Kit.say('');Kit.beep(430,.06);moved(before);
 }
 function nudge(i){const e=els[i];e.classList.remove('nudge');void e.getBoundingClientRect();e.classList.add('nudge');Kit.beep(200,.1)}
@@ -231,18 +283,18 @@ function hint(){
   const solveFrom=()=>{let s=null;search(box,ids,free(),f=>{s=f.map(q=>({...q}));return true});return s};
   const s=solveFrom();
   if(s){const big=s.sort((a,b)=>turns[ids[b.i]][0].cells.length-turns[ids[a.i]][0].cells.length)[0];
-    put(big.i,big.r,big.x,big.y);Kit.say(`The ${the(big.i)} goes here.`);glow(big.i);Kit.beep(600,.1);moved(before);return}
+    put(big.i,big.r,big.x,big.y);Kit.say(`The ${the(big.i)} ${some(big.i,'goes','go')} here.`);glow(big.i);Kit.beep(600,.1);moved(before);return}
   // No way to finish from here: take out the one thing that frees the case, or failing that one that differs from the known solution
   const inCase=items.map((_,i)=>i).filter(packed).reverse();let out=-1;
   for(const i of inCase){const{r,x,y}=items[i];lift(i);const ok=solveFrom();put(i,r%4,x,y);if(ok){out=i;break}}
   if(out<0)out=inCase.find(i=>{const t=L.things[i],p=items[i];return String(cellsAt(ids[i],p.r,p.x,p.y).map(String).sort())!==String(cellsAt(ids[i],t.r,t.x,t.y).map(String).sort())});
-  lift(out);Kit.say(`The ${the(out)} was in the wrong place, so it is back on the bed.`);moved(before);
+  lift(out);Kit.say(`The ${the(out)} ${some(out,'was','were')} in the wrong place.`);moved(before);
 }
 function glow(i){if(quick())return;const e=els[i];e.animate([{filter:'drop-shadow(0 0 7px #cf3a2b)'},{filter:'drop-shadow(1px 2px 1px #1d3b6366)'}],{duration:1400})}
 
 function shut(){
   closing=true;tools();const mine=++run,[city]=TRIPS[Kit.level-1];
-  drawLid();Kit.beep(150,.12,.5);
+  Kit.say('');drawLid();Kit.beep(150,.12,.5);
   setTimeout(()=>{if(mine===run)Kit.win(`Your case is closed and labelled for ${city}.`,'All packed')},quick()?60:950);
 }
 
@@ -280,12 +332,12 @@ function layout(){
 function drawCase(v){
   const{left:x,top:y,cw,c,pad,gx,gy,grip}=v,h=v.ch-grip,mid=x+cw/2;let s='';
   if(v.lid){const t=y-v.lid,k=Math.min(18,cw*.05);
-    s+=path(`M${x+8} ${y+6}L${x+k+4} ${t+12}Q${x+k+6} ${t} ${x+k+18} ${t}H${x+cw-k-18}Q${x+cw-k-6} ${t} ${x+cw-k-4} ${t+12}L${x+cw-8} ${y+6}Z`,'#7d4419')
+    s+='<g id="open">'+path(`M${x+8} ${y+6}L${x+k+4} ${t+12}Q${x+k+6} ${t} ${x+k+18} ${t}H${x+cw-k-18}Q${x+cw-k-6} ${t} ${x+cw-k-4} ${t+12}L${x+cw-8} ${y+6}Z`,'#7d4419')
       +path(`M${x+18} ${y+4}L${x+k+14} ${t+16}Q${x+k+15} ${t+9} ${x+k+24} ${t+9}H${x+cw-k-24}Q${x+cw-k-15} ${t+9} ${x+cw-k-14} ${t+16}L${x+cw-18} ${y+4}Z`,'#d9ad45');
     // labels from the last trips, kept behind an elastic strap
-    const lh=v.lid*.62,lw=lh*120/88,room=cw-2*k-56,n=Kit.level,count=Math.min(n-1,4,Math.floor(room/(lw*.86)));
-    for(let i=0;i<count;i++){const m=n-count+i,step=count>1?Math.min(lw*1.12,(room-lw)/(count-1)):0;s+=`<g transform="translate(${mid-(step*(count-1)+lw)/2+i*step} ${t+v.lid*.2+(m%2)*3}) rotate(${[-4,3,-2,5][m%4]} ${lw/2} ${lh/2}) scale(${lh/88})">${label(m)}</g>`}
-    s+=rect(x+k+12,t+v.lid*.76,cw-2*k-24,Math.max(5,v.lid*.09),2,C.red);
+    const lh=v.lid*.62,lw=lh*120/88,room=cw-2*k-56,n=Kit.level,count=Math.min(n-1,4,Math.floor(room/(lw*1.03)));
+    for(let i=0;i<count;i++){const m=n-count+i,step=count>1?Math.min(lw*1.12,(room-lw)/(count-1)):0;s+=`<g transform="translate(${mid-(step*(count-1)+lw)/2+i*step} ${t+v.lid*.19+(m%2)*2}) rotate(${[-4,3,-2,5][m%4]} ${lw/2} ${lh/2}) scale(${lh/88})">${label(m)}</g>`}
+    s+=rect(x+k+12,t+v.lid*.815,cw-2*k-24,Math.max(4,v.lid*.07),2,C.red)+'</g>';
   }
   // handle, shell, corners and latches
   s+=stroke(`M${mid-c*.7} ${y+h-4}v${grip*.55}q0 ${grip*.45} ${grip*.45} ${grip*.45}h${c*1.4-grip*.9}q${grip*.45} 0 ${grip*.45} ${-grip*.45}v${-grip*.55}`,'#5b2f12',Math.max(6,c*.15));
@@ -303,7 +355,7 @@ function drawCase(v){
   return s;
 }
 function drawLid(still){
-  const g=Kit.stage.querySelector('#top');if(!closing){g.innerHTML='';return}
+  const g=Kit.stage.querySelector('#top');Kit.stage.classList.toggle('closing',closing);if(!closing){g.innerHTML='';return}
   const v=view,h=v.ch-v.grip,{left:x,top:y,cw,c}=v,lw=Math.min(cw*.56,h*.6*120/88),lh=lw*88/120;
   g.innerHTML=`<g id="lid" style="--ox:${x}px;--oy:${y}px${still?';animation:none':''}">${rect(x-2,y+2,cw+4,h+3,15,'#7d4419')+rect(x-2,y-2,cw+4,h+2,15,'#c97f38')+rect(x+4,y+3,cw-8,h*.1,9,'#dc9a55')}${[.17,.83].map(u=>rect(x+cw*u-c*.17,y-2,c*.34,h+2,0,'#7d4419')+rect(x+cw*u-c*.23,y+h*.8,c*.46,c*.34,3,'#e8b64c')+rect(x+cw*u-c*.12,y+h*.8+c*.09,c*.24,c*.16,1,'#7d4419')).join('')}<rect x="${x+4}" y="${y+4}" width="${cw-8}" height="${h-10}" rx="10" fill="none" stroke="#f0c388" stroke-width="1.5" stroke-dasharray="5 4"/></g>
   <g transform="translate(${x+cw/2} ${y+h/2})"><g id="newlabel" ${still?'style="animation:none"':''}><g transform="rotate(-5) scale(${lw/120}) translate(-60 -44)">${label(Kit.level)}</g></g></g>`;
@@ -341,7 +393,7 @@ function build(){
     e.setAttribute('class','it');e.innerHTML=`<g class="turn"><g transform="translate(${-t.w*50} ${-t.h*50})">${drawThing(id,b==='wet')}</g></g>${b?`<g class="badge">${BADGE[b]}</g>`:''}`;
     holder.append(e);return e});
   const svg=Kit.stage.querySelector('svg');
-  svg.onpointerdown=down;svg.onpointermove=move;svg.onpointerup=up;svg.onpointercancel=()=>{if(drag){const d=drag;drag=null;home(d)}};
+  svg.onpointerdown=down;svg.onpointermove=move;svg.onpointerup=up;svg.onpointercancel=cancel;
 }
 
 /* ---------- Dragging and tapping ---------- */
@@ -372,13 +424,14 @@ function aim(d){
   d.spot=best;const nx=Math.round(fx),ny=Math.round(fy),inside=nx>=0&&ny>=0&&nx+w<=box.w&&ny+h<=box.h;
   d.bad=!best&&inside?blocked(box,ids,d.i,r,nx,ny):'';
   const at=best?[best.x,best.y]:d.bad?[nx,ny]:null;
-  Kit.stage.querySelector('#spot').innerHTML=at?cellsAt(ids[d.i],r,...at).map(([a,b])=>{const px=v.gx+a*v.c,py=v.gy+b*v.c;return best?rect(px,py,v.c,v.c,0,'#1d3b63'):`<rect x="${px+2}" y="${py+2}" width="${v.c-4}" height="${v.c-4}" fill="#cf3a2b55" stroke="#cf3a2b" stroke-width="3" stroke-dasharray="5 4"/>`}).join(''):'';
+  Kit.stage.querySelector('#spot').innerHTML=at?cellsAt(ids[d.i],r,...at).map(([a,b])=>{const px=v.gx+a*v.c,py=v.gy+b*v.c;return best?rect(px,py,v.c,v.c,0,'#4d6f8f'):`<rect x="${px+2}" y="${py+2}" width="${v.c-4}" height="${v.c-4}" fill="#cf3a2b99" stroke="#cf3a2b" stroke-width="3" stroke-dasharray="5 4"/>`}).join(''):'';
 }
 function home(d){
   els[d.i].classList.remove('held');Kit.stage.querySelector('#spot').innerHTML='';
   if(d.on&&d.from)put(d.i,items[d.i].r%4,...d.from);
   place();
 }
+const cancel=()=>{if(drag){const d=drag;drag=null;home(d)}};
 function up(e){
   const d=drag;if(!d||e.pointerId!==d.id)return;drag=null;
   if(!d.on){turn(d.i);return}
@@ -392,21 +445,25 @@ function up(e){
 }
 
 /* ---------- Kit ---------- */
-const TIPS={1:'Drag everything into the case.',2:'Fill every square of the lining.',3:'Tap a thing to turn it.',6:'Leather pockets are sewn in, so nothing goes on them.',
-  [FROM.upright]:'Things with an arrow have to stay upright.',[FROM.hinge]:'Nothing can lie across the hinge.',[FROM.wet]:'Keep wet things from touching the ones marked to stay dry.'};
+const TIPS={1:'Drag everything into the case.',2:'Fill every square of the lining.',3:'Tap a thing to turn it.',6:'Nothing can go on the leather pockets.',
+  [FROM.upright]:'Things with an arrow have to stay upright.',[FROM.hinge]:'Nothing can lie across the hinge.',[FROM.wet]:'Nothing wet may touch a red-badged thing.'};
 Kit.init({id:'suitcase',title:'Suitcase',levels:LEVELS.length,
-  how:['Drag everything from the bed into the suitcase. When every square of the lining is covered, the case closes.','Tap a thing to turn it. You can move or take out anything you have already packed.'],
+  get how(){ // later rules join the help once they are in play
+    const n=Kit.level||1;return['Drag everything from the bed into the suitcase. When every square of the lining is covered, the case closes.','Tap a thing to turn it. You can move or take out anything you have already packed.',
+      ...n>=FROM.upright?['A thing with an arrow badge stays upright and cannot be turned.']:[],
+      ...n>=FROM.hinge?['Some cases have a hinge down the middle, and nothing can lie across it.']:[],
+      ...n>=FROM.wet?['A blue drop means a thing is wet. It must not lie next to anything with a red badge, though the hinge keeps the two halves apart.']:[]]},
   tools:[
-    {id:'undo',label:'Undo',on(){if(closing||!past.length)return;drag=null;load(past.pop());Kit.say('');store();place();tools()}},
-    {id:'restart',label:'Empty case',on(){if(closing||!items.some((_,i)=>packed(i)))return;drag=null;const b=snap();items.forEach((_,i)=>lift(i));Kit.say('Everything is back on the bed. Undo puts it back.');moved(b)}},
-    {id:'hint',label:'Hint',on(){if(!closing){drag=null;hint()}}}],
+    {id:'undo',label:'Undo',on(){if(closing||!past.length)return;cancel();load(past.pop());Kit.say('');store();place();tools()}},
+    {id:'restart',label:'Empty case',on(){if(closing||!items.some((_,i)=>packed(i)))return;cancel();const b=snap();items.forEach((_,i)=>lift(i));Kit.say('Everything is back on the bed.');moved(b)}},
+    {id:'hint',label:'Hint',on(){if(!closing){cancel();hint()}}}],
   start(n,state){
     run++;drag=null;closing=false;L=parse(n);box=makeCase(L.rows,L.hinge,n);ids=L.things.map(t=>t.id);items=L.things.map(t=>({r:t.r0,x:-1,y:-1}));past=[];
     if(state){load(state.now);past=state.past||[]}
     build();layout();tools();Kit.stat('Packing for '+TRIPS[n-1][0]);Kit.say(TIPS[n]||'');
     if(!box.grid.includes(-1))shut();
   },
-  resize(){if(drag){const d=drag;drag=null;home(d)}layout()},
+  resize(){cancel();layout()},
   async solve(){
     const all=snap();items.forEach((_,i)=>lift(i));past.push(all);
     for(const[i,t]of L.things.entries()){const b=snap();put(i,t.r,t.x,t.y);moved(b);await new Promise(r=>setTimeout(r,15))}
