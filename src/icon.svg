@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="room" cx=".5" cy=".42" r=".75"><stop offset="0" stop-color="#6d2650"/><stop offset=".5" stop-color="#3b133c"/><stop offset="1" stop-color="#1b0820"/></radialGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#ffae1a" stop-opacity=".75"/><stop offset=".55" stop-color="#ff7a22" stop-opacity=".25"/><stop offset="1" stop-color="#ff7a22" stop-opacity="0"/></radialGradient>
+    <linearGradient id="box" x2="0" y2="1"><stop offset="0" stop-color="#e8475a"/><stop offset="1" stop-color="#bd2b41"/></linearGradient>
+    <linearGradient id="amber" x2="0" y2="1"><stop offset="0" stop-color="#ffc34d"/><stop offset="1" stop-color="#f58f1d"/></linearGradient>
+    <radialGradient id="label" cy=".38"><stop offset="0" stop-color="#fff8ee"/><stop offset="1" stop-color="#ffe0c2"/></radialGradient>
+    <linearGradient id="fire" x2="0" y2="1"><stop offset="0" stop-color="#ff5d2a"/><stop offset="1" stop-color="#ff9026"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#room)"/>
+  <circle cx="256" cy="236" r="250" fill="url(#glow)"/>
+  <rect x="112" y="118" width="288" height="306" rx="58" fill="#0a020e" opacity=".4"/>
+  <rect x="112" y="98" width="288" height="312" rx="58" fill="#7e1830"/>
+  <rect x="112" y="98" width="288" height="294" rx="58" fill="url(#box)"/>
+  <path d="M168 105H344" stroke="#ffb3a8" stroke-width="7" stroke-linecap="round" opacity=".8"/>
+  <rect x="138" y="126" width="236" height="194" rx="38" fill="url(#label)"/>
+  <rect x="140" y="340" width="232" height="28" rx="14" fill="#6b1229"/>
+  <rect x="140" y="340" width="150" height="28" rx="14" fill="url(#amber)"/>
+  <g transform="translate(254 268) scale(3.55)">
+    <path fill="url(#fire)" d="M1-36C11-22 17-11 15 0 13 9 7 13 0 13S-14 8-14-2C-14-10-9-15-7-22-5-19-3-17-1-19 1-24 0-30 1-36z"/>
+    <path fill="#ffc93c" d="M1-15C8-7 10-2 9 3 8 9 4 11 0 11S-8 8-8 2C-8-4-3-7 1-15z"/>
+    <path fill="#fff6da" d="M1-3c3 3 4 5 4 8s-2 5-5 5-4-2-4-5 3-4 5-8z"/>
+  </g>
+</svg>

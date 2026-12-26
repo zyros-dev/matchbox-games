@@ -26,3 +26,10 @@ Saves for cut games stay on players' phones, so a game can come back. The reason
 
 ## Next
 Raise quality first, then discuss new games. Ideas already raised: nonogram, queens, Sokoban, color paths, no-guess Minesweeper, Slitherlink, bridges.
+
+## Ideas for other apps (owner, 26 December 2026, not started)
+The aim is something to open instead of doom scrolling, without ads. Matchbox stays the calm one. The owner is thinking about:
+- an idle game: ten seconds of tapping, then back hours later, with growth that feels exponential and resets
+- quick reaction games, such as a ball that runs a course and is steered by swiping
+- a Tetris trainer, with a better interface than an earlier version
+What carries over is in [[mobile-app-playbook]]. Open question: one app or several. Ask before starting any of them.

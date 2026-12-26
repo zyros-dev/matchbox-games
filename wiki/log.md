@@ -40,3 +40,10 @@
 - The owner likes Liquid sort and wants the other 15 games in the same look, a tidy repo with shared components, one shared way to make things tactile, and guides for style and juice
 - Created style-guide, juice-guide, building-a-game. Updated tech-stack, art-direction, game-feel-rules, index
 - Moved code into src/lib, src/feel, src/pixi, src/pages. Added the shared frame, `feel` and `piece`
+
+## [2026-12-26] update | Home screen card
+- The owner worried that new players would not know how to install the site. The menu now offers it once, after a first win, and in a link at the end. Updated saves
+
+## [2026-12-26] update | Playbook for future apps, new icon
+- The owner wants the lessons to serve other apps too. Created mobile-app-playbook. Updated index, matchbox, building-a-game
+- The home screen card now sends people to Safari or Chrome when needed. The icon is drawn from src/icon.svg by tools/icons.js

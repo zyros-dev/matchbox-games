@@ -5,6 +5,7 @@ import { buzz, setQuiet, sound } from '../../feel/sound.ts';
 import { byId, calmMotion, isRecord, readJson, writeText } from '../../lib/util.ts';
 import { ART } from './art.ts';
 import { ALL, GROUPS, LIQUID, type Entry } from './catalog.ts';
+import { installLink, offerAfterWin, showInstall } from './install.ts';
 import './menu.css';
 
 const LAST = 'matchbox-last';
@@ -53,9 +54,11 @@ function hero(): string {
 const main = byId('menu', HTMLElement);
 const frame = byId('play', HTMLIFrameElement);
 
+const totalWon = (): number => ALL.reduce((sum, g) => sum + (progress(g.id)?.won ?? 0), 0);
+
 function draw(): void {
   const last = lastPlayed();
-  const total = ALL.reduce((sum, g) => sum + (progress(g.id)?.won ?? 0), 0);
+  const total = totalWon();
   const trios = (games: readonly Entry[]): string => {
     const rows: string[] = [];
     for (let i = 0; i < games.length; i += 3)
@@ -69,7 +72,7 @@ function draw(): void {
   };
   main.innerHTML = `<h1>Matchbox</h1><p id="sum">${
     total ? `${total} ${total === 1 ? 'level' : 'levels'} solved` : `${ALL.length} puzzle games`
-  }</p>${hero()}${GROUPS.map((g) => `<section><h2>${g.title}</h2>${trios(g.games)}</section>`).join('')}`;
+  }</p>${hero()}${GROUPS.map((g) => `<section><h2>${g.title}</h2>${trios(g.games)}</section>`).join('')}${installLink()}`;
   placeShelves();
 }
 
@@ -118,10 +121,16 @@ function route(): void {
   if (!was) return;
   scrollTo(0, scrolled);
   main.querySelector<HTMLElement>(`.box[href="#${was}"]`)?.focus({ preventScroll: true });
+  offerAfterWin(totalWon());
 }
 
 // The box slides open first, then the game appears.
 main.addEventListener('click', (e) => {
+  if (e.target instanceof Element && e.target.closest('#install')) {
+    sound.tick();
+    showInstall();
+    return;
+  }
   const link = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('.box') : null;
   if (!link || e.metaKey || e.ctrlKey) return;
   e.preventDefault();

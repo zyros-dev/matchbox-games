@@ -157,3 +157,63 @@ body.in main {
     font-size: 13px;
   }
 }
+
+/* Add to home screen */
+.quiet {
+  display: block;
+  min-height: 44px;
+  margin: 26px auto 0;
+  padding: 0 18px;
+  color: var(--dim);
+  font-size: 16px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#adding .card {
+  padding-bottom: 32px;
+}
+#adding .card:focus {
+  outline: none;
+}
+#adding .btn {
+  width: 100%;
+  padding: 0 10px;
+  font-size: 19px;
+  margin-top: 18px;
+}
+#adding .app {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+#adding .app img {
+  flex: none;
+  border-radius: 16px;
+}
+#adding h2 {
+  margin: 0 0 4px;
+  color: var(--glow-top);
+  font-size: 23px;
+}
+#adding ol {
+  display: grid;
+  gap: 12px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+#adding li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 17px;
+}
+#adding li .icon {
+  flex: none;
+  color: var(--glow-top);
+}
+#adding .note {
+  margin-top: 14px;
+  color: var(--dim);
+  font-size: 15px;
+}
