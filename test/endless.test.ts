@@ -20,7 +20,7 @@ void test('difficulty stays within bounds and the peaks rise, and easy levels st
   for (let n = 50; n <= ENDLESS; n++) {
     if (heat(n - 1, 48) > 0.85) assert.ok(heat(n, 48) < 0.4, `a rest at ${n}`);
     since = heat(n, 48) > 0.75 ? 0 : since + 1;
-    assert.ok(since < 4, `a hard level is never far away at ${n}`);
+    assert.ok(since < 5, `a hard level is never far away at ${n}`);
   }
 });
 

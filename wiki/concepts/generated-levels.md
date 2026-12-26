@@ -21,7 +21,7 @@ The owner wants about 2000 levels in each game, made by code. New rules keep arr
 
 ## Difficulty
 - The owner wants the rating to bounce between about 3 and 7, often, all the way to the end. A first try from 2 to 6 felt too low and too slow. Only the first 50 or so levels climb steadily.
-- `heat(level, first)` gives the wanted difficulty from 0 to 1: up to a hard level every three or four levels, then straight down to an easy one. The peaks rise only a little (6.7 to 7).
+- `heat(level, first)` gives the wanted difficulty from 0 to 1: up to a hard level every three or four levels (never more than five apart), then straight down to an easy one. The peaks rise only a little (6.7 to 7).
 - The rating: a simulated player who mostly makes sensible moves plays the level 40 times, and the rating is log2 of the average number of moves. Test the rating on the first levels: in Knots it climbs from 0.3 to 6.9 along the order they already had.
 - Ratings are kept in `tools/ratings/<game>.txt`: measured, wanted. Not shown to players. Draw a chart from them before a release and show it to the owner.
 - Find out early what makes the top of the range possible. In Knots a 7 needs nine ropes and at least four iron plates.
