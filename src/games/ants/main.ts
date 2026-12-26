@@ -1,5 +1,6 @@
 /** Ant colony: connects the rules, the save and the picture. */
 import { Frame, type Rules } from '../../components/frame.ts';
+import { FixedLevels } from '../../levels/supply.ts';
 import { arrive, pop, shake } from '../../feel/motion.ts';
 import { sound } from '../../feel/sound.ts';
 import { buzz, hapticSwitch } from '../../feel/haptics.ts';
@@ -391,7 +392,7 @@ function ants(frame: () => Frame): Rules {
   return {
     id: 'ants',
     title: 'Ant colony',
-    levels: LEVELS.length,
+    levels: new FixedLevels(LEVELS),
     lessons: lessons,
     tools: [
       { id: 'undo', label: 'Undo', icon: 'undo', act: undo },

@@ -3,6 +3,7 @@
  * and saving. A game only fills the stage. Saves keep the format of the first version: see wiki/concepts/saves.md.
  */
 import { time } from '../theme.ts';
+import type { LevelSupply } from '../levels/supply.ts';
 import { at, byId, calmMotion, readJson, writeText } from '../lib/util.ts';
 import { button, setToggle, toggle } from './button.ts';
 import { setQuiet, sound } from '../feel/sound.ts';
@@ -46,7 +47,7 @@ export interface Rules {
   /** The save key is `arcade-<id>`. */
   readonly id: string;
   readonly title: string;
-  readonly levels: number;
+  readonly levels: LevelSupply;
   readonly lessons: readonly Lesson[];
   /** At most three. Options is the fourth button. Restart is in the options. */
   readonly tools: readonly Tool[];
@@ -128,6 +129,8 @@ export class Frame {
   private readonly rules: Rules;
   private readonly data: Save;
   private done = false;
+  /** Counts the levels opened, so that a level that took a while does not replace a later choice. */
+  private opened = 0;
   private card = 0;
   private lessons: readonly Lesson[] = [];
 
@@ -137,7 +140,7 @@ export class Frame {
     document.body.innerHTML = page(rules);
     this.stage = byId('stage', HTMLElement);
     this.sparks = new Sparks(byId('sparks', HTMLCanvasElement));
-    this.data = readSave(readJson(`arcade-${rules.id}`), rules.levels);
+    this.data = readSave(readJson(`arcade-${rules.id}`), rules.levels.count);
     setQuiet(this.data.quiet);
     this.connect();
   }
@@ -157,7 +160,7 @@ export class Frame {
       Promise.all([document.fonts.load('900 20px Nunito'), document.fonts.load('800 20px Nunito')]),
       new Promise((resolve) => setTimeout(resolve, 2500)),
     ]);
-    frame.begin();
+    await frame.begin();
     return frame;
   }
 
@@ -220,11 +223,11 @@ export class Frame {
     const { data, rules } = this;
     this.done = true;
     if (!data.won.includes(data.level)) data.won.push(data.level);
-    data.max = Math.min(rules.levels, Math.max(data.max, data.level + 1));
+    data.max = Math.min(rules.levels.count, Math.max(data.max, data.level + 1));
     data.state = null;
     this.store();
     this.progress(1);
-    const last = data.level >= rules.levels;
+    const last = data.level >= rules.levels.count;
     byId('cheer', HTMLElement).textContent = at(WIN, data.level % WIN.length);
     byId('moves', HTMLElement).textContent = last ? 'That was the last level.' : text;
     press('next').firstChild?.replaceWith(last ? 'Choose a level' : 'Next level');
@@ -266,10 +269,19 @@ export class Frame {
     if (inside) window.parent.postMessage({ arcade: 'progress', id: this.rules.id, save: this.data }, '*');
   }
 
-  private go(level: number, state: unknown = null): void {
+  /** Open a level. Nearly always at once: only a made level that is not ready yet takes a moment. */
+  private async go(level: number, state: unknown = null): Promise<void> {
+    const { levels } = this.rules;
+    const turn = ++this.opened;
     window.clearTimeout(this.card);
-    this.done = false;
     this.show(null);
+    if (!levels.ready(level)) {
+      this.done = true;
+      this.say('Making the level...');
+      await levels.prepare(level);
+      if (turn !== this.opened) return;
+    }
+    this.done = false;
     this.data.level = level;
     this.data.state = state;
     byId('lvl', HTMLElement).textContent = press('pick').textContent = `Level ${level}`;
@@ -280,18 +292,19 @@ export class Frame {
     this.store();
     this.words();
     this.teach(this.rules.lessons.filter((l) => l.from <= level && !this.data.met.includes(l.id)));
+    if (level < levels.count) void levels.prepare(level + 1);
   }
 
-  private begin(): void {
+  private async begin(): Promise<void> {
     const { data, rules } = this;
     // Players from before this version know the rules up to their level.
     if (data.seen && !data.met.length) data.met = rules.lessons.filter((l) => l.from <= data.max).map((l) => l.id);
     for (const o of rules.options ?? []) o.change(this.option(o.id));
     try {
-      this.go(data.level, data.state);
+      await this.go(data.level, data.state);
     } catch (error) {
       console.warn('saved game dropped', error);
-      this.go(data.level);
+      await this.go(data.level);
     }
     new ResizeObserver(() => {
       // The stage shrinks to nothing while a game closes.
@@ -299,14 +312,15 @@ export class Frame {
     }).observe(this.stage);
     Object.assign(window, {
       matchbox: {
-        levels: rules.levels,
+        levels: rules.levels.count,
+        ready: (level: number) => rules.levels.ready(level),
         level: () => data.level,
         over: () => this.done,
         solve: () => rules.solve(),
-        go: (level: number, state: unknown = null) => {
+        go: async (level: number, state: unknown = null) => {
           data.max = Math.max(data.max, level);
           data.met = rules.lessons.map((l) => l.id);
-          this.go(level, state);
+          await this.go(level, state);
         },
       },
     });
@@ -331,7 +345,7 @@ export class Frame {
     const { data, rules } = this;
     press('prev').disabled = data.level < 2;
     press('fwd').disabled = data.level >= data.max;
-    press('skip').hidden = data.max >= rules.levels;
+    press('skip').hidden = data.max >= rules.levels.count;
     setToggle(press('snd'), !data.quiet);
     for (const o of rules.options ?? []) setToggle(press(`o-${o.id}`), this.option(o.id));
   }
@@ -340,7 +354,7 @@ export class Frame {
     const { data, rules } = this;
     const start = Math.max(0, data.max - BACK);
     byId('grid', HTMLElement).innerHTML = Array.from(
-      { length: Math.min(rules.levels, data.max + AHEAD) - start },
+      { length: Math.min(rules.levels.count, data.max + AHEAD) - start },
       (_, k) => {
         const i = start + k;
         const n = i + 1;
@@ -381,15 +395,15 @@ export class Frame {
     });
     on('close', close);
     on('prev', () => {
-      this.go(data.level - 1);
+      void this.go(data.level - 1);
       this.show('options');
     });
     on('fwd', () => {
-      this.go(data.level + 1);
+      void this.go(data.level + 1);
       this.show('options');
     });
     on('restart', () => {
-      this.go(data.level);
+      void this.go(data.level);
     });
     on('help', () => {
       this.teach(rules.lessons.filter((l) => l.from <= data.level));
@@ -399,12 +413,12 @@ export class Frame {
     });
     on('back', close);
     on('skip', () => {
-      data.max = Math.min(rules.levels, data.max + 1);
-      this.go(data.max);
+      data.max = Math.min(rules.levels.count, data.max + 1);
+      void this.go(data.max);
     });
     byId('grid', HTMLElement).addEventListener('click', (e) => {
       const n = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-n]')?.dataset['n'] : undefined;
-      if (n !== undefined) this.go(Number(n));
+      if (n !== undefined) void this.go(Number(n));
     });
     on('got', () => {
       const [first, ...rest] = this.lessons;
@@ -414,11 +428,11 @@ export class Frame {
       this.teach(rest);
     });
     on('next', () => {
-      if (data.level >= rules.levels) this.grid();
-      else this.go(data.level + 1);
+      if (data.level >= rules.levels.count) this.grid();
+      else void this.go(data.level + 1);
     });
     on('again', () => {
-      this.go(data.level);
+      void this.go(data.level);
     });
     on('snd', () => {
       data.quiet = !data.quiet;

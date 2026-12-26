@@ -5,11 +5,14 @@ import { feel } from '../../feel/feel.ts';
 import { tone } from '../../feel/sound.ts';
 import { EMBERS } from '../../feel/sparks.ts';
 import { animatePresses, isKeyPress } from '../../feel/touch.ts';
+import { LevelWorker } from '../../levels/background.ts';
+import { EndlessLevels, type LevelSource } from '../../levels/supply.ts';
 import { at } from '../../lib/util.ts';
 import { ART } from './art.ts';
 import * as draw from './draw.ts';
-import { levelOf } from './levels.ts';
-import { dist, makeBoard, toSegment, type Board, type Move, type Point } from './rules.ts';
+import { generator } from './generate.ts';
+import { LEVELS } from './levels.ts';
+import { dist, makeBoard, toSegment, type Board, type Level, type Move, type Point } from './rules.ts';
 import { read } from './save.ts';
 import { Scene, type Drag } from './scene.ts';
 import { route } from './solver.ts';
@@ -39,8 +42,8 @@ const GLIDE = 280;
 
 const plural = (n: number, word: string): string => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-function knots(frame: () => Frame): Rules {
-  let board: Board = makeBoard(levelOf(1));
+function knots(frame: () => Frame, levels: LevelSource<Level>): Rules {
+  let board: Board = makeBoard(levels.get(1));
   let pos: number[] = [];
   let past: Move[] = [];
   let plan: readonly Move[] = [];
@@ -344,15 +347,15 @@ function knots(frame: () => Frame): Rules {
   return {
     id: 'knots',
     title: 'Knots',
-    levels: Infinity,
+    levels,
     lessons: LESSONS,
     tools: [
       { id: 'undo', label: 'Undo', icon: 'undo', act: undo },
       { id: 'hint', label: 'Hint', icon: 'hint', main: true, act: showHint },
     ],
     start: (level, saved) => {
-      board = makeBoard(levelOf(level));
-      const state = read(saved, level);
+      board = makeBoard(levels.get(level));
+      const state = read(saved, board.level);
       pos = state?.p ?? board.start.slice();
       past = state?.h ?? [];
       plan = [];
@@ -386,4 +389,5 @@ function knots(frame: () => Frame): Rules {
   };
 }
 
-void Frame.open(knots);
+const levels = new EndlessLevels(LEVELS, generator, new LevelWorker<Level>('knots'));
+void Frame.open((frame) => knots(frame, levels));

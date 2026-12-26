@@ -1,5 +1,6 @@
 /** One-room dungeon: connects the rules, the save and the picture. */
 import { Frame, type Rules } from '../../components/frame.ts';
+import { FixedLevels } from '../../levels/supply.ts';
 import { feel } from '../../feel/feel.ts';
 import { pop } from '../../feel/motion.ts';
 import { sound } from '../../feel/sound.ts';
@@ -318,7 +319,7 @@ function dungeon(frame: () => Frame): Rules {
   return {
     id: 'dungeon',
     title: 'One-room dungeon',
-    levels: LEVELS.length,
+    levels: new FixedLevels(LEVELS),
     lessons: LESSONS,
     tools: [
       {

@@ -1,4 +1,5 @@
 import { Frame, type Lesson, type Rules } from '../../components/frame.ts';
+import { FixedLevels } from '../../levels/supply.ts';
 import { piece } from '../../components/piece.ts';
 import { feel } from '../../feel/feel.ts';
 import { arrive, shake } from '../../feel/motion.ts';
@@ -363,7 +364,7 @@ function parking(frame: () => Frame): Rules {
   return {
     id: 'parking',
     title: 'Parking jam',
-    levels: LEVELS.length,
+    levels: new FixedLevels(LEVELS),
     lessons: LESSONS,
     tools: [
       {

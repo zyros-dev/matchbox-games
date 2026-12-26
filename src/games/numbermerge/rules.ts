@@ -1,5 +1,4 @@
 /** What a stamp does, what is allowed and what wins. Pure functions, no page. */
-import { levelOf } from './levels.ts';
 
 export const OPS = ['+', '-', '*', '/'] as const;
 export type Op = (typeof OPS)[number];
@@ -30,14 +29,11 @@ export interface Level extends Position {
   readonly wanted: readonly number[];
 }
 
-export function level(n: number): Level {
-  const [marbles, stamps, wanted] = levelOf(n);
-  return {
-    marbles: marbles.split(' ').map((v, id) => ({ id, v: Number(v), e: v, p: null })),
-    ops: Array.from(stamps).filter(isOp),
-    wanted: wanted.split(' ').map(Number),
-  };
-}
+export const levelFrom = (marbles: readonly number[], ops: readonly Op[], wanted: readonly number[]): Level => ({
+  marbles: marbles.map((v, id) => ({ id, v, e: String(v), p: null })),
+  ops,
+  wanted,
+});
 
 /** 0 means not allowed. Minus and divide work from the larger number. */
 export function calc(op: Op, a: number, b: number): number {

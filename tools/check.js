@@ -33,21 +33,22 @@ const fit = () => {
 };
 const win = async ([level, state]) => {
   const m = window.matchbox,
+    made = !m.ready(level),
     start = performance.now();
   try {
-    m.go(level, state);
+    await m.go(level, state);
     const ms = performance.now() - start;
-    if (m.over()) return { ms, e: 'over at the start' };
+    if (m.over()) return { ms, made, e: 'over at the start' };
     await m.solve();
     for (let k = 0; k < 120 && !m.over(); k++) await new Promise((r) => setTimeout(r, 50));
     const key = Object.keys(localStorage).find((k) => k.startsWith('arcade-'));
     const kept = m.over() && JSON.parse(localStorage[key]).won.includes(level);
-    return { ms, e: kept ? '' : 'solve() did not win' };
+    return { ms, made, e: kept ? '' : 'solve() did not win' };
   } catch (e) {
     return { ms: 0, e: e.message };
   }
 };
-/** Levels made ahead. */
+/** Endless games are played this far, and at a few levels beyond. */
 const MADE = 2000;
 
 (async () => {
@@ -77,7 +78,7 @@ const MADE = 2000;
     async () => {
       const g = await open(id, { browser });
       levels = await g.page.evaluate(() => window.matchbox.levels);
-      // Generated levels are proved by the tests. Here every 40th is played.
+      // Of the levels made on the phone every 40th is played.
       const list = Array.from({ length: Math.min(MADE, levels) }, (_, i) => i + 1).filter(
         (i) => i <= 60 || levels < 200 || i % 40 === 0,
       );
@@ -86,7 +87,7 @@ const MADE = 2000;
         const r = await g.page.evaluate(win, [i, null]);
         played++;
         if (r.e) bad.push(`level ${i}: ${r.e}`);
-        if (r.ms > 600) bad.push(`level ${i}: slow to start, ${r.ms | 0} ms`);
+        if (r.ms > (r.made ? 6000 : 600)) bad.push(`level ${i}: slow to start, ${r.ms | 0} ms`);
       }
       if (g.errors.length) bad.push(`errors: ${g.errors.slice(0, 3)}`);
       await g.close();

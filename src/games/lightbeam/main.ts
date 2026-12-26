@@ -1,5 +1,6 @@
 /** Light beam: turn the mirrors until the light reaches every crystal. */
 import { Frame, type Rules } from '../../components/frame.ts';
+import { FixedLevels } from '../../levels/supply.ts';
 import { piece } from '../../components/piece.ts';
 import { feel } from '../../feel/feel.ts';
 import { arrive, land, pop } from '../../feel/motion.ts';
@@ -307,7 +308,7 @@ function lightbeam(frame: () => Frame): Rules {
   return {
     id: 'lightbeam',
     title: 'Light beam',
-    levels: LEVELS.length,
+    levels: new FixedLevels(LEVELS),
     lessons: [
       lesson('basics', 1, 'Light the crystals', 'Tap a mirror to turn it. Send the light into every crystal.'),
       lesson('rock', 5, 'Rock', 'Rock stops the light.'),

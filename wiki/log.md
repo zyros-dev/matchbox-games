@@ -81,3 +81,6 @@
 
 ## [2026-12-26] update | Favorites in the menu
 - The owner asked for favorites that move to the top. New key `matchbox-favorites`: [[saves]]
+
+## 2026-12-26 levels made on the phone
+- Knots and Number merge make every level after the first ones on the phone, in a worker, with shared classes in `src/levels/`. The stored lists and the tools that made them are gone. See [[generated-levels]].

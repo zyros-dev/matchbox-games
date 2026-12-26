@@ -1,5 +1,6 @@
 /** Seating plan: tap a guest and then a chair, or drag them there. */
 import { Frame, type Rules } from '../../components/frame.ts';
+import { FixedLevels } from '../../levels/supply.ts';
 import { piece } from '../../components/piece.ts';
 import { feel } from '../../feel/feel.ts';
 import { arrive, pop, shake } from '../../feel/motion.ts';
@@ -358,7 +359,7 @@ function seating(frame: () => Frame): Rules {
   return {
     id: 'seating',
     title: 'Seating plan',
-    levels: COUNT,
+    levels: new FixedLevels(Array.from({ length: COUNT }, (_, i) => i + 1)),
     lessons: lessons(),
     tools: [
       { id: 'undo', label: 'Undo', icon: 'undo', act: undo },

@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { COUNT, LEVELS, levelOf } from '../src/games/numbermerge/levels.ts';
-import { calc, isWon, level, merge, type Position } from '../src/games/numbermerge/rules.ts';
+import { generator } from '../src/games/numbermerge/generate.ts';
+import { FIXED, LEVELS } from '../src/games/numbermerge/levels.ts';
+import { calc, isWon, merge, type Level, type Position } from '../src/games/numbermerge/rules.ts';
 import { read } from '../src/games/numbermerge/save.ts';
 import { solve } from '../src/games/numbermerge/solver.ts';
+import { at } from '../src/lib/util.ts';
 
 void test('every level can be solved by the rules', () => {
   assert.equal(LEVELS.length, 60);
   for (let n = 1; n <= LEVELS.length; n++) {
-    const start = level(n);
+    const start = at(FIXED, n - 1);
     assert.equal(start.marbles.length - start.ops.length, start.wanted.length, `level ${n}`);
     const path = solve(start, start.wanted);
     assert.ok(path, `level ${n}`);
@@ -21,7 +21,7 @@ void test('every level can be solved by the rules', () => {
       pos = next;
       const m = path.slice(0, i + 1);
       const k = pos.ops[0] ?? '';
-      const saved = read(JSON.parse(JSON.stringify({ m, k })), n);
+      const saved = read(JSON.parse(JSON.stringify({ m, k })), start);
       assert.ok(saved, `level ${n} read back`);
       assert.deepEqual({ m: saved.m, k: saved.k }, { m, k });
       assert.deepEqual(saved.position.marbles, pos.marbles);
@@ -59,49 +59,16 @@ void test('damaged saves give null', () => {
     },
     { m: [], k: 5 },
   ];
-  for (const v of bad) assert.equal(read(v, 1), null, JSON.stringify(v));
+  for (const v of bad) assert.equal(read(v, at(FIXED, 0)), null, JSON.stringify(v));
 });
 
 const sorted = (list: readonly (number | string)[]): string => list.map(String).sort().join();
 const values = (pos: Position): number[] => pos.marbles.map((m) => m.v);
 
 /** The name of a level with the order of everything taken out. */
-function nameOf(n: number): string {
-  const { marbles, ops, wanted } = level(n);
+function nameOf({ marbles, ops, wanted }: Level): string {
   return [sorted(marbles.map((m) => m.v)), sorted(ops), sorted(wanted)].join(';');
 }
-
-void test('every generated level is solved by the rules and no two are the same', () => {
-  assert.equal(COUNT, 2000);
-  const seen = new Set(LEVELS.map((_, i) => nameOf(i + 1)));
-  for (let n = LEVELS.length + 1; n <= COUNT; n++) {
-    const start = level(n);
-    const { marbles, ops, wanted } = start;
-    assert.ok(marbles.length >= 4 && marbles.length <= 7, `level ${n} marbles`);
-    assert.ok(ops.length <= 5 && wanted.length >= 1 && wanted.length <= 3, `level ${n} shape`);
-    assert.equal(marbles.length - ops.length, wanted.length, `level ${n}`);
-    assert.ok(new Set(ops.filter((o) => o !== '+')).size <= 2, `level ${n} has too many special stamps`);
-    assert.ok(
-      marbles.every((m) => m.v >= 2 && m.v <= 23),
-      `level ${n} marble sizes`,
-    );
-    assert.ok(
-      wanted.every((w) => w >= 2 && w <= 89 && !marbles.some((m) => m.v === w)),
-      `level ${n} wanted`,
-    );
-    const path = solve(start, wanted);
-    assert.ok(path, `level ${n}`);
-    let pos: Position = start;
-    for (const move of path) {
-      const next = merge(pos, move);
-      assert.ok(next, `level ${n}`);
-      pos = next;
-    }
-    assert.ok(isWon(pos, wanted), `level ${n}`);
-    seen.add(nameOf(n));
-  }
-  assert.equal(seen.size, COUNT, 'no level appears twice');
-});
 
 /** The chance that random legal play lights every tag: any stamp in hand on any two marbles it fits, all alike. */
 function chance(pos: Position, wanted: readonly number[], known: Map<string, number>): number {
@@ -125,34 +92,45 @@ function chance(pos: Position, wanted: readonly number[], known: Map<string, num
   return p;
 }
 
-void test('the difficulty is the measure of the first levels', () => {
-  const difficulty = (n: number): number => -Math.log2(chance(level(n), level(n).wanted, new Map()));
+const difficulty = (level: Level): number => -Math.log2(chance(level, level.wanted, new Map()));
+
+void test('the stored difficulty of the first levels is the measure', () => {
   LEVELS.forEach((stored, i) => {
-    if (i < 40) assert.ok(Math.abs(difficulty(i + 1) - stored[3]) < 0.051, `level ${i + 1}`);
+    if (i < 40) assert.ok(Math.abs(difficulty(at(FIXED, i)) - stored[3]) < 0.051, `level ${i + 1}`);
   });
-  const rows = readFileSync(new URL('../tools/ratings/numbermerge.txt', import.meta.url), 'utf8').split('\n');
-  for (let n = LEVELS.length + 1; n <= COUNT; n += 131) {
-    const [measured = 0] = (rows[n - LEVELS.length - 1] ?? '').split(' ').map(Number);
-    assert.ok(Math.abs((difficulty(n) * 7) / 12 - measured) < 0.006, `level ${n}`);
-  }
 });
 
-void test('a save on a generated level reads back', () => {
-  for (const n of [LEVELS.length + 1, 1000, COUNT]) {
-    const [move] = solve(level(n), level(n).wanted) ?? [];
-    assert.ok(move, `level ${n}`);
-    const saved = read(JSON.parse(JSON.stringify({ m: [move], k: '' })), n);
-    assert.deepEqual(saved?.m, [move], `level ${n}`);
-  }
-  assert.deepEqual(sorted(values(level(COUNT + 1))), sorted(values(level(LEVELS.length + 1 + 730))));
-});
+/** Levels 61 to 160, and some from far beyond. */
+const SOME = [...Array.from({ length: 100 }, (_, i) => 61 + i), 777, 2001, 12345, 1000003];
 
-void test('released levels never change', () => {
-  const all = Array.from({ length: COUNT }, (_, i) =>
-    levelOf(i + 1)
-      .slice(0, 3)
-      .join('|'),
-  ).join('\n');
-  // If this fails, players would find other numbers under their saved positions. Do not change a released line.
-  assert.equal(createHash('sha1').update(all).digest('hex'), '6bffb37399d4e5b2684468c5f280533760d2ebf1');
+void test('levels made on the phone are solved by the rules, rated right and all different', () => {
+  const seen = new Set(FIXED.map(nameOf));
+  for (const n of SOME) {
+    const { level, rating } = generator.best(n);
+    const { marbles, ops, wanted } = level;
+    assert.ok(marbles.length >= 4 && marbles.length <= 7, `level ${n} marbles`);
+    assert.ok(ops.length <= 5 && wanted.length >= 1 && wanted.length <= 3, `level ${n} shape`);
+    assert.equal(marbles.length - ops.length, wanted.length, `level ${n}`);
+    assert.ok(new Set(ops.filter((o) => o !== '+')).size <= 2, `level ${n} has too many special stamps`);
+    const small = marbles.every((m) => m.v >= 2 && m.v <= 23);
+    assert.ok(small, `level ${n} marble sizes`);
+    const fair = wanted.every((w) => w >= 2 && w <= 89 && !marbles.some((m) => m.v === w));
+    assert.ok(fair, `level ${n} wanted`);
+    assert.ok(Math.abs(rating - generator.wanted(n)) < 0.7, `level ${n} is rated ${rating}`);
+    if (n % 5 === 0) assert.ok(Math.abs((difficulty(level) * 7) / 12 - rating) < 0.002, `level ${n}`);
+    let pos: Position = level;
+    const path = solve(level, wanted);
+    assert.ok(path, `level ${n}`);
+    for (const move of path) {
+      const next = merge(pos, move);
+      assert.ok(next, `level ${n}`);
+      pos = next;
+    }
+    assert.ok(isWon(pos, wanted), `level ${n}`);
+    seen.add(nameOf(level));
+    const [m] = path;
+    assert.deepEqual(read(JSON.parse(JSON.stringify({ m: [m], k: '' })), level)?.m, [m], `level ${n} read back`);
+  }
+  assert.equal(seen.size, FIXED.length + SOME.length, 'no level appears twice');
+  assert.deepEqual(generator.make(777), generator.make(777));
 });

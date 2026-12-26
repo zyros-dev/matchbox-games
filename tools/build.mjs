@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
-import { bundle, games } from './bundle.mjs';
+import { bundle, games, workers } from './bundle.mjs';
 
 const checking = process.argv.includes('--check');
 const files = await bundle(['menu', ...games]);
@@ -21,6 +21,7 @@ const offline = [
   'manifest.webmanifest',
   'icon-192.png',
   ...games.flatMap((g) => [`assets/${g}.css`, `assets/${g}.js`]),
+  ...workers.map((g) => `assets/${g}-worker.js`),
   ...readdirSync('games').map((f) => `games/${f}`),
 ];
 const hashes = Object.fromEntries(

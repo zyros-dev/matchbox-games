@@ -9,20 +9,24 @@ import { EMBERS } from '../../feel/sparks.ts';
 import { onTap } from '../../feel/touch.ts';
 import { hapticSwitch } from '../../feel/haptics.ts';
 import { at } from '../../lib/util.ts';
+import { LevelWorker } from '../../levels/background.ts';
+import { EndlessLevels, type LevelSource } from '../../levels/supply.ts';
 import { dragging } from './drag.ts';
 import { flip, MEET, pull } from './effects.ts';
 import { LESSONS, NAME, TIP, topic } from './words.ts';
 import { glass, marbleArt, marbleColor, signArt } from './art.ts';
+import { generator } from './generate.ts';
 import { arrange, places, weight, type Layout, type Spot } from './layout.ts';
+import { FIXED } from './levels.ts';
 import { furnish, put } from './scene.ts';
 import {
   calc,
   filled,
   isOp,
   isWon,
-  level,
   merge,
   SIGN,
+  type Level,
   type Marble,
   type Move,
   type Op,
@@ -32,8 +36,9 @@ import { read } from './save.ts';
 import { solve } from './solver.ts';
 import './numbermerge.css';
 
-function numbermerge(frame: () => Frame): Game {
-  let pos: Position = level(1);
+function numbermerge(frame: () => Frame, levels: LevelSource<Level>): Game {
+  let level: Level = levels.get(1);
+  let pos: Position = level;
   let wanted: readonly number[] = [];
   /** Every stamp of the level keeps its place, used or not. */
   let slots: Op[] = [];
@@ -252,7 +257,7 @@ function numbermerge(frame: () => Frame): Game {
   const undo = (): void => {
     const move = past.at(-1);
     if (!move) return;
-    const saved = read({ m: past.slice(0, -1), k: move[2] }, frame().level);
+    const saved = read({ m: past.slice(0, -1), k: move[2] }, level);
     if (!saved) return;
     ({ position: pos, m: past, k: kind } = saved);
     picked = null;
@@ -292,7 +297,7 @@ function numbermerge(frame: () => Frame): Game {
     // Count how many steps back the level can still be solved.
     let back = 1;
     for (; back < past.length; back++) {
-      const earlier = read({ m: past.slice(0, -back), k: '' }, frame().level);
+      const earlier = read({ m: past.slice(0, -back), k: '' }, level);
       if (earlier && solve(earlier.position, wanted)) break;
     }
     pop(frame().tool('undo'), 1.14);
@@ -364,15 +369,16 @@ function numbermerge(frame: () => Frame): Game {
   return {
     id: 'numbermerge',
     title: 'Number merge',
-    levels: Infinity,
+    levels,
     lessons: LESSONS,
     tools: [
       { id: 'undo', label: 'Undo', icon: 'undo', act: undo },
       { id: 'hint', label: 'Hint', icon: 'hint', main: true, act: help },
     ],
     start: (n, state) => {
-      const fresh = level(n);
-      const saved = read(state, n);
+      const fresh = levels.get(n);
+      level = fresh;
+      const saved = read(state, fresh);
       wanted = fresh.wanted;
       slots = [...fresh.ops].sort((a, b) => '+-*/'.indexOf(a) - '+-*/'.indexOf(b));
       first = fresh.marbles.length;
@@ -416,4 +422,5 @@ function numbermerge(frame: () => Frame): Game {
   };
 }
 
-void Frame.open(numbermerge);
+const levels = new EndlessLevels(FIXED, generator, new LevelWorker<Level>('numbermerge'));
+void Frame.open((frame) => numbermerge(frame, levels));

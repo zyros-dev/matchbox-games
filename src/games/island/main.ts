@@ -1,4 +1,5 @@
 import { Frame, type Rules } from '../../components/frame.ts';
+import { FixedLevels } from '../../levels/supply.ts';
 import { piece } from '../../components/piece.ts';
 import { feel } from '../../feel/feel.ts';
 import { arrive, pop } from '../../feel/motion.ts';
@@ -429,7 +430,7 @@ function island(frame: () => Frame): Rules {
   return {
     id: 'island',
     title: 'Island builder',
-    levels: LEVELS.length,
+    levels: new FixedLevels(LEVELS),
     lessons: LESSONS,
     tools: [
       { id: 'undo', label: 'Undo', icon: 'undo', act: undo },

@@ -1,22 +1,23 @@
 /**
- * Lays out a generated level from its number and a seed. tools/make-knots.mjs picks the try that fits best and finds the solution.
- * Players have saved positions on these boards, so never change what this returns. Whole numbers only: phones can
- * round functions like hypot and sin differently, and then they would draw different levels.
+ * Makes the levels after the first ones: lays out ropes from a seed, then rates and solves the board. Whole numbers only
+ * in `lay`: phones can round functions like hypot and sin differently.
  */
-import { heat } from '../../lib/endless.ts';
+import { heat } from '../../levels/difficulty.ts';
+import { Procedural, type Ask, type Rated, type Recipe } from '../../levels/generator.ts';
 import { rng } from '../../lib/rng.ts';
 import { at } from '../../lib/util.ts';
-import type { Level, Point } from './rules.ts';
+import { rate, solve, tableOf } from './fast.ts';
+import { LEVELS } from './levels.ts';
+import { makeBoard, type Level, type Point } from './rules.ts';
 
-export type Layout = Pick<Level, 'c' | 'r' | 'f'>;
+type Layout = Pick<Level, 'c' | 'r' | 'f'>;
 
-/** The hand-ordered levels come first. */
-export const FIRST = 48;
+const FIRST = LEVELS.length;
 const FREE = 150;
 /** Smallest distance between two holes. */
 const GAP = 18;
 
-export interface Plan {
+interface Plan {
   readonly ropes: number;
   readonly empty: number;
   readonly plates: number;
@@ -24,7 +25,7 @@ export interface Plan {
 }
 
 /** Every ten levels bring another mix of iron plates and short ropes. The hardest always have plates. */
-export function planOf(level: number): Plan {
+function planOf(level: number): Plan {
   const hot = heat(level, FIRST);
   const n = level - FIRST - 1;
   const kind = Math.floor(n / 10) % 4;
@@ -41,7 +42,7 @@ export function planOf(level: number): Plan {
 
 const apart = (a: Point, b: Point): number => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2;
 
-export function lay(plan: Plan, seed: number): Layout | null {
+function lay(plan: Plan, seed: number): Layout | null {
   const random = rng(seed);
   const c: Point[] = [];
   const holes = plan.ropes * 2 + plan.empty;
@@ -66,3 +67,30 @@ export function lay(plan: Plan, seed: number): Layout | null {
   const f = ends.slice(0, plan.plates).sort((a, b) => a - b);
   return { c, r, f };
 }
+
+/** Positions the solver may look at. */
+const CAP = 5000;
+/** A quick look that is further off than this is not worth the full rating. */
+const HOPELESS = 0.7;
+
+class KnotsRecipe implements Recipe<Level> {
+  readonly first = FIRST;
+  readonly tries = 60;
+  readonly triesIfFar = 200;
+
+  attempt({ level, goal, seed, within }: Ask): Rated<Level> | null {
+    const layout = lay(planOf(level), seed);
+    if (!layout) return null;
+    const board = makeBoard({ ...layout, m: 0, s: [] });
+    const { least, pairs } = board.measure(board.start);
+    if (pairs < 3 || least > 7) return null;
+    const table = tableOf(board);
+    if (within < Infinity && Math.abs(rate(table, 6) - goal) > HOPELESS) return null;
+    const rating = rate(table, 24);
+    if (Math.abs(rating - goal) >= within) return null;
+    const s = solve(table, CAP);
+    return s && s.length > 1 ? { level: { ...layout, m: s.length, s }, rating } : null;
+  }
+}
+
+export const generator = new Procedural(new KnotsRecipe());

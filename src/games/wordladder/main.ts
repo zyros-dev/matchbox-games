@@ -1,5 +1,6 @@
 /** Word ladder: the page and the input. A wooden ladder, each word a row of tiles on a rung, the goal on a lit sign. */
 import { Frame, type Rules } from '../../components/frame.ts';
+import { FixedLevels } from '../../levels/supply.ts';
 import { piece } from '../../components/piece.ts';
 import { feel } from '../../feel/feel.ts';
 import { arrive, land, pop } from '../../feel/motion.ts';
@@ -490,7 +491,7 @@ function wordLadder(frame: () => Frame): Rules {
   return {
     id: 'wordladder',
     title: 'Word ladder',
-    levels: LEVELS.length,
+    levels: new FixedLevels(LEVELS),
     lessons: [
       {
         id: 'basics',

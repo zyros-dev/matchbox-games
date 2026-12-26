@@ -1,4 +1,5 @@
 import { Frame, type Rules } from '../../components/frame.ts';
+import { FixedLevels } from '../../levels/supply.ts';
 import { feel } from '../../feel/feel.ts';
 import { arrive, pop, shake } from '../../feel/motion.ts';
 import { sound } from '../../feel/sound.ts';
@@ -391,7 +392,7 @@ function letterGarden(frame: () => Frame): Rules {
   return {
     id: 'lettergarden',
     title: 'Letter garden',
-    levels: LEVELS.length,
+    levels: new FixedLevels(LEVELS),
     lessons: LESSONS,
     tools: [
       {

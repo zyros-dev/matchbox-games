@@ -2,11 +2,9 @@
  * Levels: marbles, stamps (+ - * /), wanted numbers, difficulty. Each was made by playing forward from the marbles, so it
  * can always be solved. Difficulty is log2(1/p), where p is the exact chance that random legal play lights every tag:
  * 1 is a coin toss, 10 is one in a thousand. It climbs evenly inside each group and dips a little when a new stamp
- * arrives. The order is part of players' saves: do not change it. The levels after these are in endless.ts.
+ * arrives. The order is part of players' saves: do not change it. The levels after these are made on the phone: see generate.ts.
  */
-import { again } from '../../lib/endless.ts';
-import { at } from '../../lib/util.ts';
-import { MADE } from './endless.ts';
+import { isOp, levelFrom, type Level } from './rules.ts';
 
 export const LEVELS: readonly (readonly [marbles: string, stamps: string, wanted: string, difficulty: number])[] = [
   ['4 2', '+', '6', 0.0],
@@ -71,29 +69,6 @@ export const LEVELS: readonly (readonly [marbles: string, stamps: string, wanted
   ['20 15 8 8 2 10 4', '+-**/', '32 42', 12.4],
 ];
 
-const FIRST = LEVELS.length;
-const MORE = MADE.split('\n');
-
-/** Levels that were made and checked ahead. */
-export const COUNT = FIRST + MORE.length;
-
-const numbers = (list: readonly string[]): string => list.map((v) => parseInt(v, 36)).join(' ');
-
-/** Marbles, stamps and wanted numbers of any level. A generated one is stored whole, as made by the tool. */
-export function levelOf(n: number): readonly [marbles: string, stamps: string, wanted: string] {
-  if (n <= FIRST) {
-    const [marbles, stamps, wanted] = at(LEVELS, n - 1);
-    return [marbles, stamps, wanted];
-  }
-  // There is no last level: after the checked ones they come back with the marbles in other places.
-  const { from, round } = again(n, FIRST, MORE.length);
-  const [head = '', ...wanted] = at(MORE, from - FIRST - 1).split('.');
-  const stamps = /^[+*/-]*/.exec(head)?.[0] ?? '';
-  const marbles = Array.from(head.slice(stamps.length));
-  const by = (round * 3) % marbles.length;
-  return [
-    numbers([...marbles.slice(by), ...marbles.slice(0, by)]),
-    stamps,
-    numbers(round & 1 ? wanted.reverse() : wanted),
-  ];
-}
+export const FIXED: readonly Level[] = LEVELS.map(([marbles, stamps, wanted]) =>
+  levelFrom(marbles.split(' ').map(Number), Array.from(stamps).filter(isOp), wanted.split(' ').map(Number)),
+);

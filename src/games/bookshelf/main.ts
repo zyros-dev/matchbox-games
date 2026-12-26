@@ -1,5 +1,6 @@
 /** Bookshelf: page and input. Swap books until every shelf does what its brass tag says. */
 import { Frame, type Rules as Game } from '../../components/frame.ts';
+import { FixedLevels } from '../../levels/supply.ts';
 import { feel } from '../../feel/feel.ts';
 import { arrive, land, pop } from '../../feel/motion.ts';
 import { EMBERS } from '../../feel/sparks.ts';
@@ -341,7 +342,7 @@ function bookshelf(frame: () => Frame): Game {
   return {
     id: 'bookshelf',
     title: 'Bookshelf',
-    levels: LEVELS.length,
+    levels: new FixedLevels(LEVELS),
     lessons: lessons(),
     tools: [
       { id: 'undo', label: 'Undo', icon: 'undo', act: undo },

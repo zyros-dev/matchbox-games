@@ -1,5 +1,5 @@
 /** The menu. Games open in a frame over it, by the part of the address after #. */
-import { ENDLESS, share } from '../../lib/endless.ts';
+import { FAR, share } from '../../levels/difficulty.ts';
 import { matchbox } from '../../components/matchbox.ts';
 import { glideFrom } from '../../feel/motion.ts';
 import { animatePresses } from '../../feel/touch.ts';
@@ -46,7 +46,7 @@ const drawing = (game: Entry): string =>
   matchbox({
     sleeve: game.sleeve,
     art: ART[game.id],
-    part: share(progress(game.id)?.won ?? 0, game.levels || ENDLESS),
+    part: share(progress(game.id)?.won ?? 0, game.levels || FAR),
   });
 
 const STAR =

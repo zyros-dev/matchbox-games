@@ -1,5 +1,6 @@
 /** The page and input. Every move saves first and then plays its reactions. */
 import { Frame, type Rules } from '../../components/frame.ts';
+import { FixedLevels } from '../../levels/supply.ts';
 import { piece } from '../../components/piece.ts';
 import { feel } from '../../feel/feel.ts';
 import { arrive, glideFrom, pop } from '../../feel/motion.ts';
@@ -433,7 +434,7 @@ function terrarium(frame: () => Frame): Rules {
   return {
     id: 'terrarium',
     title: 'Terrarium',
-    levels: LEVELS.length,
+    levels: new FixedLevels(LEVELS),
     lessons: lessons(),
     tools: [
       { id: 'undo', label: 'Undo', icon: 'undo', act: undo },

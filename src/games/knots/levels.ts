@@ -1,13 +1,10 @@
 /**
- * The levels, one per line. c: holes [x, y] on a 100 x 120 board. r: ropes [holeA, holeB, longest reach].
+ * The first levels, one per line. c: holes [x, y] on a 100 x 120 board. r: ropes [holeA, holeB, longest reach].
  * f: ends on iron plates. m: fewest moves, proved by search. s: one such solution, [end, hole].
  * Rope i has ends 2i and 2i+1. The data is the same as in the first version: do not change it.
+ * The levels after these are made on the phone: see generate.ts.
  */
-import { again, seedOf } from '../../lib/endless.ts';
-import { at } from '../../lib/util.ts';
-import { MADE } from './endless.ts';
-import { FIRST, lay, planOf } from './generate.ts';
-import type { Level, Move, Point } from './rules.ts';
+import type { Level } from './rules.ts';
 
 // prettier-ignore
 export const LEVELS: readonly Level[] = [
@@ -60,25 +57,3 @@ export const LEVELS: readonly Level[] = [
   { c: [[31, 56], [51, 106], [53, 80], [77, 18], [89, 62], [71, 111], [19, 41], [9, 95], [31, 10], [10, 19], [35, 31], [64, 49], [34, 74], [51, 62], [80, 41], [72, 81], [90, 91], [10, 61], [29, 91], [57, 20]], r: [[15, 10, 82], [2, 7, 150], [4, 19, 150], [9, 16, 150], [6, 0, 29], [5, 11, 90], [3, 12, 150], [8, 1, 150], [17, 14, 150]], f: [3, 4, 6, 8, 15, 16, 17], m: 8, s: [[5, 13], [13, 19], [14, 12], [7, 8], [1, 16], [9, 10], [2, 18], [11, 2]] },
   { c: [[18, 15], [42, 74], [70, 51], [91, 23], [20, 105], [48, 49], [62, 28], [78, 74], [35, 30], [65, 111], [16, 45], [52, 9], [89, 111], [22, 66], [72, 9], [9, 79], [45, 103], [86, 90], [91, 59]], r: [[4, 10, 69], [7, 18, 150], [9, 8, 150], [6, 13, 75], [0, 16, 150], [1, 11, 150], [3, 17, 150], [2, 14, 54], [15, 12, 114]], f: [2, 6, 7, 8, 10, 14, 15, 16], m: 9, s: [[0, 5], [17, 4], [11, 12], [9, 11], [5, 16], [0, 8], [12, 5], [3, 3], [12, 18]] },
 ];
-
-const MORE = MADE.split('\n');
-
-/** Levels that were made and checked ahead. */
-export const COUNT = FIRST + MORE.length;
-
-/** The first levels are stored whole. The rest are laid out from seed 42 and their number, and come with their shortest
- * solution. There is no last level: after the checked ones they come back mirrored. */
-export function levelOf(any: number): Level {
-  if (any <= FIRST) return at(LEVELS, any - 1);
-  const { from: level, round } = again(any, FIRST, MORE.length);
-  const [attempt = '', moves = ''] = at(MORE, level - FIRST - 1).split(' ');
-  const layout = lay(planOf(level), seedOf(level, parseInt(attempt, 36)));
-  if (!layout) throw new Error(`Knots level ${level} cannot be laid out`);
-  const s = Array.from({ length: moves.length / 2 }, (_, i): Move => [
-    parseInt(moves.charAt(2 * i), 36),
-    parseInt(moves.charAt(2 * i + 1), 36),
-  ]);
-  // Later rounds mirror the board: left to right, top to bottom, both.
-  const c = layout.c.map(([x, y]): Point => [round & 1 ? 100 - x : x, round & 2 ? 120 - y : y]);
-  return { ...layout, c, m: s.length, s };
-}

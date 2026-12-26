@@ -1,5 +1,6 @@
 /** The page and the input. */
 import { Frame, type Rules } from '../../components/frame.ts';
+import { FixedLevels } from '../../levels/supply.ts';
 import { feel } from '../../feel/feel.ts';
 import { arrive, glideFrom, pop, shake } from '../../feel/motion.ts';
 import { sound } from '../../feel/sound.ts';
@@ -450,7 +451,7 @@ function trainyard(frame: () => Frame): Rules {
   return {
     id: 'trainyard',
     title: 'Train yard',
-    levels: LEVELS.length,
+    levels: new FixedLevels(LEVELS),
     lessons: lessons(),
     tools: [
       {
