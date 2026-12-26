@@ -1,7 +1,7 @@
 # Wiki Index
 
 > Content catalog. Read this first to find the pages a task needs.
-> Last updated: 2026-12-26 | Total pages: 15
+> Last updated: 2026-12-26 | Total pages: 16
 
 ## Entities
 - [[liquid-sort]]: the first game, its special rules and how its levels are picked
