@@ -1,5 +1,6 @@
 import { Frame, type Rules } from '../../components/frame.ts';
-import { FixedLevels } from '../../levels/supply.ts';
+import { LevelWorker } from '../../levels/background.ts';
+import { EndlessLevels, type LevelSource } from '../../levels/supply.ts';
 import { piece } from '../../components/piece.ts';
 import { feel } from '../../feel/feel.ts';
 import { arrive, land, pop } from '../../feel/motion.ts';
@@ -9,8 +10,9 @@ import { animatePresses, onTap } from '../../feel/touch.ts';
 import { LIQUIDS } from '../../theme.ts';
 import { at, calmMotion } from '../../lib/util.ts';
 import { climbArt, climber, nest, nestArt } from './art.ts';
+import { generator } from './generate.ts';
 import { LEVELS, type Level } from './levels.ts';
-import { change, changed, levelAt, matching, solverFor } from './rules.ts';
+import { change, changed, common, familiar, matching, solverFor } from './rules.ts';
 import { KEPT, read, type State } from './save.ts';
 import './wordladder.css';
 
@@ -76,8 +78,8 @@ type Box = ReturnType<typeof measure>;
 const half = (box: Box, y: number): number =>
   (box.n * box.pitch) / 2 + box.climbW + 4 + 10 * Math.min(1, Math.max(0, y / box.zoneH));
 
-function wordLadder(frame: () => Frame): Rules {
-  let puzzle = levelAt(1);
+function wordLadder(frame: () => Frame, levels: LevelSource<Level>): Rules {
+  let puzzle = levels.get(1);
   let solver = solverFor(puzzle);
   let rungs: string[] = [puzzle.first];
   let past: string[][] = [];
@@ -479,7 +481,7 @@ function wordLadder(frame: () => Frame): Rules {
   return {
     id: 'wordladder',
     title: 'Word ladder',
-    levels: new FixedLevels(LEVELS),
+    levels,
     lessons: [
       {
         id: 'basics',
@@ -501,8 +503,8 @@ function wordLadder(frame: () => Frame): Rules {
       { id: 'hint', label: 'Hint', icon: 'hint', main: true, act: hint },
     ],
     start: (level, saved) => {
-      puzzle = levelAt(level);
-      solver = solverFor(puzzle);
+      puzzle = levels.get(level);
+      solver = solverFor(puzzle, level > LEVELS.length ? familiar : common);
       const kept = read(saved, puzzle);
       rungs = kept?.rungs ?? [puzzle.first];
       past = kept?.past ?? [];
@@ -555,4 +557,5 @@ function wordLadder(frame: () => Frame): Rules {
   };
 }
 
-void Frame.open(wordLadder);
+const levels = new EndlessLevels(LEVELS, generator, new LevelWorker<Level>('wordladder'));
+void Frame.open((frame) => wordLadder(frame, levels));

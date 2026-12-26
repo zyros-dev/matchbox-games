@@ -1,9 +1,12 @@
 import { LEVELS, type Level } from './levels.ts';
+import { MORE, SKIP } from './plain.ts';
 import { ALSO, COMMON } from './words.ts';
 
 const list = (s: string): string[] => s.trim().split(/\s+/);
-const common = new Set(list(COMMON));
+export const common: ReadonlySet<string> = new Set(list(COMMON));
 const known = new Set([...common, ...list(ALSO)]);
+const skipped = new Set(list(SKIP));
+export const familiar: ReadonlySet<string> = new Set([...[...common].filter((w) => !skipped.has(w)), ...list(MORE)]);
 const swap = (word: string, i: number, letter: string): string => word.slice(0, i) + letter + word.slice(i + 1);
 
 const byPattern = new Map<string, string[]>();
@@ -48,9 +51,10 @@ export interface Solver {
   readonly nextWord: (word: string) => string | null;
 }
 
-export function solverFor(puzzle: Level): Solver {
-  const tables = [distances(puzzle, common), distances(puzzle, known)] as const;
-  const away = (word: string): number => tables[1].get(word) ?? Number.POSITIVE_INFINITY;
+export function solverFor(puzzle: Level, first: ReadonlySet<string> = common): Solver {
+  const all = distances(puzzle, known);
+  const tables = [distances(puzzle, first), distances(puzzle, common), all];
+  const away = (word: string): number => all.get(word) ?? Number.POSITIVE_INFINITY;
   return {
     best: away(puzzle.first),
     away,

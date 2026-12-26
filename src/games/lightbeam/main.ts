@@ -1,5 +1,6 @@
 import { Frame, type Rules } from '../../components/frame.ts';
-import { FixedLevels } from '../../levels/supply.ts';
+import { LevelWorker } from '../../levels/background.ts';
+import { EndlessLevels, type LevelSource } from '../../levels/supply.ts';
 import { piece } from '../../components/piece.ts';
 import { feel } from '../../feel/feel.ts';
 import { arrive, land, pop } from '../../feel/motion.ts';
@@ -9,7 +10,8 @@ import { onTap } from '../../feel/touch.ts';
 import { at, calmMotion } from '../../lib/util.ts';
 import { bar, BEAMS, chainPath, defs, mount, pictures, shell, thing, tray } from './art.ts';
 import { Beam } from './beam.ts';
-import { LEVELS } from './levels.ts';
+import { generator } from './generate.ts';
+import { LEVELS, type Level } from './levels.ts';
 import { nextTurn, parse, solutions, trace, type Board, type Cell, type Trace, type Turns } from './rules.ts';
 import { read } from './save.ts';
 import './lightbeam.css';
@@ -42,7 +44,7 @@ function click(): void {
   tone({ from: 2600, length: 0.05, loud: 0.03, wait: 0.07 });
 }
 
-function lightbeam(frame: () => Frame): Rules {
+function lightbeam(frame: () => Frame, levels: LevelSource<Level>): Rules {
   let board: Board = parse(['^']);
   let found: Turns[] | null = null;
   let turned: number[] = [];
@@ -74,7 +76,7 @@ function lightbeam(frame: () => Frame): Rules {
 
   const win = (): void => {
     const n = past.length;
-    const least = at(LEVELS, frame().level - 1)[0];
+    const least = levels.get(frame().level)[0];
     const turns = `${n} ${n === 1 ? 'turn' : 'turns'}`;
     frame().win(n <= least ? `${turns}, the fewest possible` : `${turns}. It can be done in ${least}.`);
   };
@@ -292,7 +294,7 @@ function lightbeam(frame: () => Frame): Rules {
   return {
     id: 'lightbeam',
     title: 'Light beam',
-    levels: new FixedLevels(LEVELS),
+    levels,
     lessons: [
       lesson('basics', 1, 'Light the crystals', 'Tap a mirror to turn it. Send the light into every crystal.'),
       lesson('rock', 5, 'Rock', 'Rock stops the light.'),
@@ -313,7 +315,7 @@ function lightbeam(frame: () => Frame): Rules {
     ],
     start: (level, saved) => {
       stop();
-      const [, , rows, links] = at(LEVELS, level - 1);
+      const [, , rows, links] = levels.get(level);
       board = parse(rows, links);
       found = null;
       ring = -1;
@@ -350,4 +352,5 @@ function lightbeam(frame: () => Frame): Rules {
   };
 }
 
-void Frame.open(lightbeam);
+const levels = new EndlessLevels(LEVELS, generator, new LevelWorker<Level>('lightbeam'));
+void Frame.open((frame) => lightbeam(frame, levels));
