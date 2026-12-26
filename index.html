@@ -4,6 +4,7 @@
 <meta name="claude:search" content="A collection of 22 calm single-player puzzle games in one place, with a main menu. Pick a game from sorting and logic, words and numbers, cozy, or strategy, and play levels that slowly get harder. The menu is drawn as a tray of old matchbox labels that show progress. Also a mini game arcade or brain teaser collection.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-title" content="Matchbox"><meta name="theme-color" content="#f3a08f">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@500;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f3a08f,#3b1326);--tray:light-dark(#e58573,#52203a);--ink:light-dark(#2a1030,#ffe9d2);--strip:#3a2030;--head:"Lilita One",Impact,sans-serif}
@@ -35,7 +36,7 @@ section>div:first-child{display:flex;justify-content:space-between;align-items:b
 #cont div{padding:10px 16px;align-self:center}
 #cont .name{display:block;text-align:start;border:0;margin:0;padding:2px 0 4px;min-height:0;font-size:30px}
 #cont b{font-weight:700;text-decoration:underline;text-underline-offset:3px}
-#play{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
+#play{position:fixed;inset:0;width:100%;height:100%;border:0;box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:var(--bg)}
 #play[hidden]{display:none}
 body.in{overflow:hidden}body.in main{visibility:hidden}
 @media(prefers-reduced-motion:reduce){.box{transition:none}}
@@ -80,7 +81,7 @@ const art=g=>`<span class="art"><svg viewBox="0 0 100 90" aria-hidden="true">${g
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
 const saved=id=>read(id==='liquid'?'liquid-sort':'arcade-'+id)||mem[id]?.save||null;
 // How many levels each finished game has (0 = endless). A game missing here shows as not ready.
-const LEVELS=/*LEVELS*/{liquid:0}/*END*/;
+const LEVELS=/*LEVELS*/{liquid:0,numbermerge:60}/*END*/;
 function progress(id){const s=saved(id);if(!s)return null;
   if(id==='liquid')return{level:s.level,won:s.max-1,of:0};
   return{level:s.level|0,won:Array.isArray(s.won)?s.won.length:0,of:LEVELS[id]||mem[id]?.levels||0}}
@@ -103,6 +104,10 @@ addEventListener('message',e=>{const f=$('play'),d=e.data;if(e.source!==f.conten
   if(d.arcade==='home')location.hash='';
   if(d.arcade==='progress'&&ALL.some(g=>g[0]===d.id))mem[d.id]={levels:+d.levels||0,save:d.save};
   if(d.arcade==='hello')f.contentWindow.postMessage({arcade:'load',save:saved(d.id)},'*')});
+// match the strips around the notch and home bar to the open game
+$('play').onload=e=>{try{e.target.style.background=e.target.contentWindow.getComputedStyle(e.target.contentDocument.body).backgroundColor}catch{}};
 route();
+// offline copy, only on its own site
+if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').then(()=>caches.open('matchbox')).then(c=>c.addAll(['./','kit.js','kit.css','manifest.webmanifest','icon-192.png',...Object.keys(LEVELS).map(i=>`games/${i}.html`)])).catch(()=>{});
 }
 </script></body></html>
