@@ -1,0 +1,311 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Odd one out</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="../kit.css">
+<style>
+/* A gallery with crimson walls, a duck-egg specimen cabinet, brass fittings and white labels. Light falls from the top left. */
+:root{--bg:#b5363c;--panel:#571425;--ink:#fff4ea;--accent:#f4bf45;--accent-ink:#331021;--font:"Zilla Slab",Rockwell,"Roboto Slab",Georgia,serif;
+--egg:#93cbbf;--egg-light:#bfe4da;--egg-dark:#5b978f;--hollow:#23484a;--label:#f7faf3;--print:#331021;--brass:#e2a93a;--brass-dark:#96631c}
+#stage{container-type:size}
+.room{height:100%;display:flex;flex-direction:column;gap:8px}
+.top{flex:1 1 0;min-height:0;display:flex;justify-content:center;align-items:flex-end;margin-bottom:-8px;overflow:hidden}
+.top svg{height:100%;max-height:200px;width:100%;max-width:300px;display:block}
+.cabinet{flex:0 1 auto;display:flex;flex-direction:column;background:var(--egg);border-radius:6px 6px 3px 3px;box-shadow:inset 3px 0 var(--egg-light),inset -4px -4px var(--egg-dark),0 5px 0 #7d1f2b}
+.sign{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px;padding:4px 12px;margin:0 -2px;background:var(--egg-light);border-bottom:4px solid var(--egg-dark);border-radius:6px 6px 0 0;color:var(--print);font-weight:700;font-size:18px;line-height:1.1}
+.lamps{display:flex;flex:none}
+.lamps svg{width:22px;height:26px;stroke:var(--print);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;fill:none}
+.lamps .shade{fill:var(--panel)}.lamps .glow{fill:none;stroke:none}.lamps .lit .glow{fill:#ffc21f}.lamps svg:not(.lit){opacity:.45}
+.drawers{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:var(--row,64px);gap:6px;padding:9px 11px 12px}
+.drawer{position:relative;display:flex;align-items:center;gap:7px;padding:6px 8px 6px 7px;border-radius:4px;background:#a5d6ca;color:var(--print);box-shadow:inset 2px 2px var(--egg-light),inset -2px -3px var(--egg-dark),0 0 0 2px var(--hollow);transition:transform .12s}
+.drawer:active{transform:scale(.97)}
+.five .drawer:last-child,.names .drawer{grid-column:1/-1}
+.label{flex:1;align-self:stretch;display:grid;place-items:center;background:var(--label);border:3px solid var(--brass);border-right-color:var(--brass-dark);border-bottom-color:var(--brass-dark);border-radius:3px;font-weight:700;font-size:var(--fs,20px);line-height:1;text-align:center;overflow:hidden;padding:0 3px}
+.knob{flex:none;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#ffe7a3 0 22%,var(--brass) 26% 68%,var(--brass-dark) 72%);box-shadow:1px 3px 0 var(--egg-dark)}
+.drawer.no{background:#7fb3a9;box-shadow:inset 2px 2px #6da197,0 0 0 2px var(--hollow);cursor:default}
+.drawer.no .label{background:#cfded6;color:#4a4350;text-decoration:line-through;text-decoration-thickness:2px;border-color:#9c8a55}
+.drawer.no:active{transform:none}
+.drawer.rattle{animation:rattle .32s}
+@keyframes rattle{20%{transform:translateX(-5px)}45%{transform:translateX(5px)}70%{transform:translateX(-3px)}}
+.found .drawer{cursor:default}.found .drawer:active{transform:none}
+.found .drawer.no .label{text-decoration:none;color:var(--print);background:var(--label)}
+.drawer.gone{background:var(--hollow);box-shadow:inset 3px 5px #12292c,0 0 0 2px var(--hollow)}
+.drawer.gone .label,.drawer.gone .knob{visibility:hidden}
+.drawer.named{background:var(--accent)}
+.card{flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:10px;align-items:center;text-align:center;background:var(--label);color:var(--print);border-radius:3px;padding:8px 14px;box-shadow:0 4px 0 #7d1f2b;overflow:auto;animation:card .28s ease-out}
+.card p{margin:0;font-weight:600;font-size:19px;line-height:1.25;max-width:30em;text-wrap:pretty}
+.card button{flex:none;min-height:44px;padding:0 24px;border-radius:5px;background:var(--panel);color:var(--ink);font-weight:700;font-size:18px}
+.card button:focus-visible{outline-color:var(--panel)}
+@keyframes card{from{transform:translateY(14px);opacity:0}}
+.case{flex:none;position:relative;display:flex;gap:6px;align-items:flex-end;justify-content:center;height:58px;padding:0 8px 12px;background:#d2676a;border:3px solid var(--panel);border-bottom:10px solid var(--panel);border-radius:6px 6px 3px 3px;color:var(--ink)}
+.case::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,#fff4 0 9%,#fff0 9% 14%,#fff3 14% 18%,#fff0 18%)}
+.tag{background:var(--label);color:var(--print);font-weight:700;font-size:15px;line-height:26px;padding:0 6px;border-radius:2px;box-shadow:0 5px 0 var(--brass);white-space:nowrap}
+.spot{flex:0 1 44px;height:5px;margin-bottom:-5px;border-radius:2px;background:#8d2a35}
+.names~.case,.done .case{background:#f0c9a0}
+.note{align-self:center;margin:0;font-size:15px;font-weight:600}
+.fly{position:fixed;z-index:40;margin:0;pointer-events:none}
+@container (max-width:340px){.tag{font-size:13px;padding:0 4px}.case{gap:4px;padding-inline:4px}}
+@container (max-height:350px){.room{gap:6px}.sign{min-height:32px;font-size:17px}.case{height:46px;padding-bottom:7px;border-bottom-width:6px}.card{padding:6px 10px;gap:6px}.card p{font-size:16px;line-height:1.2}.drawers{gap:5px;padding:7px 9px 10px}}
+@container (min-aspect-ratio:5/4) and (min-width:440px){
+.room{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1.35fr) minmax(0,1fr);gap:10px 16px;align-content:stretch}
+.cabinet{grid-column:1;grid-row:1/3;align-self:end}.top,.card{grid-column:2;grid-row:1;margin:0}.case{grid-column:2;grid-row:2;height:auto;min-height:64px;flex-wrap:wrap;row-gap:10px;padding-top:9px}
+.top svg{max-height:240px;max-width:320px}}
+</style></head>
+<body><script src="../kit.js"></script><script>{
+/* Each level is a room: three or four cabinets, then a naming question about the pieces taken out of them.
+   Cabinet: [difficulty, odd word, 'words that belong', clue for the hint, explanation]
+   Difficulty: 1 different subject, 2 neighbouring subject, 3 you must find the exact property, 4 the property is in the spelling or the sound.
+   Average difficulty per room climbs from 1 to 4, and rooms go from 4 to 6 labels.
+   names: the right title first, then [wrong title, reason it fails]. */
+const ROOMS=[
+{names:['Fruit',['Vegetables','All three are sweet fruit.'],['Things to drink','You eat all three.']],cabs:[
+ [1,'Banana','Dog,Cat,Horse','Three of these are alive and have four legs.','Dogs, cats and horses are animals. A banana is a fruit.'],
+ [1,'Apple','Hammer,Saw,Drill','Three of these are kept in a toolbox.','You can build a shed with a hammer, a saw and a drill. The apple is for lunch.'],
+ [1,'Pear','Red,Blue,Green','Three of these are paint colours.','Red, blue and green are colours. A pear is a fruit, though many are green.']]},
+{names:['Ways to travel',['Things with wheels','A boat has no wheels.'],['Things that fly','None of these leaves the ground.']],cabs:[
+ [1,'Bus','Piano,Violin,Flute','Three of these make music.','Piano, violin and flute are instruments. A bus only has a horn.'],
+ [1,'Train','Rose,Tulip,Daisy','Three of these grow in a garden.','Roses, tulips and daisies are flowers. The train needs a track.'],
+ [1,'Boat','Shirt,Hat,Sock','Three of these are in a wardrobe.','You wear a shirt, a hat and a sock. You sit in a boat.']]},
+{names:['Birds',['Birds that can fly','Penguins cannot fly.'],['Fish','All three have feathers.']],cabs:[
+ [1,'Owl','Table,Chair,Bed','Three of these are furniture.','Tables, chairs and beds are furniture. An owl might perch on any of them.'],
+ [1,'Penguin','Soup,Bread,Cheese','Three of these could be lunch.','Soup, bread and cheese are food. The penguin would rather have fish.'],
+ [1,'Robin','Sun,Moon,Star','Look up for three of these.','The sun, the moon and stars are out in space. A robin stays much lower.']]},
+{names:['Found in a kitchen',['Cutlery','Only the fork is cutlery.'],['Things you plug in','Forks and plates have no plug.']],cabs:[
+ [1,'Kettle','Shark,Salmon,Cod','Three of these live in the sea.','Sharks, salmon and cod are all fish. The kettle holds water but nothing swims in it.'],
+ [1,'Fork','Rain,Snow,Hail','Three of these fall from clouds.','Rain, snow and hail are weather.'],
+ [1,'Oven','Oak,Pine,Willow','Three of these have roots.','Oak, pine and willow are trees.'],
+ [1,'Plate','Knee,Elbow,Wrist','Three of these bend.','Knees, elbows and wrists are joints in your body. A plate that bends is broken.']]},
+{names:['Planets',['Planets near the Sun','Saturn and Neptune are far away.'],['Moons','Each of these goes round the Sun.']],cabs:[
+ [1,'Mars','January,April,June','Three of these are on a calendar.','January, April and June are months. Mars looks a lot like March, but it is a planet.'],
+ [1,'Saturn','Monday,Friday,Sunday','Three of these come round every week.','The day is Saturday. Saturn is the planet it was named after.'],
+ [1,'Venus','Football,Golf,Tennis','Three of these need a ball.','Football, golf and tennis are ball games.'],
+ [1,'Neptune','Lake,River,Pond','Three of these could be on a map of the countryside.','Lakes, rivers and ponds are bodies of water. Neptune was a sea god, and now it is a planet.']]},
+{names:['Orange things',['Living things','A basketball was never alive.'],['Things with stripes','Only the tiger has stripes.']],cabs:[
+ [2,'Carrot','Apple,Plum,Cherry,Peach','Think about where each one is picked.','Apples, plums, cherries and peaches grow on trees. Carrots are roots.'],
+ [2,'Goldfish','Cat,Dog,Rabbit,Hamster','Which of these pets could you stroke?','The other pets are furry mammals. A goldfish has scales and gills.'],
+ [2,'Tiger','Elephant,Giraffe,Zebra,Lion','Think about where they live in the wild.','You can meet the other animals in the wild in Africa. Wild tigers live only in Asia.'],
+ [2,'Basketball','Racket,Bat,Golf club,Hockey stick','Think about what each one does in a game.','A racket, a bat, a club and a stick are for hitting. The basketball is what you throw.']]},
+{names:['Things with a shell',['Things that crawl','Eggs and walnuts stay where they are.'],['Things that lay eggs','A walnut lays nothing.']],cabs:[
+ [2,'Egg','Milk,Butter,Cheese,Yoghurt','Which animal does each one come from?','Milk, butter, cheese and yoghurt are dairy. Eggs share the shelf in the shop, but they come from hens.'],
+ [2,'Snail','Ant,Bee,Beetle,Wasp','Count the legs.','Ants, bees, beetles and wasps are insects with six legs. A snail gets by on one foot.'],
+ [2,'Walnut','Raisin,Prune,Fig,Date','Think of a packet of dried food.','Raisins, prunes, figs and dates are sweet dried fruit. A walnut is a nut.'],
+ [2,'Tortoise','Frog,Toad,Newt,Salamander','Most of these begin life as tadpoles.','Frogs, toads, newts and salamanders are amphibians. A tortoise is a reptile and hatches on land.']]},
+{names:['Things with teeth',['Things that cut','A comb and a zip do not cut.'],['Found in a bathroom','A shark needs a bigger bath.']],cabs:[
+ [2,'Shark','Dolphin,Whale,Seal,Otter','Which of these must come up for air?','Dolphins, whales, seals and otters are mammals and breathe air. A shark is a fish.'],
+ [2,'Comb','Soap,Shampoo,Toothpaste,Shaving foam','Which one would you never run out of?','The others get used up as you wash. One comb can last for years.'],
+ [2,'Saw','Nail,Screw,Bolt,Staple','What does each one do to two pieces of wood?','Nails, screws, bolts and staples hold things together. A saw takes them apart.'],
+ [2,'Zip','Cotton,Wool,Silk,Linen','Four of these could be a whole shirt.','Cotton, wool, silk and linen are fabrics. A zip gets sewn into them.']]},
+{names:['Things with a string',['Musical instruments','Only the harp is played in a band.'],['Things that fly','A harp stays on the floor.']],cabs:[
+ [2,'Harp','Trumpet,Flute,Trombone,Clarinet','Think about how you play each one.','You blow into a trumpet, a flute, a trombone and a clarinet. You pluck a harp.'],
+ [2,'Kite','Plane,Helicopter,Hang-glider,Hot-air balloon','Where are you while it is in the air?','The others carry people into the sky. You fly a kite from the ground.'],
+ [2,'Bow','Sword,Dagger,Spear,Axe','Which one has no sharp edge?','Swords, daggers, spears and axes have blades. A bow needs an arrow to do any harm.'],
+ [2,'Yo-yo','Chess,Dominoes,Bingo,Snap','Can you win it?','Chess, dominoes, bingo and snap are games with a winner. A yo-yo is a toy you play with alone.']]},
+{names:['Things that melt',['Things made of ice','Candles are made of wax.'],['Things you light','Only the candle has a wick.']],cabs:[
+ [2,'Candle','Light bulb,Television,Toaster,Fridge','What happens to each one in a power cut?','The others stop in a power cut, which is when you go looking for a candle.'],
+ [2,'Snowman','Postman,Fireman,Milkman,Fisherman','Four of these get paid.','A postman, a fireman, a milkman and a fisherman have jobs. A snowman stands about in the garden.'],
+ [2,'Chocolate','Crisps,Olives,Pretzels,Salted peanuts','Think about the taste.','The others are salty snacks. Chocolate is sweet.'],
+ [2,'Iceberg','Cliff,Beach,Island,Dune','What is each one made of?','Cliffs, beaches, islands and dunes are rock or sand. An iceberg is frozen water and drifts about.']]},
+{names:['Things with a key',['Things that play music','Only the piano plays music.'],['Things made of metal','A map is paper.']],cabs:[
+ [2,'Piano','Violin,Guitar,Cello,Banjo','Look for a neck.','All of these have strings. The violin, guitar, cello and banjo also have a neck that you hold.'],
+ [2,'Map','Clock,Ruler,Scales,Thermometer','What do four of these tell you?','A clock, a ruler, scales and a thermometer measure things. A map is a drawing of a place.'],
+ [2,'Typewriter','Pencil,Crayon,Chalk,Fountain pen','How do you hold each one?','You write by hand with a pencil, crayon, chalk or fountain pen. A typewriter hits the paper for you.'],
+ [2,'Padlock','Necklace,Bracelet,Ring,Earring','Where would you wear it?','Necklaces, bracelets, rings and earrings are jewellery. A padlock guards the box they are in.']]},
+{names:['Chess pieces',['Playing cards','A pack of cards has no castle.'],['Royal family','Bishops and pawns are not royal.']],cabs:[
+ [2,'Queen','Duke,Prince,Earl,Baron','Four of these would be called "sir" or "lord".','Dukes, princes, earls and barons are men with titles. A queen is a woman, and she outranks them.'],
+ [2,'Castle','Church,Temple,Mosque,Synagogue','Why do people visit each building?','People worship in churches, temples, mosques and synagogues. Castles were built for defence.'],
+ [2,'Bishop','Nurse,Surgeon,Dentist,Pharmacist','Where do four of these people train?','A nurse, a surgeon, a dentist and a pharmacist work in medicine. A bishop works for the church.'],
+ [2,'Pawn','Crab,Lobster,Shrimp,Crayfish','Read each label slowly.','Crabs, lobsters, shrimps and crayfish are shellfish. A prawn would fit, but this label has no R in it.']]},
+{names:['Card suits',['Also garden tools','Only the spade digs a garden.'],['Things made of metal','A heart is made of muscle.']],cabs:[
+ [2,'Spade','Ladle,Whisk,Spatula,Teaspoon','Which room would you find each one in?','A ladle, a whisk, a spatula and a teaspoon are kitchen tools. A spade is for the garden.'],
+ [2,'Heart','Skull,Rib,Kneecap,Collarbone','What would be left in a skeleton?','The skull, ribs, kneecap and collarbone are bones. The heart is a muscle.'],
+ [2,'Diamond','Gold,Silver,Copper,Iron','Which one could you not melt into a coin?','Gold, silver, copper and iron are metals. A diamond is a crystal of carbon.'],
+ [3,'Club','Bow,Catapult,Crossbow,Blowpipe','How far away is the target?','A bow, a catapult, a crossbow and a blowpipe shoot things a long way. A club only works close up.']]},
+{names:['Also birds',['Also countries','Only Turkey is a country.'],['Also ways to eat','Only swallow is a way to eat.']],cabs:[
+ [2,'Crane','Bus,Tram,Taxi,Coach','Who rides in it?','Buses, trams, taxis and coaches carry passengers. A crane lifts heavy loads.'],
+ [3,'Turkey','Peru,Chile,Brazil,Bolivia','Find each one on a globe.','Peru, Chile, Brazil and Bolivia are in South America. Turkey lies between Europe and Asia.'],
+ [2,'Swift','Slow,Sluggish,Leisurely,Unhurried','Think about speed.','Slow, sluggish, leisurely and unhurried describe someone taking their time. Swift means fast.'],
+ [3,'Swallow','Bite,Chew,Gnaw,Nibble','Which part of you does the work?','You bite, chew, gnaw and nibble with your teeth. You swallow with your throat.']]},
+{names:['Animals hide inside them',['Insects hide inside them','"Howl" has an owl in it.'],['Numbers hide inside them','There is no number in "grape".']],cabs:[
+ [2,'Giant','Dwarf,Gnome,Imp,Pixie','Compare their shoe sizes.','Dwarfs, gnomes, imps and pixies are small. A giant could lose them all in one pocket.'],
+ [3,'Grape','Orange,Lemon,Lime,Grapefruit','Four of these have a thick peel.','Oranges, lemons, limes and grapefruit are citrus fruit. Grapes grow on vines and share only a name with grapefruit.'],
+ [3,'Howl','Whisper,Murmur,Mutter,Mumble','Which one would wake the neighbours?','You whisper, murmur, mutter and mumble in a low voice. A howl carries for miles.'],
+ [2,'Pirate','Sheriff,Detective,Constable,Judge','Whose side are they on?','A sheriff, a detective, a constable and a judge work for the law. A pirate breaks it.']]},
+{names:['Also parts of the body',['Also in a workshop','A calf has no place in a workshop.'],['Also farm animals','Only the calf is a farm animal.']],cabs:[
+ [3,'Palm','Oak,Beech,Elm,Maple','Picture each tree in winter.','Oaks, beeches, elms and maples drop their leaves in autumn. A palm stays green all year.'],
+ [3,'Calf','Bull,Ram,Stallion,Boar','How old is each animal?','A bull, a ram, a stallion and a boar are grown males. A calf is a baby.'],
+ [2,'Chest','Sofa,Stool,Bench,Armchair','Think about what you do with each one.','Sofas, stools, benches and armchairs are for sitting on. A chest is for storing things.'],
+ [3,'Nail','Glue,Paste,Cement,Sticky tape','All of these join things. How?','Glue, paste, cement and tape join things by sticking. A nail goes right through.']]},
+{names:['Also computer words',['Also good to eat','Nobody eats a window.'],['Also paper things','A mouse is not made of paper.']],cabs:[
+ [3,'Mouse','Cat,Fox,Wolf,Stoat','Who is the hunter?','Cats, foxes, wolves and stoats hunt other animals. The mouse is often what they catch.'],
+ [2,'Cookie','Bagel,Baguette,Naan,Ciabatta','Which one would make a poor sandwich?','Bagels, baguettes, naan and ciabatta are breads. A cookie is a sweet biscuit.'],
+ [3,'Window','Door,Gate,Turnstile,Drawbridge','How would you use each one to get in?','You walk in through a door, a gate, a turnstile or over a drawbridge. Climbing in at the window looks suspicious.'],
+ [3,'Tablet','Envelope,Newspaper,Postcard,Notebook','What is each one made from?','Envelopes, newspapers, postcards and notebooks are paper. A tablet is stone in a museum and glass in a phone shop.']]},
+{names:['Also parts of a tree',['Also parts of an elephant','Elephants have no branches.'],['Also parts of a dog','Only the bark comes from a dog.']],cabs:[
+ [3,'Trunk','Tusk,Antler,Horn,Fang','Which one is soft?','Tusks, antlers, horns and fangs are hard and pointed. A trunk is a soft, bendy nose.'],
+ [2,'Bark','Purr,Meow,Hiss,Yowl','Whose voice is it?','Cats purr, meow, hiss and yowl. Dogs bark.'],
+ [3,'Branch','Manager,Cashier,Clerk,Accountant','All of these belong to a bank. Which ones go home at night?','The manager, cashier, clerk and accountant are people at a bank. The branch is the building they work in.'],
+ [3,'Root','Filling,Brace,Denture,Veneer','Which one did you grow yourself?','Fillings, braces, dentures and veneers are fitted by a dentist. The root is part of the tooth.']]},
+{names:['Also units of measurement',['Also units of length','A stone and a pound measure weight.'],['Also kinds of money','You cannot pay with a yard.']],cabs:[
+ [3,'Foot','Shoulder,Elbow,Wrist,Thumb','Follow one limb from end to end.','The shoulder, elbow, wrist and thumb are all on your arm. The foot is at the end of your leg.'],
+ [3,'Stone','Concrete,Brick,Glass,Plastic','Which one can you simply dig up?','Concrete, brick, glass and plastic are made in factories. Stone comes ready made from the ground.'],
+ [3,'Pound','Stroke,Pat,Tickle,Caress','Imagine doing each one to a cat.','To stroke, pat, tickle or caress is to touch gently. To pound is to hit hard, over and over.'],
+ [3,'Yard','Attic,Cellar,Kitchen,Hallway','Where would you get rained on?','The attic, cellar, kitchen and hallway are inside the house. The yard is outside.']]},
+{names:['Also parts of a ship',['Also card games','Only bridge is a card game.'],['Also ways to grab','You cannot grab with a stern.']],cabs:[
+ [3,'Stern','Kind,Gentle,Lenient,Easygoing','Which of these teachers would you fear?','Kind, gentle, lenient and easygoing people let you off lightly. Stern people do not.'],
+ [3,'Deck','Shuffle,Deal,Cut,Bluff','All of these belong to a card game. Which are actions?','You shuffle, deal, cut and bluff during a card game. The deck is the cards themselves.'],
+ [3,'Bridge','Tunnel,Cellar,Mine,Well','Up or down?','Tunnels, cellars, mines and wells are dug into the ground. A bridge is built above it.'],
+ [3,'Hold','Drop,Release,Let go,Fling','Where does the thing in your hand end up?','After you drop, release, fling or let go of something, your hand is empty. If you hold it, you still have it.']]},
+{names:['Can go before "ball"',['Can go before "man"','There is no word "eyeman".'],['Can go before "flake"','Only "snowflake" is a word.']],cabs:[
+ [3,'Snow','Fog,Mist,Haze,Cloud','Which one lands on the ground?','Fog, mist, haze and cloud hang in the air. Snow falls and settles.'],
+ [3,'Eye','Lip,Tongue,Tooth,Gum','Open wide.','Lips, tongue, teeth and gums are parts of the mouth. The eyes are higher up.'],
+ [3,'Fire','Tornado,Blizzard,Hurricane,Thunderstorm','Which one would a weather forecast leave out?','Tornadoes, blizzards, hurricanes and thunderstorms are kinds of storm. A fire can start on a sunny day.'],
+ [3,'Basket','Bucket,Bowl,Jug,Vase','Try filling each one from a tap.','A bucket, a bowl, a jug and a vase hold water. A basket leaks through every gap.']]},
+{names:['Numbers hide inside them',['Animals hide inside them','There is no animal in "stone".'],['Things you can measure','"Often" cannot be measured.']],cabs:[
+ [3,'Stone','Feather,Petal,Leaf,Snowflake','Drop each one from a window.','A feather, a petal, a leaf and a snowflake drift down slowly. A stone drops.'],
+ [3,'Often','Never,Rarely,Seldom,Infrequently','How many times a year?','Never, rarely, seldom and infrequently mean hardly at all. Often means many times.'],
+ [3,'Weight','Height,Length,Width,Depth','Which one needs different equipment?','You can find height, length, width and depth with a tape measure. For weight you need scales.'],
+ [3,'Network','Homework,Housework,Paperwork,Fieldwork','Which one could you not put off until tomorrow?','Homework, housework, paperwork and fieldwork are jobs that someone has to do. A network is a set of connections.']]},
+{names:['Sound like letters',['Sound like numbers','None of these sounds like a number.'],['Living things','The sea itself is not alive.']],cabs:[
+ [3,'Pea','Potato,Carrot,Onion,Beetroot','Would you need a spade?','You dig potatoes, carrots, onions and beetroot out of the soil. Peas hang in pods.'],
+ [3,'Bee','Spider,Scorpion,Tick,Mite','Count their legs.','Spiders, scorpions, ticks and mites are arachnids with eight legs. A bee is an insect and has six.'],
+ [3,'Eye','Nose,Mouth,Chin,Forehead','Count them in a mirror.','You have one nose, one mouth, one chin and one forehead. You have two eyes.'],
+ [3,'Sea','Pond,Stream,Brook,Reservoir','Imagine taking a sip.','Ponds, streams, brooks and reservoirs hold fresh water. The sea is salty.']]},
+{names:['Can go after "butter"',['Can go after "tea"','"Teanut" is not a word.'],['Can go after "house"','"Housenut" is not a word.']],cabs:[
+ [3,'Fly','Creep,Crawl,Walk,Hop,March','What are you touching as you go?','You creep, crawl, walk, hop and march along the ground. You leave it to fly.'],
+ [3,'Cup','Saucer,Plate,Tray,Coaster,Place mat','Which one would not slide under a door?','Saucers, plates, trays, coasters and place mats are flat. A cup is tall and hollow.'],
+ [3,'Milk','Flour,Sugar,Salt,Pepper,Cinnamon','Spill each one and see how you clean it up.','Flour, sugar, salt, pepper and cinnamon are dry. Milk is a liquid.'],
+ [3,'Nut','Sprint,Dash,Race,Gallop,Bolt','Bolt has a second meaning here.','To sprint, dash, race, gallop or bolt is to move fast. Nut pairs with the other kind of bolt.']]},
+{names:['Also colours',['Also flowers','Salmon and cream are not flowers.'],['Also shades of green','Only olive is a green.']],cabs:[
+ [4,'Olive','Hannah,Bob,Eve,Anna,Otto','Spell each name from the end.','Hannah, Bob, Eve, Anna and Otto are spelled the same in both directions. Olive becomes "evilo".'],
+ [3,'Rose','Fell,Sank,Dropped,Tumbled,Plunged','Ignore the flower.','Fell, sank, dropped, tumbled and plunged all mean went down. Rose means went up.'],
+ [3,'Salmon','Crab,Lobster,Squid,Oyster,Jellyfish','Which one has a skeleton inside it?','Crabs, lobsters, squid, oysters and jellyfish have no backbone. A salmon has one, as you find out when you eat it.'],
+ [4,'Cream','Scarf,Cabin,Vanish,Busy,Strain','Look for traffic inside the words.','There is a car in scarf, a cab in cabin, a van in vanish, a bus in busy and a train in strain. Cream has no vehicle in it.']]},
+{names:['Can go before "light"',['Can go before "stick"','Only "candlestick" is a word.'],['Can go before "time"','There is no word "candletime".']],cabs:[
+ [4,'Moon','Noon,Level,Radar,Kayak','Read each word from right to left.','Noon, level, radar and kayak read the same backwards. Moon turns into "noom".'],
+ [4,'Day','Fly,Dry,Myth,Crypt','Look for A, E, I, O and U.','Fly, dry, myth and crypt manage without A, E, I, O or U. Day has an A.'],
+ [4,'Flood','Food,Mood,Boot,Spoon','Say them out loud.','Food, mood, boot and spoon share a long "oo" sound. Flood rhymes with mud.'],
+ [4,'Candle','Farmer,Machine,Tulip,Pearl','Something you can point to on yourself is inside four of the words.','There is an arm in farmer, a chin in machine, a lip in tulip and an ear in pearl. Candle has no part of the body in it.']]},
+{names:['Make a new word with S in front',['Make a new word without the first letter','"Mile" would become "ile".'],['Also parts of the body','Only the nail is on your body.']],cabs:[
+ [4,'Park','Hare,Flour,Pear,Knight,Sail','Close your eyes and have someone read them to you.','Hare, flour, pear, knight and sail sound like hair, flower, pair, night and sale. Park has no twin.'],
+ [4,'Nail','Tear,Lead,Wind,Bow,Row','Is there a second way to say it?','Tear, lead, wind, bow and row can each be said two ways, with two meanings. Nail is always said the same way.'],
+ [4,'Care','Cage,Bead,Badge,Facade,Cabbage','Could you play the letters on a piano?','The musical notes run from A to G, and five of these words use only those letters. The R in care is not a note.'],
+ [4,'Mile','Mix,Dim,Mild,Civil,Vivid','Count the way the Romans did.','Mix, dim, mild, civil and vivid use only I, V, X, L, C, D and M, which are Roman numerals. The E in mile is not one.']]},
+{names:['Make a new word backwards',['Read the same backwards','"Keep" backwards is "peek".'],['Rhyme with a number','Nothing here rhymes with a number.']],cabs:[
+ [4,'Keep','Knife,Gnome,Wrap,Honest,Psalm','Say each one and listen to how it starts.','The first letter of knife, gnome, wrap, honest and psalm is silent. You can hear the K in keep.'],
+ [4,'Tip','Cut,Hit,Shut,Cast,Burst','Say what you did yesterday.','Today you cut, hit, shut, cast or burst it, and yesterday you did too, in the same words. Tip changes to tipped.'],
+ [4,'Room','Man,Child,Mouse,Tooth,Ox','Now try more than one of each.','The plurals are men, children, mice, teeth and oxen. Rooms just takes an S.'],
+ [4,'Smart','Steam,Drum,Begin,Whale,Support','Look inside for something to drink.','There is tea in steam, rum in drum, gin in begin, ale in whale and port in support. Smart is dry.']]},
+{names:['Parts of the body hide inside them',['Animals hide inside them','There is no animal in "whip".'],['Drinks hide inside them','There is no drink in "charm".']],cabs:[
+ [4,'Slipper','Coffee,Balloon,Address,Success,Committee','Count the double letters.','Coffee, balloon, address, success and committee each have at least two double letters. Slipper has one.'],
+ [4,'Learn','Least,Steal,Slate,Tales,Stale','Shuffle the letters of one word.','Least, steal, slate, tales and stale are made from the same five letters. Learn has an R and an N.'],
+ [4,'Charm','Chef,Parachute,Brochure,Moustache,Machine','Listen to the CH.','Chef, parachute, brochure, moustache and machine came from French, and their CH says "sh". Charm has the English "ch".'],
+ [4,'Whip','Whale,Whine,Which,Whether,Where','Take the H out and listen.','These sound like wail, wine, witch, weather and wear. Whip has no such partner.']]},
+{names:['On show in a museum',['Dug out of the ground','Portraits hang on a wall.'],['Parts of the body hide inside them','There is no body part in "mummy".']],cabs:[
+ [4,'Mummy','Mayor,Marble,Octopus,Novel,Decide','Check the first three letters against a calendar.','May, Mar, Oct, Nov and Dec begin these words, and all are months. Mum is not.'],
+ [4,'Statue','Smother,Taunt,Season,Grand,Unclear','There is a family party inside the words.','You can find a mother, an aunt, a son, a gran and an uncle in the others. Nobody is related to the statue.'],
+ [4,'Portrait','Typewriter,Pottery,Quiet,Pretty,Tower','Find the letters on a keyboard.','You can type the others using only the top row of letters. Portrait needs the A from the row below.'],
+ [4,'Fossil','Almost,Begin,Ghost,Abhor,First','Go through each word one letter at a time and think of the alphabet.','The letters of almost, begin, ghost, abhor and first are already in alphabetical order. Fossil goes back to I after S.']]}
+];
+
+/* One curio stands on the cabinet in each room. Drawn on 160x110, feet at the bottom. */
+const LINE='stroke="#331021" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+const CURIOS=[
+/* ammonite on a stand */`<path d="M52 110h56l-8-12H60z" fill="#6b2a35" ${LINE}/><circle cx="80" cy="57" r="42" fill="#e8b06a" ${LINE}/><path d="M80 99a42 42 0 0042-42 42 42 0 00-8-25c4 34-10 54-34 67z" fill="#c4823f"/><path d="M122 57c0 26-20 38-41 36-20-2-32-16-31-34 1-17 14-27 29-26 14 1 23 11 22 24-1 11-9 18-19 17-9-1-14-7-13-15 1-6 6-10 11-9" fill="none" ${LINE}/><path d="M80 16v17M56 23l8 14M40 43l14 7M39 66l13-3M50 87l9-11M76 98l2-16M102 93l-6-15M118 74l-15-8M118 40l-16 9M103 22l-9 14" fill="none" ${LINE}/>`,
+/* painted urn */`<path d="M58 28c-26-6-28 26-10 34M102 28c26-6 28 26 10 34" fill="none" stroke="#331021" stroke-width="9" stroke-linecap="round"/><path d="M58 28c-26-6-28 26-10 34M102 28c26-6 28 26 10 34" fill="none" stroke="#e98b4a" stroke-width="4" stroke-linecap="round"/><path d="M60 8h40l-4 18c32 18 28 54-4 74v10H68v-10C36 80 32 44 64 26z" fill="#e98b4a" ${LINE}/><path d="M96 26c32 18 28 54-4 74v8h-8c22-30 26-52 12-82z" fill="#c05f2c"/><path d="M43 54h74M45 74h70" ${LINE}/><path d="M47 68l8-8 8 8 8-8 9 8 9-8 8 8 8-8 8 8" fill="none" ${LINE}/><path d="M56 8h48" ${LINE} stroke-width="6"/>`,
+/* butterfly in a bell jar */`<path d="M36 100V52a44 44 0 0188 0v48z" fill="#e6f5f4"/><path d="M78 56C66 26 42 34 46 52c2 10 14 12 32 8-20 0-24 24-10 26 8 0 10-10 12-24 2 14 4 24 12 24 14-2 10-26-10-26 18 4 30 2 32-8 4-18-20-26-36 4z" fill="#2f7fc1" ${LINE}/><circle cx="60" cy="48" r="4.500" fill="#ffd34f"/><circle cx="102" cy="48" r="4.500" fill="#ffd34f"/><path d="M80 50v26M80 50l-7-12M80 50l7-12" fill="none" ${LINE} stroke-width="4"/><path d="M36 100V52a44 44 0 0188 0v48z" fill="none" ${LINE}/><path d="M46 60c0-16 6-28 18-34" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M26 98h108v12H26z" fill="#6b2a35" ${LINE}/><circle cx="80" cy="5" r="4" fill="#e2a93a" ${LINE}/>`,
+/* dinosaur skull */`<path d="M72 110h24l-6-26H78z" fill="#6b2a35" ${LINE}/><path d="M22 52c4-10 22-14 38-16 8-18 42-24 60-8 14 12 14 34 2 42l-20 4-8 10-60-2c-8 0-10-8-4-12l22-2-26-4c-6-2-6-8-4-12z" fill="#f3e6c4" ${LINE}/><path d="M122 70c12-8 12-30-2-42 4 18 0 32-14 38l-12 18 8-10z" fill="#cdb584"/><circle cx="88" cy="42" r="9" fill="#331021"/><path d="M110 40l8 12-12 4z" fill="#331021"/><path d="M34 48l6-2" ${LINE} stroke-width="5"/><path d="M34 66l3 7 4-6 4 7 4-6 4 7 4-6 4 6 5-6" fill="#fff" ${LINE} stroke-width="2.500"/>`,
+/* globe */`<path d="M56 110h48l-10-12H66z" fill="#6b2a35" ${LINE}/><path d="M104 14a42 42 0 11-58 60" fill="none" stroke="#331021" stroke-width="9" stroke-linecap="round"/><path d="M104 14a42 42 0 11-58 60" fill="none" stroke="#e2a93a" stroke-width="4" stroke-linecap="round"/><circle cx="77" cy="46" r="36" fill="#3f8fc4" ${LINE}/><path d="M54 24c10-6 22-8 26-2 4 8-8 10-10 18-2 6-12 4-16 0s-6-10 0-16zM68 52c10-2 18 4 16 12-2 6-8 10-10 14-6-6-12-22-6-26zM94 34c8-4 14 0 16 8 0 8-4 14-8 14-8-2-14-16-8-22z" fill="#8cc46b" stroke="#331021" stroke-width="2"/><path d="M100 18a36 36 0 01-30 63 40 40 0 0030-63z" fill="#0002"/>`,
+/* crown on a cushion */`<path d="M26 84c18-8 90-8 108 0 6 8 4 18 0 26H26c-4-8-6-18 0-26z" fill="#7c2f6b" ${LINE}/><path d="M36 100c30 4 60 4 88 0" fill="none" stroke="#b45a9c" stroke-width="3"/><path d="M42 82l-10-46 24 20 24-40 24 40 24-20-10 46c-20 5-56 5-76 0z" fill="#f4bf45" ${LINE}/><path d="M118 82l10-46-20 18-4 30z" fill="#c9862a"/><circle cx="32" cy="34" r="5" fill="#fff4ea" ${LINE}/><circle cx="80" cy="13" r="5.500" fill="#fff4ea" ${LINE}/><circle cx="128" cy="34" r="5" fill="#fff4ea" ${LINE}/><path d="M80 60l8 9-8 9-8-9z" fill="#c92f45" ${LINE}/><circle cx="58" cy="71" r="4.500" fill="#2f7fc1"/><circle cx="102" cy="71" r="4.500" fill="#2f7fc1"/>`
+];
+const LAMP='<path class="glow" d="M7 14L2 25h20l-5-11z"/><path class="shade" d="M12 0v5M5 14l4-9h6l4 9z"/>';
+const LAMPS=3, calm=matchMedia('(prefers-reduced-motion:reduce)');
+const listed=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
+
+/* s is the saved game: r = cabinet number (the last one is the naming question), no = labels ruled out, lamps, clue = clue shown, found */
+let room,s,words,answer,later; // later: puts the clue back after a message about a wrong tap
+const naming=()=>s.r===room.cabs.length;
+const taken=()=>room.cabs.slice(0,s.r+(s.found&&!naming()?1:0)).map(c=>c[1]);
+const save=()=>Kit.save(s);
+
+function deal(){
+  const list=naming()?[room.names[0],...room.names.slice(1).map(n=>n[0])]:[room.cabs[s.r][1],...room.cabs[s.r][2].split(',')];
+  answer=list[0];words=Kit.rng(Kit.level*17+s.r*5).shuffle(list);
+}
+function draw(){
+  clearTimeout(later);
+  const cab=room.cabs[s.r],tags=taken(),n=room.cabs.length;
+  Kit.stat(naming()?'Name the new case':`Cabinet ${s.r+1} of ${n}`);
+  Kit.stage.innerHTML=`<div class="room ${s.found?'found':''} ${Kit.over?'done':''}">
+    ${s.found&&!naming()?'':`<div class="top"><svg viewBox="0 0 160 112" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><ellipse cx="80" cy="62" rx="78" ry="58" fill="#cc5250"/>${CURIOS[(Kit.level-1)%CURIOS.length]}</svg></div>`}
+    <div class="cabinet ${naming()?'names':''}"><div class="sign"><span>${naming()?'What do these '+(n===3?'three':'four')+' share?':'Which does not belong?'}</span><span class="lamps" role="img" aria-label="${s.lamps} of ${LAMPS} lamps lit">${Array.from({length:LAMPS},(_,i)=>`<svg viewBox="0 0 24 26" class="${i<s.lamps?'lit':''}">${LAMP}</svg>`).join('')}</span></div>
+    <div class="drawers ${words.length===5?'five':''}">${words.map((w,i)=>`<button class="drawer ${s.no.includes(w)?'no':''} ${s.found&&w===answer?(naming()?'named':'gone'):''}" data-i="${i}"><span class="label">${Kit.esc(w)}</span><span class="knob"></span></button>`).join('')}</div></div>
+    ${s.found&&!naming()?`<div class="card"><p>${Kit.esc(cab[4])}</p><button data-next>${s.r+1<n?'Next cabinet':'Name the new case'}</button></div>`:''}
+    <div class="case">${tags.map(t=>`<span class="tag">${Kit.esc(t)}</span>`).join('')||'<p class="note">Your new case: odd ones go in here</p>'}${tags.length?'<span class="spot"></span>'.repeat(n-tags.length):''}</div></div>`;
+  Kit.tool('hint').disabled=s.found||hintsLeft()<1;
+  fit();
+}
+/* Row height from the room there is, then the largest type that fits every label. */
+function fit(){
+  const el=Kit.stage.firstElementChild;if(!el)return;
+  const W=Kit.stage.clientWidth,H=Kit.stage.clientHeight,wide=W>=440&&W/H>=1.25,rows=naming()?3:Math.ceil(words.length/2);
+  const other=wide?70:s.found&&!naming()?(H<350?212:285):(H<350?122:190+Math.max(0,H-420)*.25);
+  const least=s.found&&!naming()&&!wide?28:36;
+  let row=Math.max(s.found&&!naming()&&!wide?28:44,Math.min(wide?104:92,(H-other)/rows));
+  do el.style.setProperty('--row',row+'px');while(el.scrollHeight>el.clientHeight&&(row-=2)>=least);
+  const labels=[...el.querySelectorAll('.label')];let fs=Math.min(30,row*.46);
+  const over=()=>labels.some(l=>l.scrollWidth>l.clientWidth||l.scrollHeight>l.clientHeight);
+  do el.style.setProperty('--fs',fs+'px');while(over()&&(fs-=1)>=13);
+}
+function pick(i){
+  const w=words[i];if(Kit.over||s.found||s.no.includes(w))return;
+  if(w===answer)return right(i);
+  s.no.push(w);s.lamps--;save();draw();
+  Kit.beep(170,.18);
+  Kit.stage.querySelector(`[data-i="${i}"]`).classList.add('rattle');
+  const why=naming()?room.names.find(n=>n[0]===w)[1]:`${w} belongs here.`;
+  Kit.say(s.lamps?`${why} ${s.lamps===1?'1 lamp':s.lamps+' lamps'} left.`:why);
+  if(s.clue&&s.lamps)later=setTimeout(()=>Kit.say(room.cabs[s.r][3]),2500);
+  if(!s.lamps)Kit.lose('All three lamps are out. Light them again and start this room from the first cabinet.','Lights out');
+}
+function right(i){
+  const from=Kit.stage.querySelector(`[data-i="${i}"] .label`).getBoundingClientRect();
+  s.found=true;Kit.say('');
+  if(naming()){
+    const missed=LAMPS-s.lamps;
+    Kit.win(`${listed(taken())} now have a case of their own: ${answer[0].toLowerCase()+answer.slice(1)}. ${missed?`${s.lamps===1?'One lamp is':'Two lamps are'} still lit.`:'All three lamps are still lit.'}`,'Case complete');
+    return draw();
+  }
+  save();draw();Kit.beep(520,.12);Kit.beep(700,.16,.1);
+  if(calm.matches)return;
+  const tag=[...Kit.stage.querySelectorAll('.tag')].at(-1),to=tag.getBoundingClientRect(),fly=tag.cloneNode(true);
+  fly.classList.add('fly');fly.style.left=to.left+'px';fly.style.top=to.top+'px';document.body.append(fly);tag.style.visibility='hidden';
+  const dx=from.left+from.width/2-to.left-to.width/2,dy=from.top+from.height/2-to.top-to.height/2;
+  fly.animate([{transform:`translate(${dx}px,${dy}px) scale(1.500)`},{transform:`translate(${dx*.6}px,${dy*.8-26}px) scale(1.600) rotate(-5deg)`,offset:.45},{transform:'none'}],{duration:480,easing:'ease-in-out'}).finished.finally(()=>{fly.remove();tag.style.visibility=''});
+}
+function next(){
+  if(!s.found||Kit.over)return;
+  s.r++;s.no=[];s.clue=false;s.found=false;save();Kit.say('');deal();draw();
+}
+/* First a clue about the group, then one wrong label at a time until two are left. */
+const hintsLeft=()=>(naming()||s.clue?0:1)+Math.max(0,words.length-s.no.length-2);
+function hint(){
+  if(s.found||hintsLeft()<1)return;
+  let text;
+  if(!naming()&&!s.clue){s.clue=true;text=room.cabs[s.r][3]}
+  else{
+    const w=words.find(w=>w!==answer&&!s.no.includes(w));s.no.push(w);
+    text=naming()?room.names.find(n=>n[0]===w)[1]:`${w} belongs here, so it is crossed off.`;
+  }
+  save();draw();Kit.say(text);Kit.beep(600,.1);
+}
+const fresh=()=>({r:0,no:[],lamps:LAMPS,clue:false,found:false});
+const begin=st=>{room=ROOMS[Kit.level-1];s=st||fresh();deal();draw();if(s.clue&&!s.found)Kit.say(room.cabs[s.r][3])};
+
+Kit.init({id:'oddoneout',title:'Odd one out',levels:ROOMS.length,
+  how:['Every cabinet has one label that does not belong with the rest. Tap it to move it to the new case at the bottom.','The pieces you move also have something in common. When the cabinets are done, choose the name that fits them all.','A wrong tap puts out one of your three lamps. Hints are free.'],
+  tools:[{id:'restart',label:'Restart',on(){Kit.say('');begin();save()}},{id:'hint',label:'Hint',on:hint}],
+  start(level,state){begin(state)},
+  resize(){if(room)fit()},
+  solve(){while(!Kit.over){pick(words.indexOf(answer));next()}}
+});
+Kit.stage.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('next'in b.dataset)next();else if(b.dataset.i)pick(+b.dataset.i)});
+}</script></body></html>
