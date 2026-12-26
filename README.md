@@ -12,10 +12,10 @@ then open http://localhost:8000. Progress is saved in the browser.
 
 - `src/components/`: shared parts of the page, such as the frame around a game, buttons, pieces and icons.
 - `src/feel/`: shared reactions: movement, sound, sparks and touch. Every button and piece uses them.
-- `src/games/<id>/`: one folder per game. `src/pages/menu/`: the menu. `catalog.ts` there lists the games.
+- `src/games/<id>/`: one folder per game. `src/pages/menu/`: the menu. `catalog.ts` there puts the games on shelves. A game's name, color and icon are in its own `info.ts`.
 - `src/levels/`: the fixed first levels, and the generator that makes the rest on the phone.
 - `src/theme.ts`: every color and time. `src/lib/`: small tools. `src/pixi/`: drawing helpers for Liquid sort.
-- `games/<id>.html`: the small page that loads each game.
+- `games/<id>.html`: the small page that loads each game, written by the build.
 - `assets/`, `sw.js`: built by `npm run build`, and committed because the site is served from this branch.
 - `tools/check.js`: wins every level of a game and checks screens, old saves and touch feedback: `node tools/check.js knots`. Needs Playwright.
 - `wiki/`: guides and decisions. Start with `building-a-game`, `style-guide` and `juice-guide` in `wiki/concepts/`.

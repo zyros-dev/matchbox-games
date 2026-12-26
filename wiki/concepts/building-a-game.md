@@ -17,11 +17,13 @@ The playbook for moving a game to TypeScript and Ember, or making a new one. Rea
 src/theme.ts            every color, spring and time
 src/lib/                small tools: util, rng, spring
 src/levels/             fixed levels, and levels made on the phone: [[generated-levels]]
-src/feel/               how things react: feel, motion, sound, sparks, touch
-src/components/         shared parts: frame, button, piece, icons, matchbox, match progress
+src/feel/               how things react: feel, motion, sound, sparks, touch, drag
+src/components/         shared parts: frame, button, piece, icons, matchbox, label (drawing the menu icons), match progress
 src/pixi/               drawing helpers for games that use PixiJS (only Liquid sort)
 src/pages/menu/         the menu
 src/games/<id>/         one folder for each game
+  info.ts                 name, color and menu icon. The icon is a function, so the game itself does not load it
+  play.ts                 one level being played: moves, undo, saved state, hints. No page. So far Knots and Bookshelf
   rules.ts                what is allowed and what wins. Pure functions, no page
   levels.ts               the fixed first levels
   generate.ts, worker.ts  how the later ones are made on the phone, and the worker that does it
@@ -30,7 +32,7 @@ src/games/<id>/         one folder for each game
   art.ts                  the drawings, as SVG strings
   main.ts                 page and input. The only file that touches the document
   <id>.css                its styles
-games/<id>.html         the page, a few lines, like games/liquid.html
+games/<id>.html         the page, written by the build from info.ts
 test/<id>.test.ts       rules, levels and saves
 ```
 Split a file when it passes about 400 lines. Import with the `.ts` ending. A part that two games need moves to `src/components/`.
@@ -87,8 +89,7 @@ function sample(frame: () => Frame): Rules {
   };
 
   return {
-    id: 'sample',
-    title: 'Sample',
+    info,
     levels: new FixedLevels(LEVELS),
     lessons: [{ id: 'basics', title: 'Lamps', text: 'Tap every lamp to light it.', from: 1 }],
     tools: [
@@ -143,7 +144,7 @@ export function read(v: unknown, level: number): State | null {
 - `start` begins with an empty sub line. Call `frame().sub()` before you measure the stage, because the line changes its height.
 - `frame()` works from the first `start` on. Do not call it while the game object is being made.
 - A tapped piece is `piece()` with `onTap`. For a drawing with many parts, lay `piece()` buttons without art over one SVG.
-- A dragged piece is `piece({ look: 'dragged' })` with your own pointer events and pointer capture. A short touch without movement must work as a tap.
+- A dragged piece is `piece({ look: 'dragged' })` with `Drag` from `src/feel/drag.ts`. A short touch without movement must work as a tap.
 - Rebuild the stage in `start`. After a move, change what changed, so pieces can travel.
 - `lessons`: the basics from level 1, then one for each new rule at the level that brings it, with a small drawing. A player sees each card once.
 

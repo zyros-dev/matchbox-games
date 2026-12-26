@@ -1,6 +1,7 @@
 import { Frame, type Rules as Game } from '../../components/frame.ts';
 import { LevelWorker } from '../../levels/background.ts';
 import { EndlessLevels, type LevelSource } from '../../levels/supply.ts';
+import { Drag, type Finger, type Release } from '../../feel/drag.ts';
 import { feel } from '../../feel/feel.ts';
 import { arrive, land, pop } from '../../feel/motion.ts';
 import { EMBERS } from '../../feel/sparks.ts';
@@ -9,49 +10,27 @@ import { at, calmMotion } from '../../lib/util.ts';
 import { info } from './info.ts';
 import { generator } from './generate.ts';
 import { arrangeShelves, PLANK, type Layout, type Spot } from './layout.ts';
-import { lessons } from './lessons.ts';
+import { lessons, NEWS } from './lessons.ts';
 import { LEVELS, readLevel } from './levels.ts';
 import { click, FLIGHT, flutter, fly, rock } from './moves.ts';
-import { booksOn, isLit, replay, swapped, type Level, type Swap } from './rules.ts';
-import { read } from './save.ts';
-import { best } from './solver.ts';
+import { Play } from './play.ts';
+import { booksOn, type Swap } from './rules.ts';
 import { fit, scene } from './view.ts';
 import './bookshelf.css';
 
-const NEWS: Readonly<Record<number, string>> = {
-  1: 'Tap two books to swap them.',
-  2: 'Each swap counts, so plan them.',
-  5: 'Books can trade between the two shelves.',
-  7: 'Read the lower tag from left to right.',
-  19: 'Three shelves, and every lamp must be on.',
-};
-
 const swaps = (n: number): string => `${n} ${n === 1 ? 'swap' : 'swaps'}`;
-interface Drag {
-  readonly p: number;
-  readonly book: HTMLElement;
-  readonly id: number;
-  readonly x: number;
-  readonly y: number;
-  on: boolean;
-}
 
 function bookshelf(frame: () => Frame, levels: LevelSource<string>): Game {
-  let lv: Level = readLevel(levels.get(1));
-  let past: Swap[] = [];
-  let order: number[] = [];
+  let play = new Play(readLevel(levels.get(1)), null);
   let sel = -1;
   let geo: Layout;
   let books: HTMLElement[] = [];
   let tags: HTMLElement[][] = [];
   let lights: HTMLElement[][] = [];
-  let drag: Drag | null = null;
-  let listening = false;
+  let drag: Drag<number> | null = null;
 
-  const left = (): number => lv.swaps - past.length;
-  const bookAt = (p: number): HTMLElement => at(books, at(order, p));
+  const bookAt = (p: number): HTMLElement => at(books, at(play.order, p));
   const spot = (p: number): Spot => at(geo.places, p);
-  const litShelves = (): boolean[] => lv.shelves.map((s) => isLit(lv, order, s));
   const q = (selector: string): HTMLElement[] => [...frame().stage.querySelectorAll<HTMLElement>(selector)];
 
   const clearMarks = (): void => {
@@ -59,31 +38,30 @@ function bookshelf(frame: () => Frame, levels: LevelSource<string>): Game {
   };
 
   const light = (): void => {
-    lv.shelves.forEach((s, i) => {
-      const here = booksOn(lv, order, s);
-      let all = true;
+    const { level, order, lit } = play;
+    level.shelves.forEach((s, i) => {
+      const here = booksOn(level, order, s);
       at(tags, i).forEach((tag, j) => {
         const rule = at(s.rules, j);
         const ok = rule.test(here) < 0;
-        all &&= ok;
         tag.classList.toggle('ok', ok);
         tag.setAttribute('aria-label', `${rule.name}, ${ok ? 'done' : 'not done'}`);
       });
-      for (const e of at(lights, i)) e.classList.toggle('lit', all);
+      for (const e of at(lights, i)) e.classList.toggle('lit', at(lit, i));
     });
-    const lit = litShelves().filter(Boolean).length;
-    frame().progress(lit / lv.shelves.length);
+    const done = lit.filter(Boolean).length;
+    frame().progress(done / lit.length);
     frame()
       .stage.querySelector('.cat')
-      ?.classList.toggle('up', lit === lv.shelves.length);
+      ?.classList.toggle('up', done === lit.length);
   };
 
   const count = (): void => {
-    frame().sub(left() ? `${swaps(left())} left` : 'No swaps left');
+    frame().sub(play.left ? `${swaps(play.left)} left` : 'No swaps left');
   };
 
   const show = (): void => {
-    order.forEach((id, p) => {
+    play.order.forEach((id, p) => {
       const e = at(books, id);
       const { x, y } = spot(p);
       e.style.left = `${x}px`;
@@ -92,8 +70,8 @@ function bookshelf(frame: () => Frame, levels: LevelSource<string>): Game {
       e.setAttribute('aria-pressed', String(p === sel));
     });
     count();
-    frame().tool('undo').disabled = !past.length;
-    if (left()) frame().tool('undo').classList.remove('call');
+    frame().tool('undo').disabled = !play.moves;
+    if (play.left) frame().tool('undo').classList.remove('call');
   };
 
   const stuck = (): void => {
@@ -105,10 +83,10 @@ function bookshelf(frame: () => Frame, levels: LevelSource<string>): Game {
 
   const build = (): void => {
     const { stage } = frame();
-    geo = arrangeShelves(lv, stage.clientWidth, stage.clientHeight);
-    stage.innerHTML = scene(lv, order, geo);
+    geo = arrangeShelves(play.level, stage.clientWidth, stage.clientHeight);
+    stage.innerHTML = scene(play.level, play.order, geo);
     books = q('.bk').sort((a, b) => Number(a.dataset['b']) - Number(b.dataset['b']));
-    tags = lv.shelves.map((_, i) => q(`.tag[data-s="${i}"]`));
+    tags = play.level.shelves.map((_, i) => q(`.tag[data-s="${i}"]`));
     const shines = q('.shine');
     const planks = q('.shelf');
     lights = q('.bay').map((e, i) => [e, at(shines, i), at(planks, i)]);
@@ -117,16 +95,15 @@ function bookshelf(frame: () => Frame, levels: LevelSource<string>): Game {
     light();
   };
 
-  const trade = ([a, b]: Swap, from?: Spot): void => {
-    const was = litShelves();
-    const first = bookAt(a);
-    const second = bookAt(b);
-    order = swapped(order, [a, b]);
+  const trade = ([a, b]: Swap, was: readonly boolean[], from?: Spot): void => {
+    const first = bookAt(b);
+    const second = bookAt(a);
     sel = -1;
     clearMarks();
-    frame().save({ past });
+    frame().say('');
+    frame().save(play.state);
     show();
-    const now = litShelves();
+    const now = play.lit;
     const high = Math.min(geo.room * 0.34, 54);
     const side = Math.sign(spot(b).x - spot(a).x) || 1;
     fly(first, from ?? spot(a), spot(b), from ? 6 : high, side * 10, true);
@@ -140,43 +117,45 @@ function bookshelf(frame: () => Frame, levels: LevelSource<string>): Game {
       for (const p of [a, b])
         for (const step of [-1, 1]) {
           const next = p + step;
-          const shelf = lv.shelves.find((s) => p >= s.at && p < s.at + s.size);
+          const shelf = play.level.shelves.find((s) => p >= s.at && p < s.at + s.size);
           if (!shelf || next < shelf.at || next >= shelf.at + shelf.size || next === a || next === b) continue;
           rock(bookAt(next), step);
         }
       light();
-      let nth = litShelves().filter(Boolean).length;
+      const { lit } = play;
+      let nth = lit.filter(Boolean).length;
       now.forEach((on, i) => {
-        if (!on || was[i] || !isLit(lv, order, at(lv.shelves, i))) return;
+        if (!on || was[i] || !lit[i]) return;
         nth -= 1;
         click();
         for (const tag of at(tags, i)) feel.finish(tag, Math.max(0, nth), frame().sparks, EMBERS);
-        if (!frame().over) frame().praise(at(at(lights, i), 2), at(['Lovely', 'Bright', 'Glowing'], past.length % 3));
+        if (!frame().over) frame().praise(at(at(lights, i), 2), at(['Lovely', 'Bright', 'Glowing'], play.moves % 3));
       });
     };
     if (calmMotion()) done();
     else window.setTimeout(done, FLIGHT - 20);
 
     if (now.every(Boolean)) {
-      const n = past.length;
+      const n = play.moves;
+      const { min } = play.level;
       frame().say('');
-      frame().win(n <= lv.min ? `${swaps(n)}, the fewest possible.` : `${swaps(n)}. It can be done in ${lv.min}.`);
-    } else if (!left()) stuck();
+      frame().win(n <= min ? `${swaps(n)}, the fewest possible.` : `${swaps(n)}. It can be done in ${min}.`);
+    } else if (!play.left) stuck();
   };
 
   const swap = (a: number, b: number, from?: Spot): void => {
-    past = [...past, [a, b]];
-    frame().say('');
-    trade([a, b], from);
+    const was = play.lit;
+    play.swap([a, b]);
+    trade([a, b], was, from);
   };
 
   const locked = (p: number): boolean => {
-    if (at(lv.books, at(order, p)).fixed) {
+    if (play.isChained(p)) {
       feel.refuse(bookAt(p));
       frame().say('That book is chained and stays there.');
       return true;
     }
-    if (!left()) {
+    if (!play.left) {
       feel.refuse(bookAt(p));
       stuck();
       return true;
@@ -207,9 +186,9 @@ function bookshelf(frame: () => Frame, levels: LevelSource<string>): Game {
 
   const explain = (s: number, r: number): void => {
     if (frame().over) return;
-    const shelf = at(lv.shelves, s);
+    const shelf = at(play.level.shelves, s);
     const rule = at(shelf.rules, r);
-    const wrong = rule.test(booksOn(lv, order, shelf));
+    const wrong = rule.test(booksOn(play.level, play.order, shelf));
     clearMarks();
     if (wrong < 0) {
       frame().say(rule.full);
@@ -229,99 +208,92 @@ function bookshelf(frame: () => Frame, levels: LevelSource<string>): Game {
     return geo.places.findIndex((s) => x >= s.x && x < s.x + geo.w && y >= s.y && y < s.y + geo.room + PLANK);
   };
 
-  const listen = (stage: HTMLElement): void => {
+  const grab = (target: Element): number | null => {
+    const book = target.closest<HTMLElement>('.bk');
+    if (!book || frame().over) return null;
+    book.classList.add('held');
+    return play.order.indexOf(Number(book.dataset['b']));
+  };
+
+  const lift = (p: number): boolean => {
+    if (play.isChained(p) || !play.left) return false;
+    sel = -1;
+    clearMarks();
+    show();
+    const book = bookAt(p);
+    book.classList.add('drag', 'sel');
+    feel.pick(book);
+    return true;
+  };
+
+  const pull = (p: number, { x, y, dx, dy }: Finger): void => {
+    bookAt(p).style.translate = `${dx}px ${dy}px`;
+    const over = placeAt(x, y);
+    const aimed = books.find((b) => b.classList.contains('aim'));
+    aimed?.classList.remove('aim');
+    if (over < 0 || over === p || play.isChained(over)) return;
+    const book = bookAt(over);
+    book.classList.add('aim');
+    if (book !== aimed) feel.over();
+  };
+
+  const drop = (p: number, { x, y, dx, dy }: Finger, { moved, lifted }: Release): void => {
+    const book = bookAt(p);
+    book.classList.remove('held');
+    if (!moved) {
+      if (lifted) tap(p);
+      return;
+    }
+    clearMarks();
+    book.classList.remove('drag', 'sel');
+    book.style.translate = '';
+    const here = spot(p);
+    const from = { x: here.x + dx, y: here.y + dy };
+    const to = lifted ? placeAt(x, y) : -1;
+    if (to >= 0 && to !== p && !locked(to)) {
+      swap(p, to, from);
+      return;
+    }
+    fly(book, from, here, 8, 0, true);
+    feel.drop();
+  };
+
+  const listen = (stage: HTMLElement): Drag<number> => {
     onTap(stage, '.tag', (e) => {
       explain(Number(e.dataset['s']), Number(e.dataset['r']));
     });
-    stage.addEventListener('pointerdown', (e) => {
-      const book = e.target instanceof Element ? e.target.closest<HTMLElement>('.bk') : null;
-      if (!book || drag || e.button !== 0 || frame().over) return;
-      const p = order.indexOf(Number(book.dataset['b']));
-      drag = { p, book, id: e.pointerId, x: e.clientX, y: e.clientY, on: false };
-      book.setPointerCapture(e.pointerId);
-      book.classList.add('held');
-    });
-    stage.addEventListener('pointermove', (e) => {
-      if (drag?.id !== e.pointerId) return;
-      const dx = e.clientX - drag.x;
-      const dy = e.clientY - drag.y;
-      if (!drag.on) {
-        if (Math.hypot(dx, dy) < 9 || at(lv.books, at(order, drag.p)).fixed || !left()) return;
-        drag.on = true;
-        sel = -1;
-        clearMarks();
-        show();
-        drag.book.classList.add('drag', 'sel');
-        feel.pick(drag.book);
-      }
-      drag.book.style.translate = `${dx}px ${dy}px`;
-      const over = placeAt(e.clientX, e.clientY);
-      const aimed = books.find((b) => b.classList.contains('aim'));
-      aimed?.classList.remove('aim');
-      if (over >= 0 && over !== drag.p && !at(lv.books, at(order, over)).fixed) {
-        const book = bookAt(over);
-        book.classList.add('aim');
-        if (book !== aimed) feel.over();
-      }
-    });
-    const release = (e: PointerEvent): void => {
-      if (drag?.id !== e.pointerId) return;
-      const d = drag;
-      drag = null;
-      d.book.classList.remove('held');
-      const up = e.type === 'pointerup';
-      if (!d.on) {
-        if (up) tap(d.p);
-        return;
-      }
-      clearMarks();
-      d.book.classList.remove('drag', 'sel');
-      d.book.style.translate = '';
-      const here = spot(d.p);
-      const from = { x: here.x + e.clientX - d.x, y: here.y + e.clientY - d.y };
-      const to = up ? placeAt(e.clientX, e.clientY) : -1;
-      if (to >= 0 && to !== d.p && !locked(to)) {
-        swap(d.p, to, from);
-        return;
-      }
-      fly(d.book, from, here, 8, 0, true);
-      feel.drop();
-    };
-    stage.addEventListener('pointerup', release);
-    stage.addEventListener('pointercancel', release);
     stage.addEventListener('click', (e) => {
       const book = e.target instanceof Element ? e.target.closest<HTMLElement>('.bk') : null;
-      if (book && isKeyPress(e)) tap(order.indexOf(Number(book.dataset['b'])));
+      if (book && isKeyPress(e)) tap(play.order.indexOf(Number(book.dataset['b'])));
     });
+    return new Drag(stage, { grab, lift, move: pull, drop });
   };
 
   const undo = (): void => {
-    const last = past.at(-1);
-    if (!last) return;
-    past = past.slice(0, -1);
-    frame().say('');
-    trade(last);
+    const was = play.lit;
+    const last = play.undo();
+    if (last) trade(last, was);
   };
 
   const hint = (): void => {
     clearMarks();
     sel = -1;
     show();
-    if (!left()) {
+    if (!play.left) {
       stuck();
       return;
     }
-    const found = best(lv, order, left());
-    if (!found?.swap) {
+    const wanted = play.next();
+    if (!wanted) {
       frame().say(
-        left() === 1 ? 'One swap cannot finish this. Undo one.' : `${left()} swaps cannot finish this. Undo one.`,
+        play.left === 1 ? 'One swap cannot finish this. Undo one.' : `${play.left} swaps cannot finish this. Undo one.`,
       );
       const undoButton = frame().tool('undo');
       undoButton.classList.add('call');
       pop(undoButton);
       return;
     }
-    for (const p of found.swap) {
+    for (const p of wanted) {
       const book = bookAt(p);
       book.classList.add('hint');
       feel.pick(book);
@@ -338,34 +310,28 @@ function bookshelf(frame: () => Frame, levels: LevelSource<string>): Game {
       { id: 'hint', label: 'Hint', icon: 'hint', main: true, act: hint },
     ],
     start: (n, saved) => {
-      lv = readLevel(levels.get(n));
-      past = read(saved, lv)?.past ?? [];
-      order = replay(lv, past);
+      play = new Play(readLevel(levels.get(n)), saved);
       sel = -1;
-      drag = null;
-      const { stage } = frame();
-      if (!listening) {
-        listen(stage);
-        listening = true;
-      }
+      drag ??= listen(frame().stage);
+      drag.forget();
       frame().tool('undo').classList.remove('call');
       count();
       build();
       arrive(books, 24);
       const news = NEWS[n];
-      if (!past.length && news !== undefined) frame().say(news);
-      if (!left()) stuck();
+      if (!play.moves && news !== undefined) frame().say(news);
+      if (!play.left) stuck();
     },
     resize: () => {
-      drag = null;
+      drag?.forget();
       build();
     },
     solve: () => {
       for (let k = 0; k < 30 && !frame().over; k++) {
-        const found = best(lv, order, left());
-        if (!found?.swap) throw new Error('No solution from here');
-        tap(found.swap[0]);
-        tap(found.swap[1]);
+        const wanted = play.next();
+        if (!wanted) throw new Error('No solution from here');
+        tap(wanted[0]);
+        tap(wanted[1]);
       }
     },
   };

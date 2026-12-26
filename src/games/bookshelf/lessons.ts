@@ -42,3 +42,11 @@ export const lessons = (): Lesson[] => [
   card(36, 'both', 'Two tags', 'A shelf with two tags must satisfy both.', 'r10 r20 b30 b50'),
   card(40, 'each', 'No color twice', 'Every book on this shelf has its own color.', 'r30 b50 g20 p40 i30'),
 ];
+
+export const NEWS: Readonly<Record<number, string>> = {
+  1: 'Tap two books to swap them.',
+  2: 'Each swap counts, so plan them.',
+  5: 'Books can trade between the two shelves.',
+  7: 'Read the lower tag from left to right.',
+  19: 'Three shelves, and every lamp must be on.',
+};

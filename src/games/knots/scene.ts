@@ -4,11 +4,8 @@ import { color, spring } from '../../theme.ts';
 import * as draw from './draw.ts';
 import { CLEAR, dist, toSegment, type Board, type Move, type Point } from './rules.ts';
 
-export interface Drag {
+export interface Held {
   readonly end: number;
-  readonly id: number;
-  readonly x: number;
-  readonly y: number;
   readonly was: boolean;
   point: Point | null;
   raw: Point;
@@ -19,7 +16,7 @@ export interface Shown {
   readonly board: Board;
   readonly pos: readonly number[];
   readonly held: number | null;
-  readonly drag: Drag | null;
+  readonly drag: Held | null;
   readonly hint: Move | null;
 }
 

@@ -50,9 +50,12 @@ Each has to change how the player thinks, with two special rules on a level at m
 | Train yard | A bridge each carriage raises or lowers. A turntable to wait on |
 | Word ladder | A letter that locks once it is right. A word the ladder must pass through |
 
-## Next for the code (not started)
-- Owner wants SOLID parts and small interfaces. Proposed, waiting for a yes: game info (name, icon, color, shelf) in each game's folder, from which the menu and the HTML pages are built. Rules (moves, winning) apart from the view. One play session for undo, saves and hints. Knots and Bookshelf first, Liquid sort last.
-- Dragging: about ten games each have their own version of picking up, moving and dropping. Share one in `src/feel/`, once the owner has felt the tick after a drag.
+## The shape of the code (started 26 December 2026)
+- Done for all games: `info.ts` holds name, color and icon. The menu and `games/<id>.html` come from it.
+- Done for Knots and Bookshelf: `play.ts` holds the moves, undo, saved state and hints, without any screen code, so tests can play it. `main.ts` draws and listens. Picking up, moving and dropping is `Drag` in `src/feel/drag.ts`.
+- Next, once the owner has felt the two on a phone: the same split for the other games that drag (Ant colony, Dungeon, Letter garden, Number merge, Parking jam, Seating plan, Suitcase, Terrarium), then the ones that only tap. Liquid sort last.
+- Not planned: one undo class for all. Each undo is three or four lines and the saves differ.
+- How to check a rewrite: make the same random taps and drags in the old and the new build, and compare the saved state and the words on screen after each.
 
 ## Ideas for other apps (owner, 26 December 2026, not started)
 The aim is something to open instead of doom scrolling, without ads. Matchbox stays the calm one. The owner is thinking about:

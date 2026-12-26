@@ -42,7 +42,6 @@ The first 48 or so levels of a game are fixed. After them the phone makes every 
 1. `generate.ts`: a class with the `Recipe`, and `export const generator = new Procedural(new MyRecipe())`.
 2. `worker.ts`: `serve(generator)`. The build finds it by its name.
 3. `main.ts`: `new EndlessLevels(LEVELS, generator, new LevelWorker('id'))`, passed into the game. Use `levels.get(n)`, and give `save.ts` the level, not its number.
-4. Set `levels: 0` in the menu's catalog.
 5. Test about 40 levels and a few far away: solved by the real rules, near the wanted rating, all different, the same twice.
 6. `node tools/curve.js <game> <out.png>` prints the times and distances and draws the curve. `node tools/check.js <game>` plays it. Look at a few levels at 320x630.
 

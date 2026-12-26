@@ -97,3 +97,6 @@
 ## [2026-12-26] update | Every game is endless
 - Bookshelf, Terrarium, Parking jam and Island builder joined: all 15 games make their later levels on the phone.
 - Known and accepted: hard Bookshelf levels often come out easier than wanted. `fast.ts` in Parking jam holds at most 20 vehicles.
+
+## [2026-12-26] update | Tidy up started
+- `info.ts` for each game, `play.ts` for Knots and Bookshelf, `Drag` in `src/feel/`. See [[matchbox]].
