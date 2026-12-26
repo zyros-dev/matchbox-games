@@ -1,0 +1,71 @@
+.yard {
+  position: absolute;
+  inset: 0;
+}
+.yard > svg {
+  display: block;
+}
+.yard .piece {
+  position: absolute;
+  border-radius: 14px;
+}
+.arm {
+  transition: rotate 0.32s cubic-bezier(0.3, 2.2, 0.5, 1);
+}
+#lit {
+  stroke: var(--cream);
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+#trace {
+  stroke-linecap: round;
+}
+.front {
+  fill: none;
+  stroke: var(--dim);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.coupler {
+  fill: var(--dim);
+  stroke: var(--plum-edge);
+  stroke-width: 2;
+}
+.ring {
+  fill: none;
+  stroke: none;
+}
+.hint .ring,
+.picked .ring {
+  stroke: var(--glow);
+  filter: drop-shadow(0 0 5px var(--glow));
+}
+.bad .ring {
+  stroke: var(--cream);
+  stroke-dasharray: 8 6;
+}
+.lamp .pane {
+  fill: var(--night);
+  stroke: var(--wood-light);
+  stroke-width: 1.5;
+}
+.lamp .halo {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.lamp.lit .pane {
+  fill: var(--glow-top);
+  stroke: var(--cream);
+}
+.lamp.lit .halo {
+  opacity: 1;
+}
+#t-go {
+  width: 92px;
+}
+@media (max-height: 430px) and (orientation: landscape) {
+  #t-go {
+    width: 62px;
+  }
+}
