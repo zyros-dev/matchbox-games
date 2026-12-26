@@ -3,8 +3,17 @@ import { test } from 'node:test';
 import { rater } from '../src/games/wordladder/fast.ts';
 import { generator } from '../src/games/wordladder/generate.ts';
 import { LEVELS } from '../src/games/wordladder/levels.ts';
-import { change, changed, familiar, levelAt, matching, neighbors, solverFor } from '../src/games/wordladder/rules.ts';
-import { read, type State } from '../src/games/wordladder/save.ts';
+import {
+  change,
+  changed,
+  familiar,
+  levelAt,
+  matching,
+  neighbors,
+  solverFor,
+  readState,
+  type State,
+} from '../src/games/wordladder/rules.ts';
 import { at } from '../src/lib/util.ts';
 
 void test('every level can be climbed by the rules, by a shortest ladder', () => {
@@ -50,7 +59,7 @@ void test('saved positions read back unchanged', () => {
     const next = solverFor(puzzle).nextWord(puzzle.first) ?? '';
     const rungs = next === puzzle.target ? [puzzle.first] : [puzzle.first, next];
     const state: State = { rungs, past: [[puzzle.first]] };
-    assert.deepEqual(read(JSON.parse(JSON.stringify(state)), puzzle), state);
+    assert.deepEqual(readState(JSON.parse(JSON.stringify(state)), puzzle), state);
   }
 });
 
@@ -71,7 +80,7 @@ void test('damaged saves give null', () => {
     { rungs: ['rat'], past: [['dog']] },
     { rungs: ['rat'], past: [1] },
   ];
-  for (const v of bad) assert.equal(read(v, puzzle), null, JSON.stringify(v));
+  for (const v of bad) assert.equal(readState(v, puzzle), undefined, JSON.stringify(v));
 });
 
 const SOME = [...Array.from({ length: 40 }, (_, i) => 53 + i), 777, 2001, 12345, 1000003];
@@ -103,7 +112,7 @@ void test('levels made on the phone are climbed through familiar words and are n
       assert.equal(made.won, step === solver.best - 1, `level ${n}`);
     }
     const half: State = { rungs: rungs.slice(0, 2), past: [[level.first]] };
-    assert.deepEqual(read(half, level), half);
+    assert.deepEqual(readState(half, level), half);
   }
   assert.ok(off < 0.3, `mean distance ${off}`);
   assert.equal(seen.size, SOME.length, 'no pair appears twice');

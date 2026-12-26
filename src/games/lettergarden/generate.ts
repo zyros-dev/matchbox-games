@@ -30,7 +30,7 @@ class LetterGardenRecipe implements Recipe<Level> {
     if (!bed) return null;
     const inBed = new Set(bed.words.map((w) => w.word));
     const more = words.flatMap((e) => (inBed.has(e.word) ? [] : [e.word]));
-    const made: Level = [base, bed.text(), more.sort().join(' ')];
+    const made: Level = { letters: base, words: bed.text(), extra: more.sort().join(' ') };
     const rating = rate(puzzle(made, level), words);
     return Math.abs(rating - goal) < within ? { level: made, rating } : null;
   }

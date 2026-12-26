@@ -1,6 +1,5 @@
 import { at } from '../../lib/util.ts';
-import { isLit, replay, swapped, type Level, type Swap } from './rules.ts';
-import { read, type State } from './save.ts';
+import { isLit, replay, swapped, type Level, type Swap, readState, type State } from './rules.ts';
 import { best } from './solver.ts';
 
 export class Play {
@@ -10,7 +9,7 @@ export class Play {
 
   constructor(level: Level, saved: unknown) {
     this.level = level;
-    this.past = read(saved, level)?.past ?? [];
+    this.past = readState(saved, level)?.past ?? [];
     this.books = replay(level, this.past);
   }
 

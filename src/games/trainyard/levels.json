@@ -1,0 +1,260 @@
+[
+  { "entry": 1, "rows": [",h<>,"], "stations": "k.g", "train": "g", "loose": false },
+  { "entry": 1, "rows": [",h><,", "h>|,,|"], "stations": "kry", "train": "kk", "loose": false },
+  { "entry": 1, "rows": [",f>|,"], "stations": ".bg", "train": "bg", "loose": false },
+  { "entry": 1, "rows": [",f<>,", "|,,f|<"], "stations": "gbr", "train": "bgr", "loose": false },
+  { "entry": 1, "rows": [",f>|,,", ",f><,h>|,"], "stations": "r.yb", "train": "rby", "loose": false },
+  { "entry": 2, "rows": [",,f|<,", ",f>|,f>|,"], "stations": ".ygr", "train": "yggr", "loose": false },
+  { "entry": 0, "rows": ["f|>,,", "f|>,f|>,", "|,|,f<|"], "stations": "ygr", "train": "ryg", "loose": false },
+  { "entry": 1, "rows": [",f|<,,", "f>|,>,,", "f>|,h>|,|,"], "stations": "krg.", "train": "kgrg", "loose": false },
+  { "entry": 1, "rows": [",f<|,,", ">,h|>,,", ",f|<,f>|,"], "stations": "ybgr", "train": "rygb", "loose": false },
+  { "entry": 1, "rows": [",f|<,,", "f|>,>,,", "f|>,>,f|>,"], "stations": "bygr", "train": "gryg", "loose": false },
+  { "entry": 2, "rows": [",,F<>,", ",F|>,,F|<", ",<,F<|,|"], "stations": "gkry", "train": "rkyg", "loose": true },
+  { "entry": 1, "rows": [",f|>,,", ",F<>,>,", "f|>,,f>|,|"], "stations": "rgyb", "train": "ygbb", "loose": true },
+  { "entry": 1, "rows": [",f<>,,", ">,,f><,", ",f|<,,f<|"], "stations": "kbrg", "train": "kbgkb", "loose": false },
+  {
+    "entry": 3,
+    "rows": [",,,f<|", ",,f><,|", ",f|<,,|", "f>|,>,,f<|"],
+    "stations": "rbyg",
+    "train": "gbygy",
+    "loose": false
+  },
+  {
+    "entry": 1,
+    "rows": [",f|<,,", "f>|,>,,", "|,f>|,|,", "f>|,f|>,>,"],
+    "stations": "kgbr",
+    "train": "rrkrb",
+    "loose": true
+  },
+  {
+    "entry": 1,
+    "rows": [",f|>,,,", ",<,<,,", "f>|,f|>,,,", "f>|,>,f>|,,"],
+    "stations": "brky.",
+    "train": "kbkky",
+    "loose": false
+  },
+  {
+    "entry": 1,
+    "rows": [",H<>,,,", "f|>,,<,,", "f>|,f|>,,,", "f|>,h|>,>,,"],
+    "stations": "ykgb.",
+    "train": "bggkb",
+    "loose": false
+  },
+  {
+    "entry": 2,
+    "rows": [",,f|<,,", ",f><,F|>,,", "f>|,,F><,|,", "|,f>|,,<,"],
+    "stations": "gby..",
+    "train": "ygyby",
+    "loose": false
+  },
+  {
+    "entry": 2,
+    "rows": [",,f><,,", ",f<|,,f|>,", "|,|,,h>|,|", "f>|,>,,f><,|"],
+    "stations": "kbg.r",
+    "train": "grbgg",
+    "loose": false
+  },
+  {
+    "entry": 3,
+    "rows": [",,,f><,", ",,f<|,,|", ",f><,f>|,,|", "h|>,,h|<,h<>,|"],
+    "stations": "kyr.b",
+    "train": "rbybb",
+    "loose": false
+  },
+  {
+    "entry": 3,
+    "rows": [",,,f><,", ",,<,,F|<", ",<,,f>|,|", ">,,,f|<,h<|"],
+    "stations": ".ykgb",
+    "train": "gyyyk",
+    "loose": true
+  },
+  {
+    "entry": 1,
+    "rows": [",f>|,,,", ",f<|,|,,", "f|>,f>|,f>|,,", "h>|,f>|,>,>,"],
+    "stations": "kbryg",
+    "train": "byrgky",
+    "loose": false
+  },
+  {
+    "entry": 2,
+    "rows": [",,f|>,,", ",,<,f|<,", ",f|>,k>|,k>|,"],
+    "stations": ".kryg",
+    "train": "rrykr",
+    "loose": false
+  },
+  {
+    "entry": 1,
+    "rows": [",f<>,,,", "f>|,,f<|,,", "f>|,>,>,,", "f>|,f|>,k|>,k|>,"],
+    "stations": "rbkgy",
+    "train": "ykggyr",
+    "loose": false
+  },
+  {
+    "entry": 1,
+    "rows": [",f|<,,,", "j>|,j|>,,,", "f|>,f|>,|,,", "f>|,F>|,f|>,,"],
+    "stations": "bryg.",
+    "train": "ygbryy",
+    "loose": false
+  },
+  {
+    "entry": 3,
+    "rows": [",,,f<>,", ",,h<>,,f|<", ",f|>,,f<|,|", ",|,f><,f|>,|"],
+    "stations": ".g.kr",
+    "train": "gkrgrg",
+    "loose": false
+  },
+  {
+    "entry": 3,
+    "rows": [",,,F<|,", ",,<,f|>,", ",<,,f<|,|", "f|>,,j<|,j>|,|"],
+    "stations": "ykbrg",
+    "train": "gygrkk",
+    "loose": true
+  },
+  {
+    "entry": 3,
+    "rows": [",,,f><,", ",,f>|,,h|<", ",,f|<,f<|,|", ",f>|,f>|,F>|,|"],
+    "stations": ".ykbr",
+    "train": "krbbyk",
+    "loose": false
+  },
+  {
+    "entry": 1,
+    "rows": [",f<|,,,", "f|>,h|>,,,", "f>|,>,f|>,,", "f|>,|,j<>,j>|,"],
+    "stations": "bk.yr",
+    "train": "ykybry",
+    "loose": false
+  },
+  {
+    "entry": 2,
+    "rows": [",,F|<,,", ",>,f|>,,", ",,f|>,f|>,", ",,f<|,f><,|", ",<,f><,,F<|"],
+    "stations": "bk.gy",
+    "train": "gkgykb",
+    "loose": false
+  },
+  {
+    "entry": 1,
+    "rows": [",f<|,,,", "f|>,f|>,,,", ">,j|>,j>|,,", ",f|<,f|<,F>|,"],
+    "stations": "kbyrg",
+    "train": "bkybgbk",
+    "loose": false
+  },
+  {
+    "entry": 1,
+    "rows": [",f><,,,", "f>|,,f<|,,", "f|>,f|>,|,,", "|,f|>,f>|,,"],
+    "stations": "gryk.",
+    "train": "yykrgyk",
+    "loose": false
+  },
+  {
+    "entry": 3,
+    "rows": [",,,h><,", ",,f<>,,|", ",|,,>,|", ",f>|,,,|", ",k<|,k<|,,F<|"],
+    "stations": "grybk",
+    "train": "kbrkbyr",
+    "loose": true
+  },
+  {
+    "entry": 2,
+    "rows": [",,f|<,,", ",F|>,f|>,,", ",f<|,f|<,f|<,", "f>|,f>|,|,f<>,"],
+    "stations": "gyb.k",
+    "train": "ybbbgky",
+    "loose": false
+  },
+  {
+    "entry": 3,
+    "rows": [",,,f|<,", ",,f<|,f|<,", ",f|>,f>|,f>|,", ",j<>,j>|,h>|,|"],
+    "stations": "y.bkg",
+    "train": "bkkgbky",
+    "loose": false
+  },
+  {
+    "entry": 1,
+    "rows": [",F>|,,,", ",f><,f|>,,", ">,,f<|,f><,", ",f><,f|>,,<", "f|>,,<,F>|,"],
+    "stations": "yr.kg",
+    "train": "grrrkgy",
+    "loose": false
+  },
+  {
+    "entry": 1,
+    "rows": [",f<>,,,", "f|>,,f|<,,", "f|>,f|>,F|>,,", "|,f|>,k>|,k|>,"],
+    "stations": "grybk",
+    "train": "yyygyrk",
+    "loose": false
+  },
+  {
+    "entry": 1,
+    "rows": [",f>|,,,", ",f|<,f<|,,", "f>|,f|>,f>|,,", "f>|,f|>,|,f><,"],
+    "stations": "ybk.g",
+    "train": "kkkbygk",
+    "loose": false
+  },
+  {
+    "entry": 4,
+    "rows": [",,,,f<|", ",,,<,<", ",,<,f|<,", ",|,F>|,f|>,", ",f|<,j<|,j>|,|"],
+    "stations": "rbgyk",
+    "train": "rkrbyyb",
+    "loose": true
+  },
+  {
+    "entry": 1,
+    "rows": [",f<>,,,", "f|>,,f<>,,", "f|>,f|>,,h<>,", "f>|,|,f><,,F|<"],
+    "stations": "ry.gk",
+    "train": "yyykgyrg",
+    "loose": false
+  },
+  {
+    "entry": 1,
+    "rows": [",f|<,,,", "f>|,f|>,,,", "j>|,j>|,h|>,,", "j>|,j|>,|,F<>,"],
+    "stations": "kry.g",
+    "train": "yyrykgyr",
+    "loose": false
+  },
+  {
+    "entry": 2,
+    "rows": [",,f>|,,", ",,|,f><,", ",,f|>,,f|<", ",,f<>,f>|,|", ",j><,,j<|,f<|"],
+    "stations": "g.ybk",
+    "train": "ybbygkyb",
+    "loose": false
+  },
+  {
+    "entry": 2,
+    "rows": [",,f|>,,", ",,f>|,f>|,", ",,F|<,j<|,j|<", ",j><,j|>,>,|", "|,,f><,|,f|<"],
+    "stations": "bk.yr",
+    "train": "yyrykbry",
+    "loose": false
+  },
+  {
+    "entry": 2,
+    "rows": [",,f>|,,", ",,f|<,f<|,", ",>,j>|,j>|,", ",,f<>,|,f|<", ",f>|,,f|<,f<|"],
+    "stations": ".kgby",
+    "train": "gbgkbygg",
+    "loose": false
+  },
+  {
+    "entry": 3,
+    "rows": [",,,f>|,", ",,,f<|,f<|", ",,f<|,<,<", ",|,F<>,f|>,", ",j<|,,j><,|"],
+    "stations": "gyb.k",
+    "train": "gkygbbbg",
+    "loose": true
+  },
+  {
+    "entry": 1,
+    "rows": [",f|<,,,", "f|>,f>|,,,", "f|>,f|>,>,,", ">,f>|,|,f|<,", ",f|>,j>|,j|>,"],
+    "stations": ".grby",
+    "train": "rrbrbgry",
+    "loose": false
+  },
+  {
+    "entry": 1,
+    "rows": [",f<>,,,", "h|>,,h<|,,", "j|>,j|>,|,,", "j|>,j|>,f>|,,", "F|>,>,|,f|<,"],
+    "stations": "rykg.",
+    "train": "kkgrkkky",
+    "loose": false
+  },
+  {
+    "entry": 1,
+    "rows": [",f<|,,,", "f>|,f>|,,,", "f|>,f>|,|,,", "j>|,j|>,f|>,,", "|,|,f|<,f><,"],
+    "stations": "gyk.r",
+    "train": "yykkgyry",
+    "loose": false
+  }
+]

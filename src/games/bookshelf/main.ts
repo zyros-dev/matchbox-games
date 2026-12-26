@@ -11,16 +11,16 @@ import { info } from './info.ts';
 import { generator } from './generate.ts';
 import { arrangeShelves, PLANK, type Layout, type Spot } from './layout.ts';
 import { lessons, NEWS } from './lessons.ts';
-import { LEVELS, readLevel } from './levels.ts';
+import { LEVELS, type Stored } from './levels.ts';
 import { click, FLIGHT, flutter, fly, rock } from './moves.ts';
 import { Play } from './play.ts';
-import { booksOn, type Swap } from './rules.ts';
+import { booksOn, readLevel, type Swap } from './rules.ts';
 import { fit, scene } from './view.ts';
 import './bookshelf.css';
 
 const swaps = (n: number): string => `${n} ${n === 1 ? 'swap' : 'swaps'}`;
 
-function bookshelf(frame: () => Frame, levels: LevelSource<string>): Game {
+function bookshelf(frame: () => Frame, levels: LevelSource<Stored>): Game {
   let play = new Play(readLevel(levels.get(1)), null);
   let sel = -1;
   let geo: Layout;
@@ -337,5 +337,5 @@ function bookshelf(frame: () => Frame, levels: LevelSource<string>): Game {
   };
 }
 
-const levels = new EndlessLevels(LEVELS, generator, new LevelWorker<string>('bookshelf'));
+const levels = new EndlessLevels(LEVELS, generator, new LevelWorker<Stored>('bookshelf'));
 void Frame.open((frame) => bookshelf(frame, levels));

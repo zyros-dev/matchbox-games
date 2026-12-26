@@ -24,8 +24,11 @@ import {
   type Item,
   type Move,
   type Pos,
+  begin,
+  readState,
+  type Position,
+  type State,
 } from './rules.ts';
-import { begin, read, type Position, type State } from './save.ts';
 import { board, fit, listen } from './view.ts';
 import { nextMove, solveRoom, type Solved } from './solver.ts';
 import { Stage } from './stage.ts';
@@ -333,7 +336,7 @@ function dungeon(frame: () => Frame, levels: LevelSource<Level>): Rules {
       stage?.drop();
       held = tip = solved = null;
       const made = levels.get(level);
-      at0 = read(saved, made) ?? begin(made);
+      at0 = readState(saved, made) ?? begin(made);
       kills = 0;
       const { room, moves } = at0;
       frame().stage.innerHTML = board(room, level);

@@ -7,7 +7,7 @@ import { LEVELS, type Level } from './levels.ts';
 import { distance, parse, solutions } from './rules.ts';
 
 const FIRST = LEVELS.length;
-const FIXED: ReadonlySet<string> = new Set(LEVELS.map(([, , rows]) => rows.join('/')));
+const FIXED: ReadonlySet<string> = new Set(LEVELS.map(({ rows }) => rows.join('/')));
 
 const MIXES: readonly (readonly [Special, Special])[] = [
   ['rock', 'cube'],
@@ -74,7 +74,7 @@ class LightbeamRecipe implements Recipe<Level> {
     );
     if (least < (goal > LONG ? 3 : 2)) return null;
     const turns = Math.round(lights.play(GAMES) * 10) / 10;
-    return { level: [least, turns, cave.rows, cave.links], rating };
+    return { level: { mirrors: least, difficulty: turns, rows: cave.rows, bolted: cave.links }, rating };
   }
 }
 

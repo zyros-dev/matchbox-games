@@ -1,3 +1,6 @@
+import type { Level } from './levels.ts';
+import { listOf, record, text } from '../../engine/read.ts';
+import { replayed } from '../../engine/stored.ts';
 import { at } from '../../lib/util.ts';
 
 export type Kind = 'r' | 'a' | 'b' | 't' | 's' | 'w';
@@ -45,8 +48,7 @@ const DIAG: readonly Step[] = [
 
 const isKind = (c: string): c is Kind => c in HEALTH;
 
-export function makeRoom(map: string, items = ''): Room {
-  const rows = map.split('/');
+export function makeRoom(rows: readonly string[], items = ''): Room {
   const w = at(rows, 0).length;
   const h = rows.length;
   const cells = rows.join('').split('');
@@ -286,4 +288,37 @@ export function play(room: Room, s: Pos, a: Move, film?: Pos[]): Pos {
     });
   shot();
   return n;
+}
+
+export interface State {
+  m: Move[];
+}
+
+export interface Position {
+  readonly room: Room;
+  readonly turns: number;
+  readonly best: number;
+  readonly moves: Move[];
+  readonly past: Pos[];
+}
+
+export function begin({ map, items, turns, best }: Level): Position {
+  const room = makeRoom(map, items);
+  return { room, turns, best, moves: [], past: [room.start] };
+}
+
+export function readState(saved: unknown, level: Level): Position | undefined {
+  const position = begin(level);
+  const { room, turns, moves, past } = position;
+  const log = record<State>({ m: listOf(text) })(saved);
+  const end =
+    log &&
+    replayed(room.start, log.m, (now, move) => {
+      if (moves.length >= turns || cleared(now) || !legal(room, now, move)) return null;
+      const after = play(room, now, move);
+      moves.push(move);
+      past.push(after);
+      return after;
+    });
+  return end && position;
 }

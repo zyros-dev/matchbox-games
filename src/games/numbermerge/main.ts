@@ -31,8 +31,8 @@ import {
   type Move,
   type Op,
   type Position,
+  readState,
 } from './rules.ts';
-import { read } from './save.ts';
 import { solve } from './solver.ts';
 import './numbermerge.css';
 
@@ -249,7 +249,7 @@ function numbermerge(frame: () => Frame, levels: LevelSource<Level>): Game {
   const undo = (): void => {
     const move = past.at(-1);
     if (!move) return;
-    const saved = read({ m: past.slice(0, -1), k: move[2] }, level);
+    const saved = readState({ m: past.slice(0, -1), k: move[2] }, level);
     if (!saved) return;
     ({ position: pos, m: past, k: kind } = saved);
     picked = null;
@@ -288,7 +288,7 @@ function numbermerge(frame: () => Frame, levels: LevelSource<Level>): Game {
     show();
     let back = 1;
     for (; back < past.length; back++) {
-      const earlier = read({ m: past.slice(0, -back), k: '' }, level);
+      const earlier = readState({ m: past.slice(0, -back), k: '' }, level);
       if (earlier && solve(earlier.position, wanted)) break;
     }
     pop(frame().tool('undo'), 1.14);
@@ -367,7 +367,7 @@ function numbermerge(frame: () => Frame, levels: LevelSource<Level>): Game {
     start: (n, state) => {
       const fresh = levels.get(n);
       level = fresh;
-      const saved = read(state, fresh);
+      const saved = readState(state, fresh);
       wanted = fresh.wanted;
       slots = [...fresh.ops].sort((a, b) => '+-*/'.indexOf(a) - '+-*/'.indexOf(b));
       first = fresh.marbles.length;

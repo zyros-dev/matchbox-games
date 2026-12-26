@@ -1,3 +1,4 @@
+import { below, listOf, oneOf, record } from '../../engine/read.ts';
 import { at } from '../../lib/util.ts';
 
 export type Color = 0 | 1 | 2 | 3;
@@ -150,4 +151,13 @@ export function distance(goal: Turns, turned: Turns): number {
 export function nextTurn(board: Board, found: readonly Turns[], turned: Turns): number | undefined {
   const goal = found.reduce((a, b) => (distance(b, turned) < distance(a, turned) ? b : a));
   return [...trace(board, turned).hit].find((g) => goal[g] !== undefined && goal[g] !== turned[g]);
+}
+
+export interface State {
+  turned: number[];
+  past: number[];
+}
+
+export function readState(saved: unknown, board: Board): State | undefined {
+  return record<State>({ turned: listOf(oneOf(0, 1), board.groups), past: listOf(below(board.groups)) })(saved);
 }

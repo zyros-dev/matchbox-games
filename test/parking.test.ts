@@ -3,15 +3,14 @@ import { test } from 'node:test';
 import { parkedOf, ratingOf, Walker, wander } from '../src/games/parking/fast.ts';
 import { generator } from '../src/games/parking/generate.ts';
 import { LEVELS } from '../src/games/parking/levels.ts';
-import { fresh, GONE, isWon, parse, slide } from '../src/games/parking/rules.ts';
-import { read } from '../src/games/parking/save.ts';
+import { fresh, GONE, isWon, parse, slide, readState } from '../src/games/parking/rules.ts';
 import { shortest } from '../src/games/parking/solver.ts';
 import { rng } from '../src/lib/rng.ts';
 import { at } from '../src/lib/util.ts';
 
 void test('every level is solved by the pure rules in exactly its par', () => {
-  LEVELS.forEach((text, n) => {
-    const L = parse(text);
+  LEVELS.forEach((layout, n) => {
+    const L = parse(layout);
     assert.ok(
       L.cars.every((c) => !c.taxi || c.gate !== null),
       `level ${n + 1} has a taxi without a gate`,
@@ -24,7 +23,7 @@ void test('every level is solved by the pure rules in exactly its par', () => {
       assert.ok(next, `level ${n + 1}`);
       assert.equal(next.pos[i], p);
       now = next;
-      assert.deepEqual(read(JSON.parse(JSON.stringify(now)), L), now, `level ${n + 1} reads back`);
+      assert.deepEqual(readState(JSON.parse(JSON.stringify(now)), L), now, `level ${n + 1} reads back`);
     }
     assert.ok(isWon(L, now.pos), `level ${n + 1}`);
     assert.equal(now.hist.length, L.par, `level ${n + 1} par`);
@@ -32,11 +31,11 @@ void test('every level is solved by the pure rules in exactly its par', () => {
 });
 
 void test('a position that sliding can not reach is refused', () => {
-  const L = parse('aabb................XX..............|R3|1');
-  assert.ok(read({ pos: [1, 4, 0], hist: [] }, L));
-  assert.equal(read({ pos: [4, 0, 0], hist: [] }, L), null, 'cars passed each other');
-  const tree = parse('aa#.................XX..............|R3|1');
-  assert.equal(read({ pos: [3, 0], hist: [] }, tree), null, 'a car passed a tree');
+  const L = parse({ rows: ['aabb..', '......', '......', '..XX..', '......', '......'], gates: ['R3'], par: 1 });
+  assert.ok(readState({ pos: [1, 4, 0], hist: [] }, L));
+  assert.equal(readState({ pos: [4, 0, 0], hist: [] }, L), undefined, 'cars passed each other');
+  const tree = parse({ rows: ['aa#...', '......', '......', '..XX..', '......', '......'], gates: ['R3'], par: 1 });
+  assert.equal(readState({ pos: [3, 0], hist: [] }, tree), undefined, 'a car passed a tree');
 });
 
 const SOME = [...Array.from({ length: 36 }, (_, i) => 61 + i), 777, 2001, 12345];
@@ -47,7 +46,7 @@ void test('levels made on the phone are solved by the rules in their par and nea
   let off = 0;
   for (const n of SOME) {
     const { level, rating } = generator.best(n);
-    seen.add(level.split('|')[0] ?? '');
+    seen.add(level.rows.join(''));
     off += Math.abs(rating - generator.wanted(n)) / SOME.length;
     assert.ok(Math.abs(rating - generator.wanted(n)) < 1.2, `level ${n} is rated ${rating}`);
     const L = parse(level);
@@ -64,7 +63,7 @@ void test('levels made on the phone are solved by the rules in their par and nea
       const next = slide(L, now, i, p);
       assert.ok(next, `level ${n}`);
       now = next;
-      assert.deepEqual(read(JSON.parse(JSON.stringify(now)), L), now, `level ${n} reads back`);
+      assert.deepEqual(readState(JSON.parse(JSON.stringify(now)), L), now, `level ${n} reads back`);
     }
     assert.ok(isWon(L, now.pos), `level ${n}`);
     const moved = new Set(path.map(([i]) => i));
@@ -81,13 +80,13 @@ void test('levels made on the phone are solved by the rules in their par and nea
 });
 
 void test('the same number always gives the same level', () => {
-  for (const n of [61, 70, 2001]) assert.equal(generator.make(n), generator.make(n));
+  for (const n of [61, 70, 2001]) assert.deepEqual(generator.make(n), generator.make(n));
 });
 
 void test('the rating climbs with the fixed levels, from near 0 to near 7', () => {
   const walker = new Walker();
-  const ratings = LEVELS.map((text) => {
-    const L = parse(text);
+  const ratings = LEVELS.map((layout) => {
+    const L = parse(layout);
     const graph = walker.explore(parkedOf(L), 60000);
     assert.ok(graph);
     assert.equal(graph.far[0], L.par);
@@ -114,7 +113,7 @@ void test('sliding the same vehicle back takes the move away', () => {
 void test('damaged saves give null', () => {
   const L = parse(at(LEVELS, 0));
   const good = fresh(L);
-  assert.deepEqual(read(good, L), good);
+  assert.deepEqual(readState(good, L), good);
   const bad: unknown[] = [
     null,
     7,
@@ -130,5 +129,5 @@ void test('damaged saves give null', () => {
     { pos: good.pos, hist: [[0]] },
     { pos: good.pos, hist: 'no' },
   ];
-  for (const v of bad) assert.equal(read(v, L), null, JSON.stringify(v));
+  for (const v of bad) assert.equal(readState(v, L), undefined, JSON.stringify(v));
 });

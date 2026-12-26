@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { glassFor } from '../src/games/liquid/geometry.ts';
 import { arrange } from '../src/games/liquid/layout.ts';
-import { build, planOf } from '../src/games/liquid/levels.ts';
+import { build, planOf, SEEDS } from '../src/games/liquid/levels.ts';
 import {
   flow,
   isDone,
@@ -16,7 +16,6 @@ import {
   type Setup,
 } from '../src/games/liquid/rules.ts';
 import { parse } from '../src/games/liquid/save.ts';
-import { SEEDS } from '../src/games/liquid/seeds.ts';
 import { at } from '../src/lib/util.ts';
 
 const setup = (n: number, more: Partial<Setup> = {}): Setup => ({ ...plainSetup(n), ...more });

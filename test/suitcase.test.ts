@@ -2,8 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { allBite, generator, planOf } from '../src/games/suitcase/generate.ts';
 import { LEVELS, trip, TRIPS, type Level } from '../src/games/suitcase/levels.ts';
-import { blocked, fill, load, makeCase, type Pos } from '../src/games/suitcase/rules.ts';
-import { read } from '../src/games/suitcase/save.ts';
+import { blocked, fill, load, makeCase, type Pos, readState } from '../src/games/suitcase/rules.ts';
 import { hint, search } from '../src/games/suitcase/solver.ts';
 import { DRY, UPRIGHT, WET } from '../src/games/suitcase/things.ts';
 import { at } from '../src/lib/util.ts';
@@ -39,8 +38,8 @@ function kept(level: Level): void {
   const { known, loose } = open(level);
   const half = known.map((p, i): Pos => (i % 2 ? p : at(loose, i)));
   const state = { now: half, past: [loose, half] };
-  assert.deepEqual(read(JSON.parse(JSON.stringify(state)), level), state);
-  assert.deepEqual(read({ now: half }, level), { now: half, past: [] });
+  assert.deepEqual(readState(JSON.parse(JSON.stringify(state)), level), state);
+  assert.deepEqual(readState({ now: half }, level), { now: half, past: [] });
 }
 
 void test('every first level is filled and its positions read back', () => {
@@ -132,5 +131,5 @@ void test('damaged saves give null', () => {
     { now: known, past: 'no' },
     { now: known, past: [[1]] },
   ];
-  for (const v of bad) assert.equal(read(v, level), null, JSON.stringify(v));
+  for (const v of bad) assert.equal(readState(v, level), undefined, JSON.stringify(v));
 });

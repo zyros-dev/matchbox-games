@@ -1,3 +1,4 @@
+import { below, distinct, listOf, or, record, tuple, check } from '../../engine/read.ts';
 import { at } from '../../lib/util.ts';
 
 export type Point = readonly [number, number];
@@ -118,4 +119,23 @@ export function makeBoard(level: Level): Board {
   };
   const start = level.r.flatMap((r) => [r[0], r[1]]);
   return { level, bolted, start, reaches, measure, moves, contacts, free };
+}
+
+export interface State {
+  p: number[];
+  h: Move[];
+}
+
+export function readState(saved: unknown, L: Level): State | undefined {
+  const board = makeBoard(L);
+  const hole = below(L.c.length);
+  const move = tuple<Move>(below(board.start.length), hole);
+  const places = check(
+    distinct(listOf(hole, board.start.length)),
+    (p) =>
+      board.measure(p).pairs > 0 &&
+      L.f.every((e) => p[e] === board.start[e]) &&
+      p.every((c, e) => board.reaches(p, e, c)),
+  );
+  return record<State>({ p: places, h: or(listOf(move), []) })(saved);
 }

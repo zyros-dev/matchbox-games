@@ -2,9 +2,18 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { mess, Player } from '../src/games/bookshelf/fast.ts';
 import { generator, rate } from '../src/games/bookshelf/generate.ts';
-import { level, LEVELS, readLevel, writeLevel } from '../src/games/bookshelf/levels.ts';
-import { isWon, readRules, startOrder, swapped, type Level, type Swap } from '../src/games/bookshelf/rules.ts';
-import { read } from '../src/games/bookshelf/save.ts';
+import { level, LEVELS } from '../src/games/bookshelf/levels.ts';
+import {
+  isWon,
+  readRules,
+  startOrder,
+  swapped,
+  type Level,
+  type Swap,
+  readState,
+  readLevel,
+  writeLevel,
+} from '../src/games/bookshelf/rules.ts';
 import { best } from '../src/games/bookshelf/solver.ts';
 import { rng } from '../src/lib/rng.ts';
 import { at } from '../src/lib/util.ts';
@@ -37,14 +46,14 @@ void test('saved positions are read back unchanged', () => {
       past.push(swap);
       order = swapped(order, swap);
       const state: unknown = JSON.parse(JSON.stringify({ past }));
-      assert.deepEqual(read(state, l), { past });
+      assert.deepEqual(readState(state, l), { past });
     }
-    assert.deepEqual(read({ past: [] }, l), { past: [] });
+    assert.deepEqual(readState({ past: [] }, l), { past: [] });
   }
 });
 
 void test('damaged saves give null', () => {
-  const l = readLevel('3,1|up=g20 g10 p50 b50*');
+  const l = readLevel({ swaps: 3, fewest: 1, shelves: [{ rules: 'up', books: 'g20 g10 p50 b50*' }] });
   const bad: unknown[] = [
     null,
     7,
@@ -69,12 +78,12 @@ void test('damaged saves give null', () => {
       ],
     },
   ];
-  for (const v of bad) assert.equal(read(v, l), null, JSON.stringify(v));
+  for (const v of bad) assert.equal(readState(v, l), undefined, JSON.stringify(v));
 });
 
 void test('rules mark the first book that is wrong', () => {
   const [up, hill, only] = readRules('up+hill+only-rb');
-  const books = readLevel('1,1|up=r30 b20 g40').books;
+  const books = readLevel({ swaps: 1, fewest: 1, shelves: [{ rules: 'up', books: 'r30 b20 g40' }] }).books;
   assert.equal(up?.test(books), 1);
   assert.equal(hill?.test(books), 0);
   assert.equal(only?.test(books), 2);
@@ -98,9 +107,9 @@ void test('levels made on the phone are finished in their fewest swaps and mostl
   const seen = new Set<string>();
   let off = 0;
   for (const n of SOME) {
-    const { level: text, rating } = generator.best(n);
-    const l = readLevel(text);
-    seen.add(text);
+    const { level: made, rating } = generator.best(n);
+    const l = readLevel(made);
+    seen.add(JSON.stringify(made));
     off += Math.abs(rating - generator.wanted(n)) / SOME.length;
     assert.ok(Math.abs(rating - generator.wanted(n)) < 3.2, `level ${n} is rated ${rating}`);
     assert.ok(l.min >= 3 && l.min <= 7 && l.swaps === l.min + 1, `level ${n}`);
@@ -108,18 +117,18 @@ void test('levels made on the phone are finished in their fewest swaps and mostl
     assert.equal(best(l, startOrder(l), l.min - 1), null, `level ${n} has a shorter way`);
     assert.equal(finish(l), l.min, `level ${n}`);
     const state = { past: [best(l, startOrder(l), l.min)?.swap] };
-    assert.deepEqual(read(JSON.parse(JSON.stringify(state)), l), state, `level ${n}`);
+    assert.deepEqual(readState(JSON.parse(JSON.stringify(state)), l), state, `level ${n}`);
   }
   assert.ok(off < 0.9, `mean distance ${off}`);
   assert.equal(seen.size, SOME.length, 'no level appears twice');
 });
 
 void test('the same number always gives the same level', () => {
-  for (const n of [49, 60]) assert.equal(generator.make(n), generator.make(n));
+  for (const n of [49, 60]) assert.deepEqual(generator.make(n), generator.make(n));
 });
 
-void test('a level written as text reads back the same', () => {
-  for (const text of LEVELS) assert.equal(writeLevel(readLevel(text)), text);
+void test('a level written out reads back the same', () => {
+  for (const layout of LEVELS) assert.deepEqual(writeLevel(readLevel(layout)), layout);
 });
 
 void test('the quick count of wrong places agrees with the rules', () => {

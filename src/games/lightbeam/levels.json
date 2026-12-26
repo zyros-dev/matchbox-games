@@ -1,0 +1,159 @@
+[
+  { "mirrors": 1, "difficulty": 1, "rows": ["C.Z", "...", "...", "..^"], "bolted": [] },
+  { "mirrors": 1, "difficulty": 1.4, "rows": ["N..N", "....", "C...", "...^"], "bolted": [] },
+  { "mirrors": 2, "difficulty": 2, "rows": ["....", "....", "N..<", "....", "ZC.C"], "bolted": [] },
+  { "mirrors": 2, "difficulty": 2, "rows": [".ZCZ", "....", "....", ">..N", ".C.."], "bolted": [] },
+  { "mirrors": 2, "difficulty": 2.1, "rows": ["Z.NN", ">.NC", "....", "..#.", "...C"], "bolted": [] },
+  { "mirrors": 2, "difficulty": 2.3, "rows": ["....", "....", ">CZ#", ".NZN", "...C"], "bolted": [] },
+  { "mirrors": 2, "difficulty": 2.7, "rows": [".....", "#Z#NC", ".Z..<", "...C.", ".NCN."], "bolted": [] },
+  { "mirrors": 3, "difficulty": 3.1, "rows": ["#....", "NCZ#.", "CZ...", "ZN...", ".C^.."], "bolted": [] },
+  { "mirrors": 1, "difficulty": 1.4, "rows": ["....", "..nC", "....", ">CZ.", "...."], "bolted": [] },
+  { "mirrors": 3, "difficulty": 3.1, "rows": [">..Z.", ".....", "CnCNZ", "....#", ".C..."], "bolted": [] },
+  { "mirrors": 3, "difficulty": 4.2, "rows": [".v...", ".C...", "Cn..N", "NN..#", "C...."], "bolted": [] },
+  { "mirrors": 3, "difficulty": 4.6, "rows": [".C.v.", "#....", ".....", "NC.ZZ", ".n.C.", "#N..Z"], "bolted": [] },
+  { "mirrors": 3, "difficulty": 5.5, "rows": ["...C#", "..#..", "...C.", ">.Z..", "Z..zC", "Z.N.N"], "bolted": [] },
+  { "mirrors": 4, "difficulty": 6, "rows": [".N..<", "#nCzC", "CNC.#", "..NN.", ".....", "..Z.."], "bolted": [] },
+  { "mirrors": 2, "difficulty": 2, "rows": ["....", "....", ">CZ.", "..r.", "..ZR"], "bolted": [] },
+  { "mirrors": 3, "difficulty": 5, "rows": [".N..Z", ".C...", ".....", ">b..Z", "....#", "NzB.B"], "bolted": [] },
+  { "mirrors": 4, "difficulty": 7.8, "rows": ["...#.", ">..Z.", "B....", "b....", "nC..C", "Z..NN"], "bolted": [] },
+  { "mirrors": 3, "difficulty": 8.8, "rows": [".#.v.", "Z.B.B", ".N.ZZ", "C....", "Cb...", "Zn#.."], "bolted": [] },
+  { "mirrors": 5, "difficulty": 9.2, "rows": ["..C#.", "AZ.Z.", "NNC..", "A....", "a#...", "Z.z.<"], "bolted": [] },
+  { "mirrors": 5, "difficulty": 10.5, "rows": ["....B", "...#B", "N.NNN", "...b.", ">CzN.", "AaN.#"], "bolted": [] },
+  { "mirrors": 5, "difficulty": 12, "rows": ["NC..#", "Zna.Z", "C.AAN", "bZ..Z", ".#...", "....^"], "bolted": [] },
+  { "mirrors": 2, "difficulty": 3.3, "rows": [".C..", ".ZZN", "..C.", ".w..", "..^."], "bolted": [] },
+  { "mirrors": 5, "difficulty": 9.5, "rows": [".N...", ".N..<", "#..C.", "NNw..", "ZC.nC", "....."], "bolted": [] },
+  { "mirrors": 4, "difficulty": 14.1, "rows": [".#CN.", ">..N.", "..C..", ".Nn.C", ".Z.Nw", "....."], "bolted": [] },
+  { "mirrors": 4, "difficulty": 16.3, "rows": ["ZN.Z.", "N.wnC", ".ZZC.", ".#.C.", "...r.", "..^R."], "bolted": [] },
+  { "mirrors": 5, "difficulty": 17.2, "rows": ["..v..", "....#", "AZ.w.", ".AC..", ".Z.aZ", "NZZCn"], "bolted": [] },
+  {
+    "mirrors": 5,
+    "difficulty": 19.1,
+    "rows": ["#.NNZ.", "......", "N.N.n#", "w.B.B.", "BCN..w", "...Nb<"],
+    "bolted": []
+  },
+  {
+    "mirrors": 4,
+    "difficulty": 20.2,
+    "rows": ["B.....", "B#....", "bNZN..", "ZZ.Z.#", "wwnC.C", ">.Z..."],
+    "bolted": []
+  },
+  { "mirrors": 3, "difficulty": 4.3, "rows": [".#NZ.", ".....", "...C.", ">.NN.", "..C.."], "bolted": [[3, 18]] },
+  {
+    "mirrors": 5,
+    "difficulty": 18,
+    "rows": [".....", "..N.C", ".N.Z.", ".ZzCZ", ".#Z.<", "..wC."],
+    "bolted": [[11, 16]]
+  },
+  {
+    "mirrors": 5,
+    "difficulty": 27.7,
+    "rows": ["....v", ".....", ".Nw#.", ".NCnZ", ".ZZZC", "..C.."],
+    "bolted": [[11, 19]]
+  },
+  {
+    "mirrors": 6,
+    "difficulty": 29.5,
+    "rows": ["..wnCZ", "......", "#ZNN..", ".N.BbN", ".BZ..<", ".B#..."],
+    "bolted": [[5, 15]]
+  },
+  {
+    "mirrors": 6,
+    "difficulty": 31.1,
+    "rows": ["...w..", "NbNN..", "..Z..<", ".NB.BZ", "zN...B", "..##.B"],
+    "bolted": [[9, 25]]
+  },
+  {
+    "mirrors": 5,
+    "difficulty": 33.6,
+    "rows": ["......", "CzZ...", ".rZ.Zw", "N.N.N.", "#R.#N.", ".R....", "RN^..."],
+    "bolted": [[14, 16]]
+  },
+  {
+    "mirrors": 6,
+    "difficulty": 37.6,
+    "rows": ["...v..", ".wN..R", ".Nr.Z.", ".R....", ".RZ.z#", "..ZZZ.", ".RN#.."],
+    "bolted": [[32, 34]]
+  },
+  { "mirrors": 3, "difficulty": 12.5, "rows": [".ZC..", "C...<", ".Z..Z", "..C..", "#ZN..", "....^"], "bolted": [] },
+  {
+    "mirrors": 5,
+    "difficulty": 29.6,
+    "rows": ["..#v..", "..Z.Z#", ".wC.nC", "..NZ..", "...C..", ".NaN..", ".AN.^."],
+    "bolted": []
+  },
+  {
+    "mirrors": 6,
+    "difficulty": 34.4,
+    "rows": ["N.#v#.", "N..NZ.", "..NN..", "..C.C.", "Z.C.nC", "..a.w.", "Z.A^.."],
+    "bolted": [[9, 15]]
+  },
+  {
+    "mirrors": 5,
+    "difficulty": 47.8,
+    "rows": [".vBZ..", "...B..", "..NB.Z", "#NB.bz", "#ZZN..", "...w..", ".....^"],
+    "bolted": []
+  },
+  {
+    "mirrors": 4,
+    "difficulty": 49.6,
+    "rows": ["......", "......", "......", "ZNaAZ<", "NCw#NA", ">N.CCn", "#Z...N"],
+    "bolted": [[24, 28]]
+  },
+  {
+    "mirrors": 7,
+    "difficulty": 59.4,
+    "rows": ["#Zn...Z", "..w.w..", ".......", "C.RZ.#.", "Zr.RN.n", ">.aNN.Z", "....R.C", ".^N.ZRN"],
+    "bolted": [
+      [51, 53],
+      [41, 55]
+    ]
+  },
+  {
+    "mirrors": 7,
+    "difficulty": 63.4,
+    "rows": ["v..R...", ".wN.zZ.", "N.NrN.#", "n.N.#..", "R..C..Z", "...N.NN", "NC.CRbw", "^......"],
+    "bolted": [
+      [9, 12],
+      [38, 42]
+    ]
+  },
+  {
+    "mirrors": 8,
+    "difficulty": 68.4,
+    "rows": ["...NB#", ".w..B.", "ZN..n<", "NNbZ.#", ".B....", "ZN.B..", "..CzZ."],
+    "bolted": [[3, 13]]
+  },
+  {
+    "mirrors": 8,
+    "difficulty": 70.4,
+    "rows": ["Zv.N.Z", "NZ...N", ".#...w", "......", "...B..", "#NbnBZ", "CzBN.B"],
+    "bolted": [[31, 39]]
+  },
+  {
+    "mirrors": 5,
+    "difficulty": 73.6,
+    "rows": ["..#...", ">..rN<", "..N.NR", ".#..RZ", ".N.RzZ", ".RZ.N.", ".R..w."],
+    "bolted": [[16, 25]]
+  },
+  {
+    "mirrors": 7,
+    "difficulty": 75.7,
+    "rows": [">.zzv.", "Z.....", "..r...", ".ZN.N#", ".w#ZZ.", "N.R.NA", "....A.", "ZaAAN."],
+    "bolted": [[28, 46]]
+  },
+  {
+    "mirrors": 8,
+    "difficulty": 78.2,
+    "rows": [".v...Z", "#.N.AZ", "NZ....", ".a.#.A", ".ZNNb.", "..w..A", "Z..nAn", "Z..^.C"],
+    "bolted": [[25, 36]]
+  },
+  {
+    "mirrors": 7,
+    "difficulty": 120.6,
+    "rows": ["vN....N", "azNw...", "ZZ.Z...", ">.N.RN.", "..R..r.", "..C#.Zn", "NRN.#..", "Rw....C"],
+    "bolted": [
+      [1, 15],
+      [17, 44]
+    ]
+  }
+]

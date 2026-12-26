@@ -11,7 +11,7 @@ import { Board } from './board.ts';
 import { listen, type Hand } from './input.ts';
 import { lessons } from './lessons.ts';
 import { generator } from './generate.ts';
-import { LEVELS } from './levels.ts';
+import { LEVELS, type Stored } from './levels.ts';
 import { homeward, march, outward } from './march.ts';
 import {
   allowed,
@@ -29,9 +29,10 @@ import {
   step,
   used,
   type Level,
+  KEPT,
+  readState,
 } from './rules.ts';
 import { blocked, burst, reached } from './react.ts';
-import { KEPT, read } from './save.ts';
 import { crunch, tumble } from './sounds.ts';
 import './ants.css';
 
@@ -45,7 +46,7 @@ interface Stroke {
 const count = (n: number, word: string): string => `${n} ${word}${n === 1 ? '' : 's'}`;
 const same = (a: readonly number[], b: readonly number[]): boolean => a.every((v, i) => v === b[i]);
 
-function ants(frame: () => Frame, levels: LevelSource<string>): Rules {
+function ants(frame: () => Frame, levels: LevelSource<Stored>): Rules {
   let L: Level = readLevel(levels.get(1));
   let board: Board | null = null;
   let par: number[] = fresh(L);
@@ -392,7 +393,7 @@ function ants(frame: () => Frame, levels: LevelSource<string>): Rules {
       level = n;
       L = readLevel(levels.get(level));
       pen = L.nest;
-      const state = read(saved, L);
+      const state = readState(saved, L);
       ({ par, past } = state ?? { par: fresh(L), past: [] });
       frame().stage.classList.add('ants');
       counts();
@@ -421,5 +422,5 @@ function ants(frame: () => Frame, levels: LevelSource<string>): Rules {
   };
 }
 
-const levels = new EndlessLevels(LEVELS, generator, new LevelWorker<string>('ants'));
+const levels = new EndlessLevels(LEVELS, generator, new LevelWorker<Stored>('ants'));
 void Frame.open((frame) => ants(frame, levels));

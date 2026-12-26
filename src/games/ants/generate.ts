@@ -3,7 +3,7 @@ import { Procedural, type Ask, type Rated, type Recipe } from '../../levels/gene
 import { rng } from '../../lib/rng.ts';
 import { at } from '../../lib/util.ts';
 import { effort, greedy, solve, type Best } from './fast.ts';
-import { LEVELS } from './levels.ts';
+import { LEVELS, type Stored } from './levels.ts';
 import { canDig, finish, fresh, isWon, posted, readLevel, route, step, type Level } from './rules.ts';
 
 const FIRST = LEVELS.length;
@@ -50,7 +50,7 @@ function planOf(level: number): Plan {
   };
 }
 
-function lay(plan: Plan, seed: number): string | null {
+function lay(plan: Plan, seed: number): string[] | null {
   const random = rng(seed);
   const { cols, rows } = plan;
   const kind = Array.from({ length: cols * rows }, () => '.');
@@ -79,7 +79,7 @@ function lay(plan: Plan, seed: number): string | null {
     put('#', plan.stones, open) &&
     put('~', plan.clay, open);
   if (!placed) return null;
-  return Array.from({ length: rows }, (_, r) => kind.slice(r * cols, (r + 1) * cols).join('')).join('/');
+  return Array.from({ length: rows }, (_, r) => kind.slice(r * cols, (r + 1) * cols).join(''));
 }
 
 function matters(L: Level, best: Best, plan: Plan): boolean {
@@ -124,16 +124,16 @@ const GAMES = 40;
 const LOOK = 8;
 const HOPELESS = 0.7;
 
-class AntsRecipe implements Recipe<string> {
+class AntsRecipe implements Recipe<Stored> {
   readonly first = FIRST;
   readonly tries = 60;
   readonly triesIfFar = 300;
 
-  attempt({ level, goal, seed, within }: Ask): Rated<string> | null {
+  attempt({ level, goal, seed, within }: Ask): Rated<Stored> | null {
     const plan = planOf(level);
     const rows = lay(plan, seed);
     if (rows === null) return null;
-    const board = readLevel(`0 ${rows}`);
+    const board = readLevel({ digs: 0, rows });
     const best = solve(board);
     if (!best || (goal >= EASY && greedy(board, best.cost))) return null;
     const played = effort(board, best.cost);
@@ -142,7 +142,7 @@ class AntsRecipe implements Recipe<string> {
     const rating = rate(GAMES);
     if (Math.abs(rating - goal) >= within || !matters(board, best, plan)) return null;
     const L = { ...board, digs: best.cost };
-    return proved(L, best.cells) && hinted(L) ? { level: `${best.cost} ${rows}`, rating } : null;
+    return proved(L, best.cells) && hinted(L) ? { level: { digs: best.cost, rows }, rating } : null;
   }
 }
 

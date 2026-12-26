@@ -1,3 +1,4 @@
+import { int, listOf, or, record, tuple, check } from '../../engine/read.ts';
 import { at } from '../../lib/util.ts';
 import type { Level } from './levels.ts';
 import { DRY, thing, UPRIGHT, WET } from './things.ts';
@@ -130,4 +131,20 @@ export function turnSpot(c: Case, ids: readonly string[], i: number, from: Pos):
     }
   const [best] = spots.sort((s, t) => s.d - t.d);
   return best ? [r, best.u, best.v] : null;
+}
+
+export interface State {
+  now: Pos[];
+  past: Pos[][];
+}
+
+export function readState(saved: unknown, level: Level): State | undefined {
+  const box = makeCase(level);
+  const ids = level.things.map((t) => t.id);
+  const spot = check(
+    tuple<[number, number, number]>(int(0, 3), int(), int()),
+    ([, x, y]) => (x === -1 && y === -1) || (x >= 0 && y >= 0),
+  );
+  const packing = check(listOf(spot), (spots) => load(box, ids, spots));
+  return record<State>({ now: packing, past: or(listOf(packing), []) })(saved);
 }

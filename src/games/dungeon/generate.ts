@@ -108,8 +108,8 @@ function change(tiles: Tiles, random: Rng): Tiles {
   return next;
 }
 
-const mapOf = (tiles: Tiles): string =>
-  Array.from({ length: tiles.length / WIDTH }, (_, y) => tiles.slice(y * WIDTH, (y + 1) * WIDTH).join('')).join('/');
+const mapOf = (tiles: Tiles): string[] =>
+  Array.from({ length: tiles.length / WIDTH }, (_, y) => tiles.slice(y * WIDTH, (y + 1) * WIDTH).join(''));
 
 interface Pick {
   readonly level: Level;
@@ -119,7 +119,7 @@ interface Pick {
 
 export const scale = (raw: number): number => ((raw - 3) * 7) / 9.7;
 
-export function judge(map: string, items: string, goal: number): Pick | null {
+export function judge(map: readonly string[], items: string, goal: number): Pick | null {
   const found = search(makeRoom(map, items), MOST_TURNS);
   if (!found || found.best < FEWEST_BEST || found.best > MOST_BEST) return null;
   const ratings = rate(found, MOST_TURNS);
@@ -129,28 +129,26 @@ export function judge(map: string, items: string, goal: number): Pick | null {
     if (raw === null || raw === undefined) continue;
     const rating = scale(raw);
     if (pick && Math.abs(rating - goal) >= Math.abs(pick.rating - goal)) continue;
-    pick = { level: [map, items, turns, found.best], rating, solution: found.solution };
+    pick = { level: { map: [...map], items, turns, best: found.best }, rating, solution: found.solution };
   }
   return pick;
 }
 
-function allMatter([map, items, , best]: Level): boolean {
-  const fewest = (m: string, i: string): number => search(makeRoom(m, i), best, undefined, true)?.best ?? 0;
+function allMatter({ map, items, best }: Level): boolean {
+  const fewest = (m: readonly string[], i: string): number => search(makeRoom(m, i), best, undefined, true)?.best ?? 0;
   for (let j = 0; j < items.length; j += 2) {
     const without = fewest(map, items.slice(0, j) + items.slice(j + 2));
     if (without && without <= best) return false;
   }
-  const monsters = map.split('').filter(isMonster).length;
+  const monsters = map.join('').split('').filter(isMonster).length;
   return Array.from({ length: monsters }, (_, m) => {
     let k = 0;
-    return fewest(
-      map.replace(/[rasbtw]/g, (c) => (k++ === m ? '.' : c)),
-      items,
-    );
+    const without = map.map((row) => row.replace(/[rasbtw]/g, (c) => (k++ === m ? '.' : c)));
+    return fewest(without, items);
   }).every((without) => without !== best);
 }
 
-function proved([map, items, turns]: Level, solution: readonly number[]): boolean {
+function proved({ map, items, turns }: Level, solution: readonly number[]): boolean {
   const room: Room = makeRoom(map, items);
   let now = room.start;
   for (const a of solution) now = play(room, now, moveName(a));

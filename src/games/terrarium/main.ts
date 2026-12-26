@@ -26,8 +26,8 @@ import {
   shelfLeft,
   type From,
   type Rays,
+  readState,
 } from './rules.ts';
-import { read } from './save.ts';
 import { arrange, backdrop, beams, drawBeam, glass, middle, type Geometry } from './scene.ts';
 import { hint } from './solver.ts';
 import { describe, lessons } from './words.ts';
@@ -437,7 +437,7 @@ function terrarium(frame: () => Frame, levels: LevelSource<Level>): Rules {
       level = levels.get(n);
       rays = raysFor(level);
       kinds = kindsOf(level);
-      const state = read(saved, level);
+      const state = readState(saved, level);
       put = Array.from(state?.put ?? '.'.repeat(level.b.length));
       past = state ? [...state.past] : [];
       sel = null;

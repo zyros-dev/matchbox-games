@@ -1,50 +1,9 @@
-export const LEVELS: readonly string[] = [
-  '1 ,h<>, k.g g',
-  '1 ,h><,/h>|,,| kry kk',
-  '1 ,f>|, .bg bg',
-  '1 ,f<>,/|,,f|< gbr bgr',
-  '1 ,f>|,,/,f><,h>|, r.yb rby',
-  '2 ,,f|<,/,f>|,f>|, .ygr yggr',
-  '0 f|>,,/f|>,f|>,/|,|,f<| ygr ryg',
-  '1 ,f|<,,/f>|,>,,/f>|,h>|,|, krg. kgrg',
-  '1 ,f<|,,/>,h|>,,/,f|<,f>|, ybgr rygb',
-  '1 ,f|<,,/f|>,>,,/f|>,>,f|>, bygr gryg',
-  '2 ,,F<>,/,F|>,,F|</,<,F<|,| gkry rkyg loose',
-  '1 ,f|>,,/,F<>,>,/f|>,,f>|,| rgyb ygbb loose',
-  '1 ,f<>,,/>,,f><,/,f|<,,f<| kbrg kbgkb',
-  '3 ,,,f<|/,,f><,|/,f|<,,|/f>|,>,,f<| rbyg gbygy',
-  '1 ,f|<,,/f>|,>,,/|,f>|,|,/f>|,f|>,>, kgbr rrkrb loose',
-  '1 ,f|>,,,/,<,<,,/f>|,f|>,,,/f>|,>,f>|,, brky. kbkky',
-  '1 ,H<>,,,/f|>,,<,,/f>|,f|>,,,/f|>,h|>,>,, ykgb. bggkb',
-  '2 ,,f|<,,/,f><,F|>,,/f>|,,F><,|,/|,f>|,,<, gby.. ygyby',
-  '2 ,,f><,,/,f<|,,f|>,/|,|,,h>|,|/f>|,>,,f><,| kbg.r grbgg',
-  '3 ,,,f><,/,,f<|,,|/,f><,f>|,,|/h|>,,h|<,h<>,| kyr.b rbybb',
-  '3 ,,,f><,/,,<,,F|</,<,,f>|,|/>,,,f|<,h<| .ykgb gyyyk loose',
-  '1 ,f>|,,,/,f<|,|,,/f|>,f>|,f>|,,/h>|,f>|,>,>, kbryg byrgky',
-  '2 ,,f|>,,/,,<,f|<,/,f|>,k>|,k>|, .kryg rrykr',
-  '1 ,f<>,,,/f>|,,f<|,,/f>|,>,>,,/f>|,f|>,k|>,k|>, rbkgy ykggyr',
-  '1 ,f|<,,,/j>|,j|>,,,/f|>,f|>,|,,/f>|,F>|,f|>,, bryg. ygbryy',
-  '3 ,,,f<>,/,,h<>,,f|</,f|>,,f<|,|/,|,f><,f|>,| .g.kr gkrgrg',
-  '3 ,,,F<|,/,,<,f|>,/,<,,f<|,|/f|>,,j<|,j>|,| ykbrg gygrkk loose',
-  '3 ,,,f><,/,,f>|,,h|</,,f|<,f<|,|/,f>|,f>|,F>|,| .ykbr krbbyk',
-  '1 ,f<|,,,/f|>,h|>,,,/f>|,>,f|>,,/f|>,|,j<>,j>|, bk.yr ykybry',
-  '2 ,,F|<,,/,>,f|>,,/,,f|>,f|>,/,,f<|,f><,|/,<,f><,,F<| bk.gy gkgykb',
-  '1 ,f<|,,,/f|>,f|>,,,/>,j|>,j>|,,/,f|<,f|<,F>|, kbyrg bkybgbk',
-  '1 ,f><,,,/f>|,,f<|,,/f|>,f|>,|,,/|,f|>,f>|,, gryk. yykrgyk',
-  '3 ,,,h><,/,,f<>,,|/,|,,>,|/,f>|,,,|/,k<|,k<|,,F<| grybk kbrkbyr loose',
-  '2 ,,f|<,,/,F|>,f|>,,/,f<|,f|<,f|<,/f>|,f>|,|,f<>, gyb.k ybbbgky',
-  '3 ,,,f|<,/,,f<|,f|<,/,f|>,f>|,f>|,/,j<>,j>|,h>|,| y.bkg bkkgbky',
-  '1 ,F>|,,,/,f><,f|>,,/>,,f<|,f><,/,f><,f|>,,</f|>,,<,F>|, yr.kg grrrkgy',
-  '1 ,f<>,,,/f|>,,f|<,,/f|>,f|>,F|>,,/|,f|>,k>|,k|>, grybk yyygyrk',
-  '1 ,f>|,,,/,f|<,f<|,,/f>|,f|>,f>|,,/f>|,f|>,|,f><, ybk.g kkkbygk',
-  '4 ,,,,f<|/,,,<,</,,<,f|<,/,|,F>|,f|>,/,f|<,j<|,j>|,| rbgyk rkrbyyb loose',
-  '1 ,f<>,,,/f|>,,f<>,,/f|>,f|>,,h<>,/f>|,|,f><,,F|< ry.gk yyykgyrg',
-  '1 ,f|<,,,/f>|,f|>,,,/j>|,j>|,h|>,,/j>|,j|>,|,F<>, kry.g yyrykgyr',
-  '2 ,,f>|,,/,,|,f><,/,,f|>,,f|</,,f<>,f>|,|/,j><,,j<|,f<| g.ybk ybbygkyb',
-  '2 ,,f|>,,/,,f>|,f>|,/,,F|<,j<|,j|</,j><,j|>,>,|/|,,f><,|,f|< bk.yr yyrykbry',
-  '2 ,,f>|,,/,,f|<,f<|,/,>,j>|,j>|,/,,f<>,|,f|</,f>|,,f|<,f<| .kgby gbgkbygg',
-  '3 ,,,f>|,/,,,f<|,f<|/,,f<|,<,</,|,F<>,f|>,/,j<|,,j><,| gyb.k gkygbbbg loose',
-  '1 ,f|<,,,/f|>,f>|,,,/f|>,f|>,>,,/>,f>|,|,f|<,/,f|>,j>|,j|>, .grby rrbrbgry',
-  '1 ,f<>,,,/h|>,,h<|,,/j|>,j|>,|,,/j|>,j|>,f>|,,/F|>,>,|,f|<, rykg. kkgrkkky',
-  '1 ,f<|,,,/f>|,f>|,,,/f|>,f>|,|,,/j>|,j|>,f|>,,/|,|,f|<,f><, gyk.r yykkgyry',
-];
+import { natural, flag, listOf, record, text, type Out } from '../../engine/read.ts';
+import { levelsFrom } from '../../engine/stored.ts';
+import data from './levels.json' with { type: 'json' };
+
+const level = record({ entry: natural, rows: listOf(text), stations: text, train: text, loose: flag });
+
+export type Stored = Out<typeof level>;
+
+export const LEVELS: readonly Stored[] = levelsFrom(data, level);

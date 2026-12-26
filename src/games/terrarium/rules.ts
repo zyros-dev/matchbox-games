@@ -1,3 +1,4 @@
+import { listOf, record, text, check } from '../../engine/read.ts';
 import { at } from '../../lib/util.ts';
 import type { Level } from './levels.ts';
 
@@ -155,4 +156,20 @@ export function move(
   if (from.i !== null) next[from.i] = other;
   if (to !== null) next[to] = from.k;
   return { outcome: 'moved', put: next };
+}
+
+export interface State {
+  put: string;
+  past: string[];
+}
+
+export function readState(saved: unknown, level: Level): State | undefined {
+  const garden = check(
+    text,
+    (s) =>
+      s.length === level.b.length &&
+      Array.from(s).every((c, i) => c === '.' || (level.b[i] === '.' && level.s.includes(c))) &&
+      [...shelfLeft(level, Array.from(s)).values()].every((n) => n >= 0),
+  );
+  return record<State>({ put: garden, past: listOf(garden) })(saved);
 }

@@ -3,7 +3,7 @@ import { Procedural, type Ask, type Rated, type Recipe } from '../../levels/gene
 import { rng, type Rng } from '../../lib/rng.ts';
 import { at } from '../../lib/util.ts';
 import { Sim } from './fast.ts';
-import { LEVELS } from './levels.ts';
+import { LEVELS, type Stored } from './levels.ts';
 import { arrives, carriages, freshOrder, parse, simulate, type Yard } from './rules.ts';
 import { swapFor } from './solver.ts';
 
@@ -121,18 +121,16 @@ function kinds(random: Rng, rows: readonly Spot[][], plan: Plan): boolean {
 
 const arrow = (from: number, to: number): string => (to < from ? '<' : to > from ? '>' : '|');
 
-function written(plan: Plan, rows: readonly Spot[][]): string {
-  return rows
-    .map((spots) =>
-      Array.from({ length: plan.lanes }, (_, lane) => {
-        const s = spots.find((x) => x.lane === lane);
-        return s ? s.kind + s.to.map((to) => arrow(lane, to)).join('') : '';
-      }).join(','),
-    )
-    .join('/');
+function written(plan: Plan, rows: readonly Spot[][]): string[] {
+  return rows.map((spots) =>
+    Array.from({ length: plan.lanes }, (_, lane) => {
+      const s = spots.find((x) => x.lane === lane);
+      return s ? s.kind + s.to.map((to) => arrow(lane, to)).join('') : '';
+    }).join(','),
+  );
 }
 
-function lay(plan: Plan, seed: number): string | null {
+function lay(plan: Plan, seed: number): Stored | null {
   const random = rng(seed);
   const start = 1 + random.int(plan.lanes - 2);
   const found = tracks(random, plan, start);
@@ -142,8 +140,8 @@ function lay(plan: Plan, seed: number): string | null {
     const i = found.reached.indexOf(lane);
     return i < 0 ? '.' : at(colors, i);
   }).join('');
-  const head = `${start} ${written(plan, found.rows)} ${ends}`;
-  const yard = parse(`${head} ${'r'.repeat(plan.train)}`);
+  const head = { entry: start, rows: written(plan, found.rows), stations: ends };
+  const yard = parse({ ...head, train: 'r'.repeat(plan.train), loose: false });
   const bits = yard.switches.map(() => 0);
   for (const s of yard.switches) {
     if (s.kind === 'F' || (s.mate !== null && s.mate < s.id)) continue;
@@ -152,7 +150,7 @@ function lay(plan: Plan, seed: number): string | null {
   }
   const train = simulate(yard, bits, plan.train).map((r) => r.end);
   const order = plan.loose ? random.shuffle(train) : train;
-  return `${head} ${order.join('')}${plan.loose ? ' loose' : ''}`;
+  return { ...head, train: order.join(''), loose: plan.loose };
 }
 
 function proved(yard: Yard, mask: number): boolean {
@@ -172,21 +170,21 @@ function proved(yard: Yard, mask: number): boolean {
 
 const HOPELESS = 0.6;
 
-class TrainyardRecipe implements Recipe<string> {
+class TrainyardRecipe implements Recipe<Stored> {
   readonly first = FIRST;
   readonly tries = 400;
   readonly triesIfFar = 3000;
 
-  attempt({ level, goal, seed, within }: Ask): Rated<string> | null {
-    const code = lay(planOf(level), seed);
-    if (code === null) return null;
-    const yard = parse(code);
+  attempt({ level, goal, seed, within }: Ask): Rated<Stored> | null {
+    const layout = lay(planOf(level), seed);
+    if (layout === null) return null;
+    const yard = parse(layout);
     const sim = new Sim(yard);
     const bits = sim.judge();
     if (bits === null) return null;
     if (Math.abs(sim.rate(16, 1) - goal) > within + HOPELESS) return null;
     const rating = sim.rate(100, 2);
-    return Math.abs(rating - goal) < within && proved(yard, bits) ? { level: code, rating } : null;
+    return Math.abs(rating - goal) < within && proved(yard, bits) ? { level: layout, rating } : null;
   }
 }
 

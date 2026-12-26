@@ -1,8 +1,8 @@
 import { Procedural, type Ask, type Rated, type Recipe } from '../../levels/generator.ts';
 import { deal, planOf } from './deal.ts';
 import { Arranger, Player, swapsTo } from './fast.ts';
-import { LEVELS, writeLevel } from './levels.ts';
-import { isWon, replay, type Level, type Swap } from './rules.ts';
+import { LEVELS, type Stored } from './levels.ts';
+import { isWon, replay, writeLevel, type Level, type Swap } from './rules.ts';
 
 const SCALE = 0.625;
 const MOST = 7;
@@ -50,12 +50,12 @@ function chainsMatter(level: Level): boolean {
     });
 }
 
-class BookshelfRecipe implements Recipe<string> {
+class BookshelfRecipe implements Recipe<Stored> {
   readonly first = LEVELS.length;
   readonly tries = 14;
   readonly triesIfFar = 40;
 
-  attempt({ level, goal, seed, within }: Ask): Rated<string> | null {
+  attempt({ level, goal, seed, within }: Ask): Rated<Stored> | null {
     const plan = planOf(level, goal);
     const layout = deal(plan, seed);
     const most = MOST;

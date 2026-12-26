@@ -1,4 +1,6 @@
+import { below, listOf, record, tuple, check } from '../../engine/read.ts';
 import { at } from '../../lib/util.ts';
+import type { Stored } from './levels.ts';
 
 export type Color = 'r' | 'b' | 'g' | 'p' | 'i';
 
@@ -181,3 +183,39 @@ export function swapped(order: Order, [a, b]: Swap): number[] {
 export const startOrder = (level: Level): number[] => level.books.map((b) => b.id);
 
 export const replay = (level: Level, past: readonly Swap[]): number[] => past.reduce(swapped, startOrder(level));
+
+export function readLevel({ swaps, fewest, shelves: rows }: Stored): Level {
+  const books: Book[] = [];
+  const shelves = rows.map(({ rules, books: listed }): Shelf => {
+    const first = books.length;
+    for (const x of listed.split(' '))
+      books.push({ id: books.length, c: colorOf(x.charAt(0)), h: +x.charAt(1), n: +x.charAt(2), fixed: x[3] === '*' });
+    return { rules: readRules(rules), at: first, size: books.length - first };
+  });
+  return { swaps, min: fewest, shelves, books };
+}
+
+export function writeLevel({ swaps, min, shelves, books }: Level): Stored {
+  const rows = shelves.map((s) => {
+    const rules = s.rules.map((r) => (r.id === 'only' ? `only-${r.set.join('')}` : r.id));
+    const listed = books.slice(s.at, s.at + s.size).map((b) => `${b.c}${b.h}${b.n}${b.fixed ? '*' : ''}`);
+    return { rules: rules.join('+'), books: listed.join(' ') };
+  });
+  return { swaps, fewest: min, shelves: rows };
+}
+
+export interface State {
+  past: Swap[];
+}
+
+export function readState(saved: unknown, level: Level): State | undefined {
+  const place = below(level.books.length);
+  const swap = check(tuple<[number, number]>(place, place), ([a, b]) => a !== b);
+  const possible = (past: readonly Swap[]): boolean => {
+    if (past.length > level.swaps) return false;
+    const order = replay(level, past);
+    const chainsHeld = level.books.every((b) => !b.fixed || order[b.id] === b.id);
+    return chainsHeld && !(past.length && isWon(level, order));
+  };
+  return record<State>({ past: check(listOf(swap), possible) })(saved);
+}

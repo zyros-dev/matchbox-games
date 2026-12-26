@@ -13,8 +13,17 @@ import { bar, BEAMS, chainPath, defs, mount, pictures, shell, thing, tray } from
 import { Beam } from './beam.ts';
 import { generator } from './generate.ts';
 import { LEVELS, type Level } from './levels.ts';
-import { nextTurn, parse, solutions, trace, type Board, type Cell, type Trace, type Turns } from './rules.ts';
-import { read } from './save.ts';
+import {
+  nextTurn,
+  parse,
+  solutions,
+  trace,
+  type Board,
+  type Cell,
+  type Trace,
+  type Turns,
+  readState,
+} from './rules.ts';
 import './lightbeam.css';
 
 const STEP = 45;
@@ -77,7 +86,7 @@ function lightbeam(frame: () => Frame, levels: LevelSource<Level>): Rules {
 
   const win = (): void => {
     const n = past.length;
-    const least = levels.get(frame().level)[0];
+    const least = levels.get(frame().level).mirrors;
     const turns = `${n} ${n === 1 ? 'turn' : 'turns'}`;
     frame().win(n <= least ? `${turns}, the fewest possible` : `${turns}. It can be done in ${least}.`);
   };
@@ -315,11 +324,11 @@ function lightbeam(frame: () => Frame, levels: LevelSource<Level>): Rules {
     ],
     start: (level, saved) => {
       stop();
-      const [, , rows, links] = levels.get(level);
-      board = parse(rows, links);
+      const { rows, bolted } = levels.get(level);
+      board = parse(rows, bolted);
       found = null;
       ring = -1;
-      const state = read(saved, board);
+      const state = readState(saved, board);
       turned = state?.turned ?? Array.from({ length: board.groups }, () => 0);
       past = state?.past ?? [];
       angle = [...turned];

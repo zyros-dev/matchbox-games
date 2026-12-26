@@ -12,11 +12,10 @@ import { info } from './info.ts';
 import { CANDLE, CUSHION, HALO, chair, face, mark } from './art.ts';
 import { generator } from './generate.ts';
 import { lessons } from './lessons.ts';
-import { COUNT, level as levelOf } from './levels.ts';
+import { LEVELS } from './levels.ts';
 import { GUEST, SHARED } from './notes.ts';
-import { RULE, fresh, isWon, mood, rulesOf, sit, status, words, type Level, type Mood } from './rules.ts';
+import { RULE, fresh, isWon, mood, rulesOf, sit, status, words, type Level, type Mood, readState } from './rules.ts';
 import { listen, type Input } from './input.ts';
-import { read } from './save.ts';
 import { drawCards, fill, q } from './cards.ts';
 import { HOP, cheer, fly, ignite } from './moves.ts';
 import { target } from './solver.ts';
@@ -363,7 +362,7 @@ function seating(frame: () => Frame, levels: LevelSource<Level>): Rules {
       n = level;
       L = levels.get(level);
       sel = -1;
-      const state = read(saved, L);
+      const state = readState(saved, L);
       chairs = state ? [...state.at] : fresh(L);
       hist = state ? [...state.hist] : [];
       const { stage } = frame();
@@ -418,6 +417,5 @@ function seating(frame: () => Frame, levels: LevelSource<Level>): Rules {
   };
 }
 
-const fixed = Array.from({ length: COUNT }, (_, i) => levelOf(i + 1));
-const levels = new EndlessLevels(fixed, generator, new LevelWorker<Level>('seating'));
+const levels = new EndlessLevels(LEVELS, generator, new LevelWorker<Level>('seating'));
 void Frame.open((frame) => seating(frame, levels));

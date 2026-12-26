@@ -14,9 +14,8 @@ import { LESSONS } from './lessons.ts';
 import { fit, sea, type View } from './sea.ts';
 import { generator } from './generate.ts';
 import { LEVELS, type Level } from './levels.ts';
-import { allowed, boardOf, earn, kindsOf, parts, readMap, scoreOf, stuck, TILES } from './rules.ts';
+import { allowed, boardOf, earn, kindsOf, parts, readMap, scoreOf, stuck, TILES, readState } from './rules.ts';
 import type { Island, Kind, Part, Space } from './rules.ts';
-import { read } from './save.ts';
 import { reach } from './solver.ts';
 import './island.css';
 
@@ -439,7 +438,7 @@ function island(frame: () => Frame, levels: LevelSource<Level>): Rules {
       level = levels.get(n);
       m = readMap(level.map);
       tiles = kindsOf(level.tiles);
-      placed = read(state, level)?.placed ?? [];
+      placed = readState(state, level)?.placed ?? [];
       plan = level.solution;
       peek = flagged = null;
       turn++;

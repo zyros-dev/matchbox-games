@@ -1,4 +1,6 @@
+import { below, natural, listOf, record, tuple, check } from '../../engine/read.ts';
 import { at } from '../../lib/util.ts';
+import type { Stored } from './levels.ts';
 
 export const SIZE = 6;
 export const GONE = 5;
@@ -36,8 +38,8 @@ export interface Position {
   hist: Move[];
 }
 
-export function parse(text: string): Level {
-  const [grid = '', gateText = '', par = ''] = text.split('|');
+export function parse({ rows, gates: sides, par }: Stored): Level {
+  const grid = rows.join('');
   const walls: number[] = [];
   const found = new Map<string, { taxi: boolean; x: number; y: number; len: number; hor: boolean }>();
   Array.from(grid).forEach((c, k) => {
@@ -54,7 +56,7 @@ export function parse(text: string): Level {
       seen.hor = y === seen.y;
     } else found.set(c, { taxi: c <= 'Z', x, y, len: 1, hor: false });
   });
-  const gates: Gate[] = gateText.split(',').map((s) => {
+  const gates: Gate[] = sides.map((s) => {
     const side = s.charAt(0) as Side;
     return { side, line: Number(s.charAt(1)), hor: 'LR'.includes(side), low: 'LT'.includes(side) };
   });
@@ -63,7 +65,7 @@ export function parse(text: string): Level {
     const gate = taxi ? (gates.findLast((g) => g.hor === hor && g.line === line) ?? null) : null;
     return { taxi, len, hor, line, start: hor ? x : y, end: SIZE - len, gate };
   });
-  return { cars, walls, gates, par: Number(par) };
+  return { cars, walls, gates, par };
 }
 
 export const gone = (pos: readonly number[], i: number): boolean => pos[i] === GONE;
@@ -135,4 +137,43 @@ export function inTheWay(L: Level, pos: readonly number[], i: number): number {
     if (L.walls.includes(cell) || carAt(L, pos, cell) >= 0) count++;
   }
   return count;
+}
+
+function apart(L: Level, places: readonly number[]): boolean {
+  const taken = new Set(L.walls);
+  return places.every(
+    (p, i) => p === GONE || cellsOf(L, i, p).every((cell) => !taken.has(cell) && taken.add(cell).has(cell)),
+  );
+}
+
+function inOrder(L: Level, places: readonly number[]): boolean {
+  return L.cars.every((c, i) => {
+    const p = at(places, i);
+    if (p === GONE) return true;
+    const sameOrder = (start: number, now: number): boolean => c.start < start === p < now;
+    const cars = L.cars.every((o, k) => {
+      const q = at(places, k);
+      return k === i || o.hor !== c.hor || o.line !== c.line || q === GONE || sameOrder(o.start, q);
+    });
+    return (
+      cars &&
+      L.walls.every((cell) => {
+        const [line, along] = c.hor ? [Math.floor(cell / SIZE), cell % SIZE] : [cell % SIZE, Math.floor(cell / SIZE)];
+        return line !== c.line || sameOrder(along, along);
+      })
+    );
+  });
+}
+
+export function readState(saved: unknown, L: Level): Position | undefined {
+  const fits = (i: number, p: number): boolean => {
+    const car = L.cars[i];
+    return car !== undefined && (p <= car.end || (p === GONE && car.taxi));
+  };
+  const places = check(
+    listOf(natural, L.cars.length),
+    (v) => v.every((p, i) => fits(i, p)) && apart(L, v) && inOrder(L, v),
+  );
+  const move = check(tuple<Move>(below(L.cars.length), natural), ([i, from]) => fits(i, from));
+  return record<Position>({ pos: places, hist: listOf(move) })(saved);
 }

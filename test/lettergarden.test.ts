@@ -5,8 +5,16 @@ import { bases, fits, spellable } from '../src/games/lettergarden/dictionary.ts'
 import { generator, GROUPS } from '../src/games/lettergarden/generate.ts';
 import { LEVELS, type Level } from '../src/games/lettergarden/levels.ts';
 import { rate } from '../src/games/lettergarden/rating.ts';
-import { begin, hint, isWon, puzzle, spell, type Puzzle, type State } from '../src/games/lettergarden/rules.ts';
-import { read } from '../src/games/lettergarden/save.ts';
+import {
+  begin,
+  hint,
+  isWon,
+  puzzle,
+  spell,
+  type Puzzle,
+  type State,
+  readState,
+} from '../src/games/lettergarden/rules.ts';
 import { at } from '../src/lib/util.ts';
 
 const open = (level: number): Puzzle => puzzle(at(LEVELS, level - 1), level);
@@ -27,7 +35,7 @@ function solved(p: Puzzle, about: string): void {
 
 function kept(p: Puzzle, about: string): void {
   const s: State = { ...(hint(p, begin(p), null)?.state ?? begin(p)), bonus: ['ABC'], bees: 2 };
-  assert.deepEqual(read(JSON.parse(JSON.stringify(s)), p), s, about);
+  assert.deepEqual(readState(JSON.parse(JSON.stringify(s)), p), s, about);
 }
 
 void test('every first level can be solved and its positions read back', () => {
@@ -39,7 +47,7 @@ void test('every first level can be solved and its positions read back', () => {
 });
 
 void test('the rating climbs with the first levels', () => {
-  const ratings = LEVELS.map((l, i) => rate(puzzle(l, i + 1), spellable(l[0])));
+  const ratings = LEVELS.map((l, i) => rate(puzzle(l, i + 1), spellable(l.letters)));
   const mean = (list: number[]): number => list.reduce((a, b) => a + b, 0) / list.length;
   assert.ok(mean(ratings.slice(0, 2)) < 1, String(ratings.slice(0, 2)));
   assert.ok(Math.abs(mean(ratings.slice(-5)) - 7) < 1, String(ratings.slice(-5)));
@@ -78,11 +86,11 @@ void test('made levels are solvable, near the wanted difficulty, different and a
     tidy(p, about);
     off += Math.abs(rating - generator.wanted(n));
     seen.add(JSON.stringify(level));
-    flowers.set(n, level[0]);
+    flowers.set(n, level.letters);
     assert.ok(p.letters.length >= 5 && p.letters.length <= 7, about);
     assert.ok(p.words.length >= 5 && p.words.length <= 11, about);
     assert.equal(new Set(p.words.map((w) => w.w)).size, p.words.length, about);
-    for (const { word } of spellable(level[0])) {
+    for (const { word } of spellable(level.letters)) {
       const kind = spell(p, begin(p), word.toUpperCase(), null).kind;
       assert.ok(kind === 'bloom' || kind === 'extra', `${about} ${word}`);
     }
@@ -152,5 +160,5 @@ void test('damaged saves give null', () => {
     { ...good, order: [0, 1] },
     { ...good, order: good.order.map(() => 0) },
   ];
-  for (const v of bad) assert.equal(read(v, p), null, JSON.stringify(v));
+  for (const v of bad) assert.equal(readState(v, p), undefined, JSON.stringify(v));
 });

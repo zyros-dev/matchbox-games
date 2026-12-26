@@ -16,8 +16,8 @@ import {
   step,
   used,
   type Level,
+  readState,
 } from '../src/games/ants/rules.ts';
-import { read } from '../src/games/ants/save.ts';
 import { at } from '../src/lib/util.ts';
 
 function play(L: Level): number[][] {
@@ -89,8 +89,8 @@ void test('positions read back unchanged', () => {
     const L = parse(level);
     const seen = play(L);
     const state = { par: at(seen, seen.length - 1), past: seen.slice(0, -1) };
-    assert.deepEqual(read(JSON.parse(JSON.stringify(state)), L), state, `level ${level}`);
-    assert.deepEqual(read({ par: state.par }, L), { par: state.par, past: [] });
+    assert.deepEqual(readState(JSON.parse(JSON.stringify(state)), L), state, `level ${level}`);
+    assert.deepEqual(readState({ par: state.par }, L), { par: state.par, past: [] });
   }
 });
 
@@ -117,7 +117,7 @@ void test('damaged saves give null', () => {
     { par, past: 'x' },
     { par, past: [[1, 2]] },
   ])
-    assert.equal(read(bad, L), null, JSON.stringify(bad));
+    assert.equal(readState(bad, L), undefined, JSON.stringify(bad));
 });
 
 const SOME = [...Array.from({ length: 40 }, (_, i) => 49 + i), 777, 2001, 12345];
@@ -128,26 +128,26 @@ void test('levels made on the phone are won with exactly the digs given and near
   for (const n of SOME) {
     const { level, rating } = generator.best(n);
     const distance = Math.abs(rating - generator.wanted(n));
-    seen.add(level);
+    seen.add(JSON.stringify(level));
     off += distance / SOME.length;
     assert.ok(distance < 1, `level ${n} is rated ${rating}`);
     const L = readLevel(level);
     const last = play(L).at(-1);
     assert.ok(last && isWon(L, last), `level ${n}`);
     assert.equal(used(L, last), allowed(L, last), `level ${n}`);
-    assert.deepEqual(read({ par: last }, L), { par: last, past: [] }, `level ${n}`);
+    assert.deepEqual(readState({ par: last }, L), { par: last, past: [] }, `level ${n}`);
   }
   assert.ok(off < 0.3, `mean distance ${off}`);
   assert.equal(seen.size, SOME.length, 'no level appears twice');
 });
 
 void test('the same number always gives the same level', () => {
-  for (const n of [49, 60, 2001]) assert.equal(generator.make(n), generator.make(n));
+  for (const n of [49, 60, 2001]) assert.deepEqual(generator.make(n), generator.make(n));
 });
 
 void test('the quick solver finds the fewest digs, and the rating climbs with the first levels', () => {
-  const ratings = LEVELS.map((line, i) => {
-    const L = readLevel(line);
+  const ratings = LEVELS.map((layout, i) => {
+    const L = readLevel(layout);
     if (i >= 6) assert.equal(solve(L)?.cost, L.digs, `level ${i + 1}`);
     return effort(L, L.digs)(40) * SCALE;
   });

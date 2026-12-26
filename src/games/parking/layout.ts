@@ -1,6 +1,7 @@
 import type { Rng } from '../../lib/rng.ts';
 import { at } from '../../lib/util.ts';
 import type { Parked, Vehicle } from './fast.ts';
+import type { Stored } from './levels.ts';
 import { GONE, SIZE } from './rules.ts';
 
 export interface Plan {
@@ -113,7 +114,7 @@ export function change({ lot, places }: Parked, plan: Plan, random: Rng): Parked
   return yard.parked();
 }
 
-export function write({ lot: { cars, walls }, places }: Parked, par: number): string {
+export function write({ lot: { cars, walls }, places }: Parked, par: number): Stored {
   const cell = (i: number): number => at(cellsAt(at(cars, i), at(places, i)), 0);
   const grid = Array.from({ length: SIZE * SIZE }, (_, k): string => (walls.includes(k) ? '#' : '.'));
   const gates: string[] = [];
@@ -124,5 +125,6 @@ export function write({ lot: { cars, walls }, places }: Parked, par: number): st
     for (const k of cellsAt(c, at(places, i))) grid[k] = letter;
     if (c.taxi) gates.push(`${c.hor ? (c.low ? 'L' : 'R') : c.low ? 'T' : 'B'}${c.line}`);
   }
-  return `${grid.join('')}|${gates.join(',')}|${par}`;
+  const rows = Array.from({ length: SIZE }, (_, y) => grid.slice(y * SIZE, (y + 1) * SIZE).join(''));
+  return { rows, gates, par };
 }

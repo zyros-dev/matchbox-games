@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { LEVELS as SHELVES, readLevel } from '../src/games/bookshelf/levels.ts';
+import { LEVELS as SHELVES } from '../src/games/bookshelf/levels.ts';
+import { readLevel } from '../src/games/bookshelf/rules.ts';
 import { Play as Bookshelf } from '../src/games/bookshelf/play.ts';
 import { LEVELS as ROPES } from '../src/games/knots/levels.ts';
 import { Play as Knots } from '../src/games/knots/play.ts';
@@ -23,8 +24,8 @@ void test('Knots: hints win, undo goes all the way back, and a save carries on i
 });
 
 void test('Bookshelf: hints win, undo goes all the way back, and a save carries on in the same place', () => {
-  for (const text of SHELVES) {
-    const level = readLevel(text);
+  for (const layout of SHELVES) {
+    const level = readLevel(layout);
     const play = new Bookshelf(level, null);
     const start = play.order;
     while (!play.lit.every(Boolean)) {

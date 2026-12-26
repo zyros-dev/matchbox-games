@@ -4,7 +4,7 @@ import { rng, type Rng } from '../../lib/rng.ts';
 import { at } from '../../lib/util.ts';
 import { ratingOf, Walker, wander, type Graph, type Parked } from './fast.ts';
 import { cellsAt, change, lay, write, type Plan } from './layout.ts';
-import { LEVELS } from './levels.ts';
+import { LEVELS, type Stored } from './levels.ts';
 import { fresh, isWon, parse, slide } from './rules.ts';
 import { shortest } from './solver.ts';
 
@@ -64,8 +64,8 @@ function startNear(graph: Graph, parked: Parked, goal: number, random: Rng): Sta
   return best;
 }
 
-function proved(text: string): string | null {
-  const L = parse(text);
+function proved(layout: Stored): Stored | null {
+  const L = parse(layout);
   let now = fresh(L);
   const path = shortest(L, now.pos);
   if (path?.length !== L.par) return null;
@@ -74,16 +74,16 @@ function proved(text: string): string | null {
     if (!next) return null;
     now = next;
   }
-  return isWon(L, now.pos) ? text : null;
+  return isWon(L, now.pos) ? layout : null;
 }
 
-class ParkingRecipe implements Recipe<string> {
+class ParkingRecipe implements Recipe<Stored> {
   readonly first = FIRST;
   readonly tries = 6;
   readonly triesIfFar = 14;
   private readonly walker = new Walker();
 
-  attempt({ level, goal, seed, within }: Ask): Rated<string> | null {
+  attempt({ level, goal, seed, within }: Ask): Rated<Stored> | null {
     const random = rng(seed);
     const plan = planOf(level, random);
     const found = this.search(plan, goal + LOSS, random);
@@ -139,7 +139,7 @@ class ParkingRecipe implements Recipe<string> {
     return null;
   }
 
-  private finish(start: Start, trees: boolean, goal: number, within: number, random: Rng): Rated<string> | null {
+  private finish(start: Start, trees: boolean, goal: number, within: number, random: Rng): Rated<Stored> | null {
     const pruned = this.prune(start.parked);
     const lean = trees ? this.prune(this.plant(pruned) ?? pruned) : pruned;
     const graph = this.walker.explore(lean, MOST);

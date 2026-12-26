@@ -1,3 +1,6 @@
+import type { Level } from './levels.ts';
+import { listOf, number, record, check } from '../../engine/read.ts';
+import { replayed } from '../../engine/stored.ts';
 export type Kind = 'G' | 'F' | 'V' | 'M' | 'H' | 'Q' | 'P' | 'L' | 'K' | '^';
 export type Space = Kind | '';
 
@@ -136,4 +139,19 @@ export function stuck(m: Island, tiles: readonly Kind[], placed: readonly number
   if (!t) return false;
   const board = boardOf(m, tiles, placed);
   return !board.some((_, i) => allowed(m, board, i, t));
+}
+
+export interface State {
+  placed: number[];
+}
+
+export function readState(saved: unknown, level: Level): State | undefined {
+  const island = readMap(level.map);
+  const tiles = kindsOf(level.tiles);
+  const possible = (placed: readonly number[]): boolean =>
+    replayed<number[], number>([], placed, (so, cell) => {
+      const tile = tiles[so.length];
+      return tile && allowed(island, boardOf(island, tiles, so), cell, tile) ? [...so, cell] : null;
+    }) !== undefined;
+  return record<State>({ placed: check(listOf(number), possible) })(saved);
 }

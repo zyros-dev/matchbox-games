@@ -1,10 +1,10 @@
 import type { Lesson } from '../../components/frame.ts';
 import { color } from '../../theme.ts';
 import { bookArt } from './art.ts';
-import { readLevel } from './levels.ts';
+import { readLevel } from './rules.ts';
 
 function shelfArt(books: string): string {
-  const { books: list } = readLevel(`1,1|up=${books}`);
+  const { books: list } = readLevel({ swaps: 1, fewest: 1, shelves: [{ rules: 'up', books }] });
   const w = 40;
   const from = 130 - (list.length * w) / 2;
   return (

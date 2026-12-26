@@ -3,8 +3,7 @@ import { test } from 'node:test';
 import { LIMIT, moveName, rate, search } from '../src/games/dungeon/fast.ts';
 import { generator, scale } from '../src/games/dungeon/generate.ts';
 import { LEVELS, type Level } from '../src/games/dungeon/levels.ts';
-import { cleared, makeRoom, play } from '../src/games/dungeon/rules.ts';
-import { begin, read } from '../src/games/dungeon/save.ts';
+import { cleared, makeRoom, play, begin, readState } from '../src/games/dungeon/rules.ts';
 import { nextMove, solveRoom } from '../src/games/dungeon/solver.ts';
 import { at } from '../src/lib/util.ts';
 
@@ -33,11 +32,11 @@ void test('a saved position reads back unchanged', () => {
   LEVELS.forEach((level, i) => {
     const m = solution(level, `level ${i + 1}`);
     const half = { m: m.slice(0, Math.ceil(m.length / 2)) };
-    const position = read(JSON.parse(JSON.stringify(half)), level);
+    const position = readState(JSON.parse(JSON.stringify(half)), level);
     assert.deepEqual(position?.moves, half.m, `level ${i + 1}`);
     assert.equal(position.past.length, half.m.length + 1);
   });
-  assert.deepEqual(read({ m: [] }, at(LEVELS, 0))?.moves, []);
+  assert.deepEqual(readState({ m: [] }, at(LEVELS, 0))?.moves, []);
 });
 
 void test('damaged saves give null', () => {
@@ -45,7 +44,7 @@ void test('damaged saves give null', () => {
   const { turns } = begin(one);
   const bad: unknown[] = [null, 3, 'w', [], {}, { m: 'w' }, { m: [1] }, { m: ['x'] }, { m: ['g9'] }, { m: ['n0'] }];
   bad.push({ m: Array.from({ length: turns + 1 }, () => 'w') });
-  for (const v of bad) assert.equal(read(v, one), null, JSON.stringify(v));
+  for (const v of bad) assert.equal(readState(v, one), undefined, JSON.stringify(v));
   assert.equal(at(begin(one).past, 0).down, false);
 });
 
@@ -57,10 +56,10 @@ void test('levels made on the phone are solved by the rules and near the wanted 
   for (const n of SOME) {
     const { level, rating } = generator.best(n);
     const distance = Math.abs(rating - generator.wanted(n));
-    seen.add(level[0]);
+    seen.add(JSON.stringify(level.map));
     off += distance / SOME.length;
     assert.ok(distance < 1, `level ${n} is rated ${rating}`);
-    assert.ok(level[3] >= 3, `level ${n} takes some thought`);
+    assert.ok(level.best >= 3, `level ${n} takes some thought`);
     const { room, turns, best, past } = begin(level);
     const found = search(room, turns);
     assert.equal(found?.best, best, `level ${n}: fewest turns`);
@@ -77,9 +76,9 @@ void test('the same number always gives the same level', () => {
   for (const n of [49, 60, 2001]) assert.deepEqual(generator.make(n), generator.make(n));
 });
 
-function ratingOf([map, items, turns, best]: Level): number {
+function ratingOf({ map, items, turns, best }: Level): number {
   const found = search(makeRoom(map, items), turns, LIMIT * 2);
-  assert.equal(found?.best, best, map);
+  assert.equal(found?.best, best, map.join());
   return scale(rate(found, turns)[turns] ?? Number.NaN);
 }
 

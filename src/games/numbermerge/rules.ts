@@ -1,3 +1,5 @@
+import { int, listOf, oneOf, or, record, tuple } from '../../engine/read.ts';
+import { replayed } from '../../engine/stored.ts';
 export const OPS = ['+', '-', '*', '/'] as const;
 export type Op = (typeof OPS)[number];
 export const SIGN: Readonly<Record<Op, string>> = { '+': '+', '-': '−', '*': '×', '/': '÷' };
@@ -78,4 +80,22 @@ export function filled(marbles: readonly Marble[], wanted: readonly number[]): b
 
 export function isWon(pos: Position, wanted: readonly number[]): boolean {
   return !pos.ops.length && filled(pos.marbles, wanted).every(Boolean);
+}
+
+export interface State {
+  m: Move[];
+  k: Op | '';
+}
+
+export interface Saved extends State {
+  position: Position;
+}
+
+export function readState(saved: unknown, level: Position): Saved | undefined {
+  const move = tuple<Move>(int(), int(), oneOf(...OPS));
+  const log = record<State>({ m: listOf(move), k: or(oneOf('', ...OPS), '') })(saved);
+  const position = log && replayed(level, log.m, merge);
+  if (!position) return undefined;
+  const kind = position.ops.find((o) => o === log.k) ?? position.ops[0] ?? '';
+  return { m: log.m, k: kind, position };
 }

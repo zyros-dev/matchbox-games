@@ -1,3 +1,4 @@
+import { below, natural, distinct, int, listOf, record, text, check } from '../../engine/read.ts';
 import { rng } from '../../lib/rng.ts';
 import { at } from '../../lib/util.ts';
 import type { Level } from './levels.ts';
@@ -26,7 +27,7 @@ export interface State {
 
 export const BEES = 3;
 
-export function puzzle([base, bed, more]: Level, level: number): Puzzle {
+export function puzzle({ letters: base, words: bed, extra: more }: Level, level: number): Puzzle {
   const letters = base.toUpperCase();
   const cells = new Map<string, string>();
   const words = bed.split(' ').map((s): Word => {
@@ -116,4 +117,15 @@ export function hint(
   const key = nextHint(p, s, target);
   if (key === null) return null;
   return { ...settle(p, { ...s, hints: s.hints + 1, open: [...s.open, key] }), key };
+}
+
+export function readState(saved: unknown, p: Puzzle): State | undefined {
+  return record<State>({
+    found: distinct(listOf(below(p.words.length))),
+    open: listOf(check(text, (k) => p.cells.has(k))),
+    bonus: listOf(text),
+    bees: int(0, BEES - 1),
+    hints: natural,
+    order: distinct(listOf(below(p.letters.length), p.letters.length)),
+  })(saved);
 }

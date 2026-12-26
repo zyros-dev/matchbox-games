@@ -2,8 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { generator } from '../src/games/numbermerge/generate.ts';
 import { FIXED, LEVELS } from '../src/games/numbermerge/levels.ts';
-import { calc, isWon, merge, type Level, type Position } from '../src/games/numbermerge/rules.ts';
-import { read } from '../src/games/numbermerge/save.ts';
+import { calc, isWon, merge, type Level, type Position, readState } from '../src/games/numbermerge/rules.ts';
 import { solve } from '../src/games/numbermerge/solver.ts';
 import { at } from '../src/lib/util.ts';
 
@@ -21,7 +20,7 @@ void test('every level can be solved by the rules', () => {
       pos = next;
       const m = path.slice(0, i + 1);
       const k = pos.ops[0] ?? '';
-      const saved = read(JSON.parse(JSON.stringify({ m, k })), start);
+      const saved = readState(JSON.parse(JSON.stringify({ m, k })), start);
       assert.ok(saved, `level ${n} read back`);
       assert.deepEqual({ m: saved.m, k: saved.k }, { m, k });
       assert.deepEqual(saved.position.marbles, pos.marbles);
@@ -59,7 +58,7 @@ void test('damaged saves give null', () => {
     },
     { m: [], k: 5 },
   ];
-  for (const v of bad) assert.equal(read(v, at(FIXED, 0)), null, JSON.stringify(v));
+  for (const v of bad) assert.equal(readState(v, at(FIXED, 0)), undefined, JSON.stringify(v));
 });
 
 const sorted = (list: readonly (number | string)[]): string => list.map(String).sort().join();
@@ -94,7 +93,7 @@ const difficulty = (level: Level): number => -Math.log2(chance(level, level.want
 
 void test('the stored difficulty of the first levels is the measure', () => {
   LEVELS.forEach((stored, i) => {
-    if (i < 40) assert.ok(Math.abs(difficulty(at(FIXED, i)) - stored[3]) < 0.051, `level ${i + 1}`);
+    if (i < 40) assert.ok(Math.abs(difficulty(at(FIXED, i)) - stored.difficulty) < 0.051, `level ${i + 1}`);
   });
 });
 
@@ -126,7 +125,7 @@ void test('levels made on the phone are solved by the rules, rated right and all
     assert.ok(isWon(pos, wanted), `level ${n}`);
     seen.add(nameOf(level));
     const [m] = path;
-    assert.deepEqual(read(JSON.parse(JSON.stringify({ m: [m], k: '' })), level)?.m, [m], `level ${n} read back`);
+    assert.deepEqual(readState(JSON.parse(JSON.stringify({ m: [m], k: '' })), level)?.m, [m], `level ${n} read back`);
   }
   assert.equal(seen.size, FIXED.length + SOME.length, 'no level appears twice');
   assert.deepEqual(generator.make(777), generator.make(777));

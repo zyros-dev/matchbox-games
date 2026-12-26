@@ -1,5 +1,6 @@
+import { int, listOf, or, record, check } from '../../engine/read.ts';
 import { at } from '../../lib/util.ts';
-import { LEVELS } from './levels.ts';
+import { LEVELS, type Stored } from './levels.ts';
 
 export const GIFT = 3;
 
@@ -23,9 +24,7 @@ export type Par = readonly number[];
 
 export const parse = (level: number): Level => readLevel(at(LEVELS, level - 1));
 
-export function readLevel(line: string): Level {
-  const [digs, rows = ''] = line.split(' ');
-  const grid = rows.split('/');
+export function readLevel({ digs, rows: grid }: Stored): Level {
   const R = grid.length;
   const C = at(grid, 0).length;
   const kind = Array.from(grid.join(''));
@@ -50,7 +49,7 @@ export function readLevel(line: string): Level {
     n: kind.length,
     kind,
     nb,
-    digs: Number(digs),
+    digs,
     nest: at(where('N'), 0),
     foods: where('o'),
     honey: where('+'),
@@ -262,4 +261,31 @@ export function hint(L: Level, par: Par): Hint | null {
     if (short <= 0) break;
   }
   return choice ? { kind: 'fill', square: choice.square } : null;
+}
+
+export interface State {
+  par: number[];
+  past: number[][];
+}
+
+export const KEPT = 40;
+
+function connected(L: Level, par: Par): boolean {
+  if (par[L.nest] !== L.nest) return false;
+  const soldiers = posted(L, par);
+  return par.every((p, i) => {
+    if (p < 0 || i === L.nest) return true;
+    if (L.kind[i] === '#' || (!soldiers && L.guard[i]) || !at(L.nb, i).includes(p)) return false;
+    let here = i;
+    for (let steps = 0; steps < L.n && here !== L.nest; steps++) {
+      here = at(par, here);
+      if (here < 0) return false;
+    }
+    return here === L.nest;
+  });
+}
+
+export function readState(saved: unknown, L: Level): State | undefined {
+  const tunnels = check(listOf(int(-1, L.n - 1), L.n), (par) => connected(L, par));
+  return record<State>({ par: tunnels, past: or(listOf(tunnels), []) })(saved);
 }

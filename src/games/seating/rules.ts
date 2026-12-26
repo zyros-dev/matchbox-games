@@ -1,3 +1,4 @@
+import { int, listOf, record, salvaged, check } from '../../engine/read.ts';
 import { at } from '../../lib/util.ts';
 
 export const RULE = {
@@ -111,4 +112,16 @@ export function sit(l: Level, seats: readonly number[], g: number, s: number): n
   if (other >= 0) next[other] = at(seats, g);
   next[g] = s;
   return next;
+}
+
+export interface State {
+  at: number[];
+  hist: number[][];
+}
+
+export function readState(saved: unknown, level: Level): State | undefined {
+  const chairs = check(listOf(int(-1, 2 * level.c - 1), level.g.length), (v) =>
+    v.every((s, g) => (s < 0 || v.indexOf(s) === g) && (g >= level.fix || s === at(level.sol, g))),
+  );
+  return record<State>({ at: chairs, hist: salvaged(chairs) })(saved);
 }

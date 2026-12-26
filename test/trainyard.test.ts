@@ -3,8 +3,17 @@ import { test } from 'node:test';
 import { Sim } from '../src/games/trainyard/fast.ts';
 import { generator } from '../src/games/trainyard/generate.ts';
 import { LEVELS } from '../src/games/trainyard/levels.ts';
-import { arrives, carriages, freshBits, freshOrder, parse, type Yard } from '../src/games/trainyard/rules.ts';
-import { packed, read, type State } from '../src/games/trainyard/save.ts';
+import {
+  arrives,
+  carriages,
+  freshBits,
+  freshOrder,
+  parse,
+  type Yard,
+  packed,
+  readState,
+  type State,
+} from '../src/games/trainyard/rules.ts';
 import { nearest, swapFor } from '../src/games/trainyard/solver.ts';
 import { at } from '../src/lib/util.ts';
 
@@ -43,15 +52,15 @@ void test('a position reads back unchanged', () => {
     }
     const order = yard.loose ? freshOrder(yard).reverse() : freshOrder(yard);
     const state: State = { bits, order, runs: 3, past: [[freshBits(yard), freshOrder(yard)]] };
-    assert.deepEqual(read(JSON.parse(JSON.stringify(packed(state))), yard), state, `level ${level}`);
+    assert.deepEqual(readState(JSON.parse(JSON.stringify(packed(state))), yard), state, `level ${level}`);
   }
 });
 
 void test('a position that no tap can reach gives null', () => {
   const bolts = fixed(11);
-  assert.equal(read({ bits: freshBits(bolts).map(() => 1), order: freshOrder(bolts) }, bolts), null);
+  assert.equal(readState({ bits: freshBits(bolts).map(() => 1), order: freshOrder(bolts) }, bolts), undefined);
   const coupled = fixed(10);
-  assert.equal(read({ bits: freshBits(coupled), order: freshOrder(coupled).reverse() }, coupled), null);
+  assert.equal(readState({ bits: freshBits(coupled), order: freshOrder(coupled).reverse() }, coupled), undefined);
   const joined = fixed(23);
   const one = freshBits(joined);
   one[
@@ -60,13 +69,13 @@ void test('a position that no tap can reach gives null', () => {
       0,
     ).id
   ] = 1;
-  assert.equal(read({ bits: one, order: freshOrder(joined) }, joined), null);
+  assert.equal(readState({ bits: one, order: freshOrder(joined) }, joined), undefined);
 });
 
 void test('runs and past may be missing', () => {
   const yard = fixed(1);
   const state = { bits: freshBits(yard), order: freshOrder(yard) };
-  assert.deepEqual(read(state, yard), { ...state, runs: 0, past: [] });
+  assert.deepEqual(readState(state, yard), { ...state, runs: 0, past: [] });
 });
 
 void test('damaged saves give null', () => {
@@ -87,7 +96,7 @@ void test('damaged saves give null', () => {
     { ...good, past: [[good.bits]] },
     { ...good, past: {} },
   ])
-    assert.equal(read(bad, yard), null, JSON.stringify(bad));
+    assert.equal(readState(bad, yard), undefined, JSON.stringify(bad));
 });
 
 const SOME = [...Array.from({ length: 40 }, (_, i) => 49 + i), 777, 2001, 12345, 1000003];
@@ -98,7 +107,7 @@ void test('made levels are solved by the rules, near the wanted rating and no la
   for (const n of SOME) {
     const { level, rating } = generator.best(n);
     const yard = parse(level);
-    seen.add(level);
+    seen.add(JSON.stringify(level));
     off += Math.abs(rating - generator.wanted(n)) / SOME.length;
     assert.ok(Math.abs(rating - generator.wanted(n)) < 1, `level ${n} is rated ${rating}`);
     assert.ok(yard.grid.length <= 5 && yard.ends.length <= 5, `level ${n} is too large`);
@@ -112,7 +121,7 @@ void test('made levels are solved by the rules, near the wanted rating and no la
 });
 
 void test('the same number always gives the same level', () => {
-  for (const n of [49, 60, 2001]) assert.equal(generator.make(n), generator.make(n));
+  for (const n of [49, 60, 2001]) assert.deepEqual(generator.make(n), generator.make(n));
 });
 
 void test('the rating climbs with the first levels', () => {

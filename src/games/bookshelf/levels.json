@@ -1,0 +1,380 @@
+[
+  { "swaps": 3, "fewest": 1, "shelves": [{ "rules": "up", "books": "g20 g10 p50 b50" }] },
+  { "swaps": 4, "fewest": 2, "shelves": [{ "rules": "up", "books": "p50 g10 p40 r40 r50" }] },
+  { "swaps": 4, "fewest": 2, "shelves": [{ "rules": "tog", "books": "b40 r40 b30 g30 r20" }] },
+  { "swaps": 3, "fewest": 2, "shelves": [{ "rules": "tog", "books": "g20 i30 i10 p50 g40 p30" }] },
+  {
+    "swaps": 3,
+    "fewest": 2,
+    "shelves": [
+      { "rules": "up", "books": "b30 r30 g10 b50" },
+      { "rules": "tog", "books": "b20 g40 r10 g30" }
+    ]
+  },
+  {
+    "swaps": 4,
+    "fewest": 3,
+    "shelves": [
+      { "rules": "tog", "books": "b50 r30 b20 b40 g50" },
+      { "rules": "up", "books": "b30 g20 g40 b10" }
+    ]
+  },
+  {
+    "swaps": 4,
+    "fewest": 3,
+    "shelves": [
+      { "rules": "up", "books": "g30 p10 i40 b30" },
+      { "rules": "down", "books": "p30 b40 b20 i10 i20" }
+    ]
+  },
+  {
+    "swaps": 4,
+    "fewest": 3,
+    "shelves": [
+      { "rules": "down", "books": "p20 g40 b20 p10 i20" },
+      { "rules": "tog", "books": "p30 g10 b40 p40 i10" }
+    ]
+  },
+  { "swaps": 3, "fewest": 2, "shelves": [{ "rules": "num", "books": "r59 g38 b29 p34 b18" }] },
+  {
+    "swaps": 4,
+    "fewest": 3,
+    "shelves": [
+      { "rules": "num", "books": "i24 p39 i45 i39 r36" },
+      { "rules": "tog", "books": "r41 i25 p59 r39" }
+    ]
+  },
+  {
+    "swaps": 4,
+    "fewest": 3,
+    "shelves": [
+      { "rules": "up", "books": "r25 r41 p54 p58 b35" },
+      { "rules": "num", "books": "i29 p25 p29 p55 b55" }
+    ]
+  },
+  {
+    "swaps": 4,
+    "fewest": 3,
+    "shelves": [
+      { "rules": "apart", "books": "i10 i20 g10 g40 b50" },
+      { "rules": "down", "books": "i30 b10 g20 g50" }
+    ]
+  },
+  {
+    "swaps": 4,
+    "fewest": 3,
+    "shelves": [
+      { "rules": "apart", "books": "i30 r20 i10 i20 i40 b20" },
+      { "rules": "up", "books": "r50 r30 r10 b40 i50" }
+    ]
+  },
+  {
+    "swaps": 4,
+    "fewest": 3,
+    "shelves": [
+      { "rules": "tog", "books": "b50 r50 b20 r10 b10" },
+      { "rules": "apart", "books": "g20 g50 g30 g10 g40" }
+    ]
+  },
+  {
+    "swaps": 5,
+    "fewest": 4,
+    "shelves": [
+      { "rules": "num", "books": "g54 g28 r29 p18 p32" },
+      { "rules": "tog", "books": "g27 g13 i44 p29 g44 g49" }
+    ]
+  },
+  {
+    "swaps": 4,
+    "fewest": 3,
+    "shelves": [
+      { "rules": "hill", "books": "p40 b20 i20 p30 b40" },
+      { "rules": "up", "books": "r50 i30 p50 r40" }
+    ]
+  },
+  {
+    "swaps": 4,
+    "fewest": 3,
+    "shelves": [
+      { "rules": "hill", "books": "g40 i20 i10 b20 i40" },
+      { "rules": "down", "books": "r20 b30 g10 b10 r30" }
+    ]
+  },
+  {
+    "swaps": 4,
+    "fewest": 3,
+    "shelves": [
+      { "rules": "num", "books": "i35 i34 g39 i39 p42 i13" },
+      { "rules": "apart", "books": "i37 i49 i54 p55 i19" }
+    ]
+  },
+  {
+    "swaps": 4,
+    "fewest": 3,
+    "shelves": [
+      { "rules": "up", "books": "b50 r30 p20 i40" },
+      { "rules": "down", "books": "i20 r40 p30 r50" },
+      { "rules": "tog", "books": "p50 r20 b30 p10" }
+    ]
+  },
+  {
+    "swaps": 5,
+    "fewest": 4,
+    "shelves": [
+      { "rules": "tog", "books": "g25 p33 g12 g37 g32" },
+      { "rules": "up", "books": "b37 g57 g42 b56" },
+      { "rules": "num", "books": "p23 r22 r44 r51 b11" }
+    ]
+  },
+  {
+    "swaps": 5,
+    "fewest": 4,
+    "shelves": [
+      { "rules": "hill", "books": "g39 r58 r16 i38 g59" },
+      { "rules": "num", "books": "r44 r47 b59 b18 i43" },
+      { "rules": "up", "books": "r18 i46 i59 i19" }
+    ]
+  },
+  {
+    "swaps": 5,
+    "fewest": 4,
+    "shelves": [
+      { "rules": "up", "books": "p50 p30 r10 p40 b20" },
+      { "rules": "tog", "books": "b10* g20 r20 g50 b40" },
+      { "rules": "down", "books": "g30 b50 g10 p10" }
+    ]
+  },
+  {
+    "swaps": 5,
+    "fewest": 4,
+    "shelves": [
+      { "rules": "num", "books": "b26 b48 p52 b58 p28*" },
+      { "rules": "hill", "books": "g44 r16 g28 p57" },
+      { "rules": "down", "books": "r31 b16 r24 g41 p15*" }
+    ]
+  },
+  {
+    "swaps": 5,
+    "fewest": 4,
+    "shelves": [
+      { "rules": "tog", "books": "g10 g40 p50 g30 r50" },
+      { "rules": "up", "books": "p30 b40 b20* b10 p40" },
+      { "rules": "apart", "books": "p20 r10* r40 g50 b50" }
+    ]
+  },
+  {
+    "swaps": 4,
+    "fewest": 3,
+    "shelves": [
+      { "rules": "only-rb", "books": "b20 b40 r40 i40" },
+      { "rules": "up", "books": "g50 g30 r50 g10 b10" }
+    ]
+  },
+  {
+    "swaps": 5,
+    "fewest": 4,
+    "shelves": [
+      { "rules": "only-gp", "books": "p40 g30 i50 p20 i30" },
+      { "rules": "down", "books": "i10 b30* p50 g50 g20" },
+      { "rules": "tog", "books": "p30 b10 i20 p10" }
+    ]
+  },
+  {
+    "swaps": 5,
+    "fewest": 4,
+    "shelves": [
+      { "rules": "hill", "books": "b47 b54 b29 g59 r33" },
+      { "rules": "only-rb", "books": "b14 g13 r13 r15 i16" },
+      { "rules": "num", "books": "g25 r27 g38 r51 g28" }
+    ]
+  },
+  {
+    "swaps": 6,
+    "fewest": 5,
+    "shelves": [
+      { "rules": "up", "books": "i40 r40 i50 r20 p20" },
+      { "rules": "only-ri", "books": "g10 r30 i10 r50 p40" },
+      { "rules": "tog", "books": "p50 g30 i20 i30 p30*" }
+    ]
+  },
+  {
+    "swaps": 5,
+    "fewest": 4,
+    "shelves": [
+      { "rules": "ends", "books": "g20 r20 r10 p50 b20" },
+      { "rules": "up", "books": "g30 b50 r50 b10 g40" },
+      { "rules": "tog", "books": "r30 g50 p30 r40" }
+    ]
+  },
+  {
+    "swaps": 5,
+    "fewest": 4,
+    "shelves": [
+      { "rules": "ends", "books": "b18 b41 g59 g34 i59" },
+      { "rules": "num", "books": "r39* i58 i47 g17 b49" },
+      { "rules": "tog", "books": "i35 b36 r59 r16 b46" }
+    ]
+  },
+  {
+    "swaps": 6,
+    "fewest": 5,
+    "shelves": [
+      { "rules": "up", "books": "i30 b40 p10 i10 i50" },
+      { "rules": "ends", "books": "g50 b30 g20 b50 b10*" },
+      { "rules": "only-bg", "books": "i40 g10 p50 b20 g40" }
+    ]
+  },
+  {
+    "swaps": 6,
+    "fewest": 5,
+    "shelves": [
+      { "rules": "up", "books": "i30* g50 i50 b50 g20 p10" },
+      { "rules": "ends", "books": "p40 i40 p20 p30* i10" },
+      { "rules": "tog", "books": "b20 p50 g30 i20 b10" }
+    ]
+  },
+  {
+    "swaps": 5,
+    "fewest": 4,
+    "shelves": [
+      { "rules": "dip", "books": "r32 i46 r26 g46 b37" },
+      { "rules": "up", "books": "g35 b58 g23 r57 r19" },
+      { "rules": "num", "books": "r29 i59 i13 i29" }
+    ]
+  },
+  {
+    "swaps": 6,
+    "fewest": 5,
+    "shelves": [
+      { "rules": "dip", "books": "r21 b59 g57 r54 g33" },
+      { "rules": "num", "books": "p29 r39* r25 b25 b49" },
+      { "rules": "only-rp", "books": "p47 p17 b37 g55 r45" }
+    ]
+  },
+  {
+    "swaps": 6,
+    "fewest": 5,
+    "shelves": [
+      { "rules": "num", "books": "g36 p34 g39 p59 g48 p22" },
+      { "rules": "dip", "books": "g26* b39 g49 p25 p19" },
+      { "rules": "up", "books": "p49 g53 g44 g42 b18" }
+    ]
+  },
+  {
+    "swaps": 6,
+    "fewest": 5,
+    "shelves": [
+      { "rules": "up+tog", "books": "g26 r51 b58 g18 g22" },
+      { "rules": "num", "books": "b28 b37 r19 p37" },
+      { "rules": "down", "books": "p19 p16 b24 p49" }
+    ]
+  },
+  {
+    "swaps": 6,
+    "fewest": 5,
+    "shelves": [
+      { "rules": "down+apart", "books": "g45 g17 p14 i15 p21" },
+      { "rules": "tog", "books": "b27 g48 b29 p39 g58" },
+      { "rules": "num", "books": "b38* g18 g23 p44 p57" }
+    ]
+  },
+  {
+    "swaps": 6,
+    "fewest": 5,
+    "shelves": [
+      { "rules": "only-rg+up", "books": "r50 b30 i30 r30 g40" },
+      { "rules": "ends", "books": "r10 b40 b20 r40 g50" },
+      { "rules": "hill", "books": "i40 i50 b10* g10 i10" }
+    ]
+  },
+  {
+    "swaps": 6,
+    "fewest": 5,
+    "shelves": [
+      { "rules": "num", "books": "b56 g59 b37* g42 i15 i16" },
+      { "rules": "dip+apart", "books": "i12 i37 g31 p37* g32" },
+      { "rules": "tog", "books": "b34 i59 p52 i36 i13" }
+    ]
+  },
+  {
+    "swaps": 6,
+    "fewest": 5,
+    "shelves": [
+      { "rules": "each", "books": "i33 b57 r47 i43 i27" },
+      { "rules": "num", "books": "p56 i19 g41 r39 i39" },
+      { "rules": "up", "books": "i52 b48 b58 p39 p29 p41" }
+    ]
+  },
+  {
+    "swaps": 6,
+    "fewest": 5,
+    "shelves": [
+      { "rules": "each+up", "books": "p20 b50 r50 g10 g30" },
+      { "rules": "only-bi", "books": "r30 i30* r10 i10 i20" },
+      { "rules": "down", "books": "g40 b40 b20 r40 i50" }
+    ]
+  },
+  {
+    "swaps": 7,
+    "fewest": 6,
+    "shelves": [
+      { "rules": "num+tog", "books": "r36 i27* r23 b36 g19" },
+      { "rules": "each", "books": "i44 r15 r32 i52 r54" },
+      { "rules": "hill", "books": "p54 i47 g12 p13 g29" }
+    ]
+  },
+  {
+    "swaps": 7,
+    "fewest": 6,
+    "shelves": [
+      { "rules": "up", "books": "b35* g15 b34 g29 i54 i49" },
+      { "rules": "each+num", "books": "g14 b56 p37 r18 p57" },
+      { "rules": "ends+down", "books": "g34* g58 i46 r54 i18" }
+    ]
+  },
+  {
+    "swaps": 7,
+    "fewest": 6,
+    "shelves": [
+      { "rules": "only-gr+hill", "books": "g45 p24 g27* b47 g57" },
+      { "rules": "num", "books": "i21 r27 p29 p21 r16 b58" },
+      { "rules": "each", "books": "r26 g55 g26 i49 i29" }
+    ]
+  },
+  {
+    "swaps": 7,
+    "fewest": 6,
+    "shelves": [
+      { "rules": "each+dip", "books": "g29 i32 p54 b19 b18" },
+      { "rules": "up+tog", "books": "b54 r43 p55 r49 g36" },
+      { "rules": "num", "books": "g42 b39* r42 i55 g49 b45" }
+    ]
+  },
+  {
+    "swaps": 7,
+    "fewest": 6,
+    "shelves": [
+      { "rules": "num+apart", "books": "r16 p39* b48 b33 g45 p46" },
+      { "rules": "hill+ends", "books": "b51 b59 r23* p15 b19" },
+      { "rules": "only-bp+up", "books": "b38 b34 r29 b11 r59" }
+    ]
+  },
+  {
+    "swaps": 8,
+    "fewest": 7,
+    "shelves": [
+      { "rules": "up+tog", "books": "p31 r39 b56 r54 i17 p43" },
+      { "rules": "each+num", "books": "r55 g58 r53 b26 b15" },
+      { "rules": "hill+apart", "books": "p29 p59 r11 p18* i49 i59" }
+    ]
+  },
+  {
+    "swaps": 8,
+    "fewest": 7,
+    "shelves": [
+      { "rules": "num+tog", "books": "r59 b56 r14 b39* p38 r48" },
+      { "rules": "dip+ends", "books": "g38* i47 i49 b19 p52 g17" },
+      { "rules": "up+apart", "books": "g56 g18 r57 i58 i59 p57" }
+    ]
+  }
+]

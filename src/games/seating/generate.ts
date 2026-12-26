@@ -2,7 +2,7 @@ import { Procedural, type Ask, type Rated, type Recipe } from '../../levels/gene
 import { rng, type Rng } from '../../lib/rng.ts';
 import { at } from '../../lib/util.ts';
 import { Sim } from './fast.ts';
-import { COUNT, level as fixedLevel } from './levels.ts';
+import { LEVELS } from './levels.ts';
 import { GUEST } from './notes.ts';
 import { RULE, isWon, rulesOf, status, words, type Kind, type Level, type Rule } from './rules.ts';
 
@@ -42,7 +42,7 @@ interface Plan {
 }
 
 function planOf(random: Rng, level: number, goal: number): Plan {
-  const mix = at(MIXES, Math.floor((level - COUNT - 1) / 10) % MIXES.length);
+  const mix = at(MIXES, Math.floor((level - LEVELS.length - 1) / 10) % MIXES.length);
   const fix = mix.includes('fix') ? 1 : 0;
   const step = Math.min(SIZES.length - 1, (goal < 3.8 ? 0 : goal < 4.8 ? 1 : goal < 5.8 ? 2 : 3) + fix);
   const [c, guests] = random.pick(at(SIZES, step));
@@ -150,7 +150,7 @@ function height(level: Level): number {
   return out;
 }
 
-const HIGHEST = Math.max(...Array.from({ length: COUNT }, (_, i) => height(fixedLevel(i + 1))));
+const HIGHEST = Math.max(...LEVELS.map(height));
 
 function complete(plan: Plan, level: Level): boolean {
   const special = plan.mix.every((k) => k === 'fix' || level.r.some((r) => r.k === k));
@@ -200,7 +200,7 @@ class Search {
 }
 
 class SeatingRecipe implements Recipe<Level> {
-  readonly first = COUNT;
+  readonly first = LEVELS.length;
   readonly tries = 6;
   readonly triesIfFar = 30;
 

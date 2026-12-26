@@ -1,6 +1,8 @@
 import { at } from '../../lib/util.ts';
 import { CAP, solve, type Board, type Recipe, type Setup } from './rules.ts';
-import { SEEDS } from './seeds.ts';
+import { natural } from '../../engine/read.ts';
+import { levelsFrom } from '../../engine/stored.ts';
+import seeds from './seeds.json' with { type: 'json' };
 
 export type Twist = 'sizes' | 'locks' | 'mixing' | 'oneway' | 'hidden';
 
@@ -15,6 +17,8 @@ export interface Level {
   readonly setup: Setup;
   readonly hidden: readonly number[];
 }
+
+export const SEEDS: readonly number[] = levelsFrom(seeds, natural);
 
 const RECIPES: readonly Recipe[] = [
   [1, 2, 3],

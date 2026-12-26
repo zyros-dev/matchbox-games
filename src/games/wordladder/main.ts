@@ -13,8 +13,7 @@ import { info } from './info.ts';
 import { climbArt, climber, nest, nestArt } from './art.ts';
 import { generator } from './generate.ts';
 import { LEVELS, type Level } from './levels.ts';
-import { change, changed, common, familiar, matching, solverFor } from './rules.ts';
-import { KEPT, read, type State } from './save.ts';
+import { change, changed, common, familiar, matching, solverFor, KEPT, readState, type State } from './rules.ts';
 import './wordladder.css';
 
 const NOTES: Readonly<Record<number, string>> = {
@@ -505,7 +504,7 @@ function wordLadder(frame: () => Frame, levels: LevelSource<Level>): Rules {
     start: (level, saved) => {
       puzzle = levels.get(level);
       solver = solverFor(puzzle, level > LEVELS.length ? familiar : common);
-      const kept = read(saved, puzzle);
+      const kept = readState(saved, puzzle);
       rungs = kept?.rungs ?? [puzzle.first];
       past = kept?.past ?? [];
       picked = -1;

@@ -3,8 +3,7 @@ import { test } from 'node:test';
 import { at } from '../src/lib/util.ts';
 import { generator, rate } from '../src/games/terrarium/generate.ts';
 import { LEVELS } from '../src/games/terrarium/levels.ts';
-import { count, isPlant, kindsOf, move, shelfLeft } from '../src/games/terrarium/rules.ts';
-import { read } from '../src/games/terrarium/save.ts';
+import { count, isPlant, kindsOf, move, shelfLeft, readState } from '../src/games/terrarium/rules.ts';
 import { hint, solveBoard } from '../src/games/terrarium/solver.ts';
 
 const empty = (n: number): string[] => Array.from({ length: n }, () => '.');
@@ -51,7 +50,7 @@ void test('rooted spaces and the shelf', () => {
 void test('saved positions are read back unchanged, damaged ones give null', () => {
   const level = at(LEVELS, 0);
   const good = { put: '...L.....', past: ['.........'] };
-  assert.deepEqual(read(good, level), good);
+  assert.deepEqual(readState(good, level), good);
   for (const bad of [
     null,
     7,
@@ -65,7 +64,7 @@ void test('saved positions are read back unchanged, damaged ones give null', () 
     { put: '...L.....', past: [7] },
     { put: '...L.....', past: 'x' },
   ])
-    assert.equal(read(bad, level), null, JSON.stringify(bad));
+    assert.equal(readState(bad, level), undefined, JSON.stringify(bad));
 });
 
 const SOME = [...Array.from({ length: 28 }, (_, i) => 49 + i), 777, 2001, 12345];
@@ -99,7 +98,7 @@ void test('levels made on the phone are solved by the rules and near the wanted 
     assert.ok(shelf >= 5 && Array.from(level.s).some(isPlant), `level ${n} is too small`);
     assert.equal(count(level, put).won, true, `level ${n}`);
     const state = { put: put.map((c, i) => (i === level.b.indexOf('.') ? c : '.')).join(''), past: [] };
-    assert.deepEqual(read(JSON.parse(JSON.stringify(state)), level), state, `level ${n}`);
+    assert.deepEqual(readState(JSON.parse(JSON.stringify(state)), level), state, `level ${n}`);
   }
   assert.ok(off < 0.5, `mean distance ${off}`);
   assert.equal(seen.size, SOME.length, 'no level appears twice');

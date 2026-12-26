@@ -3,15 +3,14 @@ import { test } from 'node:test';
 import { Lights, rate } from '../src/games/lightbeam/fast.ts';
 import { generator } from '../src/games/lightbeam/generate.ts';
 import { LEVELS } from '../src/games/lightbeam/levels.ts';
-import { distance, nextTurn, parse, solutions, trace } from '../src/games/lightbeam/rules.ts';
-import { read } from '../src/games/lightbeam/save.ts';
+import { distance, nextTurn, parse, solutions, trace, readState } from '../src/games/lightbeam/rules.ts';
 import { at } from '../src/lib/util.ts';
 
 const zeros = (n: number): number[] => Array.from({ length: n }, () => 0);
 
 void test('every level can be won, in the fewest turns it says, by following the hints', () => {
   assert.equal(LEVELS.length, 48);
-  LEVELS.forEach(([least, , rows, links], k) => {
+  LEVELS.forEach(({ mirrors: least, rows, bolted: links }, k) => {
     const board = parse(rows, links);
     const found = solutions(board);
     assert.ok(found.length, `level ${k + 1} has no solution`);
@@ -28,7 +27,7 @@ void test('every level can be won, in the fewest turns it says, by following the
 });
 
 void test('chained mirrors share a group', () => {
-  const [, , rows, links] = at(LEVELS, 28);
+  const { rows, bolted: links } = at(LEVELS, 28);
   const board = parse(rows, links);
   const [a, b] = at(board.links, 0);
   const one = at(board.cells, a);
@@ -37,16 +36,16 @@ void test('chained mirrors share a group', () => {
 });
 
 void test('positions read back unchanged', () => {
-  for (const [, , rows, links] of LEVELS) {
+  for (const { rows, bolted: links } of LEVELS) {
     const board = parse(rows, links);
     const state = { turned: zeros(board.groups), past: [0, 0] };
     state.turned[board.groups - 1] = 1;
-    assert.deepEqual(read(JSON.parse(JSON.stringify(state)), board), state);
+    assert.deepEqual(readState(JSON.parse(JSON.stringify(state)), board), state);
   }
 });
 
 void test('damaged saves give null', () => {
-  const [, , rows] = at(LEVELS, 4);
+  const { rows } = at(LEVELS, 4);
   const board = parse(rows);
   const good = zeros(board.groups);
   const bad: unknown[] = [
@@ -63,7 +62,7 @@ void test('damaged saves give null', () => {
     { turned: good, past: ['0'] },
     { turned: 'no', past: [] },
   ];
-  for (const v of bad) assert.equal(read(v, board), null, JSON.stringify(v));
+  for (const v of bad) assert.equal(readState(v, board), undefined, JSON.stringify(v));
 });
 
 const SOME = [...Array.from({ length: 40 }, (_, i) => 49 + i), 777, 2001, 12345, 1000003];
@@ -73,7 +72,7 @@ void test('levels made on the phone have one solution, are near the wanted ratin
   let off = 0;
   for (const n of SOME) {
     const { level, rating } = generator.best(n);
-    const [least, , rows, links] = level;
+    const { mirrors: least, rows, bolted: links } = level;
     seen.add(rows.join('/'));
     off += Math.abs(rating - generator.wanted(n)) / SOME.length;
     assert.ok(Math.abs(rating - generator.wanted(n)) < 1, `level ${n} is rated ${rating}`);
@@ -90,7 +89,7 @@ void test('levels made on the phone have one solution, are near the wanted ratin
       if (g === undefined) assert.fail(`no hint on level ${n}`);
       turned[g] = at(turned, g) ^ 1;
     }
-    assert.deepEqual(read({ turned, past: [0] }, board), { turned, past: [0] });
+    assert.deepEqual(readState({ turned, past: [0] }, board), { turned, past: [0] });
   }
   assert.ok(off < 0.3, `mean distance ${off}`);
   assert.equal(seen.size, SOME.length, 'no level appears twice');
@@ -101,7 +100,7 @@ void test('the same number always gives the same level', () => {
 });
 
 void test('the quick light follows the rules, and the rating climbs with the first levels', () => {
-  const ratings = LEVELS.map(([, , rows, links], k) => {
+  const ratings = LEVELS.map(({ rows, bolted: links }, k) => {
     const board = parse(rows, links);
     const lights = new Lights(board);
     for (const mask of [0, 1, 5, 2 ** board.groups - 1]) {

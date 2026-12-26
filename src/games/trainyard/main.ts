@@ -14,7 +14,7 @@ import { generator } from './generate.ts';
 import { lessons } from './lessons.ts';
 import { cruise, whereAt } from './motion.ts';
 import { measure, type Layout } from './layout.ts';
-import { LEVELS } from './levels.ts';
+import { LEVELS, type Stored } from './levels.ts';
 import {
   bolted,
   carriages,
@@ -27,8 +27,10 @@ import {
   type Route,
   type Switch,
   type Yard,
+  packed,
+  readState,
+  type State,
 } from './rules.ts';
-import { packed, read, type State } from './save.ts';
 import { nearest, swapFor } from './solver.ts';
 import { clack, wheel, whistle } from './sounds.ts';
 import './trainyard.css';
@@ -55,7 +57,7 @@ interface Trace {
   readonly color: string;
 }
 
-function trainyard(frame: () => Frame, levels: LevelSource<string>): Rules {
+function trainyard(frame: () => Frame, levels: LevelSource<Stored>): Rules {
   let yard: Yard = parse(levels.get(1));
   let data: State = { bits: [], order: [], runs: 0, past: [] };
   let g: Layout;
@@ -468,7 +470,7 @@ function trainyard(frame: () => Frame, levels: LevelSource<string>): Rules {
       run = null;
       clearMarks();
       yard = parse(levels.get(level));
-      data = read(saved, yard) ?? { bits: freshBits(yard), order: freshOrder(yard), runs: 0, past: [] };
+      data = readState(saved, yard) ?? { bits: freshBits(yard), order: freshOrder(yard), runs: 0, past: [] };
       if (!listening) listen();
       draw();
       arrive(
@@ -497,5 +499,5 @@ function trainyard(frame: () => Frame, levels: LevelSource<string>): Rules {
   };
 }
 
-const levels = new EndlessLevels(LEVELS, generator, new LevelWorker<string>('trainyard'));
+const levels = new EndlessLevels(LEVELS, generator, new LevelWorker<Stored>('trainyard'));
 void Frame.open((frame) => trainyard(frame, levels));

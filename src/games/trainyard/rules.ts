@@ -1,4 +1,6 @@
+import { below, natural, distinct, listOf, oneOf, or, record, tuple, check } from '../../engine/read.ts';
 import { at } from '../../lib/util.ts';
+import type { Stored } from './levels.ts';
 
 export type Kind = 'h' | 'f' | 'H' | 'F' | 'k' | 'j';
 
@@ -41,10 +43,9 @@ const dir = (c: string | undefined): number => {
   return d;
 };
 
-export function parse(code: string): Yard {
-  const [start = '', rows = '', ends = '', train = '', loose] = code.split(' ');
+export function parse({ entry, rows, stations, train, loose }: Stored): Yard {
   const switches: Switch[] = [];
-  const grid = rows.split('/').map((row, r) => {
+  const grid = rows.map((row, r) => {
     let open: Switch | null = null;
     return row.split(',').map((c, lane): Cell => {
       if (!c) return null;
@@ -62,7 +63,7 @@ export function parse(code: string): Yard {
       return { sw: s };
     });
   });
-  return { start: Number(start), grid, ends, train, loose: loose === 'loose', switches };
+  return { start: entry, grid, ends: stations, train, loose, switches };
 }
 
 export function turn(bits: Bits, s: Switch): void {
@@ -101,3 +102,26 @@ export function arrives(yard: Yard, bits: Readonly<Bits>, order: readonly number
   const want = carriages(yard, order);
   return simulate(yard, bits, want.length).every((r, i) => r.end === want[i]);
 }
+
+export interface State {
+  bits: Bits;
+  order: number[];
+  runs: number;
+  past: [Bits, number[]][];
+}
+
+const KEPT = 60;
+
+export function readState(saved: unknown, yard: Yard): State | undefined {
+  const bits = check(listOf(oneOf(0, 1), yard.switches.length), (b) =>
+    yard.switches.every((s) => (bolted(s) ? b[s.id] === 0 : s.mate === null || b[s.id] === b[s.mate])),
+  );
+  const order = check(
+    distinct(listOf(below(yard.train.length), yard.train.length)),
+    (o) => yard.loose || o.every((x, i) => x === i),
+  );
+  const past = or(listOf(tuple<[Bits, number[]]>(bits, order)), []);
+  return record<State>({ bits, order, runs: or(natural, 0), past })(saved);
+}
+
+export const packed = ({ bits, order, runs, past }: State): State => ({ bits, order, runs, past: past.slice(-KEPT) });

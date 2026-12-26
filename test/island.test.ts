@@ -3,8 +3,7 @@ import { test } from 'node:test';
 import { ratingOf, Table } from '../src/games/island/fast.ts';
 import { generator, idle } from '../src/games/island/generate.ts';
 import { LEVELS } from '../src/games/island/levels.ts';
-import { allowed, boardOf, earn, kindsOf, readMap, scoreOf, stuck } from '../src/games/island/rules.ts';
-import { read } from '../src/games/island/save.ts';
+import { allowed, boardOf, earn, kindsOf, readMap, scoreOf, stuck, readState } from '../src/games/island/rules.ts';
 import { reach } from '../src/games/island/solver.ts';
 import { rng } from '../src/lib/rng.ts';
 import { at } from '../src/lib/util.ts';
@@ -59,7 +58,7 @@ void test('positions read back unchanged', () => {
   for (const [n, level] of LEVELS.entries())
     for (let k = 0; k <= level.solution.length; k++) {
       const placed = level.solution.slice(0, k);
-      assert.deepEqual(read(JSON.parse(JSON.stringify({ placed })), level), { placed }, `level ${n + 1}`);
+      assert.deepEqual(readState(JSON.parse(JSON.stringify({ placed })), level), { placed }, `level ${n + 1}`);
     }
 });
 
@@ -78,7 +77,7 @@ void test('damaged saves give null', () => {
     { placed: ['0'] },
     { placed: [0, 1, 2, 3, 4] },
   ];
-  for (const v of bad) assert.equal(read(v, at(LEVELS, 0)), null, JSON.stringify(v));
+  for (const v of bad) assert.equal(readState(v, at(LEVELS, 0)), undefined, JSON.stringify(v));
 });
 
 const SOME = [...Array.from({ length: 40 }, (_, i) => 49 + i), 777, 2001, 12345];
@@ -104,7 +103,7 @@ void test('levels made on the phone are won by their solutions and near the want
     assert.equal(idle(m, tiles, level.solution), 0, `level ${n} has a tile that does nothing`);
     assert.ok(scoreOf(m, tiles, level.solution) >= level.target, `level ${n} misses its target`);
     assert.ok(level.best >= level.target);
-    assert.deepEqual(read({ placed: level.solution }, level), { placed: [...level.solution] });
+    assert.deepEqual(readState({ placed: level.solution }, level), { placed: [...level.solution] });
   }
   assert.ok(off < 0.35, `mean distance ${off}`);
   assert.equal(seen.size, SOME.length, 'no level appears twice');

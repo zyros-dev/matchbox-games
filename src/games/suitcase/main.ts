@@ -31,8 +31,8 @@ import {
   type Case,
   type Pos,
   type Why,
+  readState,
 } from './rules.ts';
-import { read } from './save.ts';
 import { drawBack } from './scene.ts';
 import { hint } from './solver.ts';
 import { DRY, thing, WET } from './things.ts';
@@ -477,7 +477,7 @@ function suitcase(frame: () => Frame, levels: LevelSource<Level>): Rules {
       box = makeCase(l);
       ids = l.things.map((t) => t.id);
       known = l.things.map((t): Pos => [t.r, t.x, t.y]);
-      const state = read(saved, l);
+      const state = readState(saved, l);
       const now = state?.now ?? l.things.map((t): Pos => [t.r0, -1, -1]);
       items = now.map(([r, x, y]) => ({ r, x, y }));
       past = state?.past ?? [];

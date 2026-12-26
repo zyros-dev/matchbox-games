@@ -3,8 +3,7 @@ import { test } from 'node:test';
 import { rate, solve, tableOf } from '../src/games/knots/fast.ts';
 import { generator } from '../src/games/knots/generate.ts';
 import { LEVELS } from '../src/games/knots/levels.ts';
-import { makeBoard } from '../src/games/knots/rules.ts';
-import { read } from '../src/games/knots/save.ts';
+import { makeBoard, readState } from '../src/games/knots/rules.ts';
 import { route, search } from '../src/games/knots/solver.ts';
 import { at } from '../src/lib/util.ts';
 
@@ -33,7 +32,7 @@ void test('a half played level reads back unchanged and can still be finished', 
     p[move[0]] = move[1];
     if (!board.measure(p).pairs) return;
     const state = { p, h: [[move[0], at(board.start, move[0])] as const] };
-    assert.deepEqual(read(JSON.parse(JSON.stringify(state)), level), state, `level ${i + 1}`);
+    assert.deepEqual(readState(JSON.parse(JSON.stringify(state)), level), state, `level ${i + 1}`);
     for (const [end, to] of route(board, p, state.h)) {
       assert.ok(!p.includes(to) && board.reaches(p, end, to));
       p[end] = to;
@@ -53,7 +52,7 @@ void test('the search finds the fewest moves on the early levels', () => {
 void test('a damaged save gives null', () => {
   const level5 = at(LEVELS, 4);
   const start = makeBoard(level5).start;
-  assert.ok(read({ p: start }, level5), 'an old save without history');
+  assert.ok(readState({ p: start }, level5), 'an old save without history');
   const solved = makeBoard(at(LEVELS, 4));
   const won = solved.start.slice();
   for (const [end, to] of solved.level.s) won[end] = to;
@@ -75,8 +74,8 @@ void test('a damaged save gives null', () => {
     { p: start, h: [[0]] },
     { p: start, h: [[99, 0]] },
   ])
-    assert.equal(read(bad, level5), null, JSON.stringify(bad));
-  assert.equal(read({ p: start }, at(LEVELS, 40)), null);
+    assert.equal(readState(bad, level5), undefined, JSON.stringify(bad));
+  assert.equal(readState({ p: start }, at(LEVELS, 40)), undefined);
 });
 
 const SOME = [...Array.from({ length: 40 }, (_, i) => 49 + i), 777, 2001, 12345, 1000003];

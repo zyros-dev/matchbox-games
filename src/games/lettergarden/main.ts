@@ -16,8 +16,7 @@ import { gestures, hits } from './gestures.ts';
 import { fit, type Layout } from './layout.ts';
 import { LEVELS, type Level } from './levels.ts';
 import { LESSONS } from './lessons.ts';
-import { begin, hint, isWon, puzzle, shown, spell, type Puzzle, type State } from './rules.ts';
-import { read } from './save.ts';
+import { begin, hint, isWon, puzzle, shown, spell, type Puzzle, type State, readState } from './rules.ts';
 import './lettergarden.css';
 
 const plural = (n: number, word: string): string => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -396,7 +395,7 @@ function letterGarden(frame: () => Frame, levels: LevelSource<Level>): Rules {
       });
       later = [];
       p = puzzle(levels.get(level), level);
-      s = read(saved, p) ?? begin(p);
+      s = readState(saved, p) ?? begin(p);
       picked = [];
       target = null;
       finger = null;

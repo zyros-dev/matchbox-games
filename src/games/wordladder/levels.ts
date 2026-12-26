@@ -1,66 +1,9 @@
-const DATA = `
-rat cat
-pig pen
-hat cap
-bus van
-run jog
-dark dawn
-farm barn
-hand ring
-nice rude
-cave home
-rock sand
-jam pot
-camp fire
-golf hole hold
-shark shore
-stone sword
-floor broom
-dirt worm
-game ball gale
-water river
-cold heat
-king jack
-soup bowl
-grass plant
-tall tiny
-milk cake make
-flour bread
-spark stove stare store
-crane truck crank
-hope wish
-coast beach
-lock door
-hand foot
-cold warm ward worm
-boat sail
-bird nest best
-jump rope
-noon dusk
-fish hook
-wood nail fail wool
-seed tree
-swim pool
-road path
-ship dock sock
-rain snow
-grain bread breed
-black white
-write story shore stone
-pine tree
-train truck tract
-beach shell
-small giant`;
+import { listOf, record, text, type Out } from '../../engine/read.ts';
+import { levelsFrom } from '../../engine/stored.ts';
+import data from './levels.json' with { type: 'json' };
 
-export interface Level {
-  readonly first: string;
-  readonly target: string;
-  readonly nests: readonly string[];
-}
+const level = record({ first: text, target: text, nests: listOf(text) });
 
-export const LEVELS: readonly Level[] = DATA.trim()
-  .split('\n')
-  .map((line) => {
-    const [first = '', target = '', ...nests] = line.split(' ');
-    return { first, target, nests };
-  });
+export type Level = Out<typeof level>;
+
+export const LEVELS: readonly Level[] = levelsFrom(data, level);

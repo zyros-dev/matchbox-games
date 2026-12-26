@@ -1,12 +1,14 @@
+import { listOf, record, text, check } from '../../engine/read.ts';
+import { at } from '../../lib/util.ts';
 import { LEVELS, type Level } from './levels.ts';
 import { MORE, SKIP } from './plain.ts';
 import { ALSO, COMMON } from './words.ts';
 
-const list = (s: string): string[] => s.trim().split(/\s+/);
-export const common: ReadonlySet<string> = new Set(list(COMMON));
-const known = new Set([...common, ...list(ALSO)]);
-const skipped = new Set(list(SKIP));
-export const familiar: ReadonlySet<string> = new Set([...[...common].filter((w) => !skipped.has(w)), ...list(MORE)]);
+const spaced = (s: string): string[] => s.trim().split(/\s+/);
+export const common: ReadonlySet<string> = new Set(spaced(COMMON));
+const known = new Set([...common, ...spaced(ALSO)]);
+const skipped = new Set(spaced(SKIP));
+export const familiar: ReadonlySet<string> = new Set([...[...common].filter((w) => !skipped.has(w)), ...spaced(MORE)]);
 const swap = (word: string, i: number, letter: string): string => word.slice(0, i) + letter + word.slice(i + 1);
 
 const byPattern = new Map<string, string[]>();
@@ -98,3 +100,28 @@ export const matching = (word: string, target: string): number =>
   Array.from(word).filter((c, i) => c === target[i]).length;
 
 export const changed = (from: string, to: string): number => Array.from(to).findIndex((c, i) => c !== from[i]);
+
+export interface State {
+  rungs: string[];
+  past: string[][];
+}
+
+export const KEPT = 40;
+
+const oneApart = (a: string, b: string): boolean =>
+  a.length === b.length && Array.from(a).filter((c, i) => c !== b[i]).length === 1;
+
+export function readState(saved: unknown, puzzle: Level): State | undefined {
+  const ladder = check(
+    listOf(text),
+    (words) =>
+      words.length > 0 &&
+      words.every((word, i) =>
+        i === 0
+          ? word === puzzle.first
+          : isWord(word) && !puzzle.nests.includes(word) && oneApart(at(words, i - 1), word),
+      ),
+  );
+  const unfinished = check(ladder, (words) => words.at(-1) !== puzzle.target);
+  return record<State>({ rungs: unfinished, past: listOf(ladder) })(saved);
+}

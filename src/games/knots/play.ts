@@ -1,6 +1,5 @@
 import { at } from '../../lib/util.ts';
-import { makeBoard, type Board, type Level, type Move, type Point } from './rules.ts';
-import { read, type State } from './save.ts';
+import { makeBoard, type Board, type Level, type Move, type Point, readState, type State } from './rules.ts';
 import { route } from './solver.ts';
 
 export class Play {
@@ -11,7 +10,7 @@ export class Play {
 
   constructor(level: Level, saved: unknown) {
     this.board = makeBoard(level);
-    const state = read(saved, level);
+    const state = readState(saved, level);
     this.places = state?.p ?? this.board.start.slice();
     this.past = state?.h ?? [];
   }

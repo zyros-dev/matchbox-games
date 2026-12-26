@@ -1,7 +1,8 @@
+import { at } from '../../lib/util.ts';
 import { color } from '../../theme.ts';
 import type { Lesson } from '../../components/frame.ts';
 import { CAKE, CUSHION, PUNCH, face } from './art.ts';
-import { COUNT, level } from './levels.ts';
+import { LEVELS } from './levels.ts';
 
 interface Picture {
   readonly who?: Readonly<Record<number, string>>;
@@ -131,11 +132,11 @@ const CARDS: readonly Card[] = [
 ];
 
 function first(keys: string): number {
-  for (let n = 1; n <= COUNT; n++) {
-    const l = level(n);
+  for (let n = 1; n <= LEVELS.length; n++) {
+    const l = at(LEVELS, n - 1);
     if (Array.from(keys).some((k) => (k === 'f' ? l.fix > 0 : l.r.some((r) => r.k === k)))) return n;
   }
-  return COUNT;
+  return LEVELS.length;
 }
 
 export const lessons = (): Lesson[] =>
