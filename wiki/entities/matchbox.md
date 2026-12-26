@@ -55,6 +55,7 @@ Each has to change how the player thinks, with two special rules on a level at m
 - Done for Knots and Bookshelf: `play.ts` holds the moves, undo, saved state and hints, without any screen code, so tests can play it. `main.ts` draws and listens. Picking up, moving and dropping is `Drag` in `src/feel/drag.ts`.
 - Next, once the owner has felt the two on a phone: the same split for the other games that drag (Ant colony, Dungeon, Letter garden, Number merge, Parking jam, Seating plan, Suitcase, Terrarium), then the ones that only tap. Liquid sort last.
 - Not planned: one undo class for all. Each undo is three or four lines and the saves differ.
+- Tried and dropped on 26 December 2026: cutting the TypeScript from 30,000 lines to 10,000 with one engine for all games. Shared saves came out even. Shared search and rules for three games saved 4%, and made Bookshelf slower. The games have less in common than it looks. Do not start this again without a new idea.
 - How to check a rewrite: make the same random taps and drags in the old and the new build, and compare the saved state and the words on screen after each.
 
 ## Ideas for other apps (owner, 26 December 2026, not started)

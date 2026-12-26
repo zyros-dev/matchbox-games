@@ -100,3 +100,6 @@
 
 ## [2026-12-26] update | Tidy up started
 - `info.ts` for each game, `play.ts` for Knots and Bookshelf, `Drag` in `src/feel/`. See [[matchbox]].
+
+## [2026-12-26] decision | No big rewrite
+- The attempt to shrink the code to a third was measured and dropped, and the owner finds the code clean enough. See [[matchbox]].
