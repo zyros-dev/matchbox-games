@@ -1,5 +1,5 @@
 import { isRecord } from '../../lib/util.ts';
-import { level } from './levels.ts';
+import type { Level } from './levels.ts';
 import { load, makeCase, type Pos } from './rules.ts';
 
 export interface State {
@@ -15,11 +15,10 @@ function isPos(v: unknown): v is Pos {
   return r >= 0 && r <= 3 && ((x === -1 && y === -1) || (x >= 0 && y >= 0));
 }
 
-export function read(v: unknown, n: number): State | null {
+export function read(v: unknown, level: Level): State | null {
   if (!isRecord(v)) return null;
-  const { rows, hinge, things } = level(n);
-  const box = makeCase(rows, hinge, n);
-  const ids = things.map((t) => t.id);
+  const box = makeCase(level);
+  const ids = level.things.map((t) => t.id);
   const fits = (list: unknown): list is Pos[] => Array.isArray(list) && list.every(isPos) && load(box, ids, list);
   const now = v['now'];
   const past = v['past'] ?? [];

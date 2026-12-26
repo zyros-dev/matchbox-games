@@ -1,6 +1,6 @@
 import { rng } from '../../lib/rng.ts';
 import { at } from '../../lib/util.ts';
-import { LEVELS } from './levels.ts';
+import type { Level } from './levels.ts';
 
 export interface Word {
   readonly w: string;
@@ -26,8 +26,7 @@ export interface State {
 
 export const BEES = 3;
 
-export function puzzle(level: number): Puzzle {
-  const [base, bed, more] = at(LEVELS, level - 1);
+export function puzzle([base, bed, more]: Level, level: number): Puzzle {
   const letters = base.toUpperCase();
   const cells = new Map<string, string>();
   const words = bed.split(' ').map((s): Word => {

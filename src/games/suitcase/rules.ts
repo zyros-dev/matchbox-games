@@ -1,5 +1,6 @@
 import { at } from '../../lib/util.ts';
-import { DRY, FROM, thing, UPRIGHT, WET } from './levels.ts';
+import type { Level } from './levels.ts';
+import { DRY, thing, UPRIGHT, WET } from './things.ts';
 
 export type Cell = readonly [x: number, y: number];
 export type Pos = readonly [r: number, x: number, y: number];
@@ -45,13 +46,13 @@ function turns(id: string): readonly Shape[] {
 
 export const shape = (id: string, r: number): Shape => at(turns(id), r % 4);
 
-export function makeCase(rows: readonly string[], hinge: number, n: number): Case {
+export function makeCase({ rows, hinge, upright, wet }: Omit<Level, 'things'>): Case {
   return {
     w: at(rows, 0).length,
     h: rows.length,
     hinge,
-    upright: n >= FROM.upright,
-    wet: n >= FROM.wet,
+    upright,
+    wet,
     grid: rows.flatMap((r) => Array.from(r).map((c) => (c === '#' ? -2 : -1))),
   };
 }

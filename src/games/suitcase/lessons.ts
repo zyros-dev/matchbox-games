@@ -1,7 +1,7 @@
 import type { Lesson } from '../../components/frame.ts';
 import { color } from '../../theme.ts';
 import { art, badge } from './art.ts';
-import { FROM } from './levels.ts';
+import { FROM } from './things.ts';
 
 const place = (x: number, y: number, size: number, inner: string): string =>
   inner.replace('<svg ', `<svg x="${x}" y="${y}" width="${size}" height="${size}" `);

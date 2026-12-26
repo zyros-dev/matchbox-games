@@ -1,6 +1,6 @@
 import { color, LIQUIDS } from '../../theme.ts';
 import { at, mix } from '../../lib/util.ts';
-import { thing } from './levels.ts';
+import { thing } from './things.ts';
 import { cellsAt, shape } from './rules.ts';
 
 const [RED, BLUE, YELLOW, GREEN, PINK, ORANGE, PURPLE, TEAL, BROWN, CREAM] = LIQUIDS.map((l) => l.hex) as [

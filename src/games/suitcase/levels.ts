@@ -1,48 +1,5 @@
-export interface Thing {
-  readonly name: string;
-  readonly cells: string;
-  readonly many?: true;
-  readonly mirror?: string;
-}
-
-export const THINGS: Readonly<Record<string, Thing>> = {
-  watch: { name: 'pocket watch', cells: 'X' },
-  passport: { name: 'passport', cells: 'X/X' },
-  sock: { name: 'sock', cells: 'X./XX' },
-  map: { name: 'rolled map', cells: 'X/X/X' },
-  clock: { name: 'alarm clock', cells: 'XX/XX' },
-  bootr: { name: 'right boot', cells: 'X./X./XX' },
-  bootl: { name: 'left boot', cells: '.X/.X/XX', mirror: 'bootr' },
-  scarf: { name: 'striped scarf', cells: '.XX/XX.' },
-  shawl: { name: 'green scarf', cells: 'XX./.XX', mirror: 'scarf' },
-  corkscrew: { name: 'corkscrew', cells: 'XXX/.X.' },
-  telescope: { name: 'telescope', cells: 'X/X/X/X' },
-  camera: { name: 'camera', cells: 'XX./XXX' },
-  teapot: { name: 'teapot', cells: '.XX/XXX' },
-  shorts: { name: 'swimming shorts', many: true, cells: 'XXX/X.X' },
-  shirt: { name: 'striped shirt', cells: 'XXX/.X./.X.' },
-  plane: { name: 'toy plane', cells: '.X./XXX/.X.' },
-  ruler: { name: 'folding ruler', cells: 'X../XX./.XX' },
-  key: { name: 'hotel key', cells: 'X./X./XX/X.' },
-  umbrella: { name: 'umbrella', cells: 'X./X./X./XX' },
-  stick: { name: 'hockey stick', cells: '.X/.X/.X/XX' },
-  cactus: { name: 'cactus', cells: '.XX/XX./.X.' },
-  boomerang: { name: 'boomerang', cells: 'X../X../XXX' },
-  snake: { name: 'wooden snake', cells: 'X./XX/.X/.X' },
-  hat: { name: 'straw hat', cells: '.XX./XXXX' },
-  radio: { name: 'radio', cells: 'XXX/XXX' },
-};
-
-export function thing(id: string): Thing {
-  const t = THINGS[id];
-  if (!t) throw new RangeError(`No thing called ${id}`);
-  return t;
-}
-
-export const UPRIGHT: readonly string[] = ['cactus', 'teapot', 'hat'];
-export const WET: readonly string[] = ['umbrella', 'shorts'];
-export const DRY: readonly string[] = ['passport', 'map', 'camera', 'radio'];
-export const FROM = { upright: 11, hinge: 18, wet: 26 } as const;
+import { at } from '../../lib/util.ts';
+import { FROM } from './things.ts';
 
 interface Packed {
   readonly b: string;
@@ -51,7 +8,7 @@ interface Packed {
   readonly p: string;
 }
 
-export const LEVELS: readonly Packed[] = [
+const PACKED: readonly Packed[] = [
   { b: '.../...', e: 3, p: 'shorts:0,0,0,0 watch:0,0,1,1' },
   { b: '.../.../...', e: 6, p: 'map:0,0,0,0 bootr:0,0,1,0 passport:0,0,2,0' },
   { b: '.../.../.../...', e: 9, p: 'corkscrew:0,0,0,0 sock:0,3,1,1 boomerang:0,0,0,1' },
@@ -285,6 +242,8 @@ export const TRIPS: readonly string[] =
 export interface Level {
   readonly rows: readonly string[];
   readonly hinge: number;
+  readonly upright: boolean;
+  readonly wet: boolean;
   readonly things: readonly {
     readonly id: string;
     readonly r0: number;
@@ -294,12 +253,12 @@ export interface Level {
   }[];
 }
 
-export function level(n: number): Level {
-  const l = LEVELS[n - 1];
-  if (!l) throw new RangeError(`No level ${n}`);
+function unpack(l: Packed, i: number): Level {
   return {
     rows: l.b.split('/'),
     hinge: l.h ?? 0,
+    upright: i + 1 >= FROM.upright,
+    wet: i + 1 >= FROM.wet,
     things: l.p.split(' ').map((s) => {
       const [id = '', v = ''] = s.split(':');
       const [r0 = 0, r = 0, x = 0, y = 0] = v.split(',').map(Number);
@@ -308,8 +267,10 @@ export function level(n: number): Level {
   };
 }
 
+export const LEVELS: readonly Level[] = PACKED.map(unpack);
+
 export function trip(n: number): { readonly city: string; readonly scene: string } {
-  const s = TRIPS[n - 1] ?? '';
+  const s = at(TRIPS, (n - 1) % TRIPS.length);
   const k = s.lastIndexOf(' ');
   return { city: s.slice(0, k), scene: s.slice(k + 1) };
 }

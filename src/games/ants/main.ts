@@ -1,5 +1,6 @@
 import { Frame, type Rules } from '../../components/frame.ts';
-import { FixedLevels } from '../../levels/supply.ts';
+import { LevelWorker } from '../../levels/background.ts';
+import { EndlessLevels, type LevelSource } from '../../levels/supply.ts';
 import { arrive, pop, shake } from '../../feel/motion.ts';
 import { sound } from '../../feel/sound.ts';
 import { buzz, hapticSwitch } from '../../feel/haptics.ts';
@@ -8,6 +9,7 @@ import { color } from '../../theme.ts';
 import { Board } from './board.ts';
 import { listen, type Hand } from './input.ts';
 import { lessons } from './lessons.ts';
+import { generator } from './generate.ts';
 import { LEVELS } from './levels.ts';
 import { homeward, march, outward } from './march.ts';
 import {
@@ -20,8 +22,8 @@ import {
   hint,
   isDug,
   isWon,
-  parse,
   posted,
+  readLevel,
   route,
   step,
   used,
@@ -42,8 +44,8 @@ interface Stroke {
 const count = (n: number, word: string): string => `${n} ${word}${n === 1 ? '' : 's'}`;
 const same = (a: readonly number[], b: readonly number[]): boolean => a.every((v, i) => v === b[i]);
 
-function ants(frame: () => Frame): Rules {
-  let L: Level = parse(1);
+function ants(frame: () => Frame, levels: LevelSource<string>): Rules {
+  let L: Level = readLevel(levels.get(1));
   let board: Board | null = null;
   let par: number[] = fresh(L);
   let past: number[][] = [];
@@ -377,7 +379,7 @@ function ants(frame: () => Frame): Rules {
   return {
     id: 'ants',
     title: 'Ant colony',
-    levels: new FixedLevels(LEVELS),
+    levels,
     lessons: lessons,
     tools: [
       { id: 'undo', label: 'Undo', icon: 'undo', act: undo },
@@ -388,7 +390,7 @@ function ants(frame: () => Frame): Rules {
       stroke = null;
       letGo?.();
       level = n;
-      L = parse(level);
+      L = readLevel(levels.get(level));
       pen = L.nest;
       const state = read(saved, L);
       ({ par, past } = state ?? { par: fresh(L), past: [] });
@@ -419,4 +421,5 @@ function ants(frame: () => Frame): Rules {
   };
 }
 
-void Frame.open(ants);
+const levels = new EndlessLevels(LEVELS, generator, new LevelWorker<string>('ants'));
+void Frame.open((frame) => ants(frame, levels));

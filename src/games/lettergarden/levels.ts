@@ -1,4 +1,6 @@
-export const LEVELS: readonly (readonly [string, string, string])[] = [
+export type Level = readonly [letters: string, bed: string, more: string];
+
+export const LEVELS: readonly Level[] = [
   ['ape', 'ape10a pea02d', ''],
   ['tea', 'tea20a ate01d eat00a', 'eta tae'],
   ['leaf', 'leaf20a elf03d flea01a', 'ale alf feal lea'],

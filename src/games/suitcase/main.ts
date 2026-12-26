@@ -1,5 +1,6 @@
 import { Frame, type Rules } from '../../components/frame.ts';
-import { FixedLevels } from '../../levels/supply.ts';
+import { LevelWorker } from '../../levels/background.ts';
+import { EndlessLevels, type LevelSource } from '../../levels/supply.ts';
 import { piece } from '../../components/piece.ts';
 import { feel } from '../../feel/feel.ts';
 import { arrive, pop } from '../../feel/motion.ts';
@@ -15,7 +16,8 @@ import { arrange, type View } from './layout.ts';
 import { lessons } from './lessons.ts';
 import { draw, type Spot } from './picture.ts';
 import { rustle } from './sounds.ts';
-import { DRY, level, LEVELS, thing, trip, WET } from './levels.ts';
+import { generator } from './generate.ts';
+import { LEVELS, trip, type Level } from './levels.ts';
 import {
   blocked,
   cellsAt,
@@ -32,6 +34,7 @@ import {
 import { read } from './save.ts';
 import { drawBack } from './scene.ts';
 import { hint } from './solver.ts';
+import { DRY, thing, WET } from './things.ts';
 import './suitcase.css';
 
 const SPRING = 'cubic-bezier(0.3, 1.6, 0.5, 1)';
@@ -59,9 +62,9 @@ interface Drag {
   bad: Why;
 }
 
-function suitcase(frame: () => Frame): Rules {
+function suitcase(frame: () => Frame, levels: LevelSource<Level>): Rules {
   let n = 1;
-  let box: Case = makeCase(['.'], 0, 1);
+  let box: Case = makeCase(levels.get(1));
   let ids: string[] = [];
   let known: Pos[] = [];
   let items: Item[] = [];
@@ -458,7 +461,7 @@ function suitcase(frame: () => Frame): Rules {
   return {
     id: 'suitcase',
     title: 'Suitcase',
-    levels: new FixedLevels(LEVELS),
+    levels,
     lessons,
     tools: [
       { id: 'undo', label: 'Undo', icon: 'undo', act: undo },
@@ -470,11 +473,11 @@ function suitcase(frame: () => Frame): Rules {
       drag = null;
       closing = false;
       n = num;
-      const l = level(n);
-      box = makeCase(l.rows, l.hinge, n);
+      const l = levels.get(n);
+      box = makeCase(l);
       ids = l.things.map((t) => t.id);
       known = l.things.map((t): Pos => [t.r, t.x, t.y]);
-      const state = read(saved, n);
+      const state = read(saved, l);
       const now = state?.now ?? l.things.map((t): Pos => [t.r0, -1, -1]);
       items = now.map(([r, x, y]) => ({ r, x, y }));
       past = state?.past ?? [];
@@ -527,4 +530,5 @@ function suitcase(frame: () => Frame): Rules {
   };
 }
 
-void Frame.open(suitcase);
+const levels = new EndlessLevels(LEVELS, generator, new LevelWorker<Level>('suitcase'));
+void Frame.open((frame) => suitcase(frame, levels));

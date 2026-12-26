@@ -21,8 +21,10 @@ export interface Level {
 
 export type Par = readonly number[];
 
-export function parse(level: number): Level {
-  const [digs, rows = ''] = at(LEVELS, level - 1).split(' ');
+export const parse = (level: number): Level => readLevel(at(LEVELS, level - 1));
+
+export function readLevel(line: string): Level {
+  const [digs, rows = ''] = line.split(' ');
   const grid = rows.split('/');
   const R = grid.length;
   const C = at(grid, 0).length;

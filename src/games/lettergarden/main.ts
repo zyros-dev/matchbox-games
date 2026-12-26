@@ -1,5 +1,6 @@
 import { Frame, type Rules } from '../../components/frame.ts';
-import { FixedLevels } from '../../levels/supply.ts';
+import { LevelWorker } from '../../levels/background.ts';
+import { EndlessLevels, type LevelSource } from '../../levels/supply.ts';
 import { feel } from '../../feel/feel.ts';
 import { arrive, pop, shake } from '../../feel/motion.ts';
 import { sound } from '../../feel/sound.ts';
@@ -9,9 +10,10 @@ import { rng } from '../../lib/rng.ts';
 import * as art from './art.ts';
 import { bedArt, squareAt, squareUnder } from './bed.ts';
 import { flyBee, flyLetters, GAP, LANDS, move, showSwipe, swell } from './flights.ts';
+import { generator } from './generate.ts';
 import { gestures, hits } from './gestures.ts';
 import { fit, type Layout } from './layout.ts';
-import { LEVELS } from './levels.ts';
+import { LEVELS, type Level } from './levels.ts';
 import { LESSONS } from './lessons.ts';
 import { begin, hint, isWon, puzzle, shown, spell, type Puzzle, type State } from './rules.ts';
 import { read } from './save.ts';
@@ -19,8 +21,8 @@ import './lettergarden.css';
 
 const plural = (n: number, word: string): string => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-function letterGarden(frame: () => Frame): Rules {
-  let p: Puzzle = puzzle(1);
+function letterGarden(frame: () => Frame, levels: LevelSource<Level>): Rules {
+  let p: Puzzle = puzzle(levels.get(1), 1);
   let s: State = begin(p);
   let box: Layout = fit(375, 500, 3, 3);
   let picked: number[] = [];
@@ -374,7 +376,7 @@ function letterGarden(frame: () => Frame): Rules {
   return {
     id: 'lettergarden',
     title: 'Letter garden',
-    levels: new FixedLevels(LEVELS),
+    levels,
     lessons: LESSONS,
     tools: [
       {
@@ -393,7 +395,7 @@ function letterGarden(frame: () => Frame): Rules {
         window.clearTimeout(t);
       });
       later = [];
-      p = puzzle(level);
+      p = puzzle(levels.get(level), level);
       s = read(saved, p) ?? begin(p);
       picked = [];
       target = null;
@@ -430,4 +432,5 @@ function letterGarden(frame: () => Frame): Rules {
   };
 }
 
-void Frame.open(letterGarden);
+const levels = new EndlessLevels(LEVELS, generator, new LevelWorker<Level>('lettergarden'));
+void Frame.open((frame) => letterGarden(frame, levels));

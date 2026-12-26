@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { effort, solve } from '../src/games/ants/fast.ts';
+import { generator, SCALE } from '../src/games/ants/generate.ts';
 import { LEVELS } from '../src/games/ants/levels.ts';
 import {
   allowed,
@@ -10,6 +12,7 @@ import {
   isWon,
   parse,
   posted,
+  readLevel,
   step,
   used,
   type Level,
@@ -115,4 +118,44 @@ void test('damaged saves give null', () => {
     { par, past: [[1, 2]] },
   ])
     assert.equal(read(bad, L), null, JSON.stringify(bad));
+});
+
+const SOME = [...Array.from({ length: 40 }, (_, i) => 49 + i), 777, 2001, 12345];
+
+void test('levels made on the phone are won with exactly the digs given and near the wanted rating', () => {
+  const seen = new Set<string>();
+  let off = 0;
+  for (const n of SOME) {
+    const { level, rating } = generator.best(n);
+    const distance = Math.abs(rating - generator.wanted(n));
+    seen.add(level);
+    off += distance / SOME.length;
+    assert.ok(distance < 1, `level ${n} is rated ${rating}`);
+    const L = readLevel(level);
+    const last = play(L).at(-1);
+    assert.ok(last && isWon(L, last), `level ${n}`);
+    assert.equal(used(L, last), allowed(L, last), `level ${n}`);
+    assert.deepEqual(read({ par: last }, L), { par: last, past: [] }, `level ${n}`);
+  }
+  assert.ok(off < 0.3, `mean distance ${off}`);
+  assert.equal(seen.size, SOME.length, 'no level appears twice');
+});
+
+void test('the same number always gives the same level', () => {
+  for (const n of [49, 60, 2001]) assert.equal(generator.make(n), generator.make(n));
+});
+
+void test('the quick solver finds the fewest digs, and the rating climbs with the first levels', () => {
+  const ratings = LEVELS.map((line, i) => {
+    const L = readLevel(line);
+    if (i >= 6) assert.equal(solve(L)?.cost, L.digs, `level ${i + 1}`);
+    return effort(L, L.digs)(40) * SCALE;
+  });
+  const mean = (from: number, many: number): number =>
+    ratings.slice(from, from + many).reduce((sum, r) => sum + r / many, 0);
+  const means = [0, 12, 24, 36].map((from) => mean(from, 12));
+  means.forEach((m, i) => {
+    assert.ok(i === 0 || m > at(means, i - 1), means.join());
+  });
+  assert.ok(at(ratings, 0) < 0.5 && mean(43, 5) > 6.5, means.join());
 });

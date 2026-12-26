@@ -29,7 +29,7 @@ export const GROUPS: readonly { readonly title: string; readonly games: readonly
   {
     title: 'Clues and placing',
     games: [
-      { id: 'suitcase', name: 'Suitcase', sleeve: BLUE, levels: 48 },
+      { id: 'suitcase', name: 'Suitcase', sleeve: BLUE, levels: 0 },
       { id: 'terrarium', name: 'Terrarium', sleeve: GREEN, levels: 48 },
       { id: 'seating', name: 'Seating plan', sleeve: RED, levels: 0 },
     ],
@@ -38,16 +38,16 @@ export const GROUPS: readonly { readonly title: string; readonly games: readonly
     title: 'Words and numbers',
     games: [
       { id: 'wordladder', name: 'Word ladder', sleeve: AMBER, levels: 0 },
-      { id: 'lettergarden', name: 'Letter garden', sleeve: TEAL, levels: 60 },
+      { id: 'lettergarden', name: 'Letter garden', sleeve: TEAL, levels: 0 },
       { id: 'numbermerge', name: 'Number merge', sleeve: VIOLET, levels: 0 },
     ],
   },
   {
     title: 'Strategy',
     games: [
-      { id: 'dungeon', name: 'One-room dungeon', sleeve: VIOLET, levels: 48 },
+      { id: 'dungeon', name: 'One-room dungeon', sleeve: VIOLET, levels: 0 },
       { id: 'island', name: 'Island builder', sleeve: TEAL, levels: 48 },
-      { id: 'ants', name: 'Ant colony', sleeve: RED, levels: 48 },
+      { id: 'ants', name: 'Ant colony', sleeve: RED, levels: 0 },
     ],
   },
 ];

@@ -1,5 +1,6 @@
 import { Frame, type Rules } from '../../components/frame.ts';
-import { FixedLevels } from '../../levels/supply.ts';
+import { LevelWorker } from '../../levels/background.ts';
+import { EndlessLevels, type LevelSource } from '../../levels/supply.ts';
 import { feel } from '../../feel/feel.ts';
 import { pop } from '../../feel/motion.ts';
 import { sound } from '../../feel/sound.ts';
@@ -7,7 +8,8 @@ import { EMBERS } from '../../feel/sparks.ts';
 import { at, calmMotion } from '../../lib/util.ts';
 import { TINT } from './art.ts';
 import { LESSONS } from './lessons.ts';
-import { LEVELS } from './levels.ts';
+import { generator } from './generate.ts';
+import { LEVELS, type Level } from './levels.ts';
 import {
   bodyAt,
   cleared,
@@ -30,8 +32,8 @@ import { advice, ITEM, NAME, NUDGE, TIP } from './words.ts';
 import { showTurn } from './turn.ts';
 import './dungeon.css';
 
-function dungeon(frame: () => Frame): Rules {
-  let at0: Position = begin(1);
+function dungeon(frame: () => Frame, levels: LevelSource<Level>): Rules {
+  let at0: Position = begin(levels.get(1));
   let stage: Stage | null = null;
   let held: Item | null = null;
   let tip: Move | null = null;
@@ -313,7 +315,7 @@ function dungeon(frame: () => Frame): Rules {
   return {
     id: 'dungeon',
     title: 'One-room dungeon',
-    levels: new FixedLevels(LEVELS),
+    levels,
     lessons: LESSONS,
     tools: [
       {
@@ -330,7 +332,8 @@ function dungeon(frame: () => Frame): Rules {
     start: (level, saved) => {
       stage?.drop();
       held = tip = solved = null;
-      at0 = read(saved, level) ?? begin(level);
+      const made = levels.get(level);
+      at0 = read(saved, made) ?? begin(made);
       kills = 0;
       const { room, moves } = at0;
       frame().stage.innerHTML = board(room, level);
@@ -397,4 +400,5 @@ function dungeon(frame: () => Frame): Rules {
   }
 }
 
-void Frame.open(dungeon);
+const levels = new EndlessLevels(LEVELS, generator, new LevelWorker<Level>('dungeon'));
+void Frame.open((frame) => dungeon(frame, levels));
