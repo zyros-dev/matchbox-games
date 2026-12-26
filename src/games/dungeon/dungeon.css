@@ -1,0 +1,184 @@
+@import '../../components/frame.css';
+
+#stage {
+  touch-action: none;
+}
+.dn {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.dn.side {
+  flex-direction: row;
+}
+.board {
+  position: relative;
+  flex: none;
+  touch-action: none;
+}
+.board .room {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.tile {
+  position: absolute;
+  border-radius: 22%;
+  touch-action: none;
+}
+
+/* The pieces. Their place is a transform, their movement the separate translate and scale. */
+.who,
+.glide,
+.react,
+.fall {
+  transform-box: view-box;
+}
+.react {
+  transform-origin: 50px 72px;
+}
+.gone .react,
+.gone .shade {
+  opacity: 0;
+}
+.fall {
+  transform-origin: 50px 80px;
+  transition:
+    rotate 0.3s cubic-bezier(0.4, 1.6, 0.6, 1),
+    translate 0.3s;
+}
+.down .fall {
+  rotate: -84deg;
+  translate: 0 12px;
+}
+.down .fire-head {
+  display: none;
+}
+.hurt .pips .second {
+  fill: var(--plum-edge);
+}
+.pips {
+  transform: translate(22px, -22px);
+}
+.pick {
+  pointer-events: none;
+}
+
+/* Light */
+.light {
+  transition: transform 0.21s ease-in-out;
+}
+.dark {
+  transition: opacity 0.4s;
+}
+.burn,
+.flick,
+.halo {
+  transform-origin: 0 0;
+}
+.burn {
+  transition: scale 0.4s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+.flick {
+  animation: flicker 1.7s ease-in-out infinite alternate;
+}
+.halo {
+  transition: opacity 0.4s;
+}
+.smoke,
+.out .halo {
+  opacity: 0;
+}
+.out .smoke {
+  opacity: 0.6;
+}
+.last .flick {
+  animation-duration: 0.5s;
+}
+.leaf {
+  transform-box: fill-box;
+  transition: scale 0.45s cubic-bezier(0.4, 0, 0.3, 1);
+}
+.leaf.l {
+  transform-origin: 0 50%;
+}
+.leaf.r {
+  transform-origin: 100% 50%;
+}
+.open .leaf {
+  scale: 0.12 1;
+}
+
+/* Items you carry */
+.items {
+  display: flex;
+  gap: 14px;
+}
+.side .items {
+  flex-direction: column;
+}
+.item {
+  width: 64px;
+  height: 62px;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(var(--plum), var(--plum-low));
+  box-shadow:
+    inset 0 2px 1px -1px rgb(255 255 255 / 0.4),
+    0 5px 0 var(--plum-edge),
+    0 10px 12px rgb(10 2 14 / 0.45);
+  font-size: 13px;
+  font-weight: 900;
+}
+.item svg {
+  width: 36px;
+  height: 36px;
+}
+.item b {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  min-width: 22px;
+  height: 22px;
+  border-radius: 11px;
+  background: var(--label);
+  color: var(--glow-ink);
+  font-size: 13px;
+  line-height: 22px;
+}
+.item[aria-pressed='true'] {
+  translate: 0 -5px;
+  box-shadow:
+    0 0 0 3px var(--glow),
+    0 0 18px var(--glow),
+    0 8px 0 var(--plum-edge);
+}
+.item:disabled {
+  opacity: 0.38;
+}
+.item:disabled .tick {
+  display: none;
+}
+
+footer .btn.call,
+footer .btn.tip {
+  outline: 3px solid var(--cream);
+  outline-offset: 3px;
+}
+footer .btn.tip {
+  outline-color: var(--glow);
+}
+
+@media (max-height: 430px) and (orientation: landscape) {
+  .dn {
+    gap: 10px;
+  }
+}
