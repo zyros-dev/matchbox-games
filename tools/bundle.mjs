@@ -1,5 +1,5 @@
 import { build } from 'esbuild';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { cssVariables } from '../src/theme.ts';
 
@@ -18,6 +18,11 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 export const games = readdirSync(`${root}src/games`);
 export const workers = games.filter((g) => existsSync(`${root}src/games/${g}/worker.ts`));
 
+const solid = (g) =>
+  readdirSync(`${root}src/games/${g}`).some((f) =>
+    readFileSync(`${root}src/games/${g}/${f}`, 'utf8').includes('three/scene.ts'),
+  );
+
 const page = (info) => `<!doctype html>
 <html lang="en">
   <head>
@@ -33,27 +38,41 @@ const page = (info) => `<!doctype html>
 </html>
 `;
 
-export async function bundle(names) {
+async function compile(entryPoints, splitting) {
   const result = await build({
-    entryPoints: Object.fromEntries(
-      names.flatMap((n) => [
-        [n, n === 'menu' ? 'src/pages/menu/main.ts' : `src/games/${n}/main.ts`],
-        ...(workers.includes(n) ? [[`${n}-worker`, `src/games/${n}/worker.ts`]] : []),
-      ]),
-    ),
+    entryPoints,
     absWorkingDir: root,
     outdir: 'assets',
     bundle: true,
     minify: true,
     write: false,
     format: 'esm',
+    splitting,
+    chunkNames: 'shared-[hash]',
     target: ['es2022', 'safari16'],
     legalComments: 'none',
     plugins: [onlyWebgl],
     assetNames: '[name]',
     loader: { '.woff2': 'file' },
   });
-  const files = new Map(result.outputFiles.map((f) => [`assets/${f.path.split('/').at(-1)}`, Buffer.from(f.contents)]));
+  return result.outputFiles.map((f) => [`assets/${f.path.split('/').at(-1)}`, Buffer.from(f.contents)]);
+}
+
+const entries = (names) =>
+  Object.fromEntries(
+    names.flatMap((n) => [
+      [n, n === 'menu' ? 'src/pages/menu/main.ts' : `src/games/${n}/main.ts`],
+      ...(workers.includes(n) ? [[`${n}-worker`, `src/games/${n}/worker.ts`]] : []),
+    ]),
+  );
+
+export async function bundle(names) {
+  const in3d = names.filter((n) => n !== 'menu' && solid(n));
+  const flat = names.filter((n) => !in3d.includes(n));
+  const files = new Map([
+    ...(flat.length ? await compile(entries(flat), false) : []),
+    ...(in3d.length ? await compile(entries(in3d), true) : []),
+  ]);
   for (const [name, contents] of files)
     if (name.endsWith('.css')) files.set(name, Buffer.concat([Buffer.from(cssVariables()), contents]));
   for (const n of names.filter((n) => n !== 'menu')) {

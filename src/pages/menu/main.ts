@@ -5,7 +5,7 @@ import { animatePresses } from '../../feel/touch.ts';
 import { setQuiet, sound } from '../../feel/sound.ts';
 import { buzz } from '../../feel/haptics.ts';
 import { byId, calmMotion, isRecord, readJson, writeText } from '../../lib/util.ts';
-import type { Game } from '../../components/game.ts';
+import type { Game, GameInfo } from '../../components/game.ts';
 import { ALL, SHELVES } from './catalog.ts';
 import { favorites, toggleFavorite } from './favorites.ts';
 import { installLink, offerAfterWin, showInstall } from './install.ts';
@@ -32,6 +32,20 @@ function progress(id: string): Progress | null {
   return { level, won: Array.isArray(s['won']) ? s['won'].length : 0 };
 }
 
+const count = (v: unknown): number => (typeof v === 'number' ? v : 0);
+
+function note({ id, kind }: GameInfo): string {
+  if (kind !== 'run') return `${progress(id)?.won ?? 0} solved`;
+  const s = saved(id);
+  return `Best ${isRecord(s) ? count(s['best']) : 0}`;
+}
+
+function strip({ id, kind }: GameInfo): number {
+  const s = saved(id);
+  const done = kind === 'run' ? (isRecord(s) ? count(s['runs']) : 0) : (progress(id)?.won ?? 0);
+  return share(done, FAR);
+}
+
 function lastPlayed(): string | null {
   try {
     return localStorage.getItem(LAST) ?? lastHeard;
@@ -44,7 +58,7 @@ const drawing = ({ info, icon }: Game): string =>
   matchbox({
     sleeve: info.sleeve,
     art: icon(),
-    part: share(progress(info.id)?.won ?? 0, FAR),
+    part: strip(info),
   });
 
 const STAR =
@@ -53,7 +67,7 @@ const STAR =
 function box(game: Game, last: string | null, starred: boolean): string {
   const { id, name } = game.info;
   const mark = `<button class="star" type="button" data-id="${id}" aria-pressed="${starred}" aria-label="${name} is a favorite">${STAR}</button>`;
-  return `<div class="cell"><a class="box${last === id ? ' last' : ''}" href="#${id}">${drawing(game)}<span class="name">${name}</span><span class="note">${progress(id)?.won ?? 0} solved</span></a>${mark}</div>`;
+  return `<div class="cell"><a class="box${last === id ? ' last' : ''}" href="#${id}">${drawing(game)}<span class="name">${name}</span><span class="note">${note(game.info)}</span></a>${mark}</div>`;
 }
 
 const main = byId('menu', HTMLElement);
@@ -80,7 +94,7 @@ function draw(): void {
   const section = (title: string, games: readonly Game[]): string =>
     games.length ? `<section><h2>${title}</h2>${trios(games)}</section>` : '';
   main.innerHTML = `<h1>Matchbox</h1><p id="sum">${
-    total ? `${total} ${total === 1 ? 'level' : 'levels'} solved` : `${ALL.length} puzzle games`
+    total ? `${total} ${total === 1 ? 'level' : 'levels'} solved` : `${ALL.length} games`
   }</p>${section(
     'Favorites',
     stars.flatMap((id) => ALL.filter((g) => g.info.id === id)),
@@ -221,7 +235,7 @@ route();
 
 if ('storage' in navigator) void navigator.storage.persist().catch(() => false);
 
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !location.pathname.includes('/try/')) {
   const workers = navigator.serviceWorker;
   setTimeout(() => {
     void workers.register('sw.js', { updateViaCache: 'none' }).catch(() => undefined);

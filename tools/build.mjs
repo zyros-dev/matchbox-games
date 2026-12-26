@@ -19,6 +19,7 @@ const offline = [
   'manifest.webmanifest',
   'icon-192.png',
   ...games.flatMap((g) => [`assets/${g}.css`, `assets/${g}.js`]),
+  ...[...files.keys()].filter((f) => f.startsWith('assets/shared-')),
   ...workers.map((g) => `assets/${g}-worker.js`),
   ...games.map((g) => `games/${g}.html`),
 ];
