@@ -63,7 +63,7 @@ export class Bot {
 
   private meet(key: number, skill: number): void {
     this.seen = key;
-    this.lapse = skill < 1 && this.random() < (1 - skill) ** 4.5;
+    this.lapse = skill < 1 && this.random() < (1 - skill) ** 4.1;
     this.error = (this.random() - 0.5) * (1 - skill) * 0.3;
   }
 }

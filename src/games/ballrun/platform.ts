@@ -1,18 +1,27 @@
 import type { Span, Thing } from './lane.ts';
 
 export const UNIT = 3;
-export const START_SPEED = 18;
+export const SPEEDS = [18, 20.5, 23.2, 26.2, 29.5, 31.6, 33.6, 35.5, 37.2, 38.7, 40] as const;
+export const START_SPEED = SPEEDS[0];
 export const TOP_SPEED = 40;
-export const SPEED_STEP = 1.2;
-export const KICK = 0.15;
-export const KICK_TIME = 0.9;
+export const FLASH_TIME = 0.6;
 export const HIT_LONG = 0.85;
 export const HOLE_HALF = 1;
+export const RIM = 0.12;
+export const STRIP = 1;
+export const BOX_CLEAR = 0.15;
+export const BOX_APART = 0.2;
+export const FREE_WAY = 2.6;
+export const BOX_WIDE = 4.6;
+export const GENTLE = 0.25;
+export const RAILED = 3;
 export const PULL = 3.7;
-export const DROP = 1.4;
+export const DROP = 2.1;
 export const AIR_TIME = 0.34;
 export const FINGER = 8;
 export const PERCEIVE = 0.2;
+export const SLOW_FINGER = 5;
+export const SLOW_PERCEIVE = 0.3;
 export const EDGE_ROOM = 0.2;
 export const SLOTS = 14;
 
@@ -73,7 +82,7 @@ export const blankPlatform = (): Platform => ({
   things: Array.from({ length: SLOTS }, thing),
 });
 
-export const speedOfLevel = (level: number): number => Math.min(TOP_SPEED, START_SPEED + level * SPEED_STEP);
+export const speedOfLevel = (level: number): number => SPEEDS[level] ?? TOP_SPEED;
 
 export const reachAcross = (slab: Slab, slope: number): number => slab.half / Math.hypot(1, slope);
 

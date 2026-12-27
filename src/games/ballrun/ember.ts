@@ -24,11 +24,11 @@ import { emberShape } from './shapes.ts';
 
 const ROLL = 0.4;
 const LIGHT = new Vector3(3, 10, 6).normalize().multiplyScalar(BALL);
-const BITS = 90;
+const BITS = 130;
 const GONE = -200;
 
 export class Ember {
-  readonly calls = 7;
+  readonly calls = 8;
   private readonly ball = new Mesh(emberShape(BALL), new MeshBasicMaterial({ vertexColors: true }));
   private readonly glow: Sprite;
   private readonly shine: Sprite;
@@ -36,6 +36,7 @@ export class Ember {
     new SphereGeometry(BALL * 1.07, 48, 32),
     new MeshBasicMaterial({ color: paint.rim, side: BackSide }),
   );
+  private readonly flame: Sprite;
   private readonly shade: Mesh;
   private readonly ring: Mesh;
   private readonly sparks: Points;
@@ -68,7 +69,7 @@ export class Ember {
     const soft = { map: fade, blending: AdditiveBlending, depthWrite: false, transparent: true } as const;
     this.glow = new Sprite(new SpriteMaterial({ ...soft, map: halo, depthTest: false }));
     this.shine = new Sprite(new SpriteMaterial({ ...soft, map: spot, depthTest: false }));
-    this.shine.scale.setScalar(BALL * 0.7);
+    this.flame = new Sprite(new SpriteMaterial({ ...soft }));
     const flat = new PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
     const dark = fadeTexture([
       [0, 'rgba(10,2,14,0.9)'],
@@ -86,7 +87,7 @@ export class Ember {
       new PointsMaterial({ ...skin, blending: AdditiveBlending, depthWrite: false, transparent: true }),
     );
     this.sparks.frustumCulled = false;
-    scene.add(this.ring, this.shade, this.ball, this.rim, this.glow, this.shine, this.sparks);
+    scene.add(this.ring, this.shade, this.flame, this.ball, this.rim, this.glow, this.shine, this.sparks);
   }
 
   reset(): void {
@@ -96,7 +97,7 @@ export class Ember {
     this.burst = false;
   }
 
-  draw(world: World, base: number, dt: number): void {
+  draw(world: World, base: number, fast: number, dt: number): void {
     const x = world.x + this.tipped;
     this.die(world, x, world.y - base, dt);
     const y = world.y - base + BALL - this.fallen;
@@ -108,9 +109,15 @@ export class Ember {
     this.rim.position.copy(this.ball.position);
     this.shine.position.copy(this.ball.position).add(LIGHT);
     this.glow.position.copy(this.ball.position);
-    this.glow.scale.setScalar(world.kick > 0 ? 2.8 : 2 + Math.sin(world.distance * 3) * 0.06);
+    const flicker = Math.sin(world.distance * 3) * 0.06;
+    this.glow.scale.setScalar(2 + fast * 1.3 + (world.flash > 0 ? 0.6 : 0) + flicker);
+    this.shine.scale.setScalar(BALL * (0.7 + fast * 0.8));
+    this.flame.visible = this.ball.visible && fast > 0.05;
+    this.flame.position.set(x, y - BALL * 0.3, z + BALL + fast);
+    this.flame.scale.set(0.8 + fast * 0.6, 0.8 + fast * 1.8, 1);
+    this.flame.material.opacity = Math.min(1, 0.3 + fast);
     this.ground(world, x, base);
-    this.fly(world, x, y, dt);
+    this.fly(world, x, y, fast, dt);
   }
 
   splash(x: number, y: number, count: number, push: number): void {
@@ -159,11 +166,12 @@ export class Ember {
     this.life[i] = life;
   }
 
-  private fly(world: World, x: number, y: number, dt: number): void {
-    this.trail += dt * (world.kick > 0 ? 80 : 24);
+  private fly(world: World, x: number, y: number, fast: number, dt: number): void {
+    this.trail += dt * (22 + fast * 80 + (world.flash > 0 ? 50 : 0));
+    const life = 0.3 + fast * 0.4;
     for (; this.trail >= 1; this.trail--)
       if (!world.dead && !calmMotion())
-        this.spawn(x + (Math.random() - 0.5) * 0.4, y - 0.2, 0.3, 0, 0.5, world.speed * 0.45, 0.35);
+        this.spawn(x + (Math.random() - 0.5) * 0.4, y - 0.2, 0.3, 0, 0.5, world.speed * 0.45, life);
     for (let i = 0; i < BITS; i++) this.drift(i, dt);
     const { position } = this.sparks.geometry.attributes;
     if (position) position.needsUpdate = true;

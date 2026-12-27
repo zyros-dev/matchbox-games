@@ -8,11 +8,12 @@ import type { Group } from './platform.ts';
 import { View } from './view.ts';
 
 const NEWS: Partial<Record<Group, string>> = {
-  strip: 'No rails now. Strips mean faster, more points',
+  strip: 'Strips: faster, more points',
   lean: 'Tilted: steer against it',
+  stairs: 'No rails now. Stay on!',
   holes: 'Steer around the holes',
   sliders: 'Blue boxes slide',
-  bridge: 'Narrow bridge: hold the middle',
+  bridge: 'Bridge: hold the middle',
   split: 'The thin way pays a bonus',
   corkscrew: 'The tilt keeps growing',
 };

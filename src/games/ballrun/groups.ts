@@ -1,5 +1,5 @@
 import type { Rng } from '../../lib/rng.ts';
-import type { Group } from './platform.ts';
+import { GENTLE, type Group } from './platform.ts';
 
 export type Load = 'none' | 'box' | 'field' | 'holes' | 'slider';
 
@@ -30,42 +30,40 @@ export const spec = (group: Group, part: Partial<Spec>): Spec => ({
 
 const many = (count: number, make: (k: number) => Spec): Spec[] => Array.from({ length: count }, (_, k) => make(k));
 
+const gentle = (group: Group, way: number, shift: number, slope: number): Spec =>
+  spec(group, { width: 5.2, seconds: 1.55, shift, slope: way * Math.min(GENTLE, slope), load: 'box' });
+
 export const GROUPS: Readonly<Record<string, Build>> = {
   stairs: (_, hard, way) =>
-    many(4, (k) =>
+    many(4, () =>
       spec('stairs', {
         width: grade([3.2, 3, 2.7, 2.5], hard),
         seconds: 0.85,
         shift: way * grade([1.8, 2.1, 2.4, 2.6], hard),
-        load: hard >= 2 && k % 2 ? 'box' : 'none',
       }),
     ),
   holes: (_, hard, way) =>
     many(2, (k) =>
       spec('holes', {
-        width: 4.6,
-        seconds: 1.4,
+        width: 6.2,
+        seconds: grade([1.4, 1.5, 1.7, 1.9], hard),
         shift: way * (k ? -1.4 : 1.4),
-        slope: hard >= 2 ? way * (k ? -0.22 : 0.22) : 0,
         load: 'holes',
       }),
     ),
   corkscrew: (_, hard, way) =>
-    many(4, (k) =>
-      spec('corkscrew', {
-        width: grade([3.8, 3.5, 3.2, 3], hard),
-        seconds: 0.9,
-        shift: way * 0.9,
-        slope: way * Math.min(0.6, (k + 1) * grade([0.12, 0.14, 0.16, 0.18], hard)),
-      }),
-    ),
+    many(4, (k) => {
+      const slope = (k + 1) * grade([0.12, 0.14, 0.16, 0.18], hard);
+      if (k <= Math.min(hard, 1)) return gentle('corkscrew', way, way * 0.9, slope);
+      const width = grade([3.8, 3.5, 3.2, 3], hard);
+      return spec('corkscrew', { width, seconds: 0.9, shift: way * 0.9, slope: way * Math.min(0.6, slope) });
+    }),
   sliders: (_, hard, way) =>
     many(2, (k) =>
       spec('sliders', {
         width: 4.8,
-        seconds: 1.4,
+        seconds: grade([1.4, 1.5, 1.7, 1.9], hard),
         shift: way * (k ? -1.3 : 1.3),
-        slope: hard >= 2 ? way * 0.2 : 0,
         load: 'slider',
       }),
     ),
@@ -91,15 +89,16 @@ export const GROUPS: Readonly<Record<string, Build>> = {
     }),
   ],
   sway: (_, hard, way) =>
-    many(3, (k) =>
-      spec('sway', {
+    many(3, (k) => {
+      const turn = k % 2 ? -1 : 1;
+      if (hard >= 1 && k === 1) return gentle('sway', way * turn, -way * 1.6, 0.22);
+      return spec('sway', {
         width: grade([4.2, 3.8, 3.4, 3], hard),
         seconds: 1,
-        shift: way * (k % 2 ? -1.6 : 1.6),
-        slope: way * (k % 2 ? -1 : 1) * grade([0.26, 0.34, 0.43, 0.52], hard),
-        load: hard >= 2 && k === 1 ? 'box' : 'none',
-      }),
-    ),
+        shift: way * turn * 1.6,
+        slope: way * turn * grade([0.26, 0.34, 0.43, 0.52], hard),
+      });
+    }),
 };
 
 export const OPENING = ['stairs', 'holes', 'corkscrew', 'sliders', 'split', 'bridge', 'field', 'sway'] as const;

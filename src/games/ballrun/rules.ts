@@ -3,9 +3,8 @@ import { Course } from './course.ts';
 import { BALL, reachOf } from './lane.ts';
 import {
   HIT_LONG,
+  FLASH_TIME,
   HOLE_HALF,
-  KICK,
-  KICK_TIME,
   PULL,
   START_SPEED,
   UNIT,
@@ -24,7 +23,6 @@ const NEAR = 0.24;
 const EDGE_NEAR = 0.25;
 const EDGE_GRACE = 0.12;
 const STREAK_TIME = 5;
-const HOP = 0.9;
 const WIDEST = 10;
 const BONUS = 10;
 
@@ -40,7 +38,7 @@ export class World {
   glide = 0;
   at = 0;
   air = false;
-  kick = 0;
+  flash = 0;
   score = 0;
   time = 0;
   dead: Death | null = null;
@@ -63,7 +61,7 @@ export class World {
   begin(random: Rng): void {
     this.distance = this.x = this.was = this.y = this.ground = this.glide = this.at = 0;
     this.speed = START_SPEED;
-    this.kick = this.score = this.time = this.takeoff = 0;
+    this.flash = this.score = this.time = this.takeoff = 0;
     this.nears = this.streak = this.lands = this.boosts = this.bonuses = this.units = this.judged = 0;
     this.nearAt = 0;
     this.closest = Infinity;
@@ -90,15 +88,14 @@ export class World {
   }
 
   private roll(dt: number): void {
-    const target = speedOfLevel(this.boosts) * (1 + (KICK * this.kick) / KICK_TIME);
-    this.speed += (target - this.speed) * Math.min(1, dt * 8);
+    this.speed += (speedOfLevel(this.boosts) - this.speed) * Math.min(1, dt * 8);
     this.distance += this.speed * dt;
-    this.kick = Math.max(0, this.kick - dt);
+    this.flash = Math.max(0, this.flash - dt);
   }
 
   private ride(here: Platform, dt: number): void {
-    if (here.rails) this.fence(here);
-    else this.drag(-PULL * here.slope * dt);
+    this.drag(-PULL * here.slope * dt);
+    if (here.rails) this.fence(here.main.x, here.main.half / Math.hypot(1, here.slope));
     this.y = surfaceAt(here, this.x);
     this.ground = here.level;
     this.boost(here);
@@ -107,15 +104,15 @@ export class World {
     else this.meet(here);
   }
 
-  private fence(here: Platform): void {
-    const room = here.main.half - BALL * 0.6;
-    this.x = Math.max(here.main.x - room, Math.min(here.main.x + room, this.x));
+  private fence(middle: number, half: number): void {
+    const room = half - BALL * 0.6;
+    this.x = Math.max(middle - room, Math.min(middle + room, this.x));
   }
 
   private boost(here: Platform): void {
     if (here.gate < 0 || this.distance < here.gate || this.boosts > here.boosts) return;
     this.boosts++;
-    this.kick = KICK_TIME;
+    this.flash = FLASH_TIME;
   }
 
   private fall(here: Platform): void {
@@ -141,10 +138,18 @@ export class World {
     const next = this.course.platform(this.at + 1);
     if (!next) return;
     const part = Math.min(1, (this.distance - from.end) / (next.start - from.end));
-    const to = surfaceAt(next, this.x);
-    this.y = this.takeoff + (to - this.takeoff) * part * part + Math.sin(Math.PI * part) * HOP;
+    if (next.rails) this.guide(from, next, part);
+    const to = Math.min(this.takeoff, surfaceAt(next, this.x));
+    this.y = this.takeoff + (to - this.takeoff) * part * part;
     this.ground = from.level + (next.level - from.level) * part;
     if (part >= 1) this.land(next);
+  }
+
+  private guide(from: Platform, next: Platform, part: number): void {
+    const [a, b] = [from.main, next.main];
+    const narrow = a.half / Math.hypot(1, from.slope);
+    const wide = b.half / Math.hypot(1, next.slope);
+    this.fence(a.x + (b.x - a.x) * part, narrow + (wide - narrow) * part);
   }
 
   private land(next: Platform): void {

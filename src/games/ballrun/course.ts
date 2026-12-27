@@ -3,13 +3,20 @@ import { GROUPS, OPENING, spec, type Load, type Spec } from './groups.ts';
 import { nearest, reachOf, without, worstMove, type Span, type Thing } from './lane.ts';
 import {
   AIR_TIME,
+  BOX_APART,
+  BOX_CLEAR,
   DROP,
   FINGER,
+  FREE_WAY,
   HIT_LONG,
-  KICK,
   PERCEIVE,
   PULL,
+  RAILED,
+  RIM,
   SLOTS,
+  SLOW_FINGER,
+  SLOW_PERCEIVE,
+  STRIP,
   blankPlatform,
   spansOf,
   speedOfLevel,
@@ -31,6 +38,11 @@ const TRIES = 30;
 const NARROWEST = 0.3;
 const SETTLE_TIME = 0.65;
 const SLIDE_TIME = 0.45;
+const EARLY_BOX = 0.5;
+const TILTED_BOX = 1;
+const TAIL = 0.5;
+const SEALED = 0.18;
+const PASSABLE = 0.82;
 const HARDEST = 3;
 
 export const reactTime = (level: number): number => Math.max(0.42, 0.56 - level * 0.008);
@@ -43,7 +55,6 @@ export class Course {
   private made = 0;
   private cursor = 0;
   private boosts = 0;
-  private kicked = false;
   private nextGate = FIRST_GATE;
   private queue: Spec[] = [];
   private opened = 0;
@@ -59,7 +70,6 @@ export class Course {
   reset(random: Rng): void {
     this.random = random;
     this.made = this.cursor = this.boosts = this.opened = this.safeAt = this.slope = this.line = this.middle = 0;
-    this.kicked = false;
     this.nextGate = FIRST_GATE;
     this.queue = [];
     this.last = '';
@@ -82,7 +92,7 @@ export class Course {
     const random = this.random;
     if (!slot || !random) return;
     const next = this.choose(random, index);
-    const speed = speedOfLevel(this.boosts) * (this.kicked ? 1 + KICK : 1);
+    const speed = speedOfLevel(this.boosts);
     const gap = index === 0 ? 0 : AIR_TIME * speed;
     slot.index = index;
     slot.group = next.group;
@@ -90,7 +100,7 @@ export class Course {
     slot.end = slot.start + next.seconds * speed;
     slot.level = -index * DROP;
     slot.slope = next.slope;
-    slot.rails = next.group === 'rails';
+    slot.rails = index < RAILED;
     slot.boosts = this.boosts;
     slot.count = 0;
     slot.settle = speed * SETTLE_TIME;
@@ -102,7 +112,7 @@ export class Course {
   }
 
   private choose(random: Rng, index: number): Spec {
-    if (index === 0) return spec('rails', { width: 4.5, seconds: RAIL_SECONDS, load: 'box' });
+    if (index === 0) return spec('rails', { width: 4.6, seconds: RAIL_SECONDS, load: 'box' });
     if (index === 1) return spec('strip', { width: 4.8, seconds: 1.5, shift: random() < 0.5 ? 0.9 : -0.9 });
     if (index === 2)
       return spec('lean', { width: 4.2, seconds: 1.1, shift: 0.6, slope: random() < 0.5 ? 0.25 : -0.25 });
@@ -128,7 +138,9 @@ export class Course {
   private lay(slot: Platform, next: Spec, gap: number, speed: number): void {
     const shift = Math.abs(this.middle + next.shift) > BOUND ? -next.shift : next.shift;
     const free = (slot.start - this.safeAt) / speed;
-    const reach = (FINGER - PULL * Math.abs(this.slope)) * (free - PERCEIVE) - SLACK;
+    const tilted = next.slope !== 0;
+    const finger = tilted ? SLOW_FINGER : FINGER;
+    const reach = (finger - PULL * Math.abs(this.slope)) * (free - (tilted ? SLOW_PERCEIVE : PERCEIVE)) - SLACK;
     const air = FINGER * (gap / speed) * 0.7;
     let part = 1;
     for (let attempt = 0; attempt < 8; attempt++) {
@@ -159,19 +171,27 @@ export class Course {
 
   private load(slot: Platform, load: Load, speed: number, random: Rng): void {
     if (load === 'none') return;
-    let at = slot.index === 0 ? FIRST_BOX : slot.start + speed * 0.5;
-    const stop = slot.end - speed * 0.25;
+    const tilted = slot.slope !== 0;
+    let at = slot.index === 0 ? FIRST_BOX : slot.start + speed * (tilted ? TILTED_BOX : EARLY_BOX);
+    const stop = slot.end - speed * TAIL;
     const step = reactTime(this.boosts) * speed;
     this.safe = spansOf(slot);
     this.safeAt = slot.start;
     this.line = nearest(this.safe, this.line);
-    for (; at < stop && slot.count < SLOTS - 1; at += step + random() * step * 0.2)
+    for (; at < stop && slot.count < SLOTS - 1; at += step + random() * step * 0.2) {
       this.row(slot, load, at, speed, random);
+      if (tilted) return;
+    }
+  }
+
+  private reachFor(slot: Platform, at: number, speed: number): number {
+    const free = (at - HIT_LONG - this.safeAt) / speed;
+    if (slot.slope === 0) return FINGER * (Math.min(free, SETTLE_TIME) - PERCEIVE) - SLACK;
+    return (SLOW_FINGER - PULL * Math.abs(slot.slope)) * (free - SLOW_PERCEIVE) - SLACK;
   }
 
   private row(slot: Platform, load: Load, at: number, speed: number, random: Rng): void {
-    const free = (at - HIT_LONG - this.safeAt) / speed;
-    const reach = (FINGER - PULL * Math.abs(slot.slope)) * (Math.min(free, SETTLE_TIME) - PERCEIVE) - SLACK;
+    const reach = this.reachFor(slot, at, speed);
     const base = spansOf(slot);
     const first = this.add(slot, load, at, base, base, reach, random, true);
     if (!first) return;
@@ -198,11 +218,12 @@ export class Course {
     const one = slot.things[slot.count];
     if (!one) return null;
     for (let attempt = 0; attempt < TRIES; attempt++) {
-      this.form(slot, one, load, at, random, inWay, attempt > TRIES / 2);
+      if (!this.form(slot, one, load, at, random, inWay, attempt > TRIES / 2)) continue;
       const spans = without(real, one, 0);
       const roomy = spans.length > 0 && spans.every(([from, to]) => to - from >= NARROWEST);
-      const covers = !inWay || Math.abs(one.x - this.line) < reachOf(one) - 0.05;
-      if (roomy && covers && worstMove(this.safe, without(open, one, SLACK)) <= reach) {
+      const loose = !inWay || slot.slope !== 0 || (one.kind === 'hole' && attempt > TRIES / 2);
+      const covers = loose || Math.abs(one.x - this.line) < reachOf(one) - 0.05;
+      if (roomy && covers && this.apart(slot, one) && worstMove(this.safe, without(open, one, SLACK)) <= reach) {
         slot.count++;
         return one;
       }
@@ -210,21 +231,63 @@ export class Course {
     return null;
   }
 
-  private form(slot: Platform, one: Thing, load: Load, at: number, random: Rng, inWay: boolean, plain: boolean): void {
+  private apart(slot: Platform, one: Thing): boolean {
+    const gap = one.kind === 'hole' ? STRIP + 2 * RIM : BOX_APART;
+    for (let i = 0; i < slot.count; i++) {
+      const other = slot.things[i];
+      if (other?.d === one.d && Math.abs(other.x - one.x) < other.half + one.half + gap) return false;
+    }
+    return true;
+  }
+
+  private form(
+    slot: Platform,
+    one: Thing,
+    load: Load,
+    at: number,
+    random: Rng,
+    inWay: boolean,
+    plain: boolean,
+  ): boolean {
     const hole = load === 'holes';
-    const wide = slot.main.half * 2;
-    const widest = plain || wide < 3.4 ? 1 : wide < 4.7 || hole ? 2 : 3;
+    const widest = plain ? 1 : hole ? 2 : 3;
     const sizes = hole ? HOLE_WIDTHS : BLOCK_WIDTHS;
     one.kind = hole ? 'hole' : 'block';
     one.d = at;
     one.half = (sizes[random.int(widest)] ?? 1) / 2;
-    const room = slot.main.half - one.half;
+    const across = slot.main.half / Math.hypot(1, slot.slope);
+    const room = across - (hole ? STRIP + RIM : BOX_CLEAR) - one.half;
+    if (room < 0) return false;
+    if (slot.slope !== 0) {
+      if (!this.uphill(slot, one, across, room, random)) return false;
+      if (!hole) this.snug(slot, one, across);
+      return true;
+    }
     const [low, high] = [slot.main.x - room, slot.main.x + room];
     const aim = inWay ? this.line + (random() - 0.5) * 0.8 : slot.main.x + (random() < 0.5 ? -room : room);
     one.x = one.from = clamp(aim, low, high);
-    if (load !== 'slider') return;
-    const side = one.x > slot.main.x ? -1 : 1;
-    one.from = clamp(one.x + side * (1.2 + random() * 1.5), low, high);
+    if (load === 'slider') {
+      const side = one.x > slot.main.x ? -1 : 1;
+      one.from = clamp(one.x + side * (1.2 + random() * 1.5), low, high);
+    }
+    if (!hole) this.snug(slot, one, across);
+    return true;
+  }
+
+  private snug(slot: Platform, one: Thing, across: number): void {
+    const out = one.x - slot.main.x;
+    const gap = across - Math.abs(out) - one.half;
+    if (gap <= SEALED || gap >= PASSABLE) return;
+    const flush = slot.main.x + Math.sign(out) * (across - BOX_CLEAR - one.half);
+    one.from = one.from === one.x ? flush : one.from;
+    one.x = flush;
+  }
+
+  private uphill(slot: Platform, one: Thing, across: number, room: number, random: Rng): boolean {
+    const least = FREE_WAY - across + one.half;
+    if (least > room) return false;
+    one.x = one.from = slot.main.x + Math.sign(slot.slope) * (least + random() * (room - least));
+    return true;
   }
 
   private leave(slot: Platform): void {
@@ -237,7 +300,6 @@ export class Course {
     this.slope = slot.slope;
     this.line = nearest(spans, this.line);
     this.cursor = slot.end;
-    this.kicked = slot.gate >= 0;
     if (slot.gate < 0) return;
     this.boosts++;
     this.nextGate = slot.gate + GATE_APART;
