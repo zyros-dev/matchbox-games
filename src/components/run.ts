@@ -4,7 +4,7 @@ import { Sparks } from '../feel/sparks.ts';
 import { animatePresses } from '../feel/touch.ts';
 import { rng, type Rng } from '../lib/rng.ts';
 import { byId, readJson, writeText } from '../lib/util.ts';
-import { button, setToggle, toggle } from './button.ts';
+import { button, setToggle, slider, toggle } from './button.ts';
 import type { GameInfo } from './game.ts';
 import { Pad, type Touch } from './pad.ts';
 import { floatWord, fontsReady, onPress, press, showCard } from './page.ts';
@@ -22,6 +22,7 @@ export interface RunGame {
   readonly info: GameInfo;
   readonly lesson: { readonly title: string; readonly text: string; readonly art?: string };
   readonly firstTouchPlays?: boolean;
+  readonly steers?: boolean;
   readonly touch: Touch;
   readonly begin: (random: Rng, kept: unknown) => void;
   readonly step: (dt: number) => void;
@@ -34,10 +35,11 @@ type Phase = 'ready' | 'going' | 'paused' | 'over';
 
 export const STEP = 1 / 120;
 const SLOWEST = 0.1;
+const PULLS = 5;
 const CARD_WAIT = 650;
 const inside = window.parent !== window;
 
-const page = ({ info, lesson }: RunGame): string => `
+const page = ({ info, lesson, steers }: RunGame): string => `
   <main class="run">
     <div id="stage"></div>
     <div id="pad">${hapticSwitch()}</div>
@@ -54,6 +56,7 @@ const page = ({ info, lesson }: RunGame): string => `
     <h2>${info.name}</h2>
     ${toggle('daily', "Today's run")}
     ${toggle('snd', 'Sound')}
+    ${steers ? slider('pull', 'Sensitivity', PULLS) : ''}
     <div class="pair">
       ${button({ id: 'restart', label: 'Restart' })}
       ${button({ id: 'help', label: 'Rules' })}
@@ -266,6 +269,17 @@ export class Run {
     return plays;
   }
 
+  private sensitivity(): void {
+    const { data } = this;
+    const knob = byId('pull', HTMLInputElement);
+    knob.valueAsNumber = Math.round(Math.log2(data.pull) * PULLS);
+    knob.addEventListener('input', () => {
+      data.pull = 2 ** (knob.valueAsNumber / PULLS);
+      buzz(6);
+      this.store();
+    });
+  }
+
   private connect(): void {
     const { data, game } = this;
     const { touch } = game;
@@ -275,7 +289,8 @@ export class Run {
         if (this.wake()) touch.down?.(at);
       },
       move: (at, by) => {
-        if (going()) touch.move?.(at, by);
+        const { pull } = data;
+        if (going()) touch.move?.(at, game.steers ? { x: by.x * pull, y: by.y * pull } : by);
       },
       up: (at) => {
         if (going()) touch.up?.(at);
@@ -286,7 +301,7 @@ export class Run {
       },
       glide: (way) => {
         if (way && touch.glide) this.wake();
-        touch.glide?.(way);
+        touch.glide?.(way * data.pull);
       },
       lane: (lane, held) => {
         if (!touch.lane || (held && !this.wake())) return;
@@ -298,6 +313,7 @@ export class Run {
         },
       }),
     });
+    if (game.steers) this.sensitivity();
     animatePresses('.btn');
     onPress('home', () => {
       this.store();

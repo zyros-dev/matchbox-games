@@ -69,6 +69,7 @@ function ember(run: () => Run): RunGame {
       art: lessonArt,
     },
     firstTouchPlays: true,
+    steers: true,
     touch: {
       down: () => {
         speed = 0;

@@ -108,7 +108,7 @@ void test('new things come one after another, early', () => {
     );
     assert.equal(
       first((f) => f.parts.includes(BOOST)),
-      5,
+      3,
     );
     assert.equal(
       first((f) => f.parts.includes(HIDER)),
@@ -298,4 +298,12 @@ void test('the same seed gives the same run, and better players last and score m
   assert.ok(middle(0.5, 1) > 20 && middle(0.5, 1) < 45);
   assert.ok(middle(1, 1) > 100);
   assert.ok(middle(1, 0) > middle(0.5, 0) * 5);
+});
+
+void test('multiplier tiles come at least every eighth floor on average', () => {
+  for (let seed = 1; seed <= 50; seed++) {
+    const list = floors(seed, 200);
+    const count = list.filter((f) => f.parts.includes(BOOST)).length;
+    assert.ok(count >= 25, `seed ${seed} has ${count} in 200 floors`);
+  }
 });

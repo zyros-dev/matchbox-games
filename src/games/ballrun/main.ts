@@ -81,6 +81,7 @@ function ballRun(run: () => Run): RunGame {
   return {
     info,
     firstTouchPlays: true,
+    steers: true,
     lesson: {
       title: 'Ball run',
       text: 'Drag sideways to steer. Each glowing strip makes you faster, and every metre worth more.',

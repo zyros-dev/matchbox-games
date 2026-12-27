@@ -9,9 +9,13 @@ export interface RunSave {
   kept: unknown;
   quiet: boolean;
   seen: boolean;
+  pull: number;
 }
 
 const count = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
+
+const MOST_PULL = 2;
+const readPull = (v: unknown): number => (typeof v === 'number' && v >= 1 / MOST_PULL && v <= MOST_PULL ? v : 1);
 
 export function dayOf(date: Date): string {
   const two = (n: number): string => String(n).padStart(2, '0');
@@ -34,5 +38,6 @@ export function readRunSave(v: unknown, today: string): RunSave {
     kept: daily && !same ? null : (old['kept'] ?? null),
     quiet: old['quiet'] === true,
     seen: old['seen'] === true,
+    pull: readPull(old['pull']),
   };
 }

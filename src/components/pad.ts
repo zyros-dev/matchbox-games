@@ -5,14 +5,12 @@ export interface Point {
 
 export type Way = 'left' | 'right' | 'up' | 'down';
 
-export type Glide = -1 | 0 | 1;
-
 export interface Touch {
   readonly down?: (at: Point) => void;
   readonly move?: (at: Point, by: Point) => void;
   readonly up?: (at: Point) => void;
   readonly swipe?: (way: Way) => void;
-  readonly glide?: (way: Glide) => void;
+  readonly glide?: (way: number) => void;
   readonly lane?: (lane: number, held: boolean) => void;
   readonly drop?: () => void;
 }
@@ -25,7 +23,7 @@ const KEYS: Readonly<Record<string, Way>> = {
   ArrowDown: 'down',
 };
 
-const GLIDES: Readonly<Record<string, Glide>> = { ArrowLeft: -1, ArrowRight: 1 };
+const GLIDES: Readonly<Record<string, number>> = { ArrowLeft: -1, ArrowRight: 1 };
 const LANES: Readonly<Record<string, number>> = {
   ArrowLeft: 0,
   ArrowDown: 1,
@@ -81,8 +79,8 @@ export class Pad {
   }
 
   private keys(area: HTMLElement, touch: Touch): void {
-    let gliding: Glide = 0;
-    const glide = (way: Glide): void => {
+    let gliding = 0;
+    const glide = (way: number): void => {
       if (way === gliding) return;
       gliding = way;
       touch.glide?.(way);

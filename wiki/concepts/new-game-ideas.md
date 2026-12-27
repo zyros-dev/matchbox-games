@@ -71,6 +71,8 @@ All eleven are built, on the branch `new-games`.
 - Tower is good, keep it as it is.
 - Quick games start hard and show every special thing in the first half minute. In Ball run the speed strips are the whole climb and cannot be missed. Nothing may be there that needs no reaction.
 - One line: the sliding feels good, but square boards are dull. Boards are now figures, rooms with doors, corridors and grown shapes.
+- Games steered by dragging set `steers: true` and get a Sensitivity slider in the menu. `Run` scales the drag and the arrow keys, the game does nothing. Saved per game as `pull`.
+- Ember drop: about five floors must be visible below the ball, on wide screens too. Multiplier tiles carry a floating sign so they are seen from above.
 
 ## Open questions
 

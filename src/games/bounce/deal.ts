@@ -11,7 +11,7 @@ export const HIDER = 5;
 
 export const SPIKES_FROM = 2;
 export const FRAGILE_FROM = 4;
-export const BOOST_FROM = 5;
+export const BOOST_FROM = 3;
 export const HIDERS_FROM = 7;
 export const TURNS_FROM = 10;
 export const FIRST_RUN_AT = 2;
@@ -20,7 +20,8 @@ const FIRST_RUN_LONG = 4;
 const CHAINS = 2;
 const GUARDED_FROM = 6;
 const RUN_WIDE = 4;
-const BOOST_APART = 7;
+const BOOST_APART = 4;
+const BOOST_REACH = 5;
 const SAFE_LEFT = 4;
 
 export const CYCLE = 2.4;
@@ -173,7 +174,7 @@ function turnOf(random: Rng, above: Floor, index: number): number {
 
 function boostOf(random: Rng, above: Floor, index: number): boolean {
   if (index === BOOST_FROM) return true;
-  return index > BOOST_FROM && index - above.boostAt >= BOOST_APART && random() < 0.3;
+  return index > BOOST_FROM && index - above.boostAt >= BOOST_APART && random() < 0.5;
 }
 
 export function firstFloor(): Floor {
@@ -197,7 +198,8 @@ export function deal(random: Rng, above: Floor): Floor {
   const fragile = index === FRAGILE_FROM || (index > FRAGILE_FROM && random() < 0.45);
   if (fragile) lay(random, parts, FRAGILE, 3, () => true);
   const boost = boostOf(random, above, index);
-  if (boost) lay(random, parts, BOOST, 2, () => true);
+  if (boost)
+    lay(random, parts, BOOST, 3, (at) => Math.abs(around(at - above.gapAt + PARTS / 2) - PARTS / 2) <= BOOST_REACH);
   return {
     ...plan,
     index,

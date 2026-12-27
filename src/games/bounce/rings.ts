@@ -1,10 +1,12 @@
 import { Color, DoubleSide, InstancedMesh, Matrix4, MeshBasicMaterial, type BufferGeometry, type Scene } from 'three';
 import { calmMotion } from '../../lib/util.ts';
 import { BALL_AT, HUES, cracked, holes, slab, spikes, times } from './art.ts';
-import { BOOST, FRAGILE, GAP, HIDER, PART_ANGLE, PARTS, SPIKE, liftOf, type Floor, type Lift } from './deal.ts';
+import { BOOST, FRAGILE, GAP, HIDER, PART_ANGLE, PARTS, SPIKE, around, liftOf, type Floor, type Lift } from './deal.ts';
 
 const ROOM = 420;
 const PEEK = 0.3;
+const SIGN_HIGH = 0.95;
+const SIGN_SIZE = 1.7;
 
 export interface Flight {
   out: number;
@@ -85,6 +87,7 @@ export class Rings {
       if (part === GAP) continue;
       this.place(spin + floor.angle + (i + 0.5) * PART_ANGLE, y, flight);
       this.part(floor, part, i % 2, lift, look);
+      if (part === BOOST && floor.parts[around(i - 1)] !== BOOST) this.sign(floor, i, spin, y, look, flight);
     }
   }
 
@@ -131,6 +134,19 @@ export class Rings {
     this.pits.add(this.matrix, this.hole);
     if (lift !== 'warn') return;
     this.thorns.add(this.matrix.multiply(this.step.makeScale(1, PEEK, 1)), this.white);
+  }
+
+  private sign(floor: Floor, from: number, spin: number, y: number, { time }: Look, flight: Flight): void {
+    let wide = 1;
+    while (wide < PARTS && floor.parts[around(from + wide)] === BOOST) wide++;
+    const bob = calmMotion() ? 0 : Math.sin(time * 4) * 0.1;
+    this.place(spin + floor.angle + (from + wide / 2) * PART_ANGLE, y + SIGN_HIGH + bob, flight);
+    this.matrix.multiply(this.step.makeTranslation(0, 0, BALL_AT));
+    if (!calmMotion()) this.matrix.multiply(this.step.makeRotationY(Math.sin(time * 2) * 0.6));
+    this.matrix.multiply(this.step.makeRotationX(Math.PI / 2));
+    this.matrix.multiply(this.step.makeScale(SIGN_SIZE, SIGN_SIZE, SIGN_SIZE));
+    this.matrix.multiply(this.step.makeTranslation(0, 0, -BALL_AT));
+    this.marks.add(this.matrix, this.boost);
   }
 
   private heated(hue: Color, { heat, time }: Look): Color {

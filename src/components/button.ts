@@ -17,6 +17,10 @@ export function toggle(id: string, label: string): string {
   return `<button id="${id}" type="button" class="row" role="switch" aria-checked="false"><span>${label}</span><i class="switch"></i>${hapticSwitch()}</button>`;
 }
 
+export function slider(id: string, label: string, most: number): string {
+  return `<label class="row slide"><span>${label}</span><input id="${id}" type="range" min="${-most}" max="${most}" step="1" /></label>`;
+}
+
 export function setToggle(element: HTMLElement, on: boolean): void {
   element.setAttribute('aria-checked', String(on));
 }

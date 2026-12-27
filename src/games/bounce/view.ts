@@ -12,9 +12,9 @@ import { Embers } from './sparks3d.ts';
 
 const BACK = 11.5;
 const ABOVE = 7;
-const BELOW = 1.7;
-const HALF_WIDTH = 0.262;
-const NARROWEST = 42;
+const BELOW = 3;
+const HALF_WIDTH = 0.29;
+const NARROWEST = 60;
 const BREAKS_FOR = 0.55;
 const FOLLOW = 9;
 const HIGHEST = 1.8;
