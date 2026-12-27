@@ -295,6 +295,9 @@ export class Run {
           const { pull } = data;
           if (going()) touch.move?.(at, game.steers ? { x: by.x * pull, y: by.y * pull } : by);
         },
+        hover: (at) => {
+          if (going() || this.phase === 'ready') touch.hover?.(at);
+        },
         up: (at) => {
           if (going()) touch.up?.(at);
         },

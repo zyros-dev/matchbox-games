@@ -13,6 +13,7 @@ export interface Touch {
   readonly glide?: (way: number) => void;
   readonly lane?: (lane: number, held: boolean) => void;
   readonly drop?: () => void;
+  readonly hover?: (at: Point) => void;
   readonly freed?: () => void;
 }
 
@@ -68,6 +69,7 @@ export class Pad {
       touch.down?.(this.last);
     });
     area.addEventListener('pointermove', (e) => {
+      if (this.pointer === null && e.pointerType === 'mouse') touch.hover?.(place(e));
       if (this.pointer !== e.pointerId) return;
       const now = place(e);
       touch.move?.(now, { x: now.x - this.last.x, y: now.y - this.last.y });
