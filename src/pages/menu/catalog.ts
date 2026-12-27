@@ -5,6 +5,7 @@ import * as ballrun from '../../games/ballrun/info.ts';
 import * as blockfill from '../../games/blockfill/info.ts';
 import * as bookshelf from '../../games/bookshelf/info.ts';
 import * as bounce from '../../games/bounce/info.ts';
+import * as jumper from '../../games/jumper/info.ts';
 import * as colorconnect from '../../games/colorconnect/info.ts';
 import * as dungeon from '../../games/dungeon/info.ts';
 import * as fruit from '../../games/fruit/info.ts';
@@ -39,7 +40,7 @@ export const SHELVES: readonly Shelf[] = [
   { title: 'Clues and placing', games: [suitcase, terrarium, seating, nonogram, colorconnect] },
   { title: 'Words and numbers', games: [wordladder, lettergarden, numbermerge] },
   { title: 'Strategy', games: [dungeon, island, ants] },
-  { title: 'Quick games', games: [tower, ballrun, bounce, snake, tiles] },
+  { title: 'Quick games', games: [tower, ballrun, bounce, jumper, snake, tiles] },
 ];
 
 export const ALL: readonly Game[] = SHELVES.flatMap((s) => s.games);
