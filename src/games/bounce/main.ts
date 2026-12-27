@@ -65,7 +65,7 @@ function ember(run: () => Run): RunGame {
     info,
     lesson: {
       title: 'Ember drop',
-      text: 'Drag sideways to drop through gaps and miss spikes. Bounce twice on one floor and your held points are lost.',
+      text: 'Slide sideways to drop through gaps and miss spikes. Bounce twice on one floor and your held points are lost.',
       art: lessonArt,
     },
     firstTouchPlays: true,

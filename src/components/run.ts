@@ -6,7 +6,7 @@ import { rng, type Rng } from '../lib/rng.ts';
 import { byId, readJson, writeText } from '../lib/util.ts';
 import { button, setToggle, slider, toggle } from './button.ts';
 import type { GameInfo } from './game.ts';
-import { Pad, type Touch } from './pad.ts';
+import { freeMouse, hasMouse, Pad, type Touch } from './pad.ts';
 import { floatWord, fontsReady, onPress, press, showCard } from './page.ts';
 import { dayOf, readRunSave, seedOfDay, type RunSave } from './run-save.ts';
 import './frame.css';
@@ -143,6 +143,7 @@ export class Run {
   end(title: string): void {
     if (this.over) return;
     this.phase = 'over';
+    freeMouse();
     const { data, points } = this;
     const best = points > this.before;
     data.runs++;
@@ -191,7 +192,7 @@ export class Run {
     this.points = typeof old?.score === 'number' ? old.score : 0;
     byId('score', HTMLElement).textContent = String(this.points);
     byId('sub', HTMLElement).textContent = `${this.data.daily ? "Today's best" : 'Best'} ${this.before}`;
-    this.say(this.game.firstTouchPlays ? '' : 'Tap to start');
+    this.say(this.game.firstTouchPlays ? '' : hasMouse() ? 'Click to start' : 'Tap to start');
     this.game.begin(rng(seed), old?.state ?? null);
   }
 
@@ -242,7 +243,7 @@ export class Run {
   private pause(): void {
     if (this.phase !== 'going') return;
     this.phase = 'paused';
-    this.say('Tap to go on');
+    this.say(hasMouse() ? 'Click to go on' : 'Tap to go on');
   }
 
   private readonly frame = (now: number): void => {
@@ -284,35 +285,42 @@ export class Run {
     const { data, game } = this;
     const { touch } = game;
     const going = (): boolean => this.phase === 'going';
-    new Pad(byId('pad', HTMLElement), {
-      down: (at) => {
-        if (this.wake()) touch.down?.(at);
-      },
-      move: (at, by) => {
-        const { pull } = data;
-        if (going()) touch.move?.(at, game.steers ? { x: by.x * pull, y: by.y * pull } : by);
-      },
-      up: (at) => {
-        if (going()) touch.up?.(at);
-      },
-      swipe: (way) => {
-        this.wake();
-        if (going()) touch.swipe?.(way);
-      },
-      glide: (way) => {
-        if (way && touch.glide) this.wake();
-        touch.glide?.(way * data.pull);
-      },
-      lane: (lane, held) => {
-        if (!touch.lane || (held && !this.wake())) return;
-        if (going()) touch.lane(lane, held);
-      },
-      ...(touch.drop && {
-        drop: () => {
-          if (this.wake()) touch.drop?.();
+    new Pad(
+      byId('pad', HTMLElement),
+      {
+        down: (at) => {
+          if (this.wake()) touch.down?.(at);
         },
-      }),
-    });
+        move: (at, by) => {
+          const { pull } = data;
+          if (going()) touch.move?.(at, game.steers ? { x: by.x * pull, y: by.y * pull } : by);
+        },
+        up: (at) => {
+          if (going()) touch.up?.(at);
+        },
+        swipe: (way) => {
+          this.wake();
+          if (going()) touch.swipe?.(way);
+        },
+        glide: (way) => {
+          if (way && touch.glide) this.wake();
+          touch.glide?.(way * data.pull);
+        },
+        lane: (lane, held) => {
+          if (!touch.lane || (held && !this.wake())) return;
+          if (going()) touch.lane(lane, held);
+        },
+        freed: () => {
+          this.pause();
+        },
+        ...(touch.drop && {
+          drop: () => {
+            if (this.wake()) touch.drop?.();
+          },
+        }),
+      },
+      game.steers,
+    );
     if (game.steers) this.sensitivity();
     animatePresses('.btn');
     onPress('home', () => {

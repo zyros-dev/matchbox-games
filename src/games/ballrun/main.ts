@@ -1,3 +1,4 @@
+import { hasMouse } from '../../components/pad.ts';
 import { Run, type Room, type RunGame } from '../../components/run.ts';
 import { buzz } from '../../feel/haptics.ts';
 import { Bot } from './bot.ts';
@@ -92,7 +93,7 @@ function ballRun(run: () => Run): RunGame {
     steers: true,
     lesson: {
       title: 'Ball run',
-      text: 'Drag to steer, also in the air. Tilted platforms pull you down. Glowing strips make you faster.',
+      text: 'Slide to steer, also in the air. Tilted platforms pull you down. Glowing strips make you faster.',
     },
     touch: {
       move: (_, by) => {
@@ -110,7 +111,7 @@ function ballRun(run: () => Run): RunGame {
       told.clear();
       said = '';
       view?.reset();
-      run().say('Drag to start');
+      run().say(hasMouse() ? 'Click, then just move the mouse' : 'Drag to start');
     },
     step: (dt) => {
       world.step(dt);
