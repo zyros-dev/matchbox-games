@@ -2,7 +2,19 @@ import { Color, DoubleSide, InstancedMesh, Matrix4, MeshBasicMaterial, type Buff
 import { calmMotion } from '../../lib/util.ts';
 import { BALL_AT, HUES, cracked, holes, slab, spikes } from './art.ts';
 import { Coins } from './coins.ts';
-import { BOOST, FRAGILE, GAP, HIDER, PART_ANGLE, PARTS, SPIKE, around, liftOf, type Floor, type Lift } from './deal.ts';
+import {
+  BOOST,
+  FRAGILE,
+  GAP,
+  HIDER,
+  PART_ANGLE,
+  PARTS,
+  SPIKE,
+  around,
+  liftOf,
+  type Floor,
+  type Lift,
+} from './floor.ts';
 
 const ROOM = 420;
 const PEEK = 0.3;
@@ -55,7 +67,8 @@ export class Rings {
   private readonly thorns: Batch;
   private readonly pits: Batch;
   private readonly coins: Coins;
-  private readonly safe = pair(HUES.safe, HUES.safeOdd);
+  private readonly calm = pair(...HUES.calm);
+  private readonly tints = HUES.tints.map(([even, odd]) => pair(even, odd));
   private readonly turning = pair(HUES.turning, HUES.turningOdd);
   private readonly brittle = pair(HUES.glass, HUES.glassOdd);
   private readonly danger = new Color(HUES.danger);
@@ -116,7 +129,8 @@ export class Rings {
       const pulse = calmMotion() ? 0.4 : 0.5 + 0.5 * Math.sin(look.time * 7);
       this.slabs.add(this.matrix, this.tint.copy(this.boost).lerp(this.boostGlow, pulse));
     } else {
-      const hue = (floor.turn ? this.turning : this.safe)[odd] ?? this.white;
+      const solid = floor.turn ? this.turning : (this.tints[floor.tint - 1] ?? this.calm);
+      const hue = solid[odd] ?? this.white;
       this.slabs.add(this.matrix, this.heated(hue, look));
     }
   }

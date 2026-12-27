@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Bot } from '../src/games/bounce/bot.ts';
+import { deal, firstFloor } from '../src/games/bounce/deal.ts';
 import {
   BOOST,
   CYCLE,
@@ -11,11 +12,15 @@ import {
   PARTS,
   SOLID,
   SPIKE,
-  deal,
-  firstFloor,
+  harmful,
   liftOf,
+  opening,
+  underOpening,
+  type Blueprint,
   type Floor,
-} from '../src/games/bounce/deal.ts';
+} from '../src/games/bounce/floor.ts';
+import { PATTERNS } from '../src/games/bounce/patterns.ts';
+import { oriented, type Pattern } from '../src/games/bounce/shapes.ts';
 import { BURNS_AT, DROP, Tower, partAt, touchedAt, type Happening, type Kind } from '../src/games/bounce/rules.ts';
 import { rng } from '../src/lib/rng.ts';
 
@@ -56,26 +61,24 @@ function paint(tower: Tower, part: number, level = tower.level): Floor {
   return floor;
 }
 
-const gapMiddle = (floor: Floor): number => {
-  const first = floor.parts.findIndex((p, i) => p === GAP && floor.parts[(i + 1) % PARTS] === GAP);
-  return (first + 1) * PART_ANGLE;
-};
+const gapCentre = (floor: Blueprint): number => (floor.gapAt + floor.wide / 2) * PART_ANGLE;
 
-const harmful = (part: number | undefined): boolean => part === SPIKE || part === HIDER;
+const wideOpening = (parts: readonly number[]): boolean =>
+  parts.some((p, k) => opening(p) && opening(parts[(k + 1) % PARTS]));
 
-void test('every floor has a wide gap, and nothing harmful waits under a gap or a fragile part', () => {
+function assertSafeBelow(above: Blueprint, floor: Blueprint, where: string): void {
+  assert.ok(wideOpening(floor.parts), `${where} has no way down`);
+  if (above.turn || floor.turn) assert.ok(!floor.parts.some(harmful), `${where} turns with harm`);
+  for (let p = 0; p < PARTS; p++)
+    if (underOpening(above.parts, p)) assert.ok(!harmful(floor.parts[p]), `${where} harms under an opening`);
+}
+
+void test('every floor has a wide way down, and nothing harmful waits under it', () => {
   for (let seed = 1; seed <= 500; seed++) {
     const list = floors(seed, 150);
     for (const [i, floor] of list.entries()) {
-      assert.ok(floor.parts.some((p, k) => p === GAP && floor.parts[(k + 1) % PARTS] === GAP));
       const above = list[i - 1];
-      if (!above) continue;
-      if (above.turn || floor.turn) assert.ok(!floor.parts.some(harmful), `seed ${seed} floor ${i}`);
-      for (let p = 0; p < PARTS; p++) {
-        if (above.parts[p] !== GAP && above.parts[p] !== FRAGILE) continue;
-        for (const side of [p - 1, p, p + 1])
-          assert.ok(!harmful(floor.parts[(side + PARTS) % PARTS]), `seed ${seed} floor ${i}`);
-      }
+      if (above) assertSafeBelow(above, floor, `seed ${seed} floor ${i}`);
     }
   }
 });
@@ -85,7 +88,7 @@ void test('a ball that follows the gaps gets down every tower', () => {
     const tower = new Tower(rng(seed));
     for (let i = 0; i < 60 / STEP && tower.level < 80; i++) {
       const floor = tower.floor(tower.level);
-      aim(tower, floor, gapMiddle(floor));
+      aim(tower, floor, gapCentre(floor));
       tower.step(STEP);
       tower.happenings.length = 0;
     }
@@ -94,28 +97,17 @@ void test('a ball that follows the gaps gets down every tower', () => {
   }
 });
 
-void test('new things come one after another, early', () => {
-  for (let seed = 1; seed <= 50; seed++) {
-    const list = floors(seed, 60);
+void test('all the new things are met early', () => {
+  for (let seed = 1; seed <= 100; seed++) {
+    const list = floors(seed, 80);
     const first = (wanted: (floor: Floor) => boolean): number => list.findIndex(wanted);
-    assert.equal(
-      first((f) => f.parts.includes(SPIKE)),
-      2,
-    );
-    assert.equal(
-      first((f) => f.parts.includes(FRAGILE)),
-      4,
-    );
     assert.equal(
       first((f) => f.parts.includes(BOOST)),
       3,
     );
-    assert.equal(
-      first((f) => f.parts.includes(HIDER)),
-      7,
-    );
-    const turning = first((f) => f.turn !== 0);
-    assert.ok(turning >= 10 && turning <= 22, `seed ${seed} turns at ${turning}`);
+    const met = [SPIKE, FRAGILE, HIDER].map((kind) => first((f) => f.parts.includes(kind)));
+    met.push(first((f) => f.turn !== 0));
+    for (const at of met) assert.ok(at > 0 && at <= 42, `seed ${seed} waits until ${met.join(' ')}`);
   }
 });
 
@@ -230,19 +222,10 @@ void test('longer falls multiply more', () => {
 
 const THUMB = 3.4;
 
-function gapCentre(floor: Floor): number {
-  let wide = 0;
-  while (wide < PARTS && floor.parts[(floor.gapAt + wide) % PARTS] === GAP) wide++;
-  return (floor.gapAt + wide / 2) * PART_ANGLE;
-}
-
 function toward(tower: Tower, floor: Floor): number {
   const spin = -gapCentre(floor) - floor.angle;
   return Math.atan2(Math.sin(spin - tower.spin), Math.cos(spin - tower.spin));
 }
-
-const runStarts = (list: readonly Floor[]): number[] =>
-  list.flatMap((floor, level) => (floor.left > 0 && list[level - 1]?.left === 0 ? [level] : []));
 
 function follows(tower: Tower, start: number): boolean {
   tower.level = start;
@@ -261,18 +244,162 @@ function follows(tower: Tower, start: number): boolean {
   return false;
 }
 
-void test('a run that a thumb can follow comes early and keeps coming', () => {
-  const APART = 17;
+const RUNNING = new Set(PATTERNS.filter((p) => p.run).map((p) => p.name));
+
+const starts = (list: readonly Floor[]): number[] =>
+  list.flatMap((floor, level) => (level && floor.pattern !== list[level - 1]?.pattern ? [level] : []));
+
+void test('a pattern that a thumb can fall along comes early and keeps coming', () => {
+  const APART = 30;
   for (let seed = 1; seed <= 200; seed++) {
     const tower = new Tower(rng(seed));
+    const list = floors(seed, 200);
     let last = 0;
-    for (const level of runStarts(floors(seed, 200))) {
-      assert.ok(level - last <= (last ? APART : 5), `seed ${seed} has no run before floor ${level}`);
-      assert.ok(follows(tower, level), `seed ${seed} cannot follow the run at floor ${level}`);
+    for (const level of starts(list)) {
+      if (!RUNNING.has(list[level]?.pattern ?? '')) continue;
+      assert.ok(level - last <= (last ? APART : 2), `seed ${seed} has none before floor ${level}`);
+      assert.ok(follows(tower, level), `seed ${seed} cannot follow ${list[level]?.pattern} at floor ${level}`);
       last = level;
     }
     assert.ok(200 - last <= APART, `seed ${seed} runs out after floor ${last}`);
   }
+});
+
+const HARDNESS = [0, 1, 2, 3] as const;
+
+function built(pattern: Pattern, seed: number, hard: number): Blueprint[] {
+  const start = seed % PARTS;
+  return pattern.build(rng(seed), hard).map((floor) => oriented(floor, start, seed % 3 ? 1 : -1));
+}
+
+function each(check: (pattern: Pattern, list: Blueprint[], hard: number, where: string) => void): void {
+  for (const pattern of PATTERNS)
+    for (const hard of HARDNESS)
+      for (let seed = 1; seed <= 40; seed++)
+        check(pattern, built(pattern, seed, hard), hard, `${pattern.name} ${hard} seed ${seed}`);
+}
+
+void test('every pattern at every difficulty is a group with a safe way down', () => {
+  each((_, list, __, where) => {
+    assert.ok(list.length >= 4 && list.length <= 10, where);
+    for (const [i, floor] of list.entries()) {
+      const above = list[i - 1];
+      if (above) assertSafeBelow(above, floor, `${where} floor ${i}`);
+      else assert.ok(wideOpening(floor.parts), where);
+    }
+  });
+});
+
+void test('every falling pattern at every difficulty ignites at thumb speed', () => {
+  each((pattern, list, _, where) => {
+    if (!pattern.run) return;
+    const tower = new Tower(rng(1));
+    list.forEach((plan, i) => {
+      const floor = tower.floor(i + 1);
+      floor.parts.splice(0, PARTS, ...plan.parts);
+      Object.assign(floor, { gapAt: plan.gapAt, wide: plan.wide });
+    });
+    assert.ok(follows(tower, 1), where);
+  });
+});
+
+const turned = (parts: readonly number[], by: number): number[] =>
+  parts.map((_, i) => parts[(((i - by) % PARTS) + PARTS) % PARTS] ?? GAP);
+
+const steps = (list: readonly Blueprint[]): number[] =>
+  list.slice(1).map((floor, i) => (floor.gapAt - (list[i]?.gapAt ?? 0) + PARTS) % PARTS);
+
+const tally = (parts: readonly number[], kind: number): number => parts.filter((p) => p === kind).length;
+
+function promised(name: string, check: (list: Blueprint[], hard: number) => void): void {
+  each((pattern, list, hard) => {
+    if (pattern.name === name) check(list, hard);
+  });
+}
+
+function sameShapeTurning(list: readonly Blueprint[]): void {
+  const [step = 0] = steps(list);
+  assert.notEqual(step, 0);
+  for (const [i, floor] of list.entries()) assert.deepEqual(floor.parts, turned(list[0]?.parts ?? [], i * step));
+}
+
+void test('stairs are one mostly filled shape turned by one step', () => {
+  for (const name of ['staircase', 'spike stairs'])
+    promised(name, (list) => {
+      sameShapeTurning(list);
+      const open = tally(list[0]?.parts ?? [], GAP);
+      assert.ok(open >= 3 && open <= 5);
+    });
+  promised('staircase', (list) => {
+    assert.ok(list.every((f) => f.parts.every((p) => p === GAP || p === SOLID)));
+  });
+  promised('spike stairs', (list) => {
+    assert.ok(list.every((f) => tally(f.parts, SPIKE) >= 3));
+  });
+});
+
+void test('shafts, zigzags and half moons keep their places', () => {
+  promised('shaft', (list) => {
+    assert.ok(steps(list).every((step) => step === 0));
+    assert.ok(list.every((f) => tally(f.parts, SPIKE) >= 4));
+  });
+  promised('zigzag', (list) => {
+    assert.ok(list.every((f, i) => f.gapAt === list[i % 2]?.gapAt));
+    assert.notEqual(list[0]?.gapAt, list[1]?.gapAt);
+  });
+  promised('half moons', (list) => {
+    assert.ok(steps(list).every((step) => step === PARTS / 2));
+    assert.ok(list.every((f) => f.wide >= 6));
+  });
+});
+
+void test('windows, carousels and blinkers move in step', () => {
+  promised('windows', (list) => {
+    sameShapeTurning(list);
+    const edges = list[0]?.parts.filter((p, i, all) => p === GAP && all[(i + PARTS - 1) % PARTS] !== GAP).length;
+    assert.equal(edges, 3);
+  });
+  promised('carousel', (list) => {
+    assert.ok(list.every((f) => f.turn !== 0));
+  });
+  promised('blinkers', (list) => {
+    assert.ok(list.every((f) => tally(f.parts, HIDER) >= 4));
+    assert.equal(new Set(list.map((f) => f.phase.toFixed(2))).size, list.length);
+  });
+});
+
+void test('glass stacks, funnels and forks do what they say', () => {
+  promised('glass stack', (list) => {
+    assert.ok(list.every((f) => tally(f.parts, FRAGILE) === 5 && tally(f.parts, GAP) === 0));
+    assert.ok(list.every((f) => f.gapAt === list[0]?.gapAt));
+  });
+  promised('funnel', (list) => {
+    const widths = list.slice(0, -1).map((f) => f.wide);
+    assert.deepEqual(
+      widths,
+      [...widths].sort((a, b) => b - a),
+    );
+    assert.ok(list.at(-1)?.parts.includes(BOOST));
+  });
+  promised('fork', (list) => {
+    assert.ok(list.slice(0, -1).every((f) => tally(f.parts, GAP) === 5 && f.parts.includes(SPIKE)));
+    assert.ok(list.at(-1)?.parts.includes(BOOST));
+  });
+});
+
+void test('patterns vary, never twice in a row, and the same seed builds the same tower', () => {
+  const met = new Set<string>();
+  for (let seed = 1; seed <= 100; seed++) {
+    const list = floors(seed, 200);
+    assert.deepEqual(list, floors(seed, 200));
+    const names = starts(list)
+      .map((level) => list[level]?.pattern ?? '')
+      .filter((name) => name !== 'calm');
+    for (const [i, name] of names.entries()) assert.notEqual(name, names[i - 1], `seed ${seed}`);
+    for (const name of names) met.add(name);
+    assert.equal(names[0], 'staircase');
+  }
+  assert.equal(met.size, PATTERNS.length);
 });
 
 function botRun(seed: number, skill: number, seconds: number): [score: number, time: number, floors: number] {
@@ -295,7 +422,7 @@ void test('the same seed gives the same run, and better players last and score m
     return runs.sort((a, b) => a - b)[20] ?? 0;
   };
   assert.ok(middle(0, 1) < 15);
-  assert.ok(middle(0.5, 1) > 20 && middle(0.5, 1) < 45);
+  assert.ok(middle(0.5, 1) > 22 && middle(0.5, 1) < 45);
   assert.ok(middle(1, 1) > 100);
   assert.ok(middle(1, 0) > middle(0.5, 0) * 5);
 });

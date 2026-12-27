@@ -17,7 +17,7 @@ const NEWS_FOR = 1.4;
 const NEWS: Readonly<Partial<Record<Kind, (amount: number) => string>>> = {
   lose: (amount) => `Bounced twice. ${amount} lost`,
   boost: (amount) => `All points x${amount}`,
-  ignite: (amount) => `Ignited! Held x${amount}`,
+  ignite: (amount) => `Ignited! This fall x${amount}`,
   hot: () => 'Floor is heating. Drop!',
 };
 

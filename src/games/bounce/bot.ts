@@ -1,5 +1,5 @@
 import { rng, type Rng } from '../../lib/rng.ts';
-import { GAP, PART_ANGLE, PARTS, around, type Floor } from './deal.ts';
+import { PART_ANGLE, PARTS, around, opening, type Floor } from './floor.ts';
 import { DROP, FASTEST, GRAVITY, deadly, partAt, touchedAt, wrap, type Tower } from './rules.ts';
 
 const STUCK = 0.9;
@@ -15,9 +15,9 @@ const nearer = (from: number, best: number, next: number): number =>
 function openings(floor: Floor): number[] {
   const found: number[] = [];
   for (let i = 0; i < PARTS; i++) {
-    if (floor.parts[i] !== GAP || floor.parts[around(i - 1)] === GAP) continue;
+    if (!opening(floor.parts[i]) || opening(floor.parts[around(i - 1)])) continue;
     let wide = 1;
-    while (wide < PARTS && floor.parts[around(i + wide)] === GAP) wide++;
+    while (wide < PARTS && opening(floor.parts[around(i + wide)])) wide++;
     if (wide > 1) found.push((i + wide / 2) * PART_ANGLE);
   }
   return found;
@@ -27,8 +27,8 @@ function depth(tower: Tower, level: number, facing: number, looks: number): numb
   if (looks <= 0) return 0;
   const floor = tower.floor(level);
   let best = 0;
-  for (const opening of openings(floor)) {
-    const next = opening + floor.angle;
+  for (const way of openings(floor)) {
+    const next = way + floor.angle;
     if (Math.abs(nearest(facing, next)) <= REACH) best = Math.max(best, 1 + depth(tower, level + 1, next, looks - 1));
   }
   return best;
@@ -38,12 +38,12 @@ function chosen(tower: Tower, floor: Floor, greedy: boolean): number {
   const here = tower.local(floor);
   let best = here;
   let value = -Infinity;
-  for (const opening of openings(floor)) {
-    const below = greedy ? depth(tower, floor.index + 1, opening + floor.angle, LOOKS - 1) : 0;
-    const worth = below - Math.abs(nearest(here, opening)) / (tower.streak > 0 ? 1 : 5);
+  for (const way of openings(floor)) {
+    const below = greedy ? depth(tower, floor.index + 1, way + floor.angle, LOOKS - 1) : 0;
+    const worth = below - Math.abs(nearest(here, way)) / (tower.streak > 0 ? 1 : 5);
     if (worth <= value) continue;
     value = worth;
-    best = opening;
+    best = way;
   }
   return best;
 }

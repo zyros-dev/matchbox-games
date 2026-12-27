@@ -73,6 +73,8 @@ All eleven are built, on the branch `new-games`.
 - One line: the sliding feels good, but square boards are dull. Boards are now figures, rooms with doors, corridors and grown shapes.
 - Games steered by dragging set `steers: true` and get a Sensitivity slider in the menu. `Run` scales the drag and the arrow keys, the game does nothing. Saved per game as `pull`.
 - Ember drop: about five floors must be visible below the ball, on wide screens too. Multiplier tiles carry a floating sign so they are seen from above.
+- Endless towers and tracks are built from patterns: groups of 4 to 10 pieces that belong together and are recognised at a glance, not piece by piece. In Ember drop they are in `stairs.ts` and `lines.ts`; `deal.ts` picks and joins them.
+- A multiplier that multiplies a pot again and again explodes. Ignition multiplies the present fall only, the x2 coin the whole pot.
 
 ## Open questions
 

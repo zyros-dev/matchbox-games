@@ -4,7 +4,7 @@ import { calmMotion } from '../../lib/util.ts';
 import { Stage3D } from '../../three/scene.ts';
 import { BALL_AT, column, glowTexture } from './art.ts';
 import { Ball } from './ball.ts';
-import { GAP, type Floor } from './deal.ts';
+import { GAP, type Floor } from './floor.ts';
 import { Marks } from './marks.ts';
 import { Rings, type Flight, type Look } from './rings.ts';
 import { AHEAD, DROP, partAt, type Happening, type Tower } from './rules.ts';

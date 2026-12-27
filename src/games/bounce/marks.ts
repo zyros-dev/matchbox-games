@@ -8,7 +8,7 @@ import {
   type Scene,
 } from 'three';
 import { BALL_AT, HUES, splatTexture } from './art.ts';
-import { GAP, type Floor } from './deal.ts';
+import { GAP, type Floor } from './floor.ts';
 import { partAt } from './rules.ts';
 
 const SCORCHES = 10;

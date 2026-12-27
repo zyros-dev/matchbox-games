@@ -1,6 +1,6 @@
 import type { Rng } from '../../lib/rng.ts';
-import * as floors from './deal.ts';
-import { BOOST, FRAGILE, GAP, HIDER, PART_ANGLE, PARTS, SOLID, SPIKE, type Floor } from './deal.ts';
+import { deal, firstFloor } from './deal.ts';
+import { BOOST, FRAGILE, GAP, HIDER, PART_ANGLE, PARTS, SOLID, SPIKE, around, liftOf, type Floor } from './floor.ts';
 
 export const DROP = 3;
 export const BOUNCE = 10.8;
@@ -37,7 +37,7 @@ export const partIndex = (at: number): number => Math.floor(wrap(at) / PART_ANGL
 export const partAt = (floor: Floor, at: number): number => floor.parts[partIndex(at)] ?? SOLID;
 
 export const deadly = (floor: Floor, part: number, time: number): boolean =>
-  part === SPIKE || (part === HIDER && floors.liftOf(floor, time) === 'up');
+  part === SPIKE || (part === HIDER && liftOf(floor, time) === 'up');
 
 export function touchedAt(floor: Floor, at: number, time: number): number {
   if (!deadly(floor, partAt(floor, at), time)) return at;
@@ -59,7 +59,8 @@ export class Tower {
   dead = false;
   readonly happenings: Happening[] = [];
   private carry = 0;
-  private readonly floors: Floor[] = [floors.firstFloor()];
+  private fresh = 0;
+  private readonly floors: Floor[] = [firstFloor()];
   private readonly random: Rng;
 
   constructor(random: Rng) {
@@ -68,9 +69,10 @@ export class Tower {
   }
 
   floor(index: number): Floor {
-    let last = this.floors[this.floors.length - 1] ?? floors.firstFloor();
+    let last = this.floors[this.floors.length - 1] ?? firstFloor();
     while (last.index < index) {
-      last = floors.deal(this.random, last);
+      last = deal(this.random, last);
+      last.angle = last.turn * this.time;
       this.floors.push(last);
     }
     return this.floors[index - (this.floors[0]?.index ?? 0)] ?? last;
@@ -143,8 +145,10 @@ export class Tower {
   private smash(floor: Floor, at: number): void {
     const power = this.power;
     this.streak++;
-    this.held *= power;
+    this.held += Math.min(this.fresh, this.held) * (power - 1);
+    this.fresh = 0;
     this.blast(this.floor(this.level + 1));
+    if (partAt(floor, at) === BOOST) this.multiply(floor, at);
     this.gain(floor, at, 'smash');
     this.streak = 0;
     this.vy = BOUNCE;
@@ -153,14 +157,16 @@ export class Tower {
   private blast(floor: Floor): void {
     const middle = partIndex(this.local(floor));
     for (let i = -BLAST; i <= BLAST; i++) {
-      const at = floors.around(middle + i);
+      const at = around(middle + i);
       if (floor.parts[at] === SPIKE || floor.parts[at] === HIDER) floor.parts[at] = SOLID;
     }
   }
 
   private gain(floor: Floor, at: number, kind: 'pass' | 'smash'): void {
     const sure = this.boost;
-    this.held += 2 * this.streak * this.boost;
+    const earned = 2 * this.streak * this.boost;
+    this.held += earned;
+    this.fresh += earned;
     this.note(kind, floor, at, sure, this.streak);
     this.bounces = 0;
     this.level++;
@@ -176,6 +182,7 @@ export class Tower {
 
   private land(floor: Floor, at: number, part: number): void {
     this.streak = 0;
+    this.fresh = 0;
     this.bounces++;
     if (this.bounces >= this.burnsAt) {
       this.die('burn', floor, at);
@@ -206,10 +213,10 @@ export class Tower {
 
   private clear(floor: Floor, at: number, kind: number, into: number): number {
     let start = partIndex(at);
-    for (let i = 0; i < PARTS && floor.parts[floors.around(start - 1)] === kind; i++) start--;
+    for (let i = 0; i < PARTS && floor.parts[around(start - 1)] === kind; i++) start--;
     let mask = 0;
-    for (let i = 0; i < PARTS && floor.parts[floors.around(start + i)] === kind; i++) {
-      const part = floors.around(start + i);
+    for (let i = 0; i < PARTS && floor.parts[around(start + i)] === kind; i++) {
+      const part = around(start + i);
       floor.parts[part] = into;
       mask |= 1 << part;
     }

@@ -1,73 +1,32 @@
 import type { Rng } from '../../lib/rng.ts';
+import {
+  BOOST,
+  CYCLE,
+  FRAGILE,
+  HIDER,
+  PARTS,
+  SOLID,
+  SPIKE,
+  around,
+  harmful,
+  underOpening,
+  type Blueprint,
+  type Floor,
+} from './floor.ts';
+import { OPENING_ACT, PATTERNS } from './patterns.ts';
+import { staircase } from './stairs.ts';
+import { oriented, shape, type Pattern } from './shapes.ts';
 
-export const PARTS = 16;
-export const PART_ANGLE = (Math.PI * 2) / PARTS;
-export const GAP = 0;
-export const SOLID = 1;
-export const SPIKE = 2;
-export const FRAGILE = 3;
-export const BOOST = 4;
-export const HIDER = 5;
-
-export const SPIKES_FROM = 2;
-export const FRAGILE_FROM = 4;
 export const BOOST_FROM = 3;
-export const HIDERS_FROM = 7;
-export const TURNS_FROM = 10;
-export const FIRST_RUN_AT = 2;
-export const SHORTEST_RUN = 3;
-const FIRST_RUN_LONG = 4;
-const CHAINS = 2;
-const GUARDED_FROM = 6;
-const RUN_WIDE = 4;
 const BOOST_APART = 4;
 const BOOST_REACH = 5;
+const SPIKES_FROM = 2;
+const HIDERS_FROM = 9;
+const FRAGILE_FROM = 9;
 const SAFE_LEFT = 4;
-
-export const CYCLE = 2.4;
-export const WARN_AT = 1.1;
-export const UP_AT = 1.6;
-
-export interface Floor {
-  readonly index: number;
-  readonly parts: number[];
-  readonly gapAt: number;
-  readonly turn: number;
-  readonly phase: number;
-  readonly left: number;
-  readonly shift: number;
-  readonly rest: number;
-  readonly chain: number;
-  readonly lane: number;
-  readonly turned: boolean;
-  readonly boostAt: number;
-  angle: number;
-}
-
-export type Lift = 'down' | 'warn' | 'up';
-
-export const around = (part: number): number => ((part % PARTS) + PARTS) % PARTS;
-
-export function liftOf(floor: Floor, time: number): Lift {
-  const at = (time + floor.phase) % CYCLE;
-  if (at < WARN_AT) return 'down';
-  return at < UP_AT ? 'warn' : 'up';
-}
-
-function cut(parts: number[], from: number, width: number): void {
-  for (let i = 0; i < width; i++) parts[around(from + i)] = GAP;
-}
-
-function gapWidth(random: Rng, index: number): number {
-  if (index < 3) return 4;
-  if (index < 16) return 3;
-  return 2 + random.int(2);
-}
-
-const opening = (part: number | undefined): boolean => part === GAP || part === FRAGILE;
-
-const underOpening = (above: Floor, part: number): boolean =>
-  [part - 1, part, part + 1].some((p) => opening(above.parts[around(p)]));
+const TINTS = 4;
+const HARDEST = 3;
+const CALM = 'calm';
 
 type Allowed = (at: number) => boolean;
 
@@ -84,130 +43,111 @@ function lay(random: Rng, parts: number[], kind: number, width: number, allowed:
 
 const solidCount = (parts: readonly number[]): number => parts.filter((p) => p === SOLID).length;
 
-function spikePatches(random: Rng, index: number): { count: number; width: number } {
-  if (index < 6) return { count: 1 + random.int(2), width: 1 };
-  if (index < 14) return { count: 2, width: 1 + random.int(2) };
-  if (index < 40) return { count: 2, width: 2 };
-  if (index < 90) return { count: 3, width: 2 };
-  return { count: 3, width: 2 + random.int(2) };
+function spikePatches(index: number): { count: number; width: number } {
+  if (index < 14) return { count: 2, width: 2 };
+  if (index < 40) return { count: 3, width: 2 };
+  if (index < 90) return { count: 3, width: 3 };
+  return { count: 4, width: 3 };
 }
 
-function harm(random: Rng, parts: number[], above: Floor, index: number): void {
-  const allowed: Allowed = (at) => !underOpening(above, at) && solidCount(parts) > SAFE_LEFT;
-  if (index >= HIDERS_FROM && (index === HIDERS_FROM || random() < 0.45)) lay(random, parts, HIDER, 2, allowed);
-  if (index < SPIKES_FROM) return;
-  const { count, width } = spikePatches(random, index);
-  for (let n = 0; n < count; n++) lay(random, parts, SPIKE, width, allowed);
-}
-
-function guard(random: Rng, parts: number[], above: Floor, gapAt: number, index: number): void {
-  if (index < GUARDED_FROM) return;
-  for (const at of [around(gapAt - 1), around(gapAt + RUN_WIDE)]) {
-    const free = parts[at] === SOLID && !underOpening(above, at) && solidCount(parts) > SAFE_LEFT;
-    if (free && random() < 0.45) parts[at] = SPIKE;
+function roughen(random: Rng, parts: number[], above: Floor, index: number): void {
+  const allowed: Allowed = (at) => !underOpening(above.parts, at) && solidCount(parts) > SAFE_LEFT;
+  if (index >= HIDERS_FROM && random() < 0.3) lay(random, parts, HIDER, 2, allowed);
+  if (index >= SPIKES_FROM) {
+    const { count, width } = spikePatches(index);
+    for (let n = 0; n < count; n++) lay(random, parts, SPIKE, width, allowed);
   }
-}
-
-interface Plan {
-  readonly gapAt: number;
-  readonly easyAt: number | null;
-  readonly left: number;
-  readonly shift: number;
-  readonly rest: number;
-  readonly chain: number;
-  readonly lane: number;
-  readonly inRun: boolean;
+  if (index >= FRAGILE_FROM && random() < 0.25) lay(random, parts, FRAGILE, 3, () => true);
 }
 
 const either = (random: Rng): number => (random() < 0.5 ? -1 : 1);
 
-function runLength(random: Rng): number {
-  const roll = random();
-  if (roll < 0.55) return SHORTEST_RUN;
-  if (roll < 0.82) return SHORTEST_RUN + 1;
-  return roll < 0.94 ? SHORTEST_RUN + 2 : SHORTEST_RUN + 3;
+function middleOf(floor: Blueprint): number {
+  return floor.gapAt + Math.floor(floor.wide / 2);
 }
 
-function shiftOf(random: Rng): number {
-  const roll = random();
-  if (roll < 0.25) return 0;
-  return either(random) * (roll < 0.75 ? 1 : 2);
+function breather(random: Rng, above: Floor, index: number): Blueprint {
+  const wide = index < 3 ? 4 : 3;
+  const at = middleOf(above) + either(random) * (6 + random.int(3)) - Math.floor(wide / 2);
+  const floor = shape(at, wide, [], { phase: random() * CYCLE });
+  if (!above.turn) roughen(random, floor.parts, above, index);
+  return floor;
 }
 
-function follow(random: Rng, above: Floor): Plan {
-  const gapAt = around(above.gapAt + above.shift);
-  const left = above.left - 1;
-  const chained = !left && above.chain < CHAINS && random() < 0.25;
-  const rest = left ? 0 : chained ? 1 : 4 + random.int(3);
-  const chain = left ? above.chain : chained ? above.chain + 1 : 0;
-  return { gapAt, easyAt: null, left, shift: above.shift, rest, chain, lane: gapAt, inRun: true };
+const playedBefore = (above: Floor): number =>
+  Object.values(above.seen).reduce<number>((sum, times) => sum + (times ?? 0), 0);
+
+function choose(random: Rng, above: Floor): Pattern {
+  const scripted = OPENING_ACT[playedBefore(above)];
+  if (scripted) return scripted;
+  const lastRan = PATTERNS.find((p) => p.name === above.last)?.run ?? false;
+  const open = PATTERNS.filter((p) => p.name !== above.last && (lastRan || p.run));
+  let ticket = random() * open.reduce((sum, p) => sum + p.weight, 0);
+  return open.find((p) => (ticket -= p.weight) < 0) ?? staircase;
 }
 
-function breaker(random: Rng, above: Floor): Plan {
-  const gapAt = around(above.gapAt + either(random) * (6 + random.int(3)));
-  const { chain, lane } = above;
-  return { gapAt, easyAt: null, left: 0, shift: 0, rest: above.rest - 1, chain, lane, inRun: false };
+interface Course {
+  readonly floor: Blueprint;
+  readonly pattern: string;
+  readonly tint: number;
+  readonly queue: readonly Blueprint[];
+  readonly breath: number;
+  readonly seen: Floor['seen'];
+  readonly last: string;
 }
 
-function entrance(random: Rng, above: Floor, index: number): Plan {
-  const first = index === FIRST_RUN_AT;
-  const side = either(random);
-  const chained = above.chain > 0;
-  const gapAt = chained
-    ? around(above.lane + random.int(5) - 2)
-    : around(above.gapAt + side * (first ? 4 : 5 + random.int(2)));
-  const easyAt = chained || first ? null : around(above.gapAt - side * 4);
-  const left = (first ? FIRST_RUN_LONG : runLength(random)) - 1;
-  const shift = first ? 0 : shiftOf(random);
-  return { gapAt, easyAt, left, shift, rest: 0, chain: above.chain, lane: gapAt, inRun: true };
+function begin(random: Rng, above: Floor): Course {
+  const pattern = choose(random, above);
+  const times = above.seen[pattern.name] ?? 0;
+  const way = either(random);
+  const start = middleOf(above);
+  const [floor = shape(start, 3), ...queue] = pattern
+    .build(random, Math.min(HARDEST, times))
+    .map((f) => oriented(f, start, way));
+  return {
+    floor,
+    pattern: pattern.name,
+    tint: 1 + (playedBefore(above) % TINTS),
+    queue,
+    breath: 0,
+    seen: { ...above.seen, [pattern.name]: times + 1 },
+    last: pattern.name,
+  };
 }
 
-function planOf(random: Rng, above: Floor, index: number): Plan {
-  if (above.left > 0) return follow(random, above);
-  return above.rest > 0 ? breaker(random, above) : entrance(random, above, index);
+function next(random: Rng, above: Floor, index: number): Course {
+  const { seen, last, tint } = above;
+  const [floor, ...queue] = above.queue;
+  if (floor) return { floor, pattern: above.pattern, tint, queue, breath: 0, seen, last };
+  const resting = above.pattern !== CALM;
+  if (!resting && !above.breath) return begin(random, above);
+  const breath = resting ? (index > 20 && random() < 0.3 ? 1 : 0) : above.breath - 1;
+  return { floor: breather(random, above, index), pattern: CALM, tint: 0, queue: [], breath, seen, last };
 }
 
-function turnOf(random: Rng, above: Floor, index: number): number {
-  if (index < TURNS_FROM || (above.turned && random() >= 0.3)) return 0;
-  return either(random) * (0.5 + random() * 0.45);
+function clearWay(parts: number[], above: Floor, turns: boolean): void {
+  for (let at = 0; at < PARTS; at++)
+    if (harmful(parts[at]) && (turns || underOpening(above.parts, at))) parts[at] = SOLID;
 }
 
-function boostOf(random: Rng, above: Floor, index: number): boolean {
-  if (index === BOOST_FROM) return true;
-  return index > BOOST_FROM && index - above.boostAt >= BOOST_APART && random() < 0.5;
+function multiplier(random: Rng, parts: number[], above: Floor, index: number): boolean {
+  const due = index - above.boostAt >= BOOST_APART && random() < 0.5;
+  if (index !== BOOST_FROM && !(index > BOOST_FROM && due)) return false;
+  const near: Allowed = (at) => Math.abs(around(at - middleOf(above) + PARTS / 2) - PARTS / 2) <= BOOST_REACH;
+  lay(random, parts, BOOST, 3, near);
+  return true;
 }
 
 export function firstFloor(): Floor {
-  const parts = Array.from({ length: PARTS }, () => SOLID);
-  cut(parts, 3, 4);
-  const plan = { gapAt: 3, left: 0, shift: 0, rest: FIRST_RUN_AT - 1, chain: 0, lane: 3 };
-  return { index: 0, parts, turn: 0, phase: 0, turned: false, boostAt: 0, angle: 0, ...plan };
+  const start = shape(3, 4);
+  return { ...start, index: 0, pattern: CALM, tint: 0, queue: [], breath: 0, seen: {}, last: '', boostAt: 0, angle: 0 };
 }
 
 export function deal(random: Rng, above: Floor): Floor {
   const index = above.index + 1;
-  const parts = Array.from({ length: PARTS }, () => SOLID);
-  const { easyAt, inRun, ...plan } = planOf(random, above, index);
-  cut(parts, plan.gapAt, inRun && index >= 3 ? RUN_WIDE : gapWidth(random, index));
-  if (easyAt !== null) cut(parts, easyAt, gapWidth(random, index));
-  const turn = inRun ? 0 : turnOf(random, above, index);
-  if (!turn && !above.turn) {
-    if (easyAt !== null) guard(random, parts, above, plan.gapAt, index);
-    harm(random, parts, above, index);
-  }
-  const fragile = index === FRAGILE_FROM || (index > FRAGILE_FROM && random() < 0.45);
-  if (fragile) lay(random, parts, FRAGILE, 3, () => true);
-  const boost = boostOf(random, above, index);
-  if (boost)
-    lay(random, parts, BOOST, 3, (at) => Math.abs(around(at - above.gapAt + PARTS / 2) - PARTS / 2) <= BOOST_REACH);
-  return {
-    ...plan,
-    index,
-    parts,
-    turn,
-    phase: random() * CYCLE,
-    turned: above.turned || turn !== 0,
-    boostAt: boost ? index : above.boostAt,
-    angle: 0,
-  };
+  const { floor, ...course } = next(random, above, index);
+  const parts = [...floor.parts];
+  clearWay(parts, above, Boolean(floor.turn || above.turn));
+  const boost = parts.includes(BOOST) || multiplier(random, parts, above, index);
+  return { ...floor, ...course, parts, index, boostAt: boost ? index : above.boostAt, angle: 0 };
 }

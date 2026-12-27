@@ -10,11 +10,16 @@ import {
   SpriteMaterial,
 } from 'three';
 import { AMBER, RED, VIOLET, ball, flat } from '../../components/label.ts';
-import { PART_ANGLE } from './deal.ts';
+import { PART_ANGLE } from './floor.ts';
 
 export const HUES = {
-  safe: '#b35a8c',
-  safeOdd: '#a44f80',
+  calm: ['#8b5478', '#7e4a6c'],
+  tints: [
+    ['#b35a8c', '#a44f80'],
+    ['#7d5bd0', '#704fc0'],
+    ['#4577cc', '#3b69b8'],
+    ['#5f9b4c', '#538a41'],
+  ],
   turning: '#24b39c',
   turningOdd: '#1c9c88',
   danger: '#c4213f',
