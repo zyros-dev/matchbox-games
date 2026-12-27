@@ -4,6 +4,9 @@ export const noise = {
   leap: () => {
     tone({ from: 320, to: 760, length: 0.22, loud: 0.09 });
   },
+  land: () => {
+    tone({ from: 210, to: 85, length: 0.1, loud: 0.16 });
+  },
   near: (streak: number) => {
     rush(0.14, 1800, 3200, 0.1);
     sound.note(streak + 2);

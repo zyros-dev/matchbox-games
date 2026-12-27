@@ -18,7 +18,7 @@ const STRIKE = 0.28;
 const GRAIN = 3;
 const INSIDE = 3.5;
 const ARROW_AT = 1.8;
-const SEEN = 150;
+const SEEN = 175;
 const PASSED = 9;
 const MATCHES = [
   [-0.55, -1.6],

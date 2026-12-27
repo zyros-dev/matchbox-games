@@ -23,7 +23,7 @@ const BELOW_BALL = { tall: 0.755, wide: 0.9 } as const;
 function ballRun(run: () => Run): RunGame {
   const world = new World();
   const bot = new Bot();
-  const heard = { nears: 0, boosts: 0, bonuses: 0, air: false, dead: false };
+  const heard = { lands: 0, nears: 0, boosts: 0, bonuses: 0, air: false, dead: false };
   const told = new Map<Group, number>();
   let view: View | null = null;
   let shown = 0;
@@ -56,6 +56,11 @@ function ballRun(run: () => Run): RunGame {
 
   const hear = (): void => {
     if (world.air && !heard.air) noise.leap();
+    if (world.lands > heard.lands) {
+      noise.land();
+      buzz(12);
+    }
+    heard.lands = world.lands;
     if (world.nears > heard.nears) {
       noise.near(world.streak);
       screen().near(world);
@@ -100,7 +105,7 @@ function ballRun(run: () => Run): RunGame {
     begin: (random) => {
       world.begin(random);
       bot.reset(world);
-      heard.nears = heard.boosts = heard.bonuses = shown = 0;
+      heard.lands = heard.nears = heard.boosts = heard.bonuses = shown = 0;
       heard.air = heard.dead = false;
       told.clear();
       said = '';

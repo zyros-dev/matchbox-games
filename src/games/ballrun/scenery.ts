@@ -12,13 +12,13 @@ import type { Scene } from 'three';
 import { paint, towerTexture } from './art.ts';
 import { Batch } from './batch.ts';
 
-const PER_SIDE = 12;
+const PER_SIDE = 20;
 const APART = 8;
 const LONG = PER_SIDE * APART;
 const TALLEST = 19;
 const LOW = -13;
 const STARS = 140;
-const STREAKS = 40;
+const STREAKS = 70;
 const STREAK_RUN = 60;
 
 interface Box {

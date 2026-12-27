@@ -4,6 +4,7 @@ import {
   BufferAttribute,
   BufferGeometry,
   Color,
+  Group,
   Mesh,
   MeshBasicMaterial,
   PlaneGeometry,
@@ -17,6 +18,7 @@ import {
 } from 'three';
 import { calmMotion } from '../../lib/util.ts';
 import { fadeTexture, paint } from './art.ts';
+import type { Bounce } from './bounce.ts';
 import { BALL } from './lane.ts';
 import { onSlab, slabUnder, surfaceAt, type Platform } from './platform.ts';
 import type { World } from './rules.ts';
@@ -30,6 +32,7 @@ const GONE = -200;
 export class Ember {
   readonly calls = 8;
   private readonly ball = new Mesh(emberShape(BALL), new MeshBasicMaterial({ vertexColors: true }));
+  private readonly shell = new Group();
   private readonly glow: Sprite;
   private readonly shine: Sprite;
   private readonly rim = new Mesh(
@@ -48,6 +51,7 @@ export class Ember {
   private fallen = 0;
   private tipped = 0;
   private burst = false;
+  private heat = 0;
 
   constructor(scene: Scene) {
     const fade = fadeTexture([
@@ -87,7 +91,8 @@ export class Ember {
       new PointsMaterial({ ...skin, blending: AdditiveBlending, depthWrite: false, transparent: true }),
     );
     this.sparks.frustumCulled = false;
-    scene.add(this.ring, this.shade, this.flame, this.ball, this.rim, this.glow, this.shine, this.sparks);
+    this.shell.add(this.ball);
+    scene.add(this.ring, this.shade, this.flame, this.shell, this.rim, this.glow, this.shine, this.sparks);
   }
 
   reset(): void {
@@ -97,20 +102,24 @@ export class Ember {
     this.burst = false;
   }
 
-  draw(world: World, base: number, fast: number, dt: number): void {
+  draw(world: World, base: number, fast: number, dt: number, bounce: Bounce): void {
     const x = world.x + this.tipped;
     this.die(world, x, world.y - base, dt);
-    const y = world.y - base + BALL - this.fallen;
+    this.heat = fast;
+    const flat = 1 - bounce.squash;
+    const y = world.y - base + BALL * flat + bounce.height - this.fallen;
     const z = world.dead === 'hole' ? -Math.min(0.5, this.fallen * 0.2) : 0;
     this.ball.visible = world.dead !== 'block';
     this.glow.visible = this.rim.visible = this.shine.visible = this.ball.visible;
-    this.ball.position.set(x, y, z);
+    this.shell.position.set(x, y, z);
     this.ball.rotation.set((-world.distance / BALL) * ROLL, 0, -x / BALL);
-    this.rim.position.copy(this.ball.position);
-    this.shine.position.copy(this.ball.position).add(LIGHT);
-    this.glow.position.copy(this.ball.position);
+    this.rim.position.copy(this.shell.position);
+    this.rim.scale.set(1 + bounce.squash * 0.6, flat, 1 + bounce.squash * 0.6);
+    this.shell.scale.copy(this.rim.scale);
+    this.shine.position.copy(this.shell.position).add(LIGHT);
+    this.glow.position.copy(this.shell.position);
     const flicker = Math.sin(world.distance * 3) * 0.06;
-    this.glow.scale.setScalar(2 + fast * 1.3 + (world.flash > 0 ? 0.6 : 0) + flicker);
+    this.glow.scale.setScalar(2 + flicker);
     this.shine.scale.setScalar(BALL * (0.7 + fast * 0.8));
     this.flame.visible = this.ball.visible && fast > 0.05;
     this.flame.position.set(x, y - BALL * 0.3, z + BALL + fast);
@@ -147,7 +156,8 @@ export class Ember {
     this.shade.rotation.z = this.ring.rotation.z = roll;
     this.shade.scale.setScalar(world.air ? 0.9 : 1.15);
     this.ring.position.set(x, y + 0.05, z);
-    this.ring.scale.set(world.air ? 2 : 1.5, 1, world.air ? 2 : 2.1);
+    const wide = 1 + this.heat * 0.7;
+    this.ring.scale.set((world.air ? 2 : 1.5) * wide, 1, (world.air ? 2 : 2.1) * wide);
   }
 
   private over(under: Platform, x: number): boolean {

@@ -15,7 +15,7 @@ const BLOCK_DEEP = 1.05;
 const TILE = 3;
 const RAIL = 0.18;
 const POST = 1.7;
-const SEEN = 150;
+const SEEN = 175;
 const PASSED = 9;
 
 export class Road {

@@ -18,6 +18,7 @@ import {
 } from './platform.ts';
 
 const HOLE_EDGE = 0.2;
+const SURGE = 2.6;
 const KEY_SPEED = 5.5;
 const NEAR = 0.24;
 const EDGE_NEAR = 0.25;
@@ -88,7 +89,7 @@ export class World {
   }
 
   private roll(dt: number): void {
-    this.speed += (speedOfLevel(this.boosts) - this.speed) * Math.min(1, dt * 8);
+    this.speed += (speedOfLevel(this.boosts) - this.speed) * Math.min(1, dt * SURGE);
     this.distance += this.speed * dt;
     this.flash = Math.max(0, this.flash - dt);
   }

@@ -1,9 +1,9 @@
 import type { Span, Thing } from './lane.ts';
 
 export const UNIT = 3;
-export const SPEEDS = [18, 20.5, 23.2, 26.2, 29.5, 31.6, 33.6, 35.5, 37.2, 38.7, 40] as const;
+export const SPEEDS = [22, 25.5, 29.5, 34, 39, 42, 45, 47.5, 50, 52, 54] as const;
 export const START_SPEED = SPEEDS[0];
-export const TOP_SPEED = 40;
+export const TOP_SPEED = 54;
 export const FLASH_TIME = 0.6;
 export const HIT_LONG = 0.85;
 export const HOLE_HALF = 1;
