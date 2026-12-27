@@ -79,6 +79,7 @@ All eleven are live since 27 December 2026.
 - A feeling of speed needs three things: a surge of about a second that can be felt, a burst of the field of view, and a view that settles wider than before. A burst that returns to the old view reads as speed lost. A change without a burst reads as nothing.
 - Landings need weight: `bounce.ts` hops and squashes the ball and dips the camera. It is drawing only, the rules do not know it.
 - Nobody should hold a mouse button to steer. Games with `steers` lock the mouse on one click and follow it until the run ends or Esc pauses. Games that aim use `hover` and drop on a click. Both live in `pad.ts`.
+- Ember hop: the score is height only. Multipliers inflate a score and mean nothing if everybody must hit them. No platform lasts forever, power-ups bring the variety, and the bounce has to show in every part. A first power-up far from the path kills beginners.
 
 ## Open questions
 

@@ -8,7 +8,7 @@ export interface Frame {
   readonly field: number;
   readonly scale: number;
   readonly floor: number;
-  readonly zone: number;
+  readonly level: number;
   readonly time: number;
 }
 
@@ -23,8 +23,11 @@ function each(at: Frame, gap: number, depth: number, draw: (n: number, y: number
 }
 
 function paper(pen: Pen, at: Frame): void {
-  const tint = TINTS[at.zone % TINTS.length] ?? TINTS[0];
-  pill(pen, at.left, -30, at.field, at.height + 60, 0, `rgb(${tint} / 0.34)`);
+  const step = Math.floor(at.level);
+  const blend = Math.max(0, at.level - step - 0.8) * 5;
+  const tint = (n: number): string => TINTS[n % TINTS.length] ?? '';
+  pill(pen, at.left, -30, at.field, at.height + 60, 0, `rgb(${tint(step)} / ${0.34 * (1 - blend)})`);
+  pill(pen, at.left, -30, at.field, at.height + 60, 0, `rgb(${tint(step + 1)} / ${0.34 * blend})`);
   const stripe = at.field / 8;
   for (let i = 0; i < 8; i += 2)
     pill(pen, at.left + stripe * i + stripe / 2, -30, stripe, at.height + 60, 0, shadow(0.1));

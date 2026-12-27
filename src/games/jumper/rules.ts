@@ -1,23 +1,50 @@
 import type { Rng } from '../../lib/rng.ts';
-import { holds, placeOf, type Box } from './box.ts';
+import { holds, placeOf, type Box, type Item, type Power } from './box.ts';
 import { Course } from './course.ts';
-import { BLAST, DROP_RADIUS, GRAVITY, HOP, RADIUS, WIDE, offset, paceOf, wrap } from './physics.ts';
+import {
+  BLAST,
+  DROP_HIT,
+  GRAVITY,
+  HOP,
+  ITEM_HIT,
+  RADIUS,
+  SPRING_HOP,
+  UNIT,
+  WIDE,
+  offset,
+  paceOf,
+  wrap,
+} from './physics.ts';
 
 export const BELOW = 92;
 export const KEY_SPEED = 430;
+export const ROCKET_TIME = 2;
+export const MOTH_TIME = 5;
+export const SPRINGS = 5;
+const ROCKET_SPEED = 820;
+const ROCKET_END = 420;
+const TOSS = 1150;
+const PULL = 120;
 const LEAD = 270;
 const AHEAD = 1600;
 const FOLLOW = 9;
-const UNIT = 10;
-const MOTE = 30;
 const FIRST_HOP = 30;
+const SAFE_WIDTH = 124;
+const SWEPT = 190;
 
 export type Happening =
-  | { readonly kind: 'land'; readonly box: Box; readonly streak: number }
-  | { readonly kind: 'flare'; readonly box: Box; readonly zone: number }
-  | { readonly kind: 'mote'; readonly box: Box; readonly points: number }
+  | { readonly kind: 'land'; readonly box: Box; readonly streak: number; readonly impact: number }
+  | { readonly kind: 'pad'; readonly box: Box }
+  | { readonly kind: 'take'; readonly item: Item }
+  | { readonly kind: 'shatter' }
+  | { readonly kind: 'ended'; readonly power: Power }
   | { readonly kind: 'splash' }
   | { readonly kind: 'fell' };
+
+export interface Gear {
+  readonly kind: Power;
+  left: number;
+}
 
 export class World {
   x = WIDE / 2;
@@ -25,18 +52,18 @@ export class World {
   speed = 0;
   floor = -BELOW;
   clock = 0;
-  zone = 0;
   streak = 0;
   score = 0;
   glide = 0;
   blasting = false;
+  soft = false;
+  gear: Gear | null = null;
   dead: 'splash' | 'fell' | null = null;
   stood: Box;
   lands = 0;
   readonly happenings: Happening[] = [];
   readonly course: Course;
   private highest = 0;
-  private height = 0;
 
   constructor(random: Rng) {
     this.course = new Course(random);
@@ -46,8 +73,16 @@ export class World {
     this.stood = first;
   }
 
-  get multiplier(): number {
-    return this.zone + 1;
+  get pace(): number {
+    return paceOf(this.stood.y);
+  }
+
+  get rocketing(): boolean {
+    return this.gear?.kind === 'rocket';
+  }
+
+  get safe(): boolean {
+    return this.soft || this.rocketing || this.gear?.kind === 'spring';
   }
 
   drag(dx: number): void {
@@ -56,65 +91,147 @@ export class World {
 
   step(dt: number): void {
     if (this.dead) return;
-    const slow = dt * paceOf(this.zone);
+    const slow = dt * this.pace;
     this.clock += slow;
     this.drag(this.glide * KEY_SPEED * dt);
+    if (this.rocketing) this.y += ROCKET_SPEED * dt;
+    else this.fall(slow);
+    this.wear(dt);
+    this.climb();
+    this.scroll(dt);
+    this.pick();
+    this.splash();
+    if (this.y + RADIUS < this.floor) this.drowned();
+    for (const box of this.course.boxes) if (box.gone > 0) box.gone += dt;
+  }
+
+  xOf(box: Box): number {
+    return placeOf(box, this.clock);
+  }
+
+  private fall(slow: number): void {
     const was = this.y;
     this.y += this.speed * slow - (GRAVITY * slow * slow) / 2;
     this.speed -= GRAVITY * slow;
-    if (this.speed <= 0) {
-      this.blasting = false;
-      this.land(was - RADIUS, this.y - RADIUS);
-    }
-    this.climb();
-    this.scroll(dt);
-    this.splash();
-    if (this.y + RADIUS < this.floor) this.die('fell');
-    for (const box of this.course.boxes) if (box.burnt > 0) box.burnt += dt;
+    if (this.speed > 0) return;
+    this.blasting = false;
+    this.land(was - RADIUS, this.y - RADIUS);
   }
 
   private land(was: number, now: number): void {
-    for (const box of this.course.boxes) {
-      if (box.y > was || box.y < now || !holds(box, this.x, this.clock)) continue;
+    for (let i = this.course.boxes.length - 1; i >= 0; i--) {
+      const box = this.course.boxes[i];
+      if (!box || box.y > was || box.y < now || !holds(box, this.x, this.clock)) continue;
       this.bounce(box);
       return;
     }
   }
 
   private bounce(box: Box): void {
+    const impact = -this.speed;
     this.y = box.y + RADIUS;
     this.speed = HOP;
+    this.soft = false;
     this.lands++;
     this.streak = box.layer > this.highest ? this.streak + 1 : 0;
     this.highest = Math.max(this.highest, box.layer);
     this.stood = box;
-    box.landed = this.lands;
     box.lives--;
-    if (box.lives <= 0) box.burnt = 0.001;
-    this.happenings.push({ kind: 'land', box, streak: this.streak });
-    if (box.mote) this.take(box);
-    if (box.kind === 'flare') this.blast(box);
+    if (box.lives <= 0) box.gone = 0.001;
+    this.renew(box.y);
+    this.happenings.push({ kind: 'land', box, streak: this.streak, impact });
+    if (this.gear?.kind === 'spring') this.sprung(this.gear);
+    if (box.kind === 'pad') this.blast(box);
   }
 
-  private take(box: Box): void {
-    box.mote = false;
-    const points = MOTE * this.multiplier;
-    this.score += points;
-    this.happenings.push({ kind: 'mote', box, points });
+  private renew(under: number): void {
+    for (const box of this.course.boxes) {
+      if (box.kind !== 'burn' || box.lives > 0 || box.y <= under) continue;
+      box.lives = box.strength;
+      box.gone = 0;
+    }
+  }
+
+  private sprung(gear: Gear): void {
+    this.speed = SPRING_HOP;
+    this.soft = true;
+    gear.left--;
+    if (gear.left <= 0) this.drop(gear);
   }
 
   private blast(box: Box): void {
-    this.zone++;
     this.speed = BLAST;
-    this.blasting = true;
-    this.happenings.push({ kind: 'flare', box, zone: this.zone });
+    this.blasting = this.soft = true;
+    this.happenings.push({ kind: 'pad', box });
+  }
+
+  private wear(dt: number): void {
+    const { gear } = this;
+    if (!gear || gear.kind === 'spring' || gear.kind === 'lantern') return;
+    if (gear.kind === 'moth') this.lure(dt);
+    gear.left -= dt;
+    if (gear.left > 0) return;
+    if (gear.kind === 'rocket') this.landSoftly();
+    this.drop(gear);
+  }
+
+  private drop(gear: Gear): void {
+    this.gear = null;
+    this.happenings.push({ kind: 'ended', power: gear.kind });
+  }
+
+  lured(): Box | null {
+    const rising = this.speed > 0;
+    const low = rising ? this.stood.y + 1 : -Infinity;
+    const high = rising ? Infinity : this.y - RADIUS;
+    const live = this.course.boxes.filter((b) => b.lives > 0 && b.kind !== 'pad' && b.y > low && b.y <= high);
+    return (rising ? live[0] : live.at(-1)) ?? null;
+  }
+
+  private lure(dt: number): void {
+    const box = this.lured();
+    if (!box) return;
+    const left = offset(this.x, this.xOf(box));
+    this.drag(Math.sign(left) * Math.min(Math.abs(left), PULL * dt));
+  }
+
+  private landSoftly(): void {
+    const feet = this.y - RADIUS;
+    const below = this.course.boxes.filter((b) => b.y < feet - 20);
+    const top = below.at(-1)?.y ?? feet - 50;
+    const under = below.findLast((b) => b.y < top - 20)?.y ?? top - 100;
+    const at = (top + under) / 2;
+    this.course.put(this.x, at, SAFE_WIDTH);
+    const { drops } = this.course;
+    for (let i = drops.length - 1; i >= 0; i--) if (Math.abs((drops[i]?.y ?? 0) - at) < SWEPT) drops.splice(i, 1);
+    this.speed = ROCKET_END;
+    this.soft = true;
+  }
+
+  private pick(): void {
+    if (this.rocketing) return;
+    const { items } = this.course;
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+      if (!item || Math.hypot(offset(this.x, item.x), this.y - item.y) >= ITEM_HIT) continue;
+      items.splice(i, 1);
+      this.wield(item.kind);
+      this.happenings.push({ kind: 'take', item });
+      return;
+    }
+  }
+
+  private wield(kind: Power): void {
+    const left = { rocket: ROCKET_TIME, spring: SPRINGS, lantern: 1, moth: MOTH_TIME }[kind];
+    this.gear = { kind, left };
+    if (kind !== 'rocket') return;
+    this.speed = 0;
+    this.blasting = false;
   }
 
   private climb(): void {
-    const height = Math.floor(this.y / UNIT);
-    if (height <= this.height) return;
-    this.score += (height - this.height) * this.multiplier;
-    this.height = height;
+    const height = Math.floor((this.y - RADIUS - FIRST_HOP) / UNIT);
+    this.score = Math.max(this.score, height);
   }
 
   private scroll(dt: number): void {
@@ -125,17 +242,38 @@ export class World {
   }
 
   private splash(): void {
-    for (const drop of this.course.drops)
-      if (Math.hypot(offset(this.x, drop.x), this.y - drop.y) < RADIUS + DROP_RADIUS - 3) this.die('splash');
+    if (this.safe) return;
+    const { drops } = this.course;
+    const hit = drops.findIndex((d) => Math.hypot(offset(this.x, d.x), this.y - d.y) < DROP_HIT);
+    if (hit < 0) return;
+    if (this.gear?.kind !== 'lantern') {
+      this.die('splash');
+      return;
+    }
+    drops.splice(hit, 1);
+    this.shatter();
+  }
+
+  private drowned(): void {
+    if (this.gear?.kind !== 'lantern') {
+      this.die('fell');
+      return;
+    }
+    this.y = this.floor + RADIUS;
+    this.speed = TOSS;
+    this.blasting = true;
+    this.shatter();
+  }
+
+  private shatter(): void {
+    this.gear = null;
+    this.soft = true;
+    this.happenings.push({ kind: 'shatter' });
   }
 
   private die(how: 'splash' | 'fell'): void {
     if (this.dead) return;
     this.dead = how;
     this.happenings.push({ kind: how });
-  }
-
-  xOf(box: Box): number {
-    return placeOf(box, this.clock);
   }
 }

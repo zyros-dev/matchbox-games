@@ -116,6 +116,10 @@ export class Run {
     return this.points;
   }
 
+  get best(): number {
+    return this.before;
+  }
+
   get over(): boolean {
     return this.phase === 'over';
   }
