@@ -17,11 +17,21 @@ export class Batch {
     this.used = 0;
   }
 
-  put(x: number, y: number, z: number, wide: number, high: number, deep: number, hue?: Color, turn = 0): void {
+  put(
+    x: number,
+    y: number,
+    z: number,
+    wide: number,
+    high: number,
+    deep: number,
+    hue?: Color,
+    turn = 0,
+    roll = 0,
+  ): void {
     if (this.used >= this.mesh.instanceMatrix.count) return;
     dummy.position.set(x, y, z);
     dummy.scale.set(wide, high, deep);
-    dummy.rotation.set(0, turn, 0);
+    dummy.rotation.set(0, turn, roll);
     dummy.updateMatrix();
     this.mesh.setMatrixAt(this.used, dummy.matrix);
     if (hue) this.mesh.setColorAt(this.used, hue);

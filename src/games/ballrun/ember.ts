@@ -18,10 +18,10 @@ import {
 import { calmMotion } from '../../lib/util.ts';
 import { fadeTexture, paint } from './art.ts';
 import { BALL } from './lane.ts';
+import { onSlab, slabUnder, surfaceAt, type Platform } from './platform.ts';
 import type { World } from './rules.ts';
 import { emberShape } from './shapes.ts';
 
-const JUMP_HIGH = 1.3;
 const ROLL = 0.4;
 const LIGHT = new Vector3(3, 10, 6).normalize().multiplyScalar(BALL);
 const BITS = 90;
@@ -45,6 +45,7 @@ export class Ember {
   private next = 0;
   private trail = 0;
   private fallen = 0;
+  private tipped = 0;
   private burst = false;
 
   constructor(scene: Scene) {
@@ -91,15 +92,14 @@ export class Ember {
   reset(): void {
     this.at.fill(GONE);
     this.life.fill(0);
-    this.fallen = 0;
+    this.fallen = this.tipped = 0;
     this.burst = false;
   }
 
-  draw(world: World, dt: number): void {
-    const { x } = world;
-    const up = world.air > 0 ? Math.sin(Math.PI * (1 - world.air / world.flight)) * JUMP_HIGH : 0;
-    this.die(world, x, dt);
-    const y = BALL + up - this.fallen;
+  draw(world: World, base: number, dt: number): void {
+    const x = world.x + this.tipped;
+    this.die(world, x, world.y - base, dt);
+    const y = world.y - base + BALL - this.fallen;
     const z = world.dead === 'hole' ? -Math.min(0.5, this.fallen * 0.2) : 0;
     this.ball.visible = world.dead !== 'block';
     this.glow.visible = this.rim.visible = this.shine.visible = this.ball.visible;
@@ -109,7 +109,7 @@ export class Ember {
     this.shine.position.copy(this.ball.position).add(LIGHT);
     this.glow.position.copy(this.ball.position);
     this.glow.scale.setScalar(world.kick > 0 ? 2.8 : 2 + Math.sin(world.distance * 3) * 0.06);
-    this.ground(world, x, up);
+    this.ground(world, x, base);
     this.fly(world, x, y, dt);
   }
 
@@ -119,20 +119,32 @@ export class Ember {
       this.spawn(x, y, 0, (Math.random() - 0.5) * push, Math.random() * push * 0.8, (Math.random() - 0.3) * push, 0.7);
   }
 
-  private die(world: World, x: number, dt: number): void {
-    if (world.dead === 'hole') this.fallen += dt * (4 + this.fallen * 8);
+  private die(world: World, x: number, y: number, dt: number): void {
+    const dropping = world.dead === 'hole' || world.dead === 'fall';
+    if (dropping) this.fallen += dt * (2 + this.fallen * 4);
+    if (world.dead === 'fall') this.tipped += dt * world.fallSide * 2.5;
     if (world.dead !== 'block' || this.burst) return;
     this.burst = true;
-    this.splash(x, BALL, 60, 7);
+    this.splash(x, y + BALL, 60, 7);
   }
 
-  private ground(world: World, x: number, up: number): void {
-    const shown = world.dead === null;
+  private ground(world: World, x: number, base: number): void {
+    const under = world.course.platform(world.air ? world.at + 1 : world.at);
+    const shown = world.dead === null && under !== null && (!world.air || this.over(under, x));
     this.shade.visible = this.ring.visible = shown;
-    this.shade.position.set(x, 0.01, 0);
-    this.shade.scale.setScalar(1.15 - up * 0.3);
-    this.ring.position.set(x, 0, 0);
-    this.ring.scale.set(1.5, 1, 2.1);
+    if (!under || !shown) return;
+    const roll = Math.atan(under.slope);
+    const y = surfaceAt(under, x) - base;
+    const z = Math.min(0, world.distance - under.start - 1);
+    this.shade.position.set(x, y + 0.06, z);
+    this.shade.rotation.z = this.ring.rotation.z = roll;
+    this.shade.scale.setScalar(world.air ? 0.9 : 1.15);
+    this.ring.position.set(x, y + 0.05, z);
+    this.ring.scale.set(world.air ? 2 : 1.5, 1, world.air ? 2 : 2.1);
+  }
+
+  private over(under: Platform, x: number): boolean {
+    return onSlab(slabUnder(under, x), under.slope, x, 0);
   }
 
   private spawn(x: number, y: number, z: number, vx: number, vy: number, vz: number, life: number): void {

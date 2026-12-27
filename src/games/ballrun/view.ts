@@ -7,12 +7,14 @@ import { BALL } from './lane.ts';
 import { Road } from './road.ts';
 import type { World } from './rules.ts';
 import { Scenery } from './scenery.ts';
-import { KICK_TIME, START_SPEED } from './track.ts';
+import { KICK_TIME, START_SPEED } from './platform.ts';
 
-const CAMERA = { y: 4.6, z: 5.4, tall: -5.5, wide: -3.8 } as const;
+const CAMERA = { y: 5.3, z: 5.8, tall: -6, wide: -4.2 } as const;
 const REACH = Math.hypot(CAMERA.y, CAMERA.z);
-const HALF_ROAD = 2.75;
-const FOLLOW = 0.2;
+const HALF_ROAD = 3;
+const FOLLOW = 0.75;
+const LEAN = 0.12;
+const FAR_BEHIND = 3;
 const FOG = { near: 18, far: 76 } as const;
 
 const unitsPerPixel = (room: Room, angle: number, ahead: number): number => {
@@ -35,6 +37,8 @@ export class View {
   private shake = 0;
   private wide = 60;
   private kick = 0;
+  private base = 0;
+  private lean = 0;
   private ahead: number = CAMERA.tall;
 
   constructor(element: HTMLElement) {
@@ -54,16 +58,16 @@ export class View {
   }
 
   reset(): void {
-    this.shake = this.kick = 0;
+    this.shake = this.kick = this.base = this.lean = 0;
     this.ember.reset();
   }
 
   near(world: World): void {
-    this.ember.splash(world.x + world.nearSide * 0.6, 0.5, 14, 4);
+    this.ember.splash(world.x + world.nearSide * 0.6, world.y - this.base + 0.5, 14, 4);
   }
 
   boost(world: World): void {
-    this.ember.splash(world.x, 0.2, 24, 5);
+    this.ember.splash(world.x, world.y - this.base + 0.2, 24, 5);
   }
 
   crash(): void {
@@ -72,8 +76,10 @@ export class View {
 
   draw(world: World, dt: number): void {
     this.scenery.draw(world.distance);
-    this.road.draw(world);
-    this.ember.draw(world, dt);
+    const drop = world.ground - this.base;
+    this.base += Math.abs(drop) > FAR_BEHIND ? drop : drop * Math.min(1, dt * 7);
+    this.road.draw(world, this.base);
+    this.ember.draw(world, this.base, dt);
     this.aim(world, dt);
     this.stage.draw();
   }
@@ -93,5 +99,8 @@ export class View {
     camera.updateProjectionMatrix();
     camera.position.set(side + rattle, CAMERA.y + rattle, CAMERA.z);
     camera.lookAt(side + rattle, 0, this.ahead);
+    const slope = world.air ? 0 : (world.course.platform(world.at)?.slope ?? 0);
+    this.lean += ((calm ? 0 : Math.atan(slope) * LEAN) - this.lean) * Math.min(1, dt * 4);
+    camera.rotateZ(this.lean);
   }
 }

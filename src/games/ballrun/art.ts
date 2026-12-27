@@ -4,12 +4,11 @@ import { color } from '../../theme.ts';
 
 export const paint = {
   floor: '#7f3a48',
-  floorOdd: '#773644',
-  wall: color.plumEdge,
-  ramp: color.cream,
-  rampStripe: '#3a1236',
+  floorOdd: '#6a2d3e',
+  under: '#8a3f22',
+  downhill: '#d9774a',
+  pit: '#0d0410',
   rail: color.stick,
-  head: '#f0453f',
   lip: color.glowTop,
   stillBox: '#d8364c',
   stillEdge: '#f0798a',
@@ -131,16 +130,6 @@ export const fadeTexture = (stops: readonly (readonly [number, string])[]): Canv
     for (const [at, hue] of stops) fade.addColorStop(at, hue);
     pen.fillStyle = fade;
     pen.fillRect(0, 0, size, size);
-  });
-
-export const rampTexture = (): CanvasTexture =>
-  texture(256, (pen, size) => {
-    pen.fillStyle = paint.ramp;
-    pen.fillRect(0, 0, size, size);
-    pen.fillStyle = paint.rampStripe;
-    for (const y of [48, 120, 192]) pen.fillRect(0, y, size, 26);
-    pen.fillRect(0, 0, 18, size);
-    pen.fillRect(size - 18, 0, 18, size);
   });
 
 export const gateTexture = (): CanvasTexture =>

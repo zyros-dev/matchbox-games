@@ -1,126 +1,183 @@
 import type { Rng } from '../../lib/rng.ts';
-import { EDGE_X, reachOf } from './lane.ts';
+import { Course } from './course.ts';
+import { BALL, reachOf } from './lane.ts';
 import {
   HIT_LONG,
+  HOLE_HALF,
   KICK,
   KICK_TIME,
-  LIP_AT,
-  RAMP_HALF,
-  ROW,
+  PULL,
   START_SPEED,
-  Track,
-  centreOf,
-  gateRow,
+  UNIT,
+  onSlab,
+  reachAcross,
+  slabUnder,
   speedOfLevel,
+  surfaceAt,
   thingAt,
-  type Row,
-} from './track.ts';
-
-export const HOLE_HALF = 1;
+  type Platform,
+} from './platform.ts';
 
 const HOLE_EDGE = 0.2;
-const LAUNCH_END = 0.6;
-const RAMP_GRACE = 0.05;
 const KEY_SPEED = 5.5;
 const NEAR = 0.24;
+const EDGE_NEAR = 0.25;
+const EDGE_GRACE = 0.12;
 const STREAK_TIME = 5;
+const HOP = 0.9;
+const WIDEST = 10;
+const BONUS = 10;
 
-export type Death = 'block' | 'hole';
+export type Death = 'block' | 'hole' | 'fall';
 
 export class World {
-  readonly track = new Track();
+  readonly course = new Course();
   distance = 0;
   speed = START_SPEED;
   x = 0;
+  y = 0;
+  ground = 0;
   glide = 0;
-  air = 0;
+  at = 0;
+  air = false;
   kick = 0;
-  flight = 1;
   score = 0;
   time = 0;
   dead: Death | null = null;
+  fallSide = 0;
   nears = 0;
   streak = 0;
   nearSide = 0;
-  leaps = 0;
+  lands = 0;
   boosts = 0;
+  bonuses = 0;
   private was = 0;
-  private rows = 0;
+  private units = 0;
   private judged = 0;
   private nearAt = 0;
   private closest = Infinity;
   private closestSide = 0;
+  private takeoff = 0;
+  private risky = false;
 
   begin(random: Rng): void {
-    this.distance = 0;
+    this.distance = this.x = this.was = this.y = this.ground = this.glide = this.at = 0;
     this.speed = START_SPEED;
-    this.x = this.was = this.glide = 0;
-    this.air = this.kick = this.score = this.time = 0;
-    this.nears = this.streak = this.leaps = this.boosts = this.rows = this.judged = 0;
+    this.kick = this.score = this.time = this.takeoff = 0;
+    this.nears = this.streak = this.lands = this.boosts = this.bonuses = this.units = this.judged = 0;
     this.nearAt = 0;
     this.closest = Infinity;
     this.dead = null;
-    this.track.reset(random);
+    this.air = this.risky = false;
+    this.course.reset(random);
   }
 
   drag(by: number): void {
-    if (!this.dead) this.x = Math.max(-EDGE_X, Math.min(EDGE_X, this.x + by));
+    if (!this.dead) this.x = Math.max(-WIDEST, Math.min(WIDEST, this.x + by));
   }
 
   step(dt: number): void {
     if (this.dead) return;
     this.time += dt;
     this.drag(this.glide * KEY_SPEED * dt);
-    this.run(dt);
-    this.ramp();
-    const row = this.track.row(Math.floor(this.distance / ROW));
-    if (row) this.touch(row);
+    this.roll(dt);
+    const here = this.course.platform(this.at);
+    if (!here) return;
+    if (this.air) this.fly(here);
+    else this.ride(here, dt);
     this.was = this.x;
-    this.judge();
     this.count();
   }
 
-  private run(dt: number): void {
-    this.pass();
+  private roll(dt: number): void {
     const target = speedOfLevel(this.boosts) * (1 + (KICK * this.kick) / KICK_TIME);
     this.speed += (target - this.speed) * Math.min(1, dt * 8);
     this.distance += this.speed * dt;
     this.kick = Math.max(0, this.kick - dt);
-    this.air = Math.max(0, this.air - this.speed * dt);
   }
 
-  private pass(): void {
-    if (this.distance < centreOf(gateRow(this.boosts))) return;
+  private ride(here: Platform, dt: number): void {
+    if (here.rails) this.fence(here);
+    else this.drag(-PULL * here.slope * dt);
+    this.y = surfaceAt(here, this.x);
+    this.ground = here.level;
+    this.boost(here);
+    if (this.distance > here.end) this.leave();
+    else if (!here.rails && !onSlab(slabUnder(here, this.x), here.slope, this.x, EDGE_GRACE)) this.fall(here);
+    else this.meet(here);
+  }
+
+  private fence(here: Platform): void {
+    const room = here.main.half - BALL * 0.6;
+    this.x = Math.max(here.main.x - room, Math.min(here.main.x + room, this.x));
+  }
+
+  private boost(here: Platform): void {
+    if (here.gate < 0 || this.distance < here.gate || this.boosts > here.boosts) return;
     this.boosts++;
     this.kick = KICK_TIME;
   }
 
-  private ramp(): void {
-    const index = Math.floor((this.distance + LIP_AT) / ROW);
-    const row = this.track.row(index);
-    const ramp = row?.ramp ?? null;
-    if (ramp === null || !row || this.air > 0) return;
-    const ahead = centreOf(index) - this.distance;
-    if (ahead > LIP_AT || ahead < LAUNCH_END || Math.abs(this.x - ramp) > RAMP_HALF + RAMP_GRACE) return;
-    this.air = this.flight = row.flight;
-    this.leaps++;
+  private fall(here: Platform): void {
+    this.dead = 'fall';
+    this.fallSide = Math.sign(this.x - slabUnder(here, this.x).x) || 1;
   }
 
-  private touch(row: Row): void {
-    const off = this.distance - centreOf(row.index);
-    if (Math.abs(off) < HIT_LONG) this.meet(row, off);
-    if (row.ramp !== null && this.air === 0 && Math.abs(off) < HOLE_HALF - HOLE_EDGE) this.dead = 'hole';
+  private leave(): void {
+    this.air = true;
+    this.takeoff = this.y;
+    this.closest = Infinity;
+    this.judged = 0;
+    if (this.risky) this.pay();
   }
 
-  private meet(row: Row, off: number): void {
+  private pay(): void {
+    this.risky = false;
+    this.bonuses++;
+    this.score += BONUS * (this.boosts + 1);
+  }
+
+  private fly(from: Platform): void {
+    const next = this.course.platform(this.at + 1);
+    if (!next) return;
+    const part = Math.min(1, (this.distance - from.end) / (next.start - from.end));
+    const to = surfaceAt(next, this.x);
+    this.y = this.takeoff + (to - this.takeoff) * part * part + Math.sin(Math.PI * part) * HOP;
+    this.ground = from.level + (next.level - from.level) * part;
+    if (part >= 1) this.land(next);
+  }
+
+  private land(next: Platform): void {
+    this.at++;
+    this.air = false;
+    this.lands++;
+    this.course.reach(this.at);
+    const slab = slabUnder(next, this.x);
+    if (!onSlab(slab, next.slope, this.x, EDGE_GRACE)) {
+      this.fall(next);
+      return;
+    }
+    this.risky = slab === next.side;
+    const room = reachAcross(slab, next.slope) - Math.abs(this.x - slab.x);
+    if (room < EDGE_NEAR && !next.rails) this.narrow(Math.sign(this.x - slab.x));
+  }
+
+  private meet(here: Platform): void {
     const low = Math.min(this.was, this.x);
     const high = Math.max(this.was, this.x);
-    for (const thing of row.things) {
-      if (thing.kind === 'none') continue;
-      const at = thingAt(row, thing, -off);
+    for (let i = this.judged; i < here.count; i++) {
+      const thing = here.things[i];
+      if (!thing) return;
+      const off = this.distance - thing.d;
+      if (off < -HIT_LONG) return;
+      if (off > HIT_LONG) {
+        this.pass(here, i);
+        continue;
+      }
+      const at = thingAt(here, thing, -off);
       const clearance = Math.max(at - high, low - at) - reachOf(thing);
       if (thing.kind === 'block' && clearance < 0) this.dead = 'block';
-      else if (thing.kind === 'hole') this.fallInto(at, reachOf(thing), off);
+      else if (thing.kind === 'hole' && clearance < 0 && Math.abs(off) < HOLE_HALF - HOLE_EDGE) this.dead = 'hole';
       if (clearance >= 0 && clearance < this.closest) {
         this.closest = clearance;
         this.closestSide = Math.sign(at - this.x);
@@ -128,30 +185,24 @@ export class World {
     }
   }
 
-  private fallInto(at: number, reach: number, off: number): void {
-    if (this.air === 0 && Math.abs(this.x - at) < reach && Math.abs(off) < HOLE_HALF - HOLE_EDGE) this.dead = 'hole';
+  private pass(here: Platform, i: number): void {
+    this.judged = i + 1;
+    if (here.things[i + 1]?.d === here.things[i]?.d && i + 1 < here.count) return;
+    if (this.closest < NEAR) this.narrow(this.closestSide);
+    this.closest = Infinity;
   }
 
-  private judge(): void {
-    while (!this.dead && centreOf(this.judged) + HIT_LONG < this.distance) {
-      this.judged++;
-      if (this.closest < NEAR) this.narrow();
-      this.closest = Infinity;
-    }
-  }
-
-  private narrow(): void {
+  private narrow(side: number): void {
     this.streak = this.time - this.nearAt < STREAK_TIME ? this.streak + 1 : 0;
     this.nearAt = this.time;
-    this.nearSide = this.closestSide;
+    this.nearSide = side;
     this.nears++;
   }
 
   private count(): void {
-    const reached = Math.floor(this.distance / ROW);
-    if (this.dead || reached <= this.rows) return;
-    this.score += (reached - this.rows) * (this.boosts + 1);
-    this.rows = reached;
-    this.track.reach(reached);
+    const reached = Math.floor(this.distance / UNIT);
+    if (this.dead || reached <= this.units) return;
+    this.score += (reached - this.units) * (this.boosts + 1);
+    this.units = reached;
   }
 }

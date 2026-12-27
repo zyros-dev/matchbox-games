@@ -4,23 +4,26 @@ import { Bot } from './bot.ts';
 import { info } from './info.ts';
 import { World } from './rules.ts';
 import { noise } from './sounds.ts';
-import { ROW } from './track.ts';
+import type { Group } from './platform.ts';
 import { View } from './view.ts';
 
-const NEWS = [
-  { row: 12, text: 'Steer around the holes' },
-  { row: 30, text: 'Glowing strips: faster, more points' },
-  { row: 50, text: 'Blue boxes slide' },
-] as const;
-const NEWS_ROWS = 14;
-const SIGHT = 14;
+const NEWS: Partial<Record<Group, string>> = {
+  strip: 'No rails now. Strips mean faster, more points',
+  lean: 'Tilted: steer against it',
+  holes: 'Steer around the holes',
+  sliders: 'Blue boxes slide',
+  bridge: 'Narrow bridge: hold the middle',
+  split: 'The thin way pays a bonus',
+  corkscrew: 'The tilt keeps growing',
+};
 const CARRY = 1.2;
-const BELOW_BALL = 0.72;
+const BELOW_BALL = { tall: 0.755, wide: 0.9 } as const;
 
 function ballRun(run: () => Run): RunGame {
   const world = new World();
   const bot = new Bot();
-  const heard = { nears: 0, boosts: 0, leaps: 0, dead: false };
+  const heard = { nears: 0, boosts: 0, bonuses: 0, air: false, dead: false };
+  const told = new Map<Group, number>();
   let view: View | null = null;
   let shown = 0;
   let said = '';
@@ -32,7 +35,8 @@ function ballRun(run: () => Run): RunGame {
   };
 
   const cheer = (text: string): void => {
-    run().praise(text, innerWidth / 2, innerHeight * BELOW_BALL);
+    const low = innerWidth > innerHeight ? BELOW_BALL.wide : BELOW_BALL.tall;
+    run().praise(text, innerWidth / 2, innerHeight * low);
   };
 
   const say = (text: string): void => {
@@ -41,20 +45,16 @@ function ballRun(run: () => Run): RunGame {
     run().say(text);
   };
 
-  const rampAhead = (row: number): boolean => {
-    for (let index = row; index < row + SIGHT; index++)
-      if ((world.track.row(index)?.ramp ?? null) !== null) return true;
-    return false;
-  };
-
   const news = (): string => {
-    const row = Math.floor(world.distance / ROW);
-    if (!world.leaps && rampAhead(row)) return 'Full gap: take the ramp';
-    return NEWS.find((item) => row >= item.row && row < item.row + NEWS_ROWS)?.text ?? '';
+    const platform = world.course.platform(world.air ? world.at + 1 : world.at);
+    if (!platform) return '';
+    const { group, index } = platform;
+    if (!told.has(group)) told.set(group, index);
+    return told.get(group) === index ? (NEWS[group] ?? '') : '';
   };
 
   const hear = (): void => {
-    if (world.leaps > heard.leaps) noise.leap();
+    if (world.air && !heard.air) noise.leap();
     if (world.nears > heard.nears) {
       noise.near(world.streak);
       screen().near(world);
@@ -67,15 +67,17 @@ function ballRun(run: () => Run): RunGame {
       buzz(40);
       cheer(`x${world.boosts + 1} points!`);
     }
-    heard.leaps = world.leaps;
+    if (world.bonuses > heard.bonuses) cheer('Risky way!');
+    heard.bonuses = world.bonuses;
+    heard.air = world.air;
     heard.nears = world.nears;
     heard.boosts = world.boosts;
     if (!world.dead || heard.dead) return;
     heard.dead = true;
     say('');
     screen().crash();
-    if (world.dead === 'hole') noise.fall();
-    else noise.crash();
+    if (world.dead === 'block') noise.crash();
+    else noise.fall();
   };
 
   return {
@@ -84,7 +86,7 @@ function ballRun(run: () => Run): RunGame {
     steers: true,
     lesson: {
       title: 'Ball run',
-      text: 'Drag sideways to steer. Each glowing strip makes you faster, and every metre worth more.',
+      text: 'Drag to steer, also in the air. Tilted platforms pull you down. Glowing strips make you faster.',
     },
     touch: {
       move: (_, by) => {
@@ -96,9 +98,10 @@ function ballRun(run: () => Run): RunGame {
     },
     begin: (random) => {
       world.begin(random);
-      bot.reset(world.track);
-      heard.nears = heard.boosts = heard.leaps = shown = 0;
-      heard.dead = false;
+      bot.reset(world);
+      heard.nears = heard.boosts = heard.bonuses = shown = 0;
+      heard.air = heard.dead = false;
+      told.clear();
       said = '';
       view?.reset();
       run().say('Drag to start');
@@ -107,7 +110,7 @@ function ballRun(run: () => Run): RunGame {
       world.step(dt);
       if (world.score > shown) run().add(world.score - shown);
       shown = world.score;
-      if (world.dead) run().end(world.dead === 'hole' ? 'Fell off' : 'Crashed');
+      if (world.dead) run().end(world.dead === 'block' ? 'Crashed' : 'Fell off');
     },
     draw: (dt) => {
       hear();
