@@ -9,7 +9,7 @@ sources: []
 
 # New game ideas
 
-Talked through with the owner on 26 December 2026. The games the owner likes are built and being tried. The ones suggested by Claude are not started.
+Talked through with the owner on 26 December 2026. The games the owner likes are built and live. The ones suggested by Claude are not started.
 
 ## What the owner said
 
@@ -60,7 +60,7 @@ Talked through with the owner on 26 December 2026. The games the owner likes are
 
 ## What the owner said about the first versions
 
-All eleven are built, on the branch `new-games`.
+All eleven are live since 27 December 2026.
 
 - The quick games do not go at the top of the menu.
 - Ball run: steer freely with the finger, not in three slots. The first ball looked rough. Judge 3D at three times sharpness, close up.

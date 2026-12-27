@@ -113,3 +113,6 @@
 ## [2026-12-26] update | Eleven new games on a test page
 - Branch `new-games`, played at `try/`. The owner says what stays. See [[publishing]].
 - Bug found on the way: on narrow phones the glow of the flame covered the home button. Decoration needs `pointer-events: none`.
+
+## [2026-12-27] update | Eleven new games go live
+- 21 puzzles and 5 quick games. The test page is gone. What the owner said on the way is in [[new-game-ideas]].

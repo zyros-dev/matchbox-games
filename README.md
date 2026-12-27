@@ -1,6 +1,6 @@
 # Matchbox puzzles
 
-Calm single-player puzzle games for phones, with one menu. There are no timers and no reflex tests. Levels start easy and get harder slowly. Everything is written in TypeScript. Liquid sort draws with PixiJS, the other games with SVG, HTML and canvas.
+Single-player games for phones, with one menu. There are 21 puzzles, without timers, and 5 quick games. Puzzle levels start easy and get harder slowly. In the quick games and Fruit merge one run lasts until you lose, and you play for your best score. Everything is written in TypeScript. Liquid sort draws with PixiJS, Ball run and Ember drop with Three.js, the other games with SVG, HTML and canvas.
 
 Run it with any static server from this folder:
 
@@ -14,10 +14,11 @@ then open http://localhost:8000. Progress is saved in the browser.
 - `src/feel/`: shared reactions: movement, sound, sparks and touch. Every button and piece uses them.
 - `src/games/<id>/`: one folder per game. `src/pages/menu/`: the menu. `catalog.ts` there puts the games on shelves. A game's name, color and icon are in its own `info.ts`.
 - `src/levels/`: the fixed first levels, and the generator that makes the rest on the phone.
+- `src/components/run.ts`: the frame around a quick game. `frame.ts` is the one around a puzzle.
 - `src/theme.ts`: every color and time. `src/lib/`: small tools. `src/pixi/`: drawing helpers for Liquid sort.
 - `games/<id>.html`: the small page that loads each game, written by the build.
 - `assets/`, `sw.js`: built by `npm run build`, and committed because the site is served from this branch.
-- `tools/check.js`: wins every level of a game and checks screens, old saves and touch feedback: `node tools/check.js knots`. Needs Playwright.
+- `tools/check.js`: wins every level of a game and checks screens, old saves and touch feedback: `node tools/check.js knots`. Needs Playwright. `tools/runs.js` does the same for a quick game.
 - `wiki/`: guides and decisions. Start with `building-a-game`, `style-guide` and `juice-guide` in `wiki/concepts/`.
 - `CLAUDE.md`, `.claude/skills/`: notes and third-party skills for the coding agent.
 
