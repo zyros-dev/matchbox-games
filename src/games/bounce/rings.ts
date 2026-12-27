@@ -1,12 +1,11 @@
 import { Color, DoubleSide, InstancedMesh, Matrix4, MeshBasicMaterial, type BufferGeometry, type Scene } from 'three';
 import { calmMotion } from '../../lib/util.ts';
-import { BALL_AT, HUES, cracked, holes, slab, spikes, times } from './art.ts';
+import { BALL_AT, HUES, cracked, holes, slab, spikes } from './art.ts';
+import { Coins } from './coins.ts';
 import { BOOST, FRAGILE, GAP, HIDER, PART_ANGLE, PARTS, SPIKE, around, liftOf, type Floor, type Lift } from './deal.ts';
 
 const ROOM = 420;
 const PEEK = 0.3;
-const SIGN_HIGH = 0.95;
-const SIGN_SIZE = 1.7;
 
 export interface Flight {
   out: number;
@@ -55,7 +54,7 @@ export class Rings {
   private readonly glass: Batch;
   private readonly thorns: Batch;
   private readonly pits: Batch;
-  private readonly marks: Batch;
+  private readonly coins: Coins;
   private readonly safe = pair(HUES.safe, HUES.safeOdd);
   private readonly turning = pair(HUES.turning, HUES.turningOdd);
   private readonly brittle = pair(HUES.glass, HUES.glassOdd);
@@ -63,7 +62,6 @@ export class Rings {
   private readonly white = new Color(HUES.white);
   private readonly boost = new Color(HUES.boost);
   private readonly boostGlow = new Color(HUES.boostGlow);
-  private readonly boostMark = new Color(HUES.boostMark);
   private readonly hider = new Color(HUES.hider);
   private readonly warn = new Color(HUES.hiderWarn);
   private readonly hole = new Color(HUES.hole);
@@ -77,7 +75,7 @@ export class Rings {
     this.glass = new Batch(scene, cracked());
     this.thorns = new Batch(scene, spikes());
     this.pits = new Batch(scene, holes());
-    this.marks = new Batch(scene, times());
+    this.coins = new Coins(scene);
   }
 
   put(floor: Floor, spin: number, y: number, look: Look, flight = AT_REST): void {
@@ -87,7 +85,8 @@ export class Rings {
       if (part === GAP) continue;
       this.place(spin + floor.angle + (i + 0.5) * PART_ANGLE, y, flight);
       this.part(floor, part, i % 2, lift, look);
-      if (part === BOOST && floor.parts[around(i - 1)] !== BOOST) this.sign(floor, i, spin, y, look, flight);
+      if (flight === AT_REST && part === BOOST && floor.parts[around(i - 1)] !== BOOST)
+        this.sign(floor, i, spin, y, look);
     }
   }
 
@@ -104,7 +103,7 @@ export class Rings {
     this.glass.flush();
     this.thorns.flush();
     this.pits.flush();
-    this.marks.flush();
+    this.coins.flush();
   }
 
   private part(floor: Floor, part: number, odd: number, lift: Lift, look: Look): void {
@@ -116,7 +115,6 @@ export class Rings {
     else if (part === BOOST) {
       const pulse = calmMotion() ? 0.4 : 0.5 + 0.5 * Math.sin(look.time * 7);
       this.slabs.add(this.matrix, this.tint.copy(this.boost).lerp(this.boostGlow, pulse));
-      this.marks.add(this.matrix, this.boostMark);
     } else {
       const hue = (floor.turn ? this.turning : this.safe)[odd] ?? this.white;
       this.slabs.add(this.matrix, this.heated(hue, look));
@@ -136,17 +134,11 @@ export class Rings {
     this.thorns.add(this.matrix.multiply(this.step.makeScale(1, PEEK, 1)), this.white);
   }
 
-  private sign(floor: Floor, from: number, spin: number, y: number, { time }: Look, flight: Flight): void {
+  private sign(floor: Floor, from: number, spin: number, y: number, { time }: Look): void {
     let wide = 1;
     while (wide < PARTS && floor.parts[around(from + wide)] === BOOST) wide++;
-    const bob = calmMotion() ? 0 : Math.sin(time * 4) * 0.1;
-    this.place(spin + floor.angle + (from + wide / 2) * PART_ANGLE, y + SIGN_HIGH + bob, flight);
-    this.matrix.multiply(this.step.makeTranslation(0, 0, BALL_AT));
-    if (!calmMotion()) this.matrix.multiply(this.step.makeRotationY(Math.sin(time * 2) * 0.6));
-    this.matrix.multiply(this.step.makeRotationX(Math.PI / 2));
-    this.matrix.multiply(this.step.makeScale(SIGN_SIZE, SIGN_SIZE, SIGN_SIZE));
-    this.matrix.multiply(this.step.makeTranslation(0, 0, -BALL_AT));
-    this.marks.add(this.matrix, this.boost);
+    const bob = calmMotion() ? 0 : Math.sin(time * 4);
+    this.coins.put(spin + floor.angle + (from + wide / 2) * PART_ANGLE, y, bob);
   }
 
   private heated(hue: Color, { heat, time }: Look): Color {

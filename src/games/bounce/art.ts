@@ -1,7 +1,6 @@
 import {
   AdditiveBlending,
   BufferGeometry,
-  BoxGeometry,
   CanvasTexture,
   CircleGeometry,
   ConeGeometry,
@@ -24,6 +23,7 @@ export const HUES = {
   boost: '#ffd23e',
   boostGlow: '#fff0a8',
   boostMark: '#5a2a00',
+  boostEdge: '#c26a12',
   hider: '#74213f',
   hiderWarn: '#ff9a1f',
   hole: '#1c030c',
@@ -172,17 +172,6 @@ export function holes(): BufferGeometry {
   return built(mesh);
 }
 
-export function times(): BufferGeometry {
-  const mesh: Mesh = { points: [], shades: [] };
-  for (const turn of [Math.PI / 4, -Math.PI / 4]) {
-    const bar = new BoxGeometry(0.16, 0.08, 0.82);
-    bar.rotateY(turn);
-    bar.translate(0, 0.04, BALL_AT);
-    flatShape(bar, mesh);
-  }
-  return built(mesh);
-}
-
 export function column(): BufferGeometry {
   const sides = 18;
   const geometry = new CylinderGeometry(TOWER, TOWER, 60, sides, 1, true).toNonIndexed();
@@ -258,8 +247,8 @@ export const lessonArt = `<svg viewBox="0 0 96 90" width="132" aria-hidden="true
   flat(40, 4, 16, 82, '#4b1c3c', 6) +
   flat(6, 46, 46, 12, VIOLET, 6) +
   flat(66, 46, 24, 12, HUES.boost, 6) +
-  '<path d="M73 47l10 10M83 47l-10 10" stroke="#5a2a00" stroke-width="3.5"/>' +
+  '<circle cx="78" cy="30" r="12" fill="#ffd23e"/><text x="78" y="35" text-anchor="middle" font-size="14" font-weight="900" fill="#5a2a00">x2</text>' +
   flat(6, 74, 84, 12, RED, 6) +
   '<path d="M9 75l6-12 6 12 6-12 6 12z" fill="#ffe6d6"/>' +
-  ball(60, 24, 11, AMBER)
+  ball(24, 30, 11, AMBER)
 }</svg>`;

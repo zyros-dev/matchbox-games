@@ -7,7 +7,7 @@ import { Ball } from './ball.ts';
 import { GAP, type Floor } from './deal.ts';
 import { Marks } from './marks.ts';
 import { Rings, type Flight, type Look } from './rings.ts';
-import { AHEAD, BURNS_AT, DROP, partAt, type Happening, type Tower } from './rules.ts';
+import { AHEAD, DROP, partAt, type Happening, type Tower } from './rules.ts';
 import { Embers } from './sparks3d.ts';
 
 const BACK = 11.5;
@@ -18,7 +18,7 @@ const NARROWEST = 60;
 const BREAKS_FOR = 0.55;
 const FOLLOW = 9;
 const HIGHEST = 1.8;
-const HEATS = [0, 0, 0, 0.45, 0.85] as const;
+const HEATS = [0, 0.85, 0.5, 0.2] as const;
 
 interface Break {
   readonly floor: Floor;
@@ -132,7 +132,7 @@ export class View {
     this.look.time = tower.time;
     for (let i = tower.level; i <= tower.level + AHEAD; i++) {
       const under = i === tower.level;
-      this.look.heat = under ? (HEATS[tower.bounces + BURNS_AT - tower.burnsAt] ?? 0) : 0;
+      this.look.heat = under ? (HEATS[tower.burnsAt - tower.bounces] ?? 0) : 0;
       this.rings.put(tower.floor(i), tower.spin, -i * DROP, this.look);
     }
     this.look.heat = 0;
