@@ -67,7 +67,7 @@ All eleven are built, on the branch `new-games`.
 - Runs started too slowly. Quick games must be brisk from the first second: the starting speeds went up by about half.
 - Fruit merge sits with the puzzles. The first crate was too big: average runs lasted over five minutes.
 - Arrow keys on a computer. `Pad` turns keys into `swipe`, `glide`, `lane` and `drop`; a game only says which it wants.
-- Ember drop: fragile floors, spikes and hiding spikes almost from the start. Four floors in one fall ignite the ball. Points of a fall are held until banked and lost on a second bounce on the same floor.
+- Ember drop: fragile floors, spikes and hiding spikes almost from the start. Three floors in one fall ignite the ball, and the tower is built from runs of gaps so that this happens often: every 7 seconds for an average player. Points of a fall are held until banked and lost on a second bounce on the same floor.
 - Tower is good, keep it as it is.
 - Quick games start hard and show every special thing in the first half minute. In Ball run the speed strips are the whole climb and cannot be missed. Nothing may be there that needs no reaction.
 - One line: the sliding feels good, but square boards are dull. Boards are now figures, rooms with doors, corridors and grown shapes.

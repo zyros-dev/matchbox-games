@@ -7,17 +7,45 @@ const SOON = 0.3;
 const MARGIN = 0.1;
 const nearest = (from: number, to: number): number => wrap(to - from + Math.PI) - Math.PI;
 
+const LOOKS = 3;
+const REACH = 0.95;
 const nearer = (from: number, best: number, next: number): number =>
   Math.abs(nearest(from, next)) < Math.abs(nearest(from, best)) ? next : best;
 
-function gapAngle(floor: Floor, from: number): number {
-  let best = Number.NaN;
+function openings(floor: Floor): number[] {
+  const found: number[] = [];
   for (let i = 0; i < PARTS; i++) {
-    if (floor.parts[i] !== GAP || floor.parts[around(i + 1)] !== GAP) continue;
-    const middle = (i + 1) * PART_ANGLE;
-    best = Number.isNaN(best) ? middle : nearer(from, best, middle);
+    if (floor.parts[i] !== GAP || floor.parts[around(i - 1)] === GAP) continue;
+    let wide = 1;
+    while (wide < PARTS && floor.parts[around(i + wide)] === GAP) wide++;
+    if (wide > 1) found.push((i + wide / 2) * PART_ANGLE);
   }
-  return Number.isNaN(best) ? from : best;
+  return found;
+}
+
+function depth(tower: Tower, level: number, facing: number, looks: number): number {
+  if (looks <= 0) return 0;
+  const floor = tower.floor(level);
+  let best = 0;
+  for (const opening of openings(floor)) {
+    const next = opening + floor.angle;
+    if (Math.abs(nearest(facing, next)) <= REACH) best = Math.max(best, 1 + depth(tower, level + 1, next, looks - 1));
+  }
+  return best;
+}
+
+function chosen(tower: Tower, floor: Floor, greedy: boolean): number {
+  const here = tower.local(floor);
+  let best = here;
+  let value = -Infinity;
+  for (const opening of openings(floor)) {
+    const below = greedy ? depth(tower, floor.index + 1, opening + floor.angle, LOOKS - 1) : 0;
+    const worth = below - Math.abs(nearest(here, opening)) / (tower.streak > 0 ? 1 : 5);
+    if (worth <= value) continue;
+    value = worth;
+    best = opening;
+  }
+  return best;
 }
 
 function safeAngle(floor: Floor, from: number, time: number): number {
@@ -41,6 +69,9 @@ export class Bot {
   private wait = 0;
   private error = 0;
   private blind = false;
+  private greedy = true;
+  private goal = 0;
+  private aimed = false;
   private age = 0;
 
   begin(seed: number): void {
@@ -51,25 +82,34 @@ export class Bot {
   act(tower: Tower, skill: number, dt: number): void {
     const floor = tower.floor(tower.level);
     this.age += dt;
-    if (floor.index !== this.seen || this.age > STUCK) this.look(floor.index, skill);
+    if (floor.index !== this.seen || this.age > STUCK) this.look(tower, floor.index, skill);
     this.wait -= dt;
-    if (this.wait > 0) return;
+    if (this.wait > 0 && tower.streak === 0) return;
+    if (this.wait <= 0 && (!this.aimed || floor.turn)) {
+      this.goal = chosen(tower, floor, this.greedy);
+      this.aimed = true;
+    }
     const here = tower.local(floor);
-    const goal = skill > 0 ? gapAngle(floor, here) + this.error : this.error;
-    const pace = (3 + 8 * skill) * dt;
-    const need = nearest(here, goal);
+    const pace = (2 + 5 * skill) * dt;
+    const need = nearest(here, skill > 0 ? this.goal + this.error : this.error);
     const step = Math.max(-pace, Math.min(pace, need));
     if (!this.blind && this.risky(tower, floor, need, pace / dt)) this.dodge(tower, floor, pace);
     else tower.turn(-step);
   }
 
-  private look(index: number, skill: number): void {
-    const slip = skill >= 1 ? 0.004 : (1 - skill) * 0.18;
+  private look(tower: Tower, index: number, skill: number): void {
+    const falling = tower.streak > 0;
+    const slip = skill >= 1 ? 0.035 : (1 - skill) * 0.12;
     this.seen = index;
     this.age = 0;
-    this.wait = skill >= 1 ? 0.05 : 0.08 + (1 - skill) * 0.2 + this.random() * (1 - skill) * 0.18;
-    this.blind = skill <= 0 || this.random() < slip;
-    const off = (this.random() - 0.5) * (1 - skill) * 0.18;
+    this.aimed = false;
+    if (falling) this.wait = (1 - skill) * (0.25 + this.random() * 0.3);
+    else {
+      this.wait = skill >= 1 ? 0.035 : 0.08 + (1 - skill) * 0.2 + this.random() * (1 - skill) * 0.18;
+      this.blind = skill <= 0 || this.random() < slip;
+      this.greedy = this.random() < skill * skill * 0.9;
+    }
+    const off = (this.random() - 0.5) * (1 - skill) * 1.2;
     this.error = this.blind ? this.random() * 7 : off;
   }
 

@@ -16,7 +16,7 @@ import {
   liftOf,
   type Floor,
 } from '../src/games/bounce/deal.ts';
-import { BURNS_AT, Tower, partAt, touchedAt, type Happening, type Kind } from '../src/games/bounce/rules.ts';
+import { BURNS_AT, DROP, Tower, partAt, touchedAt, type Happening, type Kind } from '../src/games/bounce/rules.ts';
 import { rng } from '../src/lib/rng.ts';
 
 const STEP = 1 / 120;
@@ -114,10 +114,8 @@ void test('new things come one after another, early', () => {
       first((f) => f.parts.includes(HIDER)),
       7,
     );
-    assert.equal(
-      first((f) => f.turn !== 0),
-      10,
-    );
+    const turning = first((f) => f.turn !== 0);
+    assert.ok(turning >= 10 && turning <= 22, `seed ${seed} turns at ${turning}`);
   }
 });
 
@@ -207,18 +205,74 @@ void test('a fragile part breaks on the first landing', () => {
   assert.equal(tower.level, 1);
 });
 
-void test('four floors in one fall ignite the ball and burn through spikes', () => {
+void test('three floors in one fall ignite the ball and burn through spikes', () => {
   const tower = new Tower(rng(1));
-  for (let level = 0; level < 4; level++) paint(tower, GAP, level);
+  for (let level = 0; level < 3; level++) paint(tower, GAP, level);
+  paint(tower, SPIKE, 3);
   paint(tower, SPIKE, 4);
-  paint(tower, SPIKE, 5);
   assert.equal(until(tower, 'ignite').amount, 2);
-  const held = 2 + 4 + 6 + 8;
+  const held = 2 + 4 + 6;
   until(tower, 'smash');
-  assert.equal(tower.held, held * 2 + 10);
-  assert.equal(tower.level, 5);
+  assert.equal(tower.held, held * 2 + 8);
+  assert.equal(tower.level, 4);
   until(tower, 'land');
   assert.ok(!tower.dead);
+});
+
+void test('longer falls multiply more', () => {
+  const tower = new Tower(rng(1));
+  const power = [3, 4, 5, 6, 7].map((streak) => {
+    tower.streak = streak;
+    return tower.power;
+  });
+  assert.deepEqual(power, [2, 2, 3, 3, 4]);
+});
+
+const THUMB = 3.4;
+
+function gapCentre(floor: Floor): number {
+  let wide = 0;
+  while (wide < PARTS && floor.parts[(floor.gapAt + wide) % PARTS] === GAP) wide++;
+  return (floor.gapAt + wide / 2) * PART_ANGLE;
+}
+
+function toward(tower: Tower, floor: Floor): number {
+  const spin = -gapCentre(floor) - floor.angle;
+  return Math.atan2(Math.sin(spin - tower.spin), Math.cos(spin - tower.spin));
+}
+
+const runStarts = (list: readonly Floor[]): number[] =>
+  list.flatMap((floor, level) => (floor.left > 0 && list[level - 1]?.left === 0 ? [level] : []));
+
+function follows(tower: Tower, start: number): boolean {
+  tower.level = start;
+  tower.y = -start * DROP + 1.2;
+  tower.vy = tower.streak = tower.bounces = 0;
+  tower.turn(toward(tower, tower.floor(start)));
+  for (let i = 0; i < 4 / STEP && !tower.dead; i++) {
+    const need = toward(tower, tower.floor(tower.level));
+    if (tower.streak > 0) tower.turn(Math.max(-THUMB * STEP, Math.min(THUMB * STEP, need)));
+    else tower.turn(need);
+    tower.step(STEP);
+    const seen = tower.happenings.splice(0);
+    if (seen.some((h) => h.kind === 'ignite')) return true;
+    if (tower.level > start && seen.some((h) => h.kind === 'land')) return false;
+  }
+  return false;
+}
+
+void test('a run that a thumb can follow comes early and keeps coming', () => {
+  const APART = 17;
+  for (let seed = 1; seed <= 200; seed++) {
+    const tower = new Tower(rng(seed));
+    let last = 0;
+    for (const level of runStarts(floors(seed, 200))) {
+      assert.ok(level - last <= (last ? APART : 5), `seed ${seed} has no run before floor ${level}`);
+      assert.ok(follows(tower, level), `seed ${seed} cannot follow the run at floor ${level}`);
+      last = level;
+    }
+    assert.ok(200 - last <= APART, `seed ${seed} runs out after floor ${last}`);
+  }
 });
 
 function botRun(seed: number, skill: number, seconds: number): [score: number, time: number, floors: number] {
@@ -237,11 +291,11 @@ function botRun(seed: number, skill: number, seconds: number): [score: number, t
 void test('the same seed gives the same run, and better players last and score more', () => {
   assert.deepEqual(botRun(5, 1, 120), botRun(5, 1, 120));
   const middle = (skill: number, pick: 0 | 1): number => {
-    const runs = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((seed) => botRun(seed, skill, 300)[pick]);
-    return runs.sort((a, b) => a - b)[4] ?? 0;
+    const runs = Array.from({ length: 41 }, (_, i) => botRun(i + 1, skill, 300)[pick]);
+    return runs.sort((a, b) => a - b)[20] ?? 0;
   };
   assert.ok(middle(0, 1) < 15);
-  assert.ok(middle(0.5, 1) > 25 && middle(0.5, 1) < 60);
+  assert.ok(middle(0.5, 1) > 20 && middle(0.5, 1) < 45);
   assert.ok(middle(1, 1) > 100);
-  assert.ok(middle(1, 0) > middle(0.5, 0) * 3);
+  assert.ok(middle(1, 0) > middle(0.5, 0) * 5);
 });
