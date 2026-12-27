@@ -1,11 +1,14 @@
 import { piece } from '../../components/piece.ts';
 import { at, calmMotion } from '../../lib/util.ts';
 import { candle, glowDefs, heatOf, spark } from './art.ts';
+import { outline, rounded, type Point } from './outline.ts';
 import { candleOf, isOpen, squares, startOf, type Level } from './rules.ts';
 
 const MARGIN = 12;
 const LARGEST = 76;
 const CENTRAL = 0.4;
+const PAD = 5;
+const SNUG = 36;
 
 export interface Spot {
   readonly cell: number;
@@ -29,7 +32,8 @@ export class View {
     const width = stage.clientWidth - MARGIN * 2;
     const height = stage.clientHeight - MARGIN;
     const fit = (cols: number, rows: number): number => Math.min(width / cols, height / rows, LARGEST);
-    this.turned = fit(level.h, level.w) > fit(level.w, level.h) + 1;
+    const upright = fit(level.w, level.h);
+    this.turned = upright < SNUG && fit(level.h, level.w) > upright + 1;
     const cols = this.turned ? level.h : level.w;
     const rows = this.turned ? level.w : level.h;
     this.cell = Math.floor(fit(cols, rows));
@@ -39,9 +43,7 @@ export class View {
   }
 
   centre(i: number): readonly [number, number] {
-    const x = i % this.level.w;
-    const y = Math.floor(i / this.level.w);
-    const [col, row] = this.turned ? [y, x] : [x, y];
+    const [col, row] = this.grid(i);
     return [this.left + (col + 0.5) * this.cell, this.top + (row + 0.5) * this.cell];
   }
 
@@ -133,35 +135,36 @@ export class View {
     return `Row ${row}, column ${(i % this.level.w) + 1}${extra}`;
   }
 
-  private pits(): number[] {
-    const { w, h, b } = this.level;
-    return Array.from(b, (_, i) => i).filter((i) => {
-      const x = i % w;
-      const y = Math.floor(i / w);
-      return !isOpen(this.level, i) && x > 0 && x < w - 1 && y > 0 && y < h - 1;
-    });
+  private grid(i: number): Point {
+    const x = i % this.level.w;
+    const y = Math.floor(i / this.level.w);
+    return this.turned ? [y, x] : [x, y];
   }
 
-  private backing(open: readonly number[], drop: number, look: string): string {
-    const size = this.cell + 10;
-    const joins = open.flatMap((i) => {
-      const [x, y] = this.centre(i);
-      return [i % this.level.w < this.level.w - 1 ? i + 1 : -1, i + this.level.w]
-        .filter((n) => n >= 0 && isOpen(this.level, n))
-        .map((n) => {
-          const [x2, y2] = this.centre(n);
-          return `<rect class="${look}" x="${Math.min(x, x2) - (y === y2 ? 0 : size / 2)}" y="${Math.min(y, y2) - (x === x2 ? 0 : size / 2) + drop}" width="${Math.abs(x2 - x) || size}" height="${Math.abs(y2 - y) || size}"/>`;
-        });
-    });
-    return this.rects(open, 5, drop, look) + joins.join('');
+  private board(open: readonly number[]): string {
+    const frame = { left: this.left, top: this.top, cell: this.cell };
+    const radius = Math.min(this.cell * 0.34, 18);
+    const loops = outline(open.map((i) => this.grid(i)));
+    const traced = (hole: boolean): string =>
+      loops
+        .filter((loop) => !hole || loop.hole)
+        .map((loop) => rounded(loop.corners, frame, PAD, radius))
+        .join('');
+    const whole = traced(false);
+    const pits = traced(true);
+    return (
+      `<path class="bf-edge" d="${whole}" transform="translate(0 6)"/>` +
+      `<path class="bf-board" d="${whole}"/>` +
+      (pits ? `<path class="bf-pit" d="${pits}"/>` : '')
+    );
   }
 
-  private rects(cells: readonly number[], grow: number, drop: number, look: string): string {
+  private rects(cells: readonly number[], grow: number, look: string): string {
     const size = this.cell + grow * 2;
     return cells
       .map((i) => {
         const [x, y] = this.centre(i);
-        return `<rect class="${look}" data-i="${i}" x="${x - size / 2}" y="${y - size / 2 + drop}" width="${size}" height="${size}" rx="${Math.min(this.cell * 0.24, 16)}"/>`;
+        return `<rect class="${look}" data-i="${i}" x="${x - size / 2}" y="${y - size / 2}" width="${size}" height="${size}" rx="${Math.min(this.cell * 0.24, 16)}"/>`;
       })
       .join('');
   }
@@ -178,11 +181,8 @@ export class View {
       })
       .join('');
     const art =
-      this.backing(open, 6, 'bf-edge') +
-      this.backing(open, 0, 'bf-board') +
-      this.rects(open, -2, 0, 'bf-tile') +
-      this.rects(this.pits(), -4, 0, 'bf-pit') +
-      this.rects(this.pits(), -6, 3, 'bf-floor') +
+      this.board(open) +
+      this.rects(open, -2, 'bf-tile') +
       marks +
       `<circle class="bf-start" cx="${at0[0]}" cy="${at0[1]}" r="${c * 0.27}"/>` +
       `<g class="bf-trail" style="--c:${c}px"><path class="bf-a"/><path class="bf-b"/><path class="bf-c"/><path class="bf-d"/><path class="bf-run" pathLength="100"/></g>` +

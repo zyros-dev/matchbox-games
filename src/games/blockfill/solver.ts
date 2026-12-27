@@ -1,3 +1,4 @@
+import type { Rng } from '../../lib/rng.ts';
 import { at } from '../../lib/util.ts';
 import { around, candleOf, type Level } from './rules.ts';
 
@@ -19,8 +20,10 @@ export class Solver {
   private clock = 0;
   private steps = 0;
   private faults = 0;
+  private readonly random: Rng | null;
 
-  constructor(level: Level) {
+  constructor(level: Level, random: Rng | null = null) {
+    this.random = random;
     this.near = around(level.w, level.h, level.b);
     this.shade = Uint8Array.from(this.near, (_, i) => ((i % level.w) + Math.floor(i / level.w)) % 2);
     this.used = new Uint8Array(this.near.length);
@@ -74,9 +77,9 @@ export class Solver {
 
   private choices(head: number): number[] {
     const last = this.path.length === this.open - 1;
-    return at(this.near, head)
-      .filter((n) => this.used[n] !== 1 && (n !== this.candle || last))
-      .sort((a, b) => this.exits(a) - this.exits(b));
+    const free = at(this.near, head).filter((n) => this.used[n] !== 1 && (n !== this.candle || last));
+    const mixed = this.random ? this.random.shuffle(free) : free;
+    return mixed.sort((a, b) => this.exits(a) - this.exits(b));
   }
 
   private exits(cell: number): number {

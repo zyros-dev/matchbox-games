@@ -2,9 +2,10 @@ import type { Rng } from '../../lib/rng.ts';
 import { at } from '../../lib/util.ts';
 import { around, candleOf, startOf, type Level } from './rules.ts';
 
-const GAMES = 30;
+const GAMES = 24;
 const PATIENCE = 700;
 const HABIT = 0.55;
+const MISSED = 0.25;
 
 export class CarefulPlayer {
   private readonly near: readonly (readonly number[])[];
@@ -27,9 +28,9 @@ export class CarefulPlayer {
     this.start = startOf(level);
   }
 
-  wasted(random: Rng): number {
+  wasted(random: Rng, limit = Infinity): number {
     let total = 0;
-    for (let k = 0; k < GAMES; k++) total += this.play(random);
+    for (let k = 0; k < GAMES && total <= limit * GAMES; k++) total += this.play(random);
     return total / GAMES;
   }
 
@@ -48,7 +49,7 @@ export class CarefulPlayer {
       if (this.steps >= PATIENCE) return false;
       this.used[next] = 1;
       this.placed++;
-      if (this.looksFine(next)) {
+      if (random() < MISSED || this.looksFine(next)) {
         this.steps++;
         if (this.go(next, random)) return true;
       }
@@ -94,7 +95,12 @@ export class CarefulPlayer {
   }
 }
 
-export function rating(level: Level, random: Rng): number {
-  const wasted = new CarefulPlayer(level).wasted(random);
-  return Math.round(Math.log2(1 + wasted / 2) * 0.85 * 1000) / 1000 + level.path.length / 56;
+const SCALE = 0.85;
+const PER_SQUARE = 1 / 56;
+
+export function rating(level: Level, random: Rng, ceiling = Infinity): number {
+  const size = level.path.length * PER_SQUARE;
+  const limit = 2 * (2 ** (Math.max(0, ceiling - size) / SCALE) - 1);
+  const wasted = new CarefulPlayer(level).wasted(random, limit);
+  return Math.round(Math.log2(1 + wasted / 2) * SCALE * 1000) / 1000 + size;
 }

@@ -204,7 +204,7 @@ function oneLine(frame: () => Frame, levels: LevelSource<Level>): Rules {
       });
       frame().stage.dataset['stuck'] = '';
       if (n <= 2 && line.length === 1)
-        frame().say(n === 1 ? 'Drag from the flame.' : 'Gaps are not part of the board.');
+        frame().say(n === 1 ? 'Drag from the flame.' : 'Only the squares count, not the gaps.');
       frame().sub(' ');
       layout();
       arrive(frame().stage.querySelectorAll<SVGElement>('.bf-tile'), 14);
