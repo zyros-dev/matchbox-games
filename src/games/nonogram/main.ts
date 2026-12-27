@@ -1,4 +1,5 @@
 import { Frame, type Rules as GameRules } from '../../components/frame.ts';
+import { hasMouse } from '../../lib/util.ts';
 import { hapticSwitch, buzz } from '../../feel/haptics.ts';
 import { feel } from '../../feel/feel.ts';
 import { arrive } from '../../feel/motion.ts';
@@ -33,6 +34,11 @@ import { KEPT, read } from './save.ts';
 import { hint } from './solver.ts';
 import './nonogram.css';
 
+const MOUSE_TIPS: readonly string[] = [
+  'Click a square to fill it.',
+  'Hold and slide to fill a row.',
+  'Right click marks an empty square.',
+];
 const TIPS: readonly string[] = ['Tap squares to fill them.', 'Slide to fill a row.', 'The cross marks empty squares.'];
 
 function nonogram(frame: () => Frame, levels: LevelSource<Level>): GameRules {
@@ -154,13 +160,21 @@ function nonogram(frame: () => Frame, levels: LevelSource<Level>): GameRules {
     return column < 0 || row < 0 || column >= level.w || row >= h ? null : row * level.w + column;
   };
 
-  const press = (i: number): boolean => {
+  const press = (i: number, other = false): boolean => {
     if (frame().over) return false;
     frame().say('');
     before = now;
-    stroke = strokeAt(now, i, marking);
+    stroke = strokeAt(now, i, marking !== other);
     change(paintStroke(level, before, stroke, i));
     return true;
+  };
+
+  const aim = (i: number | null): void => {
+    for (const e of frame().stage.querySelectorAll('.aim')) e.classList.remove('aim');
+    if (i === null || frame().over) return;
+    at(cells, i).classList.add('aim');
+    at(bands, Math.floor(i / level.w)).classList.add('aim');
+    at(bands, heightOf(level) + (i % level.w)).classList.add('aim');
   };
 
   const release = (): void => {
@@ -251,13 +265,14 @@ function nonogram(frame: () => Frame, levels: LevelSource<Level>): GameRules {
         cell: under,
         width: () => level.w,
         begin: press,
+        aim,
         over: (i) => {
           if (stroke && !frame().over) change(paintStroke(level, before, stroke, i));
         },
         end: release,
       });
       showMode();
-      if (!past.length) frame().say(TIPS[n - 1] ?? '');
+      if (!past.length) frame().say((hasMouse() ? MOUSE_TIPS : TIPS)[n - 1] ?? '');
       layout();
       arrive(bands, 14);
       if (isWon(level, now)) {

@@ -1,4 +1,4 @@
-import { hasMouse } from '../../components/pad.ts';
+import { hasMouse } from '../../lib/util.ts';
 import { Run, STEP, type RunGame } from '../../components/run.ts';
 import { buzz } from '../../feel/haptics.ts';
 import { sound, tone } from '../../feel/sound.ts';

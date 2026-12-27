@@ -37,8 +37,6 @@ const LANES: Readonly<Record<string, number>> = {
   k: 3,
 };
 
-export const hasMouse = (): boolean => matchMedia('(hover: hover) and (pointer: fine)').matches;
-
 export const freeMouse = (): void => {
   if (document.pointerLockElement) document.exitPointerLock();
 };

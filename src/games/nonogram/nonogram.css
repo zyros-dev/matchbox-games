@@ -212,3 +212,21 @@ footer #t-mode {
     height: 40px;
   }
 }
+
+.nono .cell.aim i {
+  outline: 3px solid var(--glow);
+}
+.nono .band.aim {
+  background: var(--plum);
+}
+@media (hover: hover) and (pointer: fine) {
+  #stage {
+    cursor: default;
+  }
+  .nono .grid {
+    cursor: pointer;
+  }
+  #stage > .tick {
+    display: none;
+  }
+}
