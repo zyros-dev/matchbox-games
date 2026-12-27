@@ -6,11 +6,17 @@ export const paint = {
   floor: '#7f3a48',
   floorOdd: '#773644',
   wall: color.plumEdge,
-  ramp: color.stickLow,
+  ramp: color.cream,
+  rampStripe: '#3a1236',
   rail: color.stick,
   head: '#f0453f',
   lip: color.glowTop,
-  boost: color.glow,
+  stillBox: '#d8364c',
+  stillEdge: '#f0798a',
+  stillMark: '#6d1a2c',
+  movingBox: '#2fd6f5',
+  movingEdge: '#c9f7ff',
+  movingMark: '#06394f',
   rim: color.glowEdge,
   emberBase: '#ff8414',
   emberBand: '#ffae30',
@@ -71,24 +77,39 @@ export const frontFace = (size: number): Face => ({ x: FACE_X[size] ?? 0, y: 0, 
 export const topFace = (size: number): Face => ({ x: FACE_X[size] ?? 0, y: 304, w: FACE_W[size] ?? 220, h: 231 });
 export const sideFace: Face = { x: 0, y: 544, w: 231, h: 297 };
 
-function face(pen: Pen, { x, y, w, h }: Face, striker: boolean): void {
-  box(pen, x, y, w, h, '#f0798a', 0);
-  box(pen, x + 8, y + 8, w - 16, h - 16, '#d8364c', 22);
-  const high = h - (striker ? 118 : 72);
-  box(pen, x + 36, y + 34, w - 72, high, color.label, 24);
-  flame(pen, x + w / 2, y + 34 + high / 2, Math.min(high * 0.36, w * 0.2));
-  if (striker) box(pen, x + 36, y + h - 62, w - 72, 30, '#6d1a2c', 15);
+function arrows(pen: Pen, x: number, y: number, w: number, h: number): void {
+  const reach = Math.min(w * 0.4, h * 1.1);
+  const tall = Math.min(h * 0.36, reach * 0.8);
+  pen.fillStyle = paint.movingMark;
+  pen.beginPath();
+  for (const side of [-1, 1]) {
+    pen.moveTo(x + side * reach, y);
+    pen.lineTo(x + side * reach * 0.3, y - tall);
+    pen.lineTo(x + side * reach * 0.3, y + tall);
+  }
+  pen.fill();
+  pen.fillRect(x - reach * 0.35, y - tall * 0.3, reach * 0.7, tall * 0.6);
 }
 
-export const blockTexture = (): CanvasTexture =>
+function face(pen: Pen, { x, y, w, h }: Face, striker: boolean, moving: boolean): void {
+  box(pen, x, y, w, h, moving ? paint.movingEdge : paint.stillEdge, 0);
+  box(pen, x + 8, y + 8, w - 16, h - 16, moving ? paint.movingBox : paint.stillBox, 22);
+  const high = h - (striker ? 118 : 72);
+  box(pen, x + 36, y + 34, w - 72, high, moving ? '#ffffff' : color.label, 24);
+  if (moving) arrows(pen, x + w / 2, y + 34 + high / 2, w - 72, high);
+  else flame(pen, x + w / 2, y + 34 + high / 2, Math.min(high * 0.36, w * 0.2));
+  if (striker) box(pen, x + 36, y + h - 62, w - 72, 30, moving ? paint.movingMark : paint.stillMark, 15);
+}
+
+export const blockTexture = (moving: boolean): CanvasTexture =>
   texture(ATLAS, (pen) => {
-    pen.fillStyle = '#d8364c';
+    pen.fillStyle = moving ? paint.movingBox : paint.stillBox;
     pen.fillRect(0, 0, ATLAS, ATLAS);
     for (const size of [0, 1, 2]) {
-      face(pen, frontFace(size), true);
-      face(pen, topFace(size), false);
+      face(pen, frontFace(size), true, moving);
+      face(pen, topFace(size), false, moving);
     }
-    face(pen, sideFace, true);
+    face(pen, sideFace, true, moving);
   });
 
 export const towerTexture = (): CanvasTexture =>
@@ -112,20 +133,36 @@ export const fadeTexture = (stops: readonly (readonly [number, string])[]): Canv
     pen.fillRect(0, 0, size, size);
   });
 
-export const boostTexture = (): CanvasTexture =>
+export const rampTexture = (): CanvasTexture =>
   texture(256, (pen, size) => {
-    pen.fillStyle = 'rgba(255, 174, 26, 0.4)';
-    pen.beginPath();
-    pen.roundRect(8, 0, size - 16, size, 28);
-    pen.fill();
-    pen.strokeStyle = '#ffe08a';
-    pen.lineWidth = 26;
-    pen.lineCap = pen.lineJoin = 'round';
-    for (const y of [52, 128, 204]) {
-      pen.beginPath();
-      pen.moveTo(56, y + 24);
-      pen.lineTo(size / 2, y - 24);
-      pen.lineTo(size - 56, y + 24);
-      pen.stroke();
-    }
+    pen.fillStyle = paint.ramp;
+    pen.fillRect(0, 0, size, size);
+    pen.fillStyle = paint.rampStripe;
+    for (const y of [48, 120, 192]) pen.fillRect(0, y, size, 26);
+    pen.fillRect(0, 0, 18, size);
+    pen.fillRect(size - 18, 0, 18, size);
   });
+
+export const gateTexture = (): CanvasTexture =>
+  texture(
+    512,
+    (pen, wide) => {
+      pen.fillStyle = 'rgba(255, 174, 26, 0.7)';
+      pen.fillRect(0, 0, wide, 256);
+      pen.fillStyle = '#fff3cf';
+      pen.fillRect(0, 0, wide, 22);
+      pen.fillRect(0, 234, wide, 22);
+      pen.strokeStyle = '#fff3cf';
+      pen.lineWidth = 30;
+      pen.lineCap = pen.lineJoin = 'round';
+      for (const x of [88, 200, 312, 424])
+        for (const y of [72, 148]) {
+          pen.beginPath();
+          pen.moveTo(x - 40, y + 36);
+          pen.lineTo(x, y);
+          pen.lineTo(x + 40, y + 36);
+          pen.stroke();
+        }
+    },
+    256,
+  );

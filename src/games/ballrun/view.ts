@@ -1,4 +1,5 @@
 import type { Room } from '../../components/run.ts';
+import { Fog } from 'three';
 import { calmMotion } from '../../lib/util.ts';
 import { Stage3D } from '../../three/scene.ts';
 import { Ember } from './ember.ts';
@@ -6,11 +7,13 @@ import { BALL } from './lane.ts';
 import { Road } from './road.ts';
 import type { World } from './rules.ts';
 import { Scenery } from './scenery.ts';
+import { KICK_TIME, START_SPEED } from './track.ts';
 
 const CAMERA = { y: 4.6, z: 5.4, tall: -5.5, wide: -3.8 } as const;
 const REACH = Math.hypot(CAMERA.y, CAMERA.z);
 const HALF_ROAD = 2.75;
 const FOLLOW = 0.2;
+const FOG = { near: 18, far: 76 } as const;
 
 const unitsPerPixel = (room: Room, angle: number, ahead: number): number => {
   const long = Math.hypot(CAMERA.y, ahead - CAMERA.z);
@@ -35,7 +38,7 @@ export class View {
   private ahead: number = CAMERA.tall;
 
   constructor(element: HTMLElement) {
-    this.stage = new Stage3D(element, { near: 16, far: 72 });
+    this.stage = new Stage3D(element, FOG);
     this.scenery = new Scenery(this.stage.scene);
     this.road = new Road(this.stage.scene);
     this.ember = new Ember(this.stage.scene);
@@ -78,7 +81,11 @@ export class View {
   private aim(world: World, dt: number): void {
     const calm = calmMotion();
     this.shake = Math.max(0, this.shake - dt);
-    this.kick += ((world.boost > 0 && !calm ? 8 : 0) - this.kick) * Math.min(1, dt * 5);
+    const faster = world.speed - START_SPEED;
+    const wider = calm ? 0 : faster * 0.3 + (world.kick / KICK_TIME) * 12;
+    this.kick += (wider - this.kick) * Math.min(1, dt * 9);
+    const { fog } = this.stage.scene;
+    if (fog instanceof Fog) fog.far = FOG.far + faster * 1.1;
     const rattle = calm ? 0 : Math.sin(this.shake * 90) * this.shake * 0.5;
     const side = world.x * FOLLOW;
     const { camera } = this.stage;

@@ -1,10 +1,10 @@
 import { BoxGeometry, Color, MeshBasicMaterial, MeshLambertMaterial, PlaneGeometry, type Scene } from 'three';
-import { blockTexture, boostTexture, paint } from './art.ts';
+import { blockTexture, gateTexture, paint, rampTexture } from './art.ts';
 import { Batch } from './batch.ts';
 import { HALF, type Thing } from './lane.ts';
-import { BOOST_HALF, HOLE_HALF, RAMP_AT, type World } from './rules.ts';
+import { HOLE_HALF, type World } from './rules.ts';
 import { matchboxShape, rampShape } from './shapes.ts';
-import { BEHIND, BLOCK_WIDTHS, KEPT, ROW, centreOf, thingAt, type Row } from './track.ts';
+import { BEHIND, BLOCK_WIDTHS, KEPT, RAMP_HALF, ROW, centreOf, thingAt, type Row } from './track.ts';
 
 export const BLOCK_HIGH = 1.35;
 
@@ -13,7 +13,9 @@ const RAIL = 0.18;
 const HEAD = 0.34;
 const LIP = 0.13;
 const WALL = 0.7;
-const RAMP_LONG = RAMP_AT - HOLE_HALF;
+const POST = 1.7;
+const RAMP_LONG = 1.5;
+const RAMP_HIGH = 0.55;
 
 export class Road {
   private readonly floor: Batch;
@@ -22,8 +24,11 @@ export class Road {
   private readonly ramps: Batch;
   private readonly rails: Batch;
   private readonly heads: Batch;
-  private readonly boosts: Batch;
-  private readonly blocks: readonly Batch[];
+  private readonly gates: Batch;
+  private readonly posts: Batch;
+  private readonly marks: Batch;
+  private readonly still: readonly Batch[];
+  private readonly moving: readonly Batch[];
   private readonly batches: readonly Batch[];
   private readonly even = new Color(paint.floor);
   private readonly odd = new Color(paint.floorOdd);
@@ -36,23 +41,23 @@ export class Road {
     this.floor = new Batch(flat, lit('#ffffff'), KEPT * 6);
     this.lips = new Batch(flat, plain(paint.lip), KEPT * 4);
     this.walls = new Batch(new PlaneGeometry(1, 1), plain(paint.wall), KEPT * 2);
-    this.ramps = new Batch(rampShape(), lit(paint.ramp), KEPT / 2);
+    this.ramps = new Batch(rampShape(), new MeshBasicMaterial({ map: rampTexture() }), KEPT / 2);
     this.rails = new Batch(cube, lit(paint.rail), KEPT * 2);
     this.heads = new Batch(cube, lit(paint.head), KEPT * 2);
     const glow = new MeshBasicMaterial({
-      map: boostTexture(),
+      map: gateTexture(),
       transparent: true,
       depthWrite: false,
       polygonOffset: true,
       polygonOffsetFactor: -2,
     });
-    this.boosts = new Batch(flat, glow, KEPT);
-    const skin = new MeshLambertMaterial({ map: blockTexture() });
-    this.blocks = BLOCK_WIDTHS.map(
-      (wide, size) => new Batch(matchboxShape(size, wide, BLOCK_HIGH, BLOCK_DEEP), skin, KEPT),
-    );
-    const flats = [this.floor, this.lips, this.walls, this.ramps, this.rails, this.heads, this.boosts];
-    this.batches = [...flats, ...this.blocks];
+    this.gates = new Batch(flat, glow, 4);
+    this.posts = new Batch(cube, plain(paint.lip), 8);
+    this.marks = new Batch(cube, plain(paint.ramp), KEPT);
+    this.still = this.boxes(false);
+    this.moving = this.boxes(true);
+    const flats = [this.floor, this.lips, this.walls, this.ramps, this.rails, this.heads];
+    this.batches = [...flats, this.gates, this.posts, this.marks, ...this.still, ...this.moving];
     for (const batch of this.batches) scene.add(batch.mesh);
   }
 
@@ -96,15 +101,15 @@ export class Road {
     const [a, b] = row.things;
     const first = a.kind === 'hole' && (b.kind !== 'hole' || a.x < b.x) ? a : b;
     const second = first === a ? b : a;
-    if (!row.leap && first.kind !== 'hole') {
+    if (row.ramp === null && first.kind !== 'hole') {
       this.plank(-HALF, HALF, z, ROW, hue);
       return;
     }
     const rest = ROW / 2 - HOLE_HALF;
     for (const side of [-1, 1]) this.plank(-HALF, HALF, z + side * (HOLE_HALF + rest / 2), rest, hue);
-    if (row.leap) {
+    if (row.ramp !== null) {
       this.hole(0, HALF, z);
-      this.ramps.put(0, 0.004, z + HOLE_HALF + RAMP_LONG / 2 + 0.02, HALF * 2, 0.34, RAMP_LONG);
+      this.ramp(row.ramp, z + HOLE_HALF);
       return;
     }
     let from = -HALF;
@@ -128,12 +133,28 @@ export class Road {
     this.walls.put(x, -WALL / 2 - 0.01, z - HOLE_HALF + 0.002, half * 2, WALL, 1);
   }
 
+  private ramp(x: number, lip: number): void {
+    this.ramps.put(x, 0.006, lip + RAMP_LONG / 2, RAMP_HALF * 2, RAMP_HIGH, RAMP_LONG);
+    for (const side of [-1, 1]) this.marks.put(x + side * (RAMP_HALF - 0.07), 0.55, lip + 0.08, 0.14, 1.1, 0.14);
+  }
+
+  private boxes(moving: boolean): Batch[] {
+    const skin = new MeshLambertMaterial({ map: blockTexture(moving) });
+    return BLOCK_WIDTHS.map((wide, size) => new Batch(matchboxShape(size, wide, BLOCK_HIGH, BLOCK_DEEP), skin, KEPT));
+  }
+
+  private gate(z: number): void {
+    this.gates.put(0, 0.012, z, HALF * 2, 1, ROW - 0.2);
+    for (const side of [-1, 1]) this.posts.put(side * (HALF + RAIL / 2), POST / 2, z, RAIL, POST, RAIL);
+  }
+
   private things(row: Row, z: number): void {
-    if (row.boost !== null) this.boosts.put(row.boost, 0.012, z, BOOST_HALF * 2, 1, ROW - 0.2);
+    if (row.gate) this.gate(z);
     for (const thing of row.things) {
       if (thing.kind !== 'block') continue;
       const size = BLOCK_WIDTHS.findIndex((wide) => wide === thing.half * 2);
-      this.blocks[size]?.put(thingAt(row, thing, -z), BLOCK_HIGH / 2, z, 1, 1, 1);
+      const boxes = thing.from === thing.x ? this.still : this.moving;
+      boxes[size]?.put(thingAt(row, thing, -z), BLOCK_HIGH / 2, z, 1, 1, 1);
     }
   }
 }

@@ -4,16 +4,18 @@ import { Bot } from './bot.ts';
 import { info } from './info.ts';
 import { World } from './rules.ts';
 import { noise } from './sounds.ts';
-import { BOOSTS_FROM, GAPS_FROM, ROW, SLIDERS_FROM } from './track.ts';
+import { ROW } from './track.ts';
 import { View } from './view.ts';
 
 const NEWS = [
-  { row: GAPS_FROM - 8, text: 'Holes! Steer around them' },
-  { row: BOOSTS_FROM - 6, text: 'Glowing strips: fast, double points' },
-  { row: SLIDERS_FROM - 6, text: 'Some boxes slide' },
+  { row: 12, text: 'Steer around the holes' },
+  { row: 30, text: 'Glowing strips: faster, more points' },
+  { row: 50, text: 'Blue boxes slide' },
 ] as const;
 const NEWS_ROWS = 14;
+const SIGHT = 14;
 const CARRY = 1.2;
+const BELOW_BALL = 0.72;
 
 function ballRun(run: () => Run): RunGame {
   const world = new World();
@@ -29,17 +31,26 @@ function ballRun(run: () => Run): RunGame {
     if (view) world.drag(pixels * view.perPixel * CARRY);
   };
 
+  const cheer = (text: string): void => {
+    run().praise(text, innerWidth / 2, innerHeight * BELOW_BALL);
+  };
+
   const say = (text: string): void => {
     if (text === said) return;
     said = text;
     run().say(text);
   };
 
+  const rampAhead = (row: number): boolean => {
+    for (let index = row; index < row + SIGHT; index++)
+      if ((world.track.row(index)?.ramp ?? null) !== null) return true;
+    return false;
+  };
+
   const news = (): string => {
-    const row = world.distance / ROW;
-    const fresh = NEWS.find((item) => row >= item.row && row < item.row + NEWS_ROWS);
-    if (fresh) return fresh.text;
-    return world.boost > 0 ? 'Double points!' : '';
+    const row = Math.floor(world.distance / ROW);
+    if (!world.leaps && rampAhead(row)) return 'Full gap: take the ramp';
+    return NEWS.find((item) => row >= item.row && row < item.row + NEWS_ROWS)?.text ?? '';
   };
 
   const hear = (): void => {
@@ -48,12 +59,13 @@ function ballRun(run: () => Run): RunGame {
       noise.near(world.streak);
       screen().near(world);
       buzz(14);
-      if (world.streak === 4) run().praise('Close shave!');
+      if (world.streak === 4) cheer('Close shave!');
     }
     if (world.boosts > heard.boosts) {
       noise.boost();
       screen().boost(world);
-      buzz(25);
+      buzz(40);
+      cheer(`x${world.boosts + 1} points!`);
     }
     heard.leaps = world.leaps;
     heard.nears = world.nears;
@@ -71,7 +83,7 @@ function ballRun(run: () => Run): RunGame {
     firstTouchPlays: true,
     lesson: {
       title: 'Ball run',
-      text: 'Drag sideways to steer. The ball follows your finger.',
+      text: 'Drag sideways to steer. Each glowing strip makes you faster, and every metre worth more.',
     },
     touch: {
       move: (_, by) => {

@@ -1,24 +1,26 @@
 import type { Rng } from '../../lib/rng.ts';
 import { EDGE_X, reachOf } from './lane.ts';
 import {
-  BOOST,
-  BOOST_DISTANCE,
   HIT_LONG,
-  LEAP,
+  KICK,
+  KICK_TIME,
+  LIP_AT,
+  RAMP_HALF,
   ROW,
   START_SPEED,
   Track,
   centreOf,
-  speedOfRow,
+  gateRow,
+  speedOfLevel,
   thingAt,
   type Row,
 } from './track.ts';
 
 export const HOLE_HALF = 1;
-export const BOOST_HALF = 0.65;
-export const RAMP_AT = 2.3;
 
 const HOLE_EDGE = 0.2;
+const LAUNCH_END = 0.6;
+const RAMP_GRACE = 0.05;
 const KEY_SPEED = 5.5;
 const NEAR = 0.24;
 const STREAK_TIME = 5;
@@ -32,7 +34,8 @@ export class World {
   x = 0;
   glide = 0;
   air = 0;
-  boost = 0;
+  kick = 0;
+  flight = 1;
   score = 0;
   time = 0;
   dead: Death | null = null;
@@ -44,7 +47,6 @@ export class World {
   private was = 0;
   private rows = 0;
   private judged = 0;
-  private boosted = -1;
   private nearAt = 0;
   private closest = Infinity;
   private closestSide = 0;
@@ -53,9 +55,8 @@ export class World {
     this.distance = 0;
     this.speed = START_SPEED;
     this.x = this.was = this.glide = 0;
-    this.air = this.boost = this.score = this.time = 0;
+    this.air = this.kick = this.score = this.time = 0;
     this.nears = this.streak = this.leaps = this.boosts = this.rows = this.judged = 0;
-    this.boosted = -1;
     this.nearAt = 0;
     this.closest = Infinity;
     this.dead = null;
@@ -80,32 +81,35 @@ export class World {
   }
 
   private run(dt: number): void {
-    const target = speedOfRow(this.distance / ROW) * (this.boost > 0 ? BOOST : 1);
-    this.speed += (target - this.speed) * Math.min(1, dt * 6);
+    this.pass();
+    const target = speedOfLevel(this.boosts) * (1 + (KICK * this.kick) / KICK_TIME);
+    this.speed += (target - this.speed) * Math.min(1, dt * 8);
     this.distance += this.speed * dt;
-    this.boost = Math.max(0, this.boost - this.speed * dt);
+    this.kick = Math.max(0, this.kick - dt);
     this.air = Math.max(0, this.air - this.speed * dt);
   }
 
+  private pass(): void {
+    if (this.distance < centreOf(gateRow(this.boosts))) return;
+    this.boosts++;
+    this.kick = KICK_TIME;
+  }
+
   private ramp(): void {
-    const index = Math.floor((this.distance + RAMP_AT) / ROW);
+    const index = Math.floor((this.distance + LIP_AT) / ROW);
     const row = this.track.row(index);
-    if (!row?.leap || this.air > 0) return;
+    const ramp = row?.ramp ?? null;
+    if (ramp === null || !row || this.air > 0) return;
     const ahead = centreOf(index) - this.distance;
-    if (ahead > RAMP_AT || ahead < HOLE_HALF) return;
-    this.air = LEAP;
+    if (ahead > LIP_AT || ahead < LAUNCH_END || Math.abs(this.x - ramp) > RAMP_HALF + RAMP_GRACE) return;
+    this.air = this.flight = row.flight;
     this.leaps++;
   }
 
   private touch(row: Row): void {
     const off = this.distance - centreOf(row.index);
     if (Math.abs(off) < HIT_LONG) this.meet(row, off);
-    if (this.dead || this.air > 0) return;
-    if (row.boost !== null && Math.abs(this.x - row.boost) < BOOST_HALF + 0.1 && this.boosted !== row.index) {
-      this.boosted = row.index;
-      this.boost = BOOST_DISTANCE;
-      this.boosts++;
-    }
+    if (row.ramp !== null && this.air === 0 && Math.abs(off) < HOLE_HALF - HOLE_EDGE) this.dead = 'hole';
   }
 
   private meet(row: Row, off: number): void {
@@ -146,7 +150,7 @@ export class World {
   private count(): void {
     const reached = Math.floor(this.distance / ROW);
     if (this.dead || reached <= this.rows) return;
-    this.score += (reached - this.rows) * (this.boost > 0 ? 2 : 1);
+    this.score += (reached - this.rows) * (this.boosts + 1);
     this.rows = reached;
     this.track.reach(reached);
   }

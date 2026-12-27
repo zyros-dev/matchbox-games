@@ -20,7 +20,6 @@ import { fadeTexture, paint } from './art.ts';
 import { BALL } from './lane.ts';
 import type { World } from './rules.ts';
 import { emberShape } from './shapes.ts';
-import { LEAP } from './track.ts';
 
 const JUMP_HIGH = 1.3;
 const ROLL = 0.4;
@@ -98,7 +97,7 @@ export class Ember {
 
   draw(world: World, dt: number): void {
     const { x } = world;
-    const up = world.air > 0 ? Math.sin(Math.PI * (1 - world.air / LEAP)) * JUMP_HIGH : 0;
+    const up = world.air > 0 ? Math.sin(Math.PI * (1 - world.air / world.flight)) * JUMP_HIGH : 0;
     this.die(world, x, dt);
     const y = BALL + up - this.fallen;
     const z = world.dead === 'hole' ? -Math.min(0.5, this.fallen * 0.2) : 0;
@@ -109,7 +108,7 @@ export class Ember {
     this.rim.position.copy(this.ball.position);
     this.shine.position.copy(this.ball.position).add(LIGHT);
     this.glow.position.copy(this.ball.position);
-    this.glow.scale.setScalar(world.boost > 0 ? 2.5 : 2 + Math.sin(world.distance * 3) * 0.06);
+    this.glow.scale.setScalar(world.kick > 0 ? 2.8 : 2 + Math.sin(world.distance * 3) * 0.06);
     this.ground(world, x, up);
     this.fly(world, x, y, dt);
   }
@@ -149,7 +148,7 @@ export class Ember {
   }
 
   private fly(world: World, x: number, y: number, dt: number): void {
-    this.trail += dt * (world.boost > 0 ? 60 : 24);
+    this.trail += dt * (world.kick > 0 ? 80 : 24);
     for (; this.trail >= 1; this.trail--)
       if (!world.dead && !calmMotion())
         this.spawn(x + (Math.random() - 0.5) * 0.4, y - 0.2, 0.3, 0, 0.5, world.speed * 0.45, 0.35);
