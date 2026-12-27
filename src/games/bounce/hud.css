@@ -1,0 +1,94 @@
+.ember-hud {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  height: 38px;
+  margin-top: 4px;
+  justify-self: center;
+  white-space: nowrap;
+}
+.ember-hud span {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 3px 12px 4px;
+  border-radius: 14px;
+  background: var(--plum);
+  box-shadow: 0 3px 0 var(--plum-edge);
+  color: var(--cream);
+  font-weight: 900;
+}
+.ember-hud [hidden] {
+  display: none;
+}
+.ember-hud small {
+  font-size: 13px;
+}
+.ember-hud b {
+  font-size: 22px;
+}
+.ember-hud .lost {
+  background: #c4213f;
+  animation: ember-shake 0.35s ease-out;
+}
+.ember-hud .saved {
+  background: #1c7f6e;
+  animation: ember-pop 0.35s ease-out;
+}
+.ember-hud .times {
+  position: relative;
+  overflow: hidden;
+  padding-bottom: 8px;
+  background: #ffd23e;
+  color: #3a1a00;
+}
+.ember-hud .times i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: calc(var(--left, 0) * 100%);
+  height: 6px;
+  background: #5a2a00;
+}
+.ember-hud .blaze {
+  background: #ff5a12;
+  color: #fff3cf;
+  animation: ember-pop 0.35s ease-out;
+}
+.ember-hud .blaze b {
+  font-size: 30px;
+  line-height: 1;
+}
+@keyframes ember-shake {
+  20% {
+    transform: translateX(-7px);
+  }
+  50% {
+    transform: translateX(6px);
+  }
+  80% {
+    transform: translateX(-3px);
+  }
+}
+@keyframes ember-pop {
+  40% {
+    transform: scale(1.25);
+  }
+}
+@media (max-height: 430px) {
+  .ember-hud {
+    position: fixed;
+    left: 8px;
+    top: 64px;
+    flex-direction: column;
+    align-items: flex-start;
+    height: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ember-hud span {
+    animation: none !important;
+  }
+}

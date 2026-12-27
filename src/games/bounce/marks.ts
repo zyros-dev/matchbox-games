@@ -8,7 +8,8 @@ import {
   type Scene,
 } from 'three';
 import { BALL_AT, HUES, splatTexture } from './art.ts';
-import type { Floor } from './deal.ts';
+import { GAP, type Floor } from './deal.ts';
+import { partAt } from './rules.ts';
 
 const SCORCHES = 10;
 
@@ -79,7 +80,7 @@ export class Marks {
 
   draw(level: number, spin: number, drop: number): void {
     for (const { floor, at, size } of this.scorches)
-      if (floor.index >= level && !floor.broken)
+      if (floor.index >= level && partAt(floor, at) !== GAP)
         this.burns.put(spin + floor.angle + at, -floor.index * drop + 0.01, size);
     this.burns.flush();
   }

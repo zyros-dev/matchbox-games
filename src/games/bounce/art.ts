@@ -1,7 +1,9 @@
 import {
   AdditiveBlending,
   BufferGeometry,
+  BoxGeometry,
   CanvasTexture,
+  CircleGeometry,
   ConeGeometry,
   CylinderGeometry,
   Float32BufferAttribute,
@@ -17,8 +19,16 @@ export const HUES = {
   turning: '#24b39c',
   turningOdd: '#1c9c88',
   danger: '#c4213f',
-  crumble: '#e0a46a',
-  crumbleOdd: '#cf915a',
+  glass: '#b9d2ff',
+  glassOdd: '#a6c2f7',
+  boost: '#ffd23e',
+  boostGlow: '#fff0a8',
+  boostMark: '#5a2a00',
+  hider: '#74213f',
+  hiderWarn: '#ff9a1f',
+  hole: '#1c030c',
+  hot: '#ff6a00',
+  flameTail: '#ff3d12',
   white: '#ffffff',
   fire: '#ff6a1f',
   spark: ['#ffd257', '#ff9a3c', '#ff7a22', '#fff3cf'],
@@ -43,6 +53,12 @@ const RIM = 0.13;
 const LIP = 0.22;
 const THICK = 0.42;
 const SLICES = 3;
+const THORNS = [
+  [2.7, -0.085],
+  [2.25, 0.07],
+  [1.75, -0.07],
+  [1.38, 0.075],
+] as const;
 
 interface Mesh {
   readonly points: number[];
@@ -117,14 +133,8 @@ const blend = (from: string, to: string, amount: number): [number, number, numbe
 
 export function spikes(): BufferGeometry {
   const mesh: Mesh = { points: [], shades: [] };
-  const spots = [
-    [2.7, -0.085],
-    [2.25, 0.07],
-    [1.75, -0.07],
-    [1.38, 0.075],
-  ] as const;
   const tall = 0.56;
-  for (const [radius, angle] of spots) {
+  for (const [radius, angle] of THORNS) {
     const cone = new ConeGeometry(0.21, tall, 7, 1, true).toNonIndexed();
     cone.translate(radius * Math.sin(angle), tall / 2, radius * Math.cos(angle));
     const position = cone.getAttribute('position');
@@ -136,6 +146,39 @@ export function spikes(): BufferGeometry {
       mesh.shades.push(...blend(HUES.spikeFoot, HUES.spikeTip, (y / tall) * 1.5 - 0.15).map((v) => v * lit));
     }
     cone.dispose();
+  }
+  return built(mesh);
+}
+
+function flatShape(geometry: BufferGeometry, mesh: Mesh): void {
+  const plain = geometry.index ? geometry.toNonIndexed() : geometry;
+  const position = plain.getAttribute('position');
+  for (let i = 0; i < position.count; i++) {
+    mesh.points.push(position.getX(i), position.getY(i), position.getZ(i));
+    mesh.shades.push(1, 1, 1);
+  }
+  plain.dispose();
+  geometry.dispose();
+}
+
+export function holes(): BufferGeometry {
+  const mesh: Mesh = { points: [], shades: [] };
+  for (const [radius, angle] of THORNS) {
+    const hole = new CircleGeometry(0.17, 10);
+    hole.rotateX(-Math.PI / 2);
+    hole.translate(radius * Math.sin(angle), 0.012, radius * Math.cos(angle));
+    flatShape(hole, mesh);
+  }
+  return built(mesh);
+}
+
+export function times(): BufferGeometry {
+  const mesh: Mesh = { points: [], shades: [] };
+  for (const turn of [Math.PI / 4, -Math.PI / 4]) {
+    const bar = new BoxGeometry(0.16, 0.08, 0.82);
+    bar.rotateY(turn);
+    bar.translate(0, 0.04, BALL_AT);
+    flatShape(bar, mesh);
   }
   return built(mesh);
 }
@@ -214,7 +257,8 @@ export function glow(map: CanvasTexture): SpriteMaterial {
 export const lessonArt = `<svg viewBox="0 0 96 90" width="132" aria-hidden="true">${
   flat(40, 4, 16, 82, '#4b1c3c', 6) +
   flat(6, 46, 46, 12, VIOLET, 6) +
-  flat(66, 46, 24, 12, VIOLET, 6) +
+  flat(66, 46, 24, 12, HUES.boost, 6) +
+  '<path d="M73 47l10 10M83 47l-10 10" stroke="#5a2a00" stroke-width="3.5"/>' +
   flat(6, 74, 84, 12, RED, 6) +
   '<path d="M9 75l6-12 6 12 6-12 6 12z" fill="#ffe6d6"/>' +
   ball(60, 24, 11, AMBER)

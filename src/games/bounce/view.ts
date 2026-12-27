@@ -6,8 +6,8 @@ import { BALL_AT, column, glowTexture } from './art.ts';
 import { Ball } from './ball.ts';
 import { GAP, type Floor } from './deal.ts';
 import { Marks } from './marks.ts';
-import { Rings } from './rings.ts';
-import { AHEAD, DROP, partAt, type Happening, type Tower } from './rules.ts';
+import { Rings, type Flight, type Look } from './rings.ts';
+import { AHEAD, BURNS_AT, DROP, partAt, type Happening, type Tower } from './rules.ts';
 import { Embers } from './sparks3d.ts';
 
 const BACK = 11.5;
@@ -18,10 +18,13 @@ const NARROWEST = 42;
 const BREAKS_FOR = 0.55;
 const FOLLOW = 9;
 const HIGHEST = 1.8;
+const HEATS = [0, 0, 0, 0.45, 0.85] as const;
 
 interface Break {
   readonly floor: Floor;
   readonly force: number;
+  readonly mask: number;
+  readonly flight: Flight;
   age: number;
 }
 
@@ -33,7 +36,8 @@ export class View {
   private readonly embers: Embers;
   private readonly ball: Ball;
   private readonly post = new Mesh(column(), new MeshBasicMaterial({ vertexColors: true }));
-  private breaks: Break[] = [];
+  private readonly look: Look = { time: 0, heat: 0 };
+  private readonly breaks: Break[] = [];
   private focus = 0;
   private shake = 0;
 
@@ -49,7 +53,7 @@ export class View {
   }
 
   reset(): void {
-    this.breaks = [];
+    this.breaks.length = 0;
     this.focus = 0;
     this.shake = 0;
     this.marks.clear();
@@ -66,24 +70,34 @@ export class View {
     this.turnPerPixel = 1 / (BALL_AT * pixelsPerUnit);
   }
 
-  hit(tower: Tower, { kind, floor, at }: Happening): void {
+  hit(tower: Tower, happening: Happening): void {
+    const { kind, floor, at, amount } = happening;
     const y = -floor.index * DROP;
     if (kind === 'land') {
       this.ball.press();
       this.marks.scorch(floor, at);
       this.embers.burst(0, y + 0.08, BALL_AT, 7, 2.6);
-      if (floor.crumbles) this.shatter(floor, 0.7);
+    } else if (kind === 'crack') {
+      this.shatter(floor, 0.6, amount);
+      this.embers.burst(0, y + 0.1, BALL_AT, 14, 3);
     } else if (kind === 'close') this.embers.burst(0, y + 0.2, BALL_AT, 16, 4);
-    else if (kind === 'spike') {
+    else if (kind === 'spike' || kind === 'burn') {
       this.shake = 1;
       this.embers.burst(0, y + 0.3, BALL_AT, 60, 5, 8);
-    } else if (!floor.broken) this.shatter(floor, kind === 'smash' ? 1.8 : 1);
-    if (kind === 'smash') {
-      this.shake = 0.7;
+    } else if (kind === 'boost') this.embers.burst(0, y + 0.3, BALL_AT, 30, 4, 7);
+    else if (kind === 'lose') this.embers.burst(0, y + 0.5, BALL_AT, 24, 5, 1);
+    else if (kind === 'ignite') {
+      this.shake = 0.4;
+      this.embers.burst(0, tower.y + 0.3, BALL_AT, 36, 6);
+    } else if (kind === 'pass') {
+      this.shatter(floor, 1, 0);
+      if (tower.streak > 1) this.embers.burst(0, y, BALL_AT, 12, 3.5);
+    } else if (kind === 'smash') {
+      this.shatter(floor, 1.2, 0);
+      this.shake = 0.8;
       this.ball.press();
-      this.embers.burst(0, y, BALL_AT, 50, 7);
+      this.embers.burst(0, y, BALL_AT, 60, 7);
     }
-    if (tower.streak > 1 && kind === 'pass') this.embers.burst(0, y, BALL_AT, 12, 3.5);
   }
 
   draw(tower: Tower, dt: number): void {
@@ -98,8 +112,9 @@ export class View {
     this.stage.draw();
   }
 
-  private shatter(floor: Floor, force: number): void {
-    if (!calmMotion()) this.breaks.push({ floor, force, age: 0 });
+  private shatter(floor: Floor, force: number, mask: number): void {
+    if (calmMotion()) return;
+    this.breaks.push({ floor, force, mask, flight: { out: 0, tilt: 0, size: 1 }, age: 0 });
   }
 
   private follow(tower: Tower, dt: number): void {
@@ -114,17 +129,35 @@ export class View {
   }
 
   private floors(tower: Tower, dt: number): void {
+    this.look.time = tower.time;
     for (let i = tower.level; i <= tower.level + AHEAD; i++) {
-      const floor = tower.floor(i);
-      if (!floor.broken) this.rings.put(floor, tower.spin, -i * DROP);
+      const under = i === tower.level;
+      this.look.heat = under ? (HEATS[tower.bounces + BURNS_AT - tower.burnsAt] ?? 0) : 0;
+      this.rings.put(tower.floor(i), tower.spin, -i * DROP, this.look);
     }
-    this.breaks = this.breaks.filter((b) => (b.age += dt) < BREAKS_FOR);
-    for (const { floor, force, age } of this.breaks) {
-      const gone = age / BREAKS_FOR;
-      const flight = { out: age * 7 * force, tilt: gone * 1.3 * force, size: 1 - gone * gone };
-      this.rings.put(floor, tower.spin, -floor.index * DROP - age * age * 9, flight);
-    }
+    this.look.heat = 0;
+    this.debris(tower, dt);
     this.rings.flush();
+  }
+
+  private debris(tower: Tower, dt: number): void {
+    for (let i = this.breaks.length - 1; i >= 0; i--) {
+      const piece = this.breaks[i];
+      if (!piece) continue;
+      piece.age += dt;
+      if (piece.age >= BREAKS_FOR) {
+        this.breaks.splice(i, 1);
+        continue;
+      }
+      const { floor, force, mask, flight, age } = piece;
+      const gone = age / BREAKS_FOR;
+      flight.out = age * 7 * force;
+      flight.tilt = gone * 1.3 * force;
+      flight.size = (1 - gone) * (1 - gone);
+      const y = -floor.index * DROP + age * 1.5;
+      if (mask) this.rings.shards(floor, mask, tower.spin, y, flight);
+      else this.rings.put(floor, tower.spin, y, this.look, flight);
+    }
   }
 
   private shade(tower: Tower): void {
