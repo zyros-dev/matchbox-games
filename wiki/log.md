@@ -116,3 +116,6 @@
 
 ## [2026-12-27] update | Eleven new games go live
 - 21 puzzles and 5 quick games. The test page is gone. What the owner said on the way is in [[new-game-ideas]].
+
+## [2026-12-28] update | Ember hop, matchbox Ball run and mouse steering go live
+- 21 puzzles and 6 quick games. Ball run is now a chain of tilted matchboxes. Ember hop is new. On computers the games follow the mouse without a held button. The test page is gone. See [[new-game-ideas]].

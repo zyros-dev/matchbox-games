@@ -1,4 +1,4 @@
-import { BoxGeometry, BufferAttribute, Color, PlaneGeometry, SphereGeometry, Vector3 } from 'three';
+import { BoxGeometry, BufferAttribute, BufferGeometry, Color, SphereGeometry, Vector3 } from 'three';
 import { ATLAS, frontFace, paint, sideFace, topFace, type Face } from './art.ts';
 
 export function matchboxShape(size: number, wide: number, high: number, deep: number): BoxGeometry {
@@ -12,12 +12,17 @@ export function matchboxShape(size: number, wide: number, high: number, deep: nu
   return shape;
 }
 
-export function rampShape(): PlaneGeometry {
-  const shape = new PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
-  const at = shape.getAttribute('position');
-  for (let i = 0; i < at.count; i++) if (at.getZ(i) < 0) at.setY(i, 1);
-  shape.computeVertexNormals();
-  return shape;
+const CHEVRON = [-0.35, -0.6, 0.35, 0, -0.35, 0.6] as const;
+
+export function chevronShape(): BufferGeometry {
+  const [ax, az, bx, bz, cx, cz] = CHEVRON;
+  const bar = 0.4;
+  const quad = (x1: number, z1: number, x2: number, z2: number): number[] => [
+    ...[x1, 0, z1, x2, 0, z2, x2 - bar, 0, z2],
+    ...[x1, 0, z1, x2 - bar, 0, z2, x1 - bar, 0, z1],
+  ];
+  const at = new Float32Array([...quad(ax, az, bx, bz), ...quad(bx, bz, cx, cz)]);
+  return new BufferGeometry().setAttribute('position', new BufferAttribute(at, 3));
 }
 
 const CRACKS = [

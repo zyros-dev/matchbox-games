@@ -1,3 +1,4 @@
+import { hasMouse } from '../../lib/util.ts';
 import { Run, STEP, type RunGame } from '../../components/run.ts';
 import { buzz } from '../../feel/haptics.ts';
 import { sound, tone } from '../../feel/sound.ts';
@@ -75,7 +76,9 @@ function fruit(run: () => Run): RunGame {
     firstTouchPlays: true,
     lesson: {
       title: 'Fruit merge',
-      text: 'Slide to aim, let go to drop. Two of the same fruit make a bigger one. Keep the pile under the line.',
+      text: hasMouse()
+        ? 'Move to aim, click to drop. Two of the same fruit make a bigger one. Keep the pile under the line.'
+        : 'Slide to aim, let go to drop. Two of the same fruit make a bigger one. Keep the pile under the line.',
     },
     touch: {
       down: ({ x }) => {
@@ -85,6 +88,9 @@ function fruit(run: () => Run): RunGame {
       },
       move: ({ x }) => {
         if (aiming) crate.point(board().worldX(x));
+      },
+      hover: ({ x }) => {
+        crate.point(board().worldX(x));
       },
       up: ({ x }) => {
         crate.point(board().worldX(x));

@@ -45,3 +45,5 @@ export function byId<T extends HTMLElement>(id: string, type: new () => T): T {
 export function calmMotion(): boolean {
   return matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
+
+export const hasMouse = (): boolean => matchMedia('(hover: hover) and (pointer: fine)').matches;

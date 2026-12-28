@@ -1,6 +1,6 @@
 # Matchbox puzzles
 
-Single-player games for phones, with one menu. There are 21 puzzles, without timers, and 5 quick games. Puzzle levels start easy and get harder slowly. In the quick games and Fruit merge one run lasts until you lose, and you play for your best score. Everything is written in TypeScript. Liquid sort draws with PixiJS, Ball run and Ember drop with Three.js, the other games with SVG, HTML and canvas.
+Single-player games for phones, with one menu. There are 21 puzzles, without timers, and 6 quick games. Puzzle levels start easy and get harder slowly. In the quick games and Fruit merge one run lasts until you lose, and you play for your best score. Everything is written in TypeScript. Liquid sort draws with PixiJS, Ball run and Ember drop with Three.js, the other games with SVG, HTML and canvas.
 
 Run it with any static server from this folder:
 

@@ -13,6 +13,8 @@ export interface Touch {
   readonly glide?: (way: number) => void;
   readonly lane?: (lane: number, held: boolean) => void;
   readonly drop?: () => void;
+  readonly hover?: (at: Point) => void;
+  readonly freed?: () => void;
 }
 
 const FAR = 22;
@@ -35,6 +37,10 @@ const LANES: Readonly<Record<string, number>> = {
   k: 3,
 };
 
+export const freeMouse = (): void => {
+  if (document.pointerLockElement) document.exitPointerLock();
+};
+
 const cardIsOpen = (): boolean => document.querySelector('.veil:not([hidden])') !== null;
 
 const wayOf = ({ x, y }: Point): Way => {
@@ -47,19 +53,21 @@ export class Pad {
   private last: Point = { x: 0, y: 0 };
   private anchor: Point = { x: 0, y: 0 };
 
-  constructor(area: HTMLElement, touch: Touch) {
+  constructor(area: HTMLElement, touch: Touch, mouseSteers = false) {
     const place = (e: PointerEvent): Point => {
       const box = area.getBoundingClientRect();
       return { x: e.clientX - box.x, y: e.clientY - box.y };
     };
     area.addEventListener('pointerdown', (e) => {
       if (this.pointer !== null || e.button !== 0) return;
+      if (mouseSteers && e.pointerType === 'mouse') return;
       this.pointer = e.pointerId;
       area.setPointerCapture(e.pointerId);
       this.last = this.anchor = place(e);
       touch.down?.(this.last);
     });
     area.addEventListener('pointermove', (e) => {
+      if (this.pointer === null && e.pointerType === 'mouse') touch.hover?.(place(e));
       if (this.pointer !== e.pointerId) return;
       const now = place(e);
       touch.move?.(now, { x: now.x - this.last.x, y: now.y - this.last.y });
@@ -75,7 +83,30 @@ export class Pad {
         this.pointer = null;
         touch.up?.(place(e));
       });
+    if (mouseSteers) this.mouse(area, touch);
     this.keys(area, touch);
+  }
+
+  private mouse(area: HTMLElement, touch: Touch): void {
+    const place = (e: PointerEvent): Point => ({ x: e.clientX, y: e.clientY });
+    const hold = async (): Promise<void> => {
+      try {
+        await area.requestPointerLock();
+      } catch {
+        freeMouse();
+      }
+    };
+    area.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      touch.down?.(place(e));
+      if (!document.pointerLockElement) void hold();
+    });
+    addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'mouse' && !cardIsOpen()) touch.move?.(place(e), { x: e.movementX, y: e.movementY });
+    });
+    document.addEventListener('pointerlockchange', () => {
+      if (!document.pointerLockElement) touch.freed?.();
+    });
   }
 
   private keys(area: HTMLElement, touch: Touch): void {

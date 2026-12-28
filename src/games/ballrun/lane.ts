@@ -1,35 +1,27 @@
-export const HALF = 2.25;
 export const BALL = 0.42;
-export const EDGE_X = HALF - BALL;
 export const HIT = BALL * 0.75;
 export const HOLE_GRACE = 0.1;
 
 export type Span = readonly [from: number, to: number];
 
 export interface Thing {
-  kind: 'none' | 'block' | 'hole';
+  kind: 'block' | 'hole';
+  d: number;
   x: number;
   from: number;
   half: number;
 }
 
-export const OPEN: readonly Span[] = [[-EDGE_X, EDGE_X]];
-
 export const reachOf = (thing: Thing): number => thing.half + (thing.kind === 'block' ? HIT : -HOLE_GRACE);
 
-export function safeSpans(things: readonly Thing[], slack: number): readonly Span[] {
-  let spans = OPEN;
-  for (const thing of things) {
-    if (thing.kind === 'none') continue;
-    const low = thing.x - reachOf(thing) - slack;
-    const high = thing.x + reachOf(thing) + slack;
-    spans = spans.flatMap(([from, to]): Span[] => {
-      const left: Span = [from, Math.min(to, low)];
-      const right: Span = [Math.max(from, high), to];
-      return [left, right].filter(([a, b]) => b >= a);
-    });
-  }
-  return spans;
+export function without(spans: readonly Span[], thing: Thing, slack: number): readonly Span[] {
+  const low = thing.x - reachOf(thing) - slack;
+  const high = thing.x + reachOf(thing) + slack;
+  return spans.flatMap(([from, to]): Span[] => {
+    const left: Span = [from, Math.min(to, low)];
+    const right: Span = [Math.max(from, high), to];
+    return [left, right].filter(([a, b]) => b >= a);
+  });
 }
 
 export function nearest(spans: readonly Span[], x: number): number {

@@ -3,13 +3,26 @@ import { SLEEVE } from '../../components/game.ts';
 import { color } from '../../theme.ts';
 
 export const paint = {
-  floor: '#7f3a48',
-  floorOdd: '#773644',
-  wall: color.plumEdge,
-  ramp: color.cream,
-  rampStripe: '#3a1236',
+  lids: {
+    rails: '#4a2670',
+    level: '#4a2670',
+    strip: '#17595a',
+    lean: '#27397c',
+    sway: '#155650',
+    stairs: '#27397c',
+    bridge: '#7d2436',
+    corkscrew: '#4a2670',
+    field: '#27397c',
+    split: '#5c4312',
+    holes: '#5c4312',
+    sliders: '#7d2436',
+  },
+  card: '#d9a98a',
+  cardDark: '#8a5a48',
+  head: '#e8483f',
+  downhill: '#d9774a',
+  pit: '#0d0410',
   rail: color.stick,
-  head: '#f0453f',
   lip: color.glowTop,
   stillBox: '#d8364c',
   stillEdge: '#f0798a',
@@ -133,16 +146,6 @@ export const fadeTexture = (stops: readonly (readonly [number, string])[]): Canv
     pen.fillRect(0, 0, size, size);
   });
 
-export const rampTexture = (): CanvasTexture =>
-  texture(256, (pen, size) => {
-    pen.fillStyle = paint.ramp;
-    pen.fillRect(0, 0, size, size);
-    pen.fillStyle = paint.rampStripe;
-    for (const y of [48, 120, 192]) pen.fillRect(0, y, size, 26);
-    pen.fillRect(0, 0, 18, size);
-    pen.fillRect(size - 18, 0, 18, size);
-  });
-
 export const gateTexture = (): CanvasTexture =>
   texture(
     512,
@@ -163,6 +166,57 @@ export const gateTexture = (): CanvasTexture =>
           pen.lineTo(x + 40, y + 36);
           pen.stroke();
         }
+    },
+    256,
+  );
+
+export const labelTexture = (): CanvasTexture =>
+  texture(
+    256,
+    (pen) => {
+      pen.strokeStyle = 'rgba(255, 230, 214, 0.34)';
+      pen.lineWidth = 10;
+      pen.beginPath();
+      pen.roundRect(10, 10, 236, 300, 30);
+      pen.stroke();
+      pen.lineWidth = 4;
+      pen.beginPath();
+      pen.roundRect(30, 30, 196, 260, 18);
+      pen.stroke();
+      pen.fillStyle = 'rgba(255, 230, 214, 0.12)';
+      pen.beginPath();
+      pen.roundRect(44, 44, 168, 160, 84);
+      pen.fill();
+      pen.globalAlpha = 0.42;
+      flame(pen, 128, 120, 56);
+      pen.globalAlpha = 1;
+      pen.lineCap = 'round';
+      pen.lineWidth = 14;
+      pen.strokeStyle = 'rgba(255, 230, 214, 0.3)';
+      for (const lean of [-1, 1]) {
+        pen.beginPath();
+        pen.moveTo(128 - lean * 72, 268);
+        pen.lineTo(128 + lean * 72, 226);
+        pen.stroke();
+        pen.fillStyle = 'rgba(232, 72, 63, 0.55)';
+        pen.beginPath();
+        pen.arc(128 + lean * 74, 225, 15, 0, 7);
+        pen.fill();
+      }
+    },
+    320,
+  );
+
+export const strikerTexture = (): CanvasTexture =>
+  texture(
+    64,
+    (pen, wide) => {
+      pen.fillStyle = '#2b1416';
+      pen.fillRect(0, 0, wide, 256);
+      for (let i = 0; i < 420; i++) {
+        pen.fillStyle = i % 3 ? '#4a2524' : '#6d3a30';
+        pen.fillRect((i * 37) % 61, (i * 89) % 251, 3, 3);
+      }
     },
     256,
   );

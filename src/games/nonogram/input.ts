@@ -1,10 +1,13 @@
 export interface Painter {
   readonly cell: (x: number, y: number, clamp: boolean) => number | null;
   readonly width: () => number;
-  readonly begin: (i: number) => boolean;
+  readonly begin: (i: number, other: boolean) => boolean;
+  readonly aim: (i: number | null) => void;
   readonly over: (i: number) => void;
   readonly end: () => void;
 }
+
+const OTHER = 2;
 
 export function listen(stage: HTMLElement, painter: Painter): () => void {
   let pointer: number | null = null;
@@ -25,15 +28,16 @@ export function listen(stage: HTMLElement, painter: Painter): () => void {
   };
 
   stage.addEventListener('pointerdown', (e) => {
-    if (pointer !== null || e.button !== 0) return;
+    if (pointer !== null || (e.button !== 0 && e.button !== OTHER)) return;
     const i = painter.cell(e.clientX, e.clientY, false);
-    if (i === null || !painter.begin(i)) return;
+    if (i === null || !painter.begin(i, e.button === OTHER)) return;
     pointer = e.pointerId;
     start = i;
     axis = null;
     stage.setPointerCapture(e.pointerId);
   });
   stage.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse') painter.aim(painter.cell(e.clientX, e.clientY, pointer !== null));
     if (e.pointerId !== pointer) return;
     const i = painter.cell(e.clientX, e.clientY, true);
     if (i !== null) painter.over(along(i));
@@ -44,6 +48,13 @@ export function listen(stage: HTMLElement, painter: Painter): () => void {
       pointer = null;
       painter.end();
     });
+
+  stage.addEventListener('pointerleave', () => {
+    painter.aim(null);
+  });
+  stage.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+  });
 
   return () => {
     pointer = null;
