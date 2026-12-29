@@ -1,7 +1,7 @@
 ---
 title: Building a game
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-29
 type: concept
 tags: [kit, testing, game]
 sources: [src/components/frame.ts, tools/check.js]
@@ -10,7 +10,7 @@ confidence: high
 
 # Building a game
 
-The playbook for moving a game to TypeScript and Ember, or making a new one. Read [[style-guide]] and [[juice-guide]] with it.
+The playbook for making a new puzzle, or moving an old one. For a game that is one run, read [[building-a-quick-game]] instead. Read [[style-guide]] and [[juice-guide]] with it.
 
 ## Where things go
 ```
@@ -20,12 +20,13 @@ src/levels/             fixed levels, and levels made on the phone: [[generated-
 src/feel/               how things react: feel, motion, sound, sparks, touch, drag
 src/components/         shared parts: frame, button, piece, icons, matchbox, label (drawing the menu icons), match progress
 src/pixi/               drawing helpers for games that use PixiJS (only Liquid sort)
+src/three/              the 3D stage, for Ball run and Ember drop
 src/pages/menu/         the menu
 src/games/<id>/         one folder for each game
   info.ts                 name, color and menu icon. The icon is a function, so the game itself does not load it
-  play.ts                 one level being played: moves, undo, saved state, hints. No page. So far Knots and Bookshelf
+  play.ts                 one level being played: moves, undo, saved state, hints. No page. Knots, Bookshelf, Arrows and Color connect
   rules.ts                what is allowed and what wins. Pure functions, no page
-  levels.ts               the fixed first levels
+  levels.ts               the fixed first levels. Games since December 27 have none
   generate.ts, worker.ts  how the later ones are made on the phone, and the worker that does it
   solver.ts               if it needs one, for hints and tests
   save.ts                 read(unknown): a checked position or null
@@ -147,6 +148,14 @@ export function read(v: unknown, level: number): State | null {
 - A dragged piece is `piece({ look: 'dragged' })` with `Drag` from `src/feel/drag.ts`. A short touch without movement must work as a tap.
 - Rebuild the stage in `start`. After a move, change what changed, so pieces can travel.
 - `lessons`: the basics from level 1, then one for each new rule at the level that brings it, with a small drawing. A player sees each card once.
+
+## On a computer
+People also play with a mouse. The owner found Nonogram broken there, though every click worked: nothing on screen said so.
+- Show what is under the pointer: outline the piece and light up what belongs to it.
+- Pointer cursor over what can be clicked. Right click for the second action, if there is one, and stop the browser's own menu.
+- Say "click", not "tap": `hasMouse()` in `src/lib/util.ts`.
+- The unseen switch for iPhone ticks is not needed with a mouse. Hide it with `@media (hover: hover) and (pointer: fine)` where it covers a board.
+- Test at 1200 x 760 with a browser that has no touch.
 
 ## Lessons from moving 15 games
 - Class names of the shared parts are taken: `card`, `tick`, `lesson`, `word`, `shelf`, `row`, `btn`, `main`, `levels`. Put a game's styles under its own class.

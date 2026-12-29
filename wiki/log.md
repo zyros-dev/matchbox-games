@@ -119,3 +119,10 @@
 
 ## [2026-12-28] update | Ember hop, matchbox Ball run and mouse steering go live
 - 21 puzzles and 6 quick games. Ball run is now a chain of tilted matchboxes. Ember hop is new. On computers the games follow the mouse without a held button. The test page is gone. See [[new-game-ideas]].
+
+## [2026-12-29] update | Whole wiki brought up to date
+- New: [[quick-games]], [[building-a-quick-game]] and the owner's feedback of 26 to 28 December in raw/transcripts. [[new-game-ideas]] now holds only what is not built.
+- Updated: matchbox, saves, publishing, building-a-game, code-notes, tech-stack, mobile-app-playbook, juice-guide, flow-and-difficulty, generated-levels, good-puzzles, art-direction, game-feel-rules, liquid-sort, README and CLAUDE.md.
+
+## [2026-12-29] update | The build is the same everywhere
+- The checks on GitHub had failed after the last release. Cause and fix in [[publishing]].

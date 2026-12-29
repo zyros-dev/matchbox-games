@@ -1,7 +1,7 @@
 ---
 title: Code notes
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-29
 type: concept
 tags: [saves, levels, decision, lesson]
 sources: [src/feel/haptics.ts, src/feel/touch.ts, src/components/frame.ts, tools/play.js]
@@ -13,7 +13,7 @@ There are no comments in the code (owner, 26 December 2026): they fill the conte
 
 ## Never change
 - Save keys and fields: [[saves]]. Lesson ids are saved too.
-- The fixed levels and their order, in every `levels.ts`. Players are part way through them, and saved positions refer to them.
+- The fixed levels and their order, in every `levels.ts`. Arrows, Maze paint, One line, Color connect and Nonogram have none: there the recipe in `generate.ts` makes level 1 too, so changing it changes all their levels. Players are part way through them, and saved positions refer to them.
 - `rng(seed)` in `src/lib/rng.ts`, and the seeds in `src/games/liquid/seeds.ts`. Every level comes from them.
 - The order of the liquid colors in `src/theme.ts`: it is part of the save format. Restyling is fine.
 
@@ -43,6 +43,11 @@ There are no comments in the code (owner, 26 December 2026): they fill the conte
 - iPhones blur a strip below the status bar: the menu title starts under it.
 - Brave on iPhone calls itself Safari. Pages opened inside other apps can't be trusted to add a full-screen icon.
 
+## Mouse
+- Steering games lock the pointer on the first click (`requestPointerLock` in `src/components/pad.ts`), so it cannot run out of screen or press something by accident. If a browser refuses the lock, the game goes on and follows the visible pointer.
+- `pointerlockchange` without a lock pauses the run. That is how Esc works.
+- Movement comes from `movementX`, touch from the difference of positions.
+
 ## Order of things
 - A game must not draw before its first `start`. An option's `change` is called once before that.
 - Save first, animate after. A slow answer must check that it still belongs to the current board.
@@ -52,9 +57,11 @@ There are no comments in the code (owner, 26 December 2026): they fill the conte
 | Command | What it does |
 |---|---|
 | `node tools/check.js <id> [folder]` | Fits every screen, levels can be won, old saves carry on, every piece answers a touch |
+| `node tools/runs.js <id> [folder]` | The same for a quick game: screens, bots, same seed same run, restart |
+| `node tools/try.mjs <folder>/try` | Builds the test page: [[publishing]] |
 | `node tools/curve.js <id> <out.png> [last]` | Makes levels as the phone does, prints times and distances, draws the difficulty |
 | `node tools/side.js <id> <folder> [levels]` | The same half played level before and after a change |
 | `node tools/make-levels.mjs [levels]` | Picks seeds for Liquid sort |
 | `node tools/icons.js` | Draws `icon-*.png` from `src/icon.svg` |
 
-`tools/play.js` opens a game in a phone-sized browser without a build: `const { page, shot, close } = await open('knots', { w: 320, h: 630, level: 60 })`. Other options: `state`, `save`, `old`, `sharp`, `browser`. Its few ports are seats: a script waits until one is free. `tools/bundle.mjs` leaves out PixiJS parts that no game uses.
+`tools/play.js` opens a game in a phone-sized browser without a build: `const { page, shot, close } = await open('knots', { w: 320, h: 630, level: 60 })`. Other options: `state`, `save`, `old`, `sharp`, `browser`. Its few ports are seats: a script waits until one is free. `tools/bundle.mjs` leaves out PixiJS parts that no game uses, puts Three.js in one `shared-*.js` for the 3D games, and must give the same files wherever `node_modules` is.

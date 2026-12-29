@@ -30,7 +30,7 @@ contradictions: [page-slug]       # optional
 ## Tag Taxonomy
 - Product: game, collection, menu, brand
 - Design: art, feel, difficulty, puzzle-design, sound, ui
-- Technical: kit, saves, publishing, testing, performance
+- Technical: kit, levels, saves, publishing, testing, performance
 - Meta: decision, preference, lesson
 
 Add a tag here before using it.

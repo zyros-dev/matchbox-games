@@ -1,7 +1,7 @@
 ---
 title: Mobile app playbook
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-29
 type: concept
 tags: [ui, feel, performance, publishing, lesson]
 sources: [raw/transcripts/owner-feedback-2026-12-26.md, raw/transcripts/owner-feedback-2026-12-26-b.md]
@@ -16,7 +16,8 @@ What we learned here that holds for any phone app or game made as a website, not
 1. One sentence: who opens it, when, and for how long.
 2. Design sheets, not finished screens: three, with the same parts in different styles. Pick one. See [[art-direction]].
 3. Build one screen or game to the end, with its reactions. Play it on a real phone.
-4. Only then build the rest, with shared parts and written guides. Agents work well in parallel from there, one worktree each.
+4. Put unfinished work on a hidden page of the real site, so that the owner can play it on their own phone within minutes. Short rounds of play and change beat long plans.
+5. Only then build the rest, with shared parts and written guides. Agents work well in parallel from there, one worktree each.
 
 ## Feel
 Juice belongs in every app, not as a last step. Every touch gets an answer, bigger events get bigger answers, and nothing makes the user wait. The table of events and the rules are in [[juice-guide]]. They hold for buttons, lists and forms as well as games.
@@ -32,6 +33,11 @@ Juice belongs in every app, not as a last step. Every touch gets an answer, bigg
 - Safari can clear a site's data after about a week without a visit. Home screen apps are mostly spared.
 - Adding to the home screen should be explained for Safari. Pages opened inside other apps often can't do it. `src/pages/menu/install.ts` finds out where it runs and changes the steps. Android browsers can offer a real button.
 - Whether it runs from the home screen: `display-mode: standalone`, or `navigator.standalone` on older iPhones.
+
+## Computers too
+- Some people open a phone app on a computer. Nobody should hold a mouse button to steer or aim (owner): click once, then follow the mouse. Arrow keys as well.
+- Without a hint under the pointer, a working page looks broken. See [[building-a-game]].
+- Dragging feels different on every device: a sensitivity slider belongs in the options.
 
 ## Speed and offline
 - Open from the phone's own copy and update in the background. Waiting for the network made every visit slow on 5G. See `src/sw.js` and [[publishing]].

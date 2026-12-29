@@ -1,7 +1,7 @@
 ---
 title: Liquid sort
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-29
 type: entity
 tags: [game, feel]
 sources: [raw/transcripts/owner-feedback-2026-12-26.md]
@@ -12,7 +12,7 @@ sources: [raw/transcripts/owner-feedback-2026-12-26.md]
 
 The first game, and always first in the menu. Endless levels made from a seed and checked by a solver. It has its own page and save format, and does not use the shared frame.
 
-The first game in TypeScript ([[tech-stack]]) and in the Ember look ([[art-direction]]). The owner judges it before the rest follow.
+The first game in TypeScript ([[tech-stack]]) and in the Ember look ([[art-direction]]). The owner judged it first, then the rest followed.
 
 ## Special rules
 The owner's limit: **one or two special rules on a level, never more.** Hidden layers count.

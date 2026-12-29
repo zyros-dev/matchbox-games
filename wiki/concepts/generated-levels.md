@@ -1,7 +1,7 @@
 ---
 title: Generated levels
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-29
 type: concept
 tags: [levels, difficulty, decision]
 sources: [src/levels/generator.ts, src/levels/supply.ts, src/levels/background.ts, src/games/knots/generate.ts]
@@ -9,7 +9,7 @@ sources: [src/levels/generator.ts, src/levels/supply.ts, src/levels/background.t
 
 # Generated levels
 
-The first 48 or so levels of a game are fixed. After them the phone makes every level itself, without end (owner). Nothing is made ahead or stored in the repo. [[liquid-sort]] was first and has its own code. Knots is the example to copy.
+In the 15 older games the first 48 or so levels are fixed. Arrows, Maze paint, One line, Color connect and Nonogram have no fixed levels and make all of them. After them the phone makes every level itself, without end (owner). Nothing is made ahead or stored in the repo. [[liquid-sort]] was first and has its own code. Knots is the example to copy.
 
 ## The parts, in src/levels/
 - `Recipe` (interface): what a game knows. `attempt(ask)` lays out one level from one seed, rates it, proves that it can be solved, or gives null.
@@ -42,8 +42,8 @@ The first 48 or so levels of a game are fixed. After them the phone makes every 
 1. `generate.ts`: a class with the `Recipe`, and `export const generator = new Procedural(new MyRecipe())`.
 2. `worker.ts`: `serve(generator)`. The build finds it by its name.
 3. `main.ts`: `new EndlessLevels(LEVELS, generator, new LevelWorker('id'))`, passed into the game. Use `levels.get(n)`, and give `save.ts` the level, not its number.
-5. Test about 40 levels and a few far away: solved by the real rules, near the wanted rating, all different, the same twice.
-6. `node tools/curve.js <game> <out.png>` prints the times and distances and draws the curve. `node tools/check.js <game>` plays it. Look at a few levels at 320x630.
+4. Test about 40 levels and a few far away: solved by the real rules, near the wanted rating, all different, the same twice.
+5. `node tools/curve.js <game> <out.png>` prints the times and distances and draws the curve. `node tools/check.js <game>` plays it. Look at a few levels at 320x630.
 
 If the top of the range cannot be reached, say so with numbers. Do not stretch the scale to hide it.
 
@@ -51,3 +51,5 @@ If the top of the range cannot be reached, say so with numbers. Do not stretch t
 - 2026-12-26: a list of 2000 levels made ahead was built, released for Knots, and dropped the same day. The owner prefers levels made on the phone: no cap, a lighter download, less to maintain.
 
 Bars use `share(won, FAR)`, a curve: 10 shows as 10%. The menu says "12 solved".
+
+The rules for how levels should rise are in [[flow-and-difficulty]].

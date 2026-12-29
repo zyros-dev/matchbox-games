@@ -1,7 +1,7 @@
 ---
 title: Juice guide
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-29
 type: concept
 tags: [feel, sound, ui, preference]
 sources: [src/feel/, raw/transcripts/owner-feedback-2026-12-26.md, raw/transcripts/owner-feedback-2026-12-26-b.md]
@@ -10,7 +10,7 @@ confidence: high
 
 # Juice guide
 
-Why and how a game reacts to the player. In code: `src/feel/`. Background reading: [[game-feel-rules]].
+Why and how a game reacts to the player. Quick games need more of it: [[building-a-quick-game]]. In code: `src/feel/`. Background reading: [[game-feel-rules]].
 
 ## Why
 - The owner asked for it by name: tactile buttons, bounce, congratulations. The old games were fair puzzles that felt dead.

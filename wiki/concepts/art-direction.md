@@ -1,7 +1,7 @@
 ---
 title: Art direction
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-29
 type: concept
 tags: [art, brand, preference, menu]
 sources: [raw/assets/ember-design-sheet.png, raw/transcripts/owner-feedback-2026-12-26.md, raw/transcripts/owner-feedback-2026-12-26-b.md]
@@ -38,4 +38,4 @@ The sheet: `raw/assets/ember-design-sheet.png`. In code: `src/theme.ts` for valu
 ## Holds for every game
 - Nothing thinner than about 3 px. At most four tools on screen. Restart, sound and levels go in the options card.
 
-Motion is in [[game-feel-rules]]. Tools are in [[tech-stack]].
+In 3D the same holds: Ball run rolls over giant matchboxes with a lid, striking strips and an open drawer of matches, which the owner asked for. Motion is in [[game-feel-rules]]. Tools are in [[tech-stack]].

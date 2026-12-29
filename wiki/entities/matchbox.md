@@ -1,7 +1,7 @@
 ---
 title: Matchbox puzzles
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-29
 type: entity
 tags: [collection, brand, decision]
 sources: [raw/transcripts/owner-feedback-2026-12-26.md]
@@ -10,13 +10,15 @@ sources: [raw/transcripts/owner-feedback-2026-12-26.md]
 # Matchbox puzzles
 
 
-A collection of single-player puzzle games for phones, live at https://zyros-dev.github.io/matchbox-games/. The matchbox idea stays: the owner likes it as a brand. It should look and feel juicier. See [[art-direction]].
+A collection of single-player games for phones, also playable on a computer, live at https://zyros-dev.github.io/matchbox-games/. The matchbox idea stays: the owner likes it as a brand. It should look and feel juicier. See [[art-direction]].
 
 ## Games in the menu
-- Sorting and logic: [[liquid-sort]], Bookshelf, Parking jam, Knots, Train yard, Light beam
-- Clues and placing: Suitcase, Terrarium, Seating plan
+27 games: 21 puzzles without timers and 6 quick games.
+- Sorting and logic: [[liquid-sort]], Bookshelf, Parking jam, Knots, Train yard, Light beam, Arrows, Maze paint, One line (`blockfill`), Fruit merge
+- Clues and placing: Suitcase, Terrarium, Seating plan, Nonogram, Color connect
 - Words and numbers: Word ladder, Letter garden, Number merge
 - Strategy: One-room dungeon, Island builder, Ant colony
+- [[quick-games]], always last (owner): Tower, Ball run, Ember drop, Ember hop, Snake, Piano tiles
 
 The menu (owner): a star on each box moves the game to a Favorites shelf at the top. No large box for one game: the owner had it removed.
 
@@ -27,8 +29,15 @@ The menu (owner): a star on each box moves the game to a Favorites shelf at the 
 
 Saves for cut games stay on players' phones, so a game can come back. The reasons are in [[good-puzzles]].
 
+## The puzzles added on 27 December 2026
+- Arrows: tap an arrow and it flies out, unless another blocks it. Harder by being more tangled, never smaller.
+- Maze paint: a ball rolls until a wall and paints what it crosses.
+- One line: one line covers every square. Square boards were dull (owner), so boards are figures, rooms with doors, corridors and grown shapes.
+- Color connect: join dots of the same color and fill the grid.
+- Nonogram: numbers say which squares are filled. With a mouse: click fills, right click marks a cross, and the square under the pointer and its numbers light up. The owner did not know how to place anything before that.
+
 ## Next
-Raise quality first, then discuss new games. Ideas already raised: nonogram, queens, Sokoban, color paths, no-guess Minesweeper, Slitherlink, bridges.
+Ideas for more games: [[new-game-ideas]]. Raised earlier and not built: queens, Sokoban, no-guess Minesweeper, Slitherlink, bridges.
 
 ## Ideas for deeper rules (from the agents, not approved)
 Each has to change how the player thinks, with two special rules on a level at most.
@@ -58,17 +67,15 @@ Each has to change how the player thinks, with two special rules on a level at m
 - Tried and dropped on 26 December 2026: cutting the TypeScript from 30,000 lines to 10,000 with one engine for all games. Shared saves came out even. Shared search and rules for three games saved 4%, and made Bookshelf slower. The games have less in common than it looks. Do not start this again without a new idea.
 - How to check a rewrite: make the same random taps and drags in the old and the new build, and compare the saved state and the words on screen after each.
 
-## New games: rough ideas
-On [[new-game-ideas]]: fast games, more puzzles, the library for 3D and how they would be built. Nothing is started.
-
 ## App stores (talked about, not decided)
 - Capacitor around the same code, not a rewrite in Swift or Flutter. The website stays.
 - The name must change for a store: Matchbox is a Mattel brand. Save keys and the web address stay.
 - A backup code for progress comes first, since a store app cannot read the progress in the browser.
+- Suggested: no ads, Android first.
 
 ## Ideas for other apps (owner, 26 December 2026, not started)
-The aim is something to open instead of doom scrolling, without ads. Matchbox stays the calm one. The owner is thinking about:
+The aim is something to open instead of doom scrolling, without ads. The owner is thinking about:
 - an idle game: ten seconds of tapping, then back hours later, with growth that feels exponential and resets
-- quick reaction games, such as a ball that runs a course and is steered by swiping
+- quick reaction games: these became [[quick-games]] inside Matchbox
 - a Tetris trainer, with a better interface than an earlier version
 What carries over is in [[mobile-app-playbook]]. Open question: one app or several. Ask before starting any of them.

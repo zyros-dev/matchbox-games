@@ -42,6 +42,7 @@ async function compile(entryPoints, splitting) {
   const result = await build({
     entryPoints,
     absWorkingDir: root,
+    preserveSymlinks: true,
     outdir: 'assets',
     bundle: true,
     minify: true,
