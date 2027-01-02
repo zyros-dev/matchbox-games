@@ -126,3 +126,15 @@
 
 ## [2026-12-29] update | The build is the same everywhere
 - The checks on GitHub had failed after the last release. Cause and fix in [[publishing]].
+
+## [2027-01-02] fix | Color connect release circle in top left
+- Cause: `finger(-1, -1)` moved `.cc-finger` to `(-1, -1)` at the same moment it removed `.on`, so the 0.15 s fade-out ran outside the top-left corner of the SVG. Now `cx`/`cy` only update when `x >= 0`.
+
+## [2027-01-02] create | Bus go puzzle game
+- Added `src/games/busgo/` (`info`, `rules`, `save`, `solver`, `generate`, `worker`, `art`, `busgo.css`, `main`) and `test/busgo.test.ts`.
+- Vehicles (minis 2 seats, cars 4 seats, buses 6 seats) leave a deadlock-free lot into 4 pickup bays to match passengers in the queue at the top. Planters arrive at level 12. Levels are made on the phone with `EndlessLevels` and verified by solver replay.
+
+## [2027-01-02] update | Bus go harder levels and car artwork
+- Owner feedback: first version was too easy and vehicles looked too plain.
+- Raised density (70–92% fill), preferred blocking placements, lowered `first` to 20, moved buses to level 5, shrunk queue bursts, and rejected boards beaten by a 1-step greedy bot from level 4 onward.
+- Redesigned `vehicleArt()` and `parkedArt()` with wing mirrors, framed windshields and side windows, headlights, brake lights, roof AC units on buses, upright shape marks, and a clean `filled/cap` pill beneath each parked car.

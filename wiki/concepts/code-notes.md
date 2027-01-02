@@ -1,7 +1,7 @@
 ---
 title: Code notes
 created: 2026-12-26
-updated: 2026-12-29
+updated: 2027-01-02
 type: concept
 tags: [saves, levels, decision, lesson]
 sources: [src/feel/haptics.ts, src/feel/touch.ts, src/components/frame.ts, tools/play.js]
@@ -13,7 +13,7 @@ There are no comments in the code (owner, 26 December 2026): they fill the conte
 
 ## Never change
 - Save keys and fields: [[saves]]. Lesson ids are saved too.
-- The fixed levels and their order, in every `levels.ts`. Arrows, Maze paint, One line, Color connect and Nonogram have none: there the recipe in `generate.ts` makes level 1 too, so changing it changes all their levels. Players are part way through them, and saved positions refer to them.
+- The fixed levels and their order, in every `levels.ts`. Arrows, Maze paint, One line, Color connect, Nonogram and Bus go have none: there the recipe in `generate.ts` makes level 1 too, so changing it changes all their levels. Players are part way through them, and saved positions refer to them.
 - `rng(seed)` in `src/lib/rng.ts`, and the seeds in `src/games/liquid/seeds.ts`. Every level comes from them.
 - The order of the liquid colors in `src/theme.ts`: it is part of the save format. Restyling is fine.
 
@@ -32,6 +32,7 @@ There are no comments in the code (owner, 26 December 2026): they fill the conte
 | Terrarium | Width, board with rooted things, a full solution, difficulty. One letter per space: `.` empty, `#` stone, `L` lamp, `W` dish, or a plant. The shelf is what the solution adds |
 | Train yard | Entrance lane, rows of lanes, station color by lane, train (front first), `loose` if the order can change. A cell is a direction (`<`, up, `>`) or a switch: kind, start direction, other direction. Kinds: `h` stays, `f` flips after each carriage, `H F` bolted, `k j` joined to the next one in the row |
 | Word ladder | Start, target, then words blocked by nests |
+| Bus go | `wxh:bays\|walls\|x.y.len.dir.color,...\|queue`. `cap = len * 2`. Planters never block cars in generated levels |
 
 ## Phones
 - An iPhone browser can't vibrate, but a real switch ticks when it flips. An unseen one lies over every control. A tap flips it when the finger lifts. In a drag Safari flips it when the finger crosses its middle, so `buzz` moves the switch to the other side of the finger. Safari follows a finger only after 200 ms.

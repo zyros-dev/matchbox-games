@@ -5,6 +5,7 @@ import * as ballrun from '../../games/ballrun/info.ts';
 import * as blockfill from '../../games/blockfill/info.ts';
 import * as bookshelf from '../../games/bookshelf/info.ts';
 import * as bounce from '../../games/bounce/info.ts';
+import * as busgo from '../../games/busgo/info.ts';
 import * as jumper from '../../games/jumper/info.ts';
 import * as colorconnect from '../../games/colorconnect/info.ts';
 import * as dungeon from '../../games/dungeon/info.ts';
@@ -35,7 +36,7 @@ interface Shelf {
 export const SHELVES: readonly Shelf[] = [
   {
     title: 'Sorting and logic',
-    games: [liquid, bookshelf, parking, knots, trainyard, lightbeam, arrows, mazepaint, blockfill, fruit],
+    games: [liquid, bookshelf, parking, busgo, knots, trainyard, lightbeam, arrows, mazepaint, blockfill, fruit],
   },
   { title: 'Clues and placing', games: [suitcase, terrarium, seating, nonogram, colorconnect] },
   { title: 'Words and numbers', games: [wordladder, lettergarden, numbermerge] },

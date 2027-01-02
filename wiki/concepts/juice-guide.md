@@ -1,7 +1,7 @@
 ---
 title: Juice guide
 created: 2026-12-26
-updated: 2026-12-29
+updated: 2027-01-02
 type: concept
 tags: [feel, sound, ui, preference]
 sources: [src/feel/, raw/transcripts/owner-feedback-2026-12-26.md, raw/transcripts/owner-feedback-2026-12-26-b.md]
@@ -42,6 +42,7 @@ The reaction grows with the event. If everything celebrates, nothing does.
 - Everything ends exactly where it began. No drifting.
 - `calmMotion()` turns movement off, and the game must still be clear. Sound off must be fine too.
 - Idle screens are still. The flame is the only thing that moves by itself.
+- Keep rising chord and praise counters across turns, not reset per animation batch. Moving a piece between two containers needs one travel sequence, never simultaneous `leaving`, `entering`, `pick`, and `place`.
 
 ## Touch on phones
 - iPhone sites can't vibrate. A hidden switch over a control gives one small tick as the finger lifts. The owner felt it and wants it everywhere. `button()` and `piece()` include it.

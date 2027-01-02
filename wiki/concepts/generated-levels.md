@@ -1,7 +1,7 @@
 ---
 title: Generated levels
 created: 2026-12-26
-updated: 2026-12-29
+updated: 2027-01-02
 type: concept
 tags: [levels, difficulty, decision]
 sources: [src/levels/generator.ts, src/levels/supply.ts, src/levels/background.ts, src/games/knots/generate.ts]
@@ -37,6 +37,8 @@ In the 15 older games the first 48 or so levels are fixed. Arrows, Maze paint, O
 - In a hot loop a shared `list[i] ?? 0` helper used on several kinds of array is slow. Reading in place halved the time in Ant colony.
 - Words: `plain.ts` in Word ladder and `words.ts` in Letter garden hold hand-filtered lists. Grim words may be typed but are never asked for. Notices for word lists are in `THIRD-PARTY-NOTICES.txt`.
 - `check.js` and level times mean little on a busy machine: two at a time at most.
+- Checking `rayClear` against static walls during placement guarantees walls never block a vehicle in play. Keep lesson text honest about what walls do.
+- Monte Carlo `log2(1/p)` ratings suffer winner's curse near `6.5` with low trial counts (1 win vs 0 or 4 wins swings the score by over 1.5). Use 200+ trials at hard goals.
 
 ## Doing it for a game
 1. `generate.ts`: a class with the `Recipe`, and `export const generator = new Procedural(new MyRecipe())`.

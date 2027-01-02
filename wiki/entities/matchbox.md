@@ -1,7 +1,7 @@
 ---
 title: Matchbox puzzles
 created: 2026-12-26
-updated: 2026-12-29
+updated: 2027-01-02
 type: entity
 tags: [collection, brand, decision]
 sources: [raw/transcripts/owner-feedback-2026-12-26.md]
@@ -13,8 +13,8 @@ sources: [raw/transcripts/owner-feedback-2026-12-26.md]
 A collection of single-player games for phones, also playable on a computer, live at https://zyros-dev.github.io/matchbox-games/. The matchbox idea stays: the owner likes it as a brand. It should look and feel juicier. See [[art-direction]].
 
 ## Games in the menu
-27 games: 21 puzzles without timers and 6 quick games.
-- Sorting and logic: [[liquid-sort]], Bookshelf, Parking jam, Knots, Train yard, Light beam, Arrows, Maze paint, One line (`blockfill`), Fruit merge
+28 games: 22 puzzles without timers and 6 quick games.
+- Sorting and logic: [[liquid-sort]], Bookshelf, Parking jam, Bus go (`busgo`), Knots, Train yard, Light beam, Arrows, Maze paint, One line (`blockfill`), Fruit merge
 - Clues and placing: Suitcase, Terrarium, Seating plan, Nonogram, Color connect
 - Words and numbers: Word ladder, Letter garden, Number merge
 - Strategy: One-room dungeon, Island builder, Ant colony

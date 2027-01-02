@@ -152,8 +152,10 @@ function colorConnect(frame: () => Frame, levels: LevelSource<string>): Rules {
   const finger = (x: number, y: number): void => {
     const ring = find<SVGCircleElement>('.cc-finger')[0];
     ring?.classList.toggle('on', x >= 0);
-    ring?.setAttribute('cx', String(x));
-    ring?.setAttribute('cy', String(y));
+    if (x >= 0) {
+      ring?.setAttribute('cx', String(x));
+      ring?.setAttribute('cy', String(y));
+    }
   };
 
   const ringAt = (stroke: Stroke): void => {
